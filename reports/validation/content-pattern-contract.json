@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "validator": "content-pattern-contract",
   "spec": ".clarity/content-pattern-spec.json",
-  "generated_at": "2026-11-27T23:54:11.225Z",
+  "generated_at": "2026-11-28T22:22:41.652Z",
   "enforcement": "block",
   "pages_checked": 50,
   "status": "PASS",
