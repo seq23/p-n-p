@@ -590,6 +590,31 @@
       "publishable": true
     },
     {
+      "query": "engagement party",
+      "evidence_tier": "T1",
+      "source_type": "gsc_search_analytics",
+      "search_volume": null,
+      "impressions_90d": 3,
+      "demand_basis": "impressions_90d",
+      "rank_band": "own_impressions",
+      "keyword_difficulty": null,
+      "weak_incumbent_score": 0.5,
+      "intent": null,
+      "intent_method": null,
+      "target_domain": "porchandparty901.com",
+      "inherited": {
+        "taxonomy_source": "fanout_dimensions",
+        "topic": "party decor",
+        "topic_confidence": 0.57,
+        "audience": null,
+        "modifier": null,
+        "format": null,
+        "semantic_cluster": "party-decor"
+      },
+      "rank_score": 1.5,
+      "publishable": true
+    },
+    {
       "query": "event management",
       "evidence_tier": "T1",
       "source_type": "gsc_search_analytics",
@@ -707,31 +732,6 @@
         "topic": "party decor",
         "topic_confidence": 0.57,
         "audience": "corporate teams",
-        "modifier": null,
-        "format": null,
-        "semantic_cluster": "party-decor"
-      },
-      "rank_score": 1,
-      "publishable": true
-    },
-    {
-      "query": "engagement party",
-      "evidence_tier": "T1",
-      "source_type": "gsc_search_analytics",
-      "search_volume": null,
-      "impressions_90d": 2,
-      "demand_basis": "impressions_90d",
-      "rank_band": "own_impressions",
-      "keyword_difficulty": null,
-      "weak_incumbent_score": 0.5,
-      "intent": null,
-      "intent_method": null,
-      "target_domain": "porchandparty901.com",
-      "inherited": {
-        "taxonomy_source": "fanout_dimensions",
-        "topic": "party decor",
-        "topic_confidence": 0.57,
-        "audience": null,
         "modifier": null,
         "format": null,
         "semantic_cluster": "party-decor"

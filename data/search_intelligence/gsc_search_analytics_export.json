@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-10-29",
-  "end_date": "2026-11-25",
-  "collected_at": "2026-11-28T22:21:04.514545+00:00",
+  "start_date": "2026-10-30",
+  "end_date": "2026-11-26",
+  "collected_at": "2026-11-29T22:25:41.817176+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -37,9 +37,9 @@
         "bachelorette party"
       ],
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 5,
       "ctr": 0,
-      "position": 9.25
+      "position": 9.4
     },
     {
       "keys": [
@@ -127,9 +127,9 @@
         "engagement party"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 3
+      "position": 2.5
     },
     {
       "keys": [
@@ -325,9 +325,9 @@
         "party planning"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 5
+      "position": 3.5
     },
     {
       "keys": [
@@ -408,9 +408,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 12,
-      "impressions": 185,
-      "ctr": 0.06486486486486487,
-      "position": 4.772972972972973
+      "impressions": 189,
+      "ctr": 0.06349206349206349,
+      "position": 4.7936507936507935
     },
     {
       "keys": [
@@ -639,9 +639,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 5,
       "ctr": 0,
-      "position": 9.25
+      "position": 9.4
     },
     {
       "keys": [
@@ -749,9 +749,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 3
+      "position": 2.5
     },
     {
       "keys": [
@@ -1039,9 +1039,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 5
+      "position": 3.5
     },
     {
       "keys": [
