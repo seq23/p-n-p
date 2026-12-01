@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-10-30",
-  "end_date": "2026-11-26",
-  "collected_at": "2026-11-29T22:25:41.817176+00:00",
+  "start_date": "2026-11-01",
+  "end_date": "2026-11-28",
+  "collected_at": "2026-12-01T06:22:51.260759+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -37,9 +37,9 @@
         "bachelorette party"
       ],
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 6,
       "ctr": 0,
-      "position": 9.4
+      "position": 8.5
     },
     {
       "keys": [
@@ -67,15 +67,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 38
-    },
-    {
-      "keys": [
-        "birthday party"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 5
     },
     {
       "keys": [
@@ -127,9 +118,9 @@
         "engagement party"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 3,
       "ctr": 0,
-      "position": 2.5
+      "position": 3
     },
     {
       "keys": [
@@ -202,24 +193,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 5
-    },
-    {
-      "keys": [
-        "halloween party near me"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 20
-    },
-    {
-      "keys": [
-        "halloween rentals near me"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 9
     },
     {
       "keys": [
@@ -340,15 +313,6 @@
     },
     {
       "keys": [
-        "party rentals memphis"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 14
-    },
-    {
-      "keys": [
         "party rentals near me"
       ],
       "clicks": 0,
@@ -408,9 +372,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 12,
-      "impressions": 189,
-      "ctr": 0.06349206349206349,
-      "position": 4.7936507936507935
+      "impressions": 187,
+      "ctr": 0.06417112299465241,
+      "position": 4.695187165775401
     },
     {
       "keys": [
@@ -639,9 +603,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 6,
       "ctr": 0,
-      "position": 9.4
+      "position": 8.5
     },
     {
       "keys": [
@@ -682,16 +646,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 38
-    },
-    {
-      "keys": [
-        "birthday party",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 5
     },
     {
       "keys": [
@@ -749,9 +703,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 3,
       "ctr": 0,
-      "position": 2.5
+      "position": 3
     },
     {
       "keys": [
@@ -842,26 +796,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 5
-    },
-    {
-      "keys": [
-        "halloween party near me",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 20
-    },
-    {
-      "keys": [
-        "halloween rentals near me",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 9
     },
     {
       "keys": [
@@ -1065,16 +999,6 @@
     },
     {
       "keys": [
-        "party rentals memphis",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 14
-    },
-    {
-      "keys": [
         "party rentals near me",
         "https://porchandparty901.com/"
       ],
@@ -1145,9 +1069,9 @@
     }
   ],
   "counts": {
-    "by_query": 43,
+    "by_query": 39,
     "by_page": 22,
-    "by_query_page": 54
+    "by_query_page": 50
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
