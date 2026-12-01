@@ -1,56 +1,20 @@
 {
   "schema": "search-loop-week-v1",
-  "week": "2026-W48",
+  "week": "2026-W49",
   "site": "porchandparty901.com",
-  "generated_at": "2026-11-29T21:24:31.367Z",
+  "generated_at": "2026-12-01T04:00:49.455Z",
   "state": "running",
   "published": 0,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 103,
+  "ai_bot_hits": 110,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "party rental places near me",
-      "strengthen": "https://porchandparty901.com/questions/party-rentals-memphis",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-11-23"
-    },
-    {
-      "query": "birthday party planner",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-11-23"
-    },
-    {
-      "query": "event planner for kids parties",
-      "strengthen": "https://porchandparty901.com/questions/event-planner-for-small-parties",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-11-23"
-    },
-    {
-      "query": "birthday party decorations",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-decor-memphis",
-      "matched_by": "high token overlap (0.71 >= 0.6)",
-      "at": "2026-11-23"
-    },
-    {
-      "query": "local event planners",
-      "strengthen": "https://porchandparty901.com/questions/local-event-planning-companies",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-23"
-    },
-    {
-      "query": "christmas porch decorating ideas",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-11-23"
-    },
     {
       "query": "people who decorate for christmas",
       "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
@@ -68,16 +32,63 @@
       "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
       "matched_by": "high token overlap (0.60 >= 0.6)",
       "at": "2026-11-27"
+    },
+    {
+      "query": "christmas party rentals near me",
+      "strengthen": "https://porchandparty901.com/questions/party-rentals-memphis",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-11-30"
+    },
+    {
+      "query": "party planners near me baby shower",
+      "strengthen": "https://porchandparty901.com/services/baby-shower-decor-memphis",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-11-30"
+    },
+    {
+      "query": "party planning events companies",
+      "strengthen": "https://porchandparty901.com/questions/local-event-planning-companies",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-11-30"
+    },
+    {
+      "query": "christmas porch decorating service near me",
+      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-11-30"
+    },
+    {
+      "query": "outdoor christmas decorating service near me",
+      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-11-30"
+    },
+    {
+      "query": "outdoor christmas decorating company near me",
+      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-11-30"
+    },
+    {
+      "query": "christmas porch decorating service",
+      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-11-30"
     }
   ],
   "cap": {
-    "max_live_pages": 31,
+    "max_live_pages": 35,
     "live": 11,
-    "room": 20,
-    "why": "up from 28 to 31: Google impressions 198 in the last 28 days beat 42 in the 28 before"
+    "room": 24,
+    "why": "up from 31 to 35: Google impressions 187 in the last 28 days beat 87 in the 28 before"
   },
   "notes": [
-    "BUILD published 0 of quota 10: 0 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued"
+    "cap: up from 31 to 35: Google impressions 187 in the last 28 days beat 87 in the 28 before",
+    "BUILD: \"christmas prop rentals near me\" not written: product-claim check: the free model did not return {\"claims\":[{sentence, supported}]}; it stays queued for the next run",
+    "BUILD: \"christmas decor rentals near me\" not written: product-claim check: the free model did not return {\"claims\":[{sentence, supported}]}; it stays queued for the next run",
+    "BUILD: \"party planner near me reviews\" not written: product-claim check: the free model did not return {\"claims\":[{sentence, supported}]}; it stays queued for the next run",
+    "BUILD distinct gate: 7 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD published 0 of quota 10: 13 draft(s) failed the gate and were dropped; 3 got no answer from the free model and stay queued"
   ],
   "lanes": {
     "ratio": {
@@ -86,13 +97,13 @@
     },
     "can_be_one": {
       "pages": 3,
-      "measured": 2,
+      "measured": 3,
       "top3": 0,
       "hit_rate": 0
     },
     "striking": {
       "pages": 8,
-      "measured": 6,
+      "measured": 8,
       "top3": 0,
       "hit_rate": 0
     },
@@ -103,7 +114,7 @@
       "demand": 10
     },
     "weight_changes": [],
-    "competition": "ok: 15 top-10 read(s) via brave"
+    "competition": "ok: 5 top-10 read(s) via brave"
   },
   "ai_misses": {
     "read": "ok",
@@ -129,9 +140,14 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 4
+    "could_not_tell": 3
   },
-  "comparison": "not read: FIND has not run since v1.16.0",
+  "comparison": {
+    "pulled": "ok: 0 row(s)",
+    "candidates": 0,
+    "confirmed": 0,
+    "queued": []
+  },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/46311961482"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/46572623615"
 }

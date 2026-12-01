@@ -1,14 +1,14 @@
 {
   "schema": "search-loop-discovery-v1",
   "site": "porchandparty901.com",
-  "week": "2026-W48",
-  "generated_at": "2026-11-24T01:05:59.567Z",
+  "week": "2026-W49",
+  "generated_at": "2026-12-01T04:00:49.455Z",
   "paid_calls": 0,
   "cost_usd": 0,
   "hosts": {
     "searchconsole.googleapis.com": {
-      "calls": 1,
-      "ok": 1,
+      "calls": 2,
+      "ok": 2,
       "failed": 0,
       "cost_usd": 0
     },
@@ -31,23 +31,24 @@
       "cost_usd": 0
     },
     "api.search.brave.com": {
-      "calls": 15,
-      "ok": 15,
+      "calls": 5,
+      "ok": 5,
       "failed": 0,
       "cost_usd": 0
     }
   },
   "sources": {
-    "search_console": "ok: 55 rows",
+    "search_console": "ok: 53 rows",
+    "comparison_pull": "ok: 0 row(s)",
     "bing_webmaster": "ok: 20 rows",
-    "easy_wins": "ok: 24 easy win(s) in Search Console",
+    "easy_wins": "ok: 22 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
     "api.bing.com": "ok",
-    "relevance_screen": "ok: kept 36 of 150 (free model)",
-    "top10": "ok: 15 top-10 read(s) via brave"
+    "relevance_screen": "ok: kept 57 of 150 (free model)",
+    "top10": "ok: 5 top-10 read(s) via brave"
   },
   "seeds": {
-    "planned": 805,
+    "planned": 791,
     "asked": 40,
     "topics": 13,
     "topics_asked": 13,
@@ -55,16 +56,22 @@
     "priority_targets": 0
   },
   "notes": [
-    "autocomplete stopped at its budget of 80 calls (40 of 805 planned questions asked)"
+    "autocomplete stopped at its budget of 80 calls (40 of 791 planned questions asked)"
   ],
-  "competition": "ok: 15 top-10 read(s) via brave",
+  "competition": "ok: 5 top-10 read(s) via brave",
+  "comparison": {
+    "pulled": "ok: 0 row(s)",
+    "candidates": 0,
+    "confirmed": 0,
+    "queued": []
+  },
   "lanes": {
     "ratio": {
       "can_be_one": 2,
       "striking": 1
     },
-    "can_be_one": 20,
-    "striking": 16,
+    "can_be_one": 32,
+    "striking": 25,
     "weights": {
       "neighbour": 35,
       "unanswered": 30,
@@ -73,8 +80,8 @@
     }
   },
   "counts": {
-    "candidates": 382,
-    "targets": 36,
+    "candidates": 353,
+    "targets": 57,
     "strengthen_candidates": 4,
     "dropped_shared_audience": 0
   }
