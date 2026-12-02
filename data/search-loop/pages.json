@@ -70,7 +70,7 @@
         "before_hash": "ede79ed3b628de2a5dcf3d707a769a04f71f61413f8bf4c38b48c7dbd14b9e3a",
         "after_hash": "33407564af453f158ed8bf36b25d7fd6c3c894cda064178fe5ab8579dce88e94"
       },
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false,
       "modified_at": "2026-11-20",
       "extra_queries": [
@@ -130,7 +130,7 @@
         }
       },
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -194,7 +194,7 @@
         "balloon party decor near me reviews"
       ],
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -254,7 +254,7 @@
         "birthday party planner near me reviews"
       ],
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -310,7 +310,7 @@
         }
       },
       "indexnow_at": "2026-11-08",
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -393,7 +393,7 @@
       ],
       "indexnow_at": "2026-11-09",
       "modified_at": "2026-11-27",
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -492,7 +492,7 @@
         "local event planners",
         "party planning events companies"
       ],
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -592,7 +592,7 @@
       "extra_queries": [
         "event planner for kids parties"
       ],
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false
     },
     {
@@ -670,7 +670,7 @@
       },
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false
     },
     {
@@ -731,7 +731,7 @@
       ],
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false
     },
     {
@@ -816,7 +816,7 @@
         ],
         "week": "2026-W48"
       },
-      "inspected_at": "2026-11-30",
+      "inspected_at": "2026-12-02",
       "indexed": false
     }
   ],
@@ -1577,6 +1577,47 @@
       "reason": [
         "off-audience: This search is for bachelorette parties, which is not one of the four core services offered."
       ]
+    },
+    {
+      "query": "birthday party planners near me rates",
+      "at": "2026-12-02",
+      "gate": 2,
+      "reason": [
+        "off-audience: This page focuses on birthday party planner rates, but Porch & Party does not publish specific price amounts or price ra"
+      ]
+    },
+    {
+      "query": "christmas decor rentals near me",
+      "at": "2026-12-02",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 28 words (aim 40-60): \"What areas do you serve without a travel fee?\""
+      ]
+    },
+    {
+      "query": "party planner near me reviews",
+      "at": "2026-12-02",
+      "gate": 2,
+      "reason": [
+        "off-audience: This search asks about reviews for party planners, but Porch & Party does not publish or use customer reviews, star rati"
+      ]
+    },
+    {
+      "query": "porch decorating service near me",
+      "at": "2026-12-02",
+      "gate": 2,
+      "reason": [
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 0); these failed the check, replace each with a page that exists: https://www.memphistn.gov/services/construction-permits/ (HTTP 404); https://www.shelbytn.gov/155/Health-Department (no answer)"
+      ]
+    },
+    {
+      "query": "fall porch decor service near me",
+      "at": "2026-12-02",
+      "gate": 2,
+      "reason": [
+        "b5 FAQ answer is 26 words (aim 40-60): \"Can I book my fall and winter porch decor together\"",
+        "facts: needs at least 2 distinct sources whose URLs answered 200 (found 0); these failed the check, replace each with a page that exists: https://extension.umn.edu/yard-and-garden-news/extending-life-your-jack-olanterns (HTTP 404); https://extension.okstate.edu/fact-sheets/garden-mums-crisp-autumn-color.html (HTTP 403: this site refuses automated checks, so cite a different publisher)"
+      ]
     }
   ],
   "redirected": [
@@ -2018,6 +2059,56 @@
       "kind": "page",
       "matched_by": "high token overlap (0.75 >= 0.6)",
       "matched_text": "Christmas Porch Decorating Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "christmas outdoor decorating services",
+      "at": "2026-12-02",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "route": "/services/christmas-porch-decorating",
+      "kind": "page",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "Christmas Porch Decorating Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "christmas porch decorating company",
+      "at": "2026-12-02",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "route": "/services/christmas-porch-decorating",
+      "kind": "page",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "Christmas Porch Decorating Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "exterior christmas decorating service",
+      "at": "2026-12-02",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "route": "/services/christmas-porch-decorating",
+      "kind": "page",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "Christmas Porch Decorating Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "christmas outdoor decorating company",
+      "at": "2026-12-02",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "route": "/services/christmas-porch-decorating",
+      "kind": "page",
+      "matched_by": "same 3 intent words plus modifiers",
+      "matched_text": "Christmas Porch Decorating Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "fall porch decor service",
+      "at": "2026-12-02",
+      "url": "https://porchandparty901.com/areas/",
+      "route": "/areas/",
+      "kind": "page",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "matched_text": "Porch & Party Service Areas | Memphis Metro Party & Porch Decor",
       "stage": "draft"
     }
   ]

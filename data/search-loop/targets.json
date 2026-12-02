@@ -1763,6 +1763,51 @@
   ],
   "strengthen": [
     {
+      "query": "fall porch decor service",
+      "page": "/areas/",
+      "url": "https://porchandparty901.com/areas/",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-02"
+    },
+    {
+      "query": "christmas outdoor decorating company",
+      "page": "/services/christmas-porch-decorating",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "same 3 intent words plus modifiers",
+      "at": "2026-12-02"
+    },
+    {
+      "query": "exterior christmas decorating service",
+      "page": "/services/christmas-porch-decorating",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-02"
+    },
+    {
+      "query": "christmas porch decorating company",
+      "page": "/services/christmas-porch-decorating",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-02"
+    },
+    {
+      "query": "christmas outdoor decorating services",
+      "page": "/services/christmas-porch-decorating",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-02"
+    },
+    {
       "query": "christmas porch decorating service",
       "page": "/services/christmas-porch-decorating",
       "url": "https://porchandparty901.com/services/christmas-porch-decorating",
