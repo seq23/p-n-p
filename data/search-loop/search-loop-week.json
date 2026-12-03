@@ -2,13 +2,13 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W49",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-02T11:54:33.609Z",
+  "generated_at": "2026-12-03T15:58:44.317Z",
   "state": "running",
   "published": 0,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 94,
+  "ai_bot_hits": 126,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
@@ -104,6 +104,12 @@
       "strengthen": "https://porchandparty901.com/areas/",
       "matched_by": "high token overlap (0.67 >= 0.6)",
       "at": "2026-12-02"
+    },
+    {
+      "query": "christmas prop rentals near me",
+      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "matched_by": "same 3 intent words plus modifiers",
+      "at": "2026-12-03"
     }
   ],
   "cap": {
@@ -113,11 +119,9 @@
     "why": "up from 31 to 35: Google impressions 187 in the last 28 days beat 87 in the 28 before"
   },
   "notes": [
-    "not read: AI answer misses (Boss OS did not read AI answers in 2026-W48 (status not_read)); could not tell this run",
-    "BUILD: \"christmas prop rentals near me\" not written: product-claim check: the free model did not return {\"claims\":[{sentence, supported}]}; it stays queued for the next run",
-    "BUILD: \"porch decorating near me\" not written: product-claim check: the free model did not return {\"claims\":[{sentence, supported}]}; it stays queued for the next run",
-    "BUILD distinct gate: 5 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD published 0 of quota 10: 5 draft(s) failed the gate and were dropped; 2 got no answer from the free model and stay queued"
+    "BUILD: \"small party planners near me availability\" not written: product-claim check: the free model did not return {\"claims\":[{sentence, supported}]}; it stays queued for the next run",
+    "BUILD distinct gate: 1 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD published 0 of quota 10: 6 draft(s) failed the gate and were dropped; 1 got no answer from the free model and stay queued"
   ],
   "lanes": {
     "ratio": {
@@ -146,9 +150,9 @@
     "competition": "ok: 5 top-10 read(s) via brave"
   },
   "ai_misses": {
-    "read": "not read: Boss OS did not read AI answers in 2026-W48 (status not_read)",
-    "week": "2026-W48",
-    "misses": 0,
+    "read": "ok",
+    "week": "2026-W49",
+    "misses": 3,
     "strengthened": [
       {
         "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
@@ -167,9 +171,22 @@
       }
     ],
     "new_candidates": [],
-    "skipped": [],
+    "skipped": [
+      {
+        "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
+        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
+      },
+      {
+        "id": "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0",
+        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
+      },
+      {
+        "id": "af22753796548c4ce92b6b7ae6b59b01c5c62974",
+        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
+      }
+    ],
     "rejected": [],
-    "could_not_tell": 2
+    "could_not_tell": 1
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -178,5 +195,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/46875789224"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/47144980176"
 }

@@ -522,6 +522,24 @@
         "total": 0,
         "by_bot": {}
       }
+    },
+    "2026-12-03": {
+      "ai_visitors": {
+        "total": 0,
+        "by_engine": {},
+        "by_path": {},
+        "source": "web-analytics"
+      },
+      "ai_bot_hits": {
+        "total": 32,
+        "by_bot": {
+          "OAI-SearchBot (ChatGPT search)": 13,
+          "ChatGPT-User (ChatGPT fetch)": 9,
+          "Claude-User": 4,
+          "GPTBot (OpenAI training)": 2,
+          "Amazonbot": 4
+        }
+      }
     }
   }
 }

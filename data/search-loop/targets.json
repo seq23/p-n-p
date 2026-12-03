@@ -1763,6 +1763,15 @@
   ],
   "strengthen": [
     {
+      "query": "christmas prop rentals near me",
+      "page": "/services/christmas-porch-decorating",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "score": 66.3,
+      "from": "distinct-gate",
+      "matched_by": "same 3 intent words plus modifiers",
+      "at": "2026-12-03"
+    },
+    {
       "query": "fall porch decor service",
       "page": "/areas/",
       "url": "https://porchandparty901.com/areas/",
