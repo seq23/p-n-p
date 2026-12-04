@@ -2,37 +2,19 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W49",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-03T15:58:44.317Z",
+  "generated_at": "2026-12-04T21:33:19.709Z",
   "state": "running",
   "published": 0,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 126,
+  "ai_bot_hits": 137,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "people who decorate for christmas",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-27"
-    },
-    {
-      "query": "party planner",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "matched_by": "same 3 intent words plus modifiers",
-      "at": "2026-11-27"
-    },
-    {
-      "query": "birthday party planners in my area",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-11-27"
-    },
     {
       "query": "christmas party rentals near me",
       "strengthen": "https://porchandparty901.com/questions/party-rentals-memphis",
@@ -110,6 +92,12 @@
       "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
       "matched_by": "same 3 intent words plus modifiers",
       "at": "2026-12-03"
+    },
+    {
+      "query": "birthday party planners near me reviews",
+      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "matched_by": "same wording",
+      "at": "2026-12-04"
     }
   ],
   "cap": {
@@ -119,9 +107,8 @@
     "why": "up from 31 to 35: Google impressions 187 in the last 28 days beat 87 in the 28 before"
   },
   "notes": [
-    "BUILD: \"small party planners near me availability\" not written: product-claim check: the free model did not return {\"claims\":[{sentence, supported}]}; it stays queued for the next run",
     "BUILD distinct gate: 1 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD published 0 of quota 10: 6 draft(s) failed the gate and were dropped; 1 got no answer from the free model and stay queued"
+    "BUILD published 0 of quota 10: 4 draft(s) failed the gate and were dropped; 0 got no answer from the free model and stay queued"
   ],
   "lanes": {
     "ratio": {
@@ -153,23 +140,7 @@
     "read": "ok",
     "week": "2026-W49",
     "misses": 3,
-    "strengthened": [
-      {
-        "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
-        "page_url": "https://porchandparty901.com/questions/local-event-planning-companies",
-        "at": "2026-11-27"
-      },
-      {
-        "id": "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0",
-        "page_url": "https://porchandparty901.com/questions/local-party-planners-near-me",
-        "at": "2026-11-27"
-      },
-      {
-        "id": "af22753796548c4ce92b6b7ae6b59b01c5c62974",
-        "page_url": "https://porchandparty901.com/questions/party-decor-services",
-        "at": "2026-11-27"
-      }
-    ],
+    "strengthened": [],
     "new_candidates": [],
     "skipped": [
       {
@@ -195,5 +166,5 @@
     "queued": []
   },
   "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/47144980176"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/47429656971"
 }
