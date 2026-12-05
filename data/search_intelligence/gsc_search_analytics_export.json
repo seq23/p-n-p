@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-04",
-  "end_date": "2026-12-01",
-  "collected_at": "2026-12-04T22:57:39.230043+00:00",
+  "start_date": "2026-11-05",
+  "end_date": "2026-12-02",
+  "collected_at": "2026-12-05T22:34:05.401692+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -49,15 +49,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 5
-    },
-    {
-      "keys": [
-        "birthday events"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 85
     },
     {
       "keys": [
@@ -381,9 +372,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 13,
-      "impressions": 197,
-      "ctr": 0.06598984771573604,
-      "position": 4.918781725888325
+      "impressions": 198,
+      "ctr": 0.06565656565656566,
+      "position": 4.53030303030303
     },
     {
       "keys": [
@@ -635,16 +626,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 5
-    },
-    {
-      "keys": [
-        "birthday events",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 85
     },
     {
       "keys": [
@@ -1088,9 +1069,9 @@
     }
   ],
   "counts": {
-    "by_query": 40,
+    "by_query": 39,
     "by_page": 22,
-    "by_query_page": 51
+    "by_query_page": 50
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }

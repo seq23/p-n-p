@@ -2,11 +2,11 @@
   "schema_version": "1.0",
   "status": "LEDGER_ONLY_NO_REDIRECTS",
   "decision_input_for": "Fold thin pages into their hub where URL Inspection reports \"Crawled - currently not indexed\", once index_coverage.json holds 7 days of data.",
-  "gsc_window": "2026-11-04..2026-12-01",
-  "coverage_collected_at": "2026-12-04T22:58:30.875696+00:00",
-  "url_count": 57,
+  "gsc_window": "2026-11-05..2026-12-02",
+  "coverage_collected_at": "2026-12-05T22:34:57.618674+00:00",
+  "url_count": 58,
   "roles": {
-    "candidate": 24,
+    "candidate": 25,
     "section_index": 5,
     "root": 6,
     "hub": 22
@@ -16,7 +16,8 @@
     "/services/celebration-setups-memphis": 12,
     "/services/hotel-room-decor-memphis": 5,
     "/services/birthday-party-decor-memphis": 4,
-    "/services/birthday-party-planner-memphis": 3
+    "/services/birthday-party-planner-memphis": 3,
+    "/services/christmas-porch-decorating": 1
   },
   "rows": [
     {
@@ -133,7 +134,7 @@
       "url": "https://porchandparty901.com/",
       "file": "index.html",
       "role": "root",
-      "impressions_28d": 197,
+      "impressions_28d": 198,
       "clicks_28d": 13,
       "word_count": 1995,
       "coverage_state": "Submitted and indexed",
@@ -207,6 +208,17 @@
       "fold_rule": "/hotel|romantic|anniversary|proposal/"
     },
     {
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "file": "questions/christmas-decor-rentals-near-me.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 978,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/christmas-porch-decorating",
+      "fold_rule": "/christmas|holiday/"
+    },
+    {
       "url": "https://porchandparty901.com/questions/event-planner-for-small-parties",
       "file": "questions/event-planner-for-small-parties.html",
       "role": "candidate",
@@ -267,7 +279,7 @@
       "role": "section_index",
       "impressions_28d": 0,
       "clicks_28d": 0,
-      "word_count": 1119,
+      "word_count": 1177,
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": null,
       "fold_rule": null
