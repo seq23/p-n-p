@@ -13,9 +13,10 @@ Read `~/Brains/porch-and-party.md` before any work (business facts, priorities, 
 ## Cost: nothing paid
 
 **Nothing paid.** No model call, search provider call or probe in this repository
-may cost money. `config/llm_routing.json` carries `max_cost_usd: 0` and a list of
-$0-only models; every model call goes through `scripts/llm/free_router.mjs`, which
-refuses a paid fallback and throws on a non-zero reported cost. The two historical
+may cost money. `config/llm_routing.json` carries `max_cost_usd: 0` and lists no models of its own;
+every model call goes through `scripts/llm/free_router.mjs`, which asks the model plan
+(boss-os `src/shared/models/chains.json`, kind 4) through the shared reader
+`search-loop/free-reader`, $0 lanes only, refuses a paid fallback and throws on a non-zero reported cost. The two historical
 paid probes (`scripts/llm_citation_probe.mjs`,
 `scripts/search_intelligence/observe_live_search.mjs`) are declared paid lanes:
 dispatch-only, gated by a `confirm_paid` input defaulting to false, and they print
