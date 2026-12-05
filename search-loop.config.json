@@ -40,6 +40,48 @@
       "Porch & Party does not use open-flame candles in hotel rooms.",
       "Porch & Party does not sell a takedown-only visit for decor it did not set up.",
       "Porch & Party does not include food in a grazing table price unless food sourcing is quoted separately."
+    ],
+    "sources": [
+      {
+        "url": "https://porchandparty901.com/pricing",
+        "name": "Pricing: porch, party, hotel room and grazing packages"
+      },
+      {
+        "url": "https://porchandparty901.com/areas/",
+        "name": "Service areas and travel fee"
+      },
+      {
+        "url": "https://porchandparty901.com/faq/",
+        "name": "FAQ: deposits, cancellation, payment and replies"
+      },
+      {
+        "url": "https://porchandparty901.com/rentals/",
+        "name": "Party game rentals: prices, pickup and deposit"
+      },
+      {
+        "url": "https://porchandparty901.com/services/fall-porch-decorating",
+        "name": "Fall porch decorating packages"
+      },
+      {
+        "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+        "name": "Christmas porch decorating packages"
+      },
+      {
+        "url": "https://porchandparty901.com/services/hotel-room-decor-memphis",
+        "name": "Hotel room decor packages"
+      },
+      {
+        "url": "https://porchandparty901.com/services/grazing-tables-memphis",
+        "name": "Grazing table styling"
+      },
+      {
+        "url": "https://porchandparty901.com/rules",
+        "name": "Booking rules: deposits, cancellation and weather"
+      },
+      {
+        "url": "https://porchandparty901.com/how-it-works",
+        "name": "How booking works"
+      }
     ]
   },
   "topics": [
