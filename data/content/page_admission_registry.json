@@ -145,7 +145,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "a4aa96418106a58869adcce4ef624ba9c4e7c4049490d7cde547a9b4bf4e6b13"
+      "content_sha256": "623d92211d8866cadf4e57dadec1c6055e1c5dc2f748205fe4dc53264a4cbc57"
     },
     {
       "route": "/services/fall-porch-decorating",
@@ -154,7 +154,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "d4c7a5a359bf92cbf42bc42683d4f93488541875d6a254ea1b05f2d776c78d6d"
+      "content_sha256": "8a20751343eb18f99ac8fb1407c9ebfbac0a114203b802cef5d7735bea53976c"
     },
     {
       "route": "/services/front-door-styling",
@@ -163,7 +163,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "beecace877c600601be0c88dca4650cdaa0b49364c80b00f1619aaa3ca9f2667"
+      "content_sha256": "543a384e3b9082d859985e4943a8b0fd319194b2e472b7509feb23602fc0a492"
     },
     {
       "route": "/services/grazing-and-event-styling",
@@ -226,7 +226,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "9e2d30b68660b5229c3a387a33b5559b1bd649c580c8f5b91f0664847bf8718e"
+      "content_sha256": "3679a92471632a6a28c35db2b68e7cb5ab50184fd5601add4a5926cf059e0a92"
     },
     {
       "route": "/services/proposal-hotel-room-setup-memphis",
@@ -244,7 +244,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "de706f299b949c76e2efdabd9f5dd2c3e67b129b4d4f53ca1ddeecdc56654089"
+      "content_sha256": "c87322e946c34828076f4b0602504bfc956808208a4511bc780cb350692f6652"
     },
     {
       "route": "/services/valentines-day-hotel-room-setup-memphis",

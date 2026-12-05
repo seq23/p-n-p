@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "validator": "content-pattern-contract",
   "spec": ".clarity/content-pattern-spec.json",
-  "generated_at": "2026-12-04T22:59:31.867Z",
+  "generated_at": "2026-12-05T22:35:46.691Z",
   "enforcement": "block",
-  "pages_checked": 50,
+  "pages_checked": 51,
   "status": "PASS",
   "blocking_failures": 0,
   "summary": [
@@ -46,15 +46,15 @@
     {
       "id": "comparison_table",
       "blocking": false,
-      "pages_missing": 37,
-      "coverage_pct": 26,
+      "pages_missing": 38,
+      "coverage_pct": 25.5,
       "why": "no comparison or cost table (agent request #2, 529 occurrences)"
     },
     {
       "id": "concrete_numbers",
       "blocking": false,
       "pages_missing": 10,
-      "coverage_pct": 80,
+      "coverage_pct": 80.4,
       "why": "no concrete cost or timeline figures (agent request #5, 365 occurrences)"
     },
     {
@@ -68,7 +68,7 @@
       "id": "faq",
       "blocking": false,
       "pages_missing": 2,
-      "coverage_pct": 96,
+      "coverage_pct": 96.1,
       "why": "no FAQ block or FAQPage schema (agent request #9)"
     },
     {
@@ -81,14 +81,14 @@
     {
       "id": "recommendation_summary",
       "blocking": false,
-      "pages_missing": 30,
-      "coverage_pct": 40,
+      "pages_missing": 31,
+      "coverage_pct": 39.2,
       "why": "no recommendation summary - asked for on 913 of 913 agent recommendations, the single most requested block"
     },
     {
       "id": "definition_callout",
       "blocking": false,
-      "pages_missing": 49,
+      "pages_missing": 50,
       "coverage_pct": 2,
       "why": "no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\""
     },
@@ -109,21 +109,21 @@
     {
       "id": "protocol",
       "blocking": false,
-      "pages_missing": 36,
-      "coverage_pct": 28,
+      "pages_missing": 37,
+      "coverage_pct": 27.5,
       "why": "no ordered protocol - ordered steps are what gets lifted for \"how do I\""
     },
     {
       "id": "cta_callout",
       "blocking": false,
-      "pages_missing": 14,
-      "coverage_pct": 72,
+      "pages_missing": 15,
+      "coverage_pct": 70.6,
       "why": "no next-step callout - the conversion link may exist but nothing frames it as the next action"
     },
     {
       "id": "prompt_template",
       "blocking": false,
-      "pages_missing": 50,
+      "pages_missing": 51,
       "coverage_pct": 0,
       "why": "no copy-ready prompt - the artifact this audience actually reuses"
     }
@@ -167,6 +167,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-to-book-birthday-party.html",
@@ -179,8 +180,7 @@
       "questions/party-rentals-memphis.html",
       "rentals/giant-lawn-games-memphis.html",
       "rentals/index.html",
-      "services/baby-shower-decor-memphis.html",
-      "services/bridal-shower-decor-memphis.html"
+      "services/baby-shower-decor-memphis.html"
     ],
     "concrete_numbers": [
       "questions/balloon-party-decorations-near-me.html",
@@ -213,6 +213,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-many-rose-petals-for-a-hotel-room.html",
@@ -224,8 +225,7 @@
       "questions/party-rental-games-near-me.html",
       "questions/party-rentals-memphis.html",
       "rentals/giant-lawn-games-memphis.html",
-      "rentals/index.html",
-      "services/anniversary-hotel-room-setup-memphis.html"
+      "rentals/index.html"
     ],
     "definition_callout": [
       "about.html",
@@ -241,6 +241,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-many-rose-petals-for-a-hotel-room.html",
@@ -251,8 +252,7 @@
       "questions/local-party-planners-near-me.html",
       "questions/party-decor-services.html",
       "questions/party-rental-games-near-me.html",
-      "questions/party-rentals-memphis.html",
-      "rentals/giant-lawn-games-memphis.html"
+      "questions/party-rentals-memphis.html"
     ],
     "trust_block": [],
     "source_block": [],
@@ -267,6 +267,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/index.html",
@@ -280,14 +281,14 @@
       "services/baby-shower-decor-memphis.html",
       "services/birthday-hotel-room-decorations-for-her-memphis.html",
       "services/birthday-party-decor-memphis.html",
-      "services/bridal-shower-decor-memphis.html",
-      "services/budget-party-decor-memphis.html"
+      "services/bridal-shower-decor-memphis.html"
     ],
     "cta_callout": [
       "questions/balloon-party-decorations-near-me.html",
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-many-rose-petals-for-a-hotel-room.html",
@@ -314,6 +315,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-many-rose-petals-for-a-hotel-room.html",
@@ -323,8 +325,7 @@
       "questions/local-event-planning-companies.html",
       "questions/local-party-planners-near-me.html",
       "questions/party-decor-services.html",
-      "questions/party-rental-games-near-me.html",
-      "questions/party-rentals-memphis.html"
+      "questions/party-rental-games-near-me.html"
     ]
   },
   "gaps_full": {
@@ -345,6 +346,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-to-book-birthday-party.html",
@@ -403,6 +405,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-many-rose-petals-for-a-hotel-room.html",
@@ -436,6 +439,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-many-rose-petals-for-a-hotel-room.html",
@@ -486,6 +490,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/index.html",
@@ -518,6 +523,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-many-rose-petals-for-a-hotel-room.html",
@@ -544,6 +550,7 @@
       "questions/birthday-party-games.html",
       "questions/birthday-party-organisers-near-me.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
+      "questions/christmas-decor-rentals-near-me.html",
       "questions/event-planner-for-small-parties.html",
       "questions/giant-yard-game-rentals.html",
       "questions/how-many-rose-petals-for-a-hotel-room.html",
