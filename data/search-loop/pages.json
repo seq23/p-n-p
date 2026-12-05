@@ -82,7 +82,7 @@
         "before_hash": "ede79ed3b628de2a5dcf3d707a769a04f71f61413f8bf4c38b48c7dbd14b9e3a",
         "after_hash": "33407564af453f158ed8bf36b25d7fd6c3c894cda064178fe5ab8579dce88e94"
       },
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false,
       "modified_at": "2026-11-20",
       "extra_queries": [
@@ -154,7 +154,7 @@
         }
       },
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -230,7 +230,7 @@
         "balloon party decor near me reviews"
       ],
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -302,7 +302,7 @@
         "birthday party planner near me reviews"
       ],
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -355,10 +355,22 @@
           "checkpoint": "w2",
           "lane": "striking",
           "top3": false
+        },
+        "w4": {
+          "at": "2026-12-05",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w4",
+          "lane": "striking",
+          "top3": false
         }
       },
       "indexnow_at": "2026-11-08",
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -441,7 +453,7 @@
       ],
       "indexnow_at": "2026-11-09",
       "modified_at": "2026-11-27",
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -540,7 +552,7 @@
         "local event planners",
         "party planning events companies"
       ],
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -640,7 +652,7 @@
       "extra_queries": [
         "event planner for kids parties"
       ],
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false
     },
     {
@@ -718,7 +730,7 @@
       },
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false
     },
     {
@@ -779,7 +791,7 @@
       ],
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false
     },
     {
@@ -864,8 +876,56 @@
         ],
         "week": "2026-W48"
       },
-      "inspected_at": "2026-12-04",
+      "inspected_at": "2026-12-05",
       "indexed": false
+    },
+    {
+      "slug": "christmas-decor-rentals-near-me",
+      "query": "christmas decor rentals near me",
+      "lane": "can_be_one",
+      "score": 66.3,
+      "scores": {
+        "striking": 20,
+        "can_be_one": 66.3
+      },
+      "reasons": [
+        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas rentals near me",
+          "why": "top 1 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/christmas-decor-rentals-near-me.html",
+      "route": "/questions/christmas-decor-rentals-near-me",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "published_at": "2026-12-05",
+      "status": "live",
+      "hash": "61ce58ff0a68cfc5778850a1da799f72a1f662b8a4a5ea182baa1154aa179896",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/services/christmas-porch-decorating",
+        "https://porchandparty901.com/areas/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b1 title does not put the search first"
+      ]
     }
   ],
   "dropped": [
@@ -2264,6 +2324,26 @@
       "kind": "page",
       "matched_by": "same wording",
       "matched_text": "Birthday Party Planner in Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "porch decorating service near me",
+      "at": "2026-12-05",
+      "url": "https://porchandparty901.com/services/porch-decorating",
+      "route": "/services/porch-decorating",
+      "kind": "page",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "matched_text": "Seasonal Porch Decorating in Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "fall porch decor service near me",
+      "at": "2026-12-05",
+      "url": "https://porchandparty901.com/services/fall-porch-decorating",
+      "route": "/services/fall-porch-decorating",
+      "kind": "page",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "matched_text": "Fall Porch Decorating Memphis | Porch & Party",
       "stage": "draft"
     }
   ]

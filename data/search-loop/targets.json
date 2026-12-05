@@ -1763,6 +1763,24 @@
   ],
   "strengthen": [
     {
+      "query": "fall porch decor service near me",
+      "page": "/services/fall-porch-decorating",
+      "url": "https://porchandparty901.com/services/fall-porch-decorating",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-05"
+    },
+    {
+      "query": "porch decorating service near me",
+      "page": "/services/porch-decorating",
+      "url": "https://porchandparty901.com/services/porch-decorating",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-05"
+    },
+    {
       "query": "birthday party planners near me reviews",
       "page": "/services/birthday-party-planner-memphis",
       "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
