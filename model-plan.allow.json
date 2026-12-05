@@ -1,0 +1,15 @@
+{
+  "allow": [
+    { "glob": "config/llm_routing.json", "group": "R", "reason": "the $0 routing policy the free router reads; its models come from the plan" },
+    { "glob": "scripts/llm/free_router.mjs", "group": "R", "reason": "thin reader over search-loop/free-reader: kind 4 lanes from chains.json" },
+    { "glob": "scripts/llm_citation_probe.mjs", "group": "C", "reason": "citation probe: the answer engine model is what is measured" },
+    { "glob": "scripts/lib/openrouter_web_search.mjs", "group": "C", "reason": "the grounded-search call shape both citation probes share; the engine is measured" },
+    { "glob": "data/search_intelligence/search_intelligence_contract.json", "group": "C", "reason": "the probes' contract: names the answer engine they measure" },
+    { "glob": "functions/_lib/expenses.mjs", "group": "B", "reason": "receipt reading in the deployed admin: customer product runtime pending her ruling" },
+    { "glob": "scripts/generators/build_service_ai_images.mjs", "group": "B", "reason": "service page pictures: media has no kind in the plan, pending her ruling" },
+    { "glob": "data/offers/service_ai_images.json", "group": "B", "reason": "the service picture settings: media has no kind in the plan, pending her ruling" },
+    { "glob": "scripts/validators/validate_service_ai_image_budget.mjs", "group": "D", "reason": "the picture budget guard: names the image model it caps" },
+    { "glob": "scripts/llm/validate_zero_paid_llm.mjs", "group": "D", "reason": "the zero-paid guard: its patterns and fixtures name models" },
+    { "glob": "data/**/*.json", "group": "D", "reason": "recorded observations and evidence queries naming the engine asked, not a caller" }
+  ]
+}
