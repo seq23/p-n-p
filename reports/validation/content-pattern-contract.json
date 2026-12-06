@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "validator": "content-pattern-contract",
   "spec": ".clarity/content-pattern-spec.json",
-  "generated_at": "2026-12-05T22:35:46.691Z",
+  "generated_at": "2026-12-06T22:37:24.149Z",
   "enforcement": "block",
-  "pages_checked": 51,
+  "pages_checked": 52,
   "status": "PASS",
   "blocking_failures": 0,
   "summary": [
@@ -46,15 +46,15 @@
     {
       "id": "comparison_table",
       "blocking": false,
-      "pages_missing": 38,
-      "coverage_pct": 25.5,
+      "pages_missing": 39,
+      "coverage_pct": 25,
       "why": "no comparison or cost table (agent request #2, 529 occurrences)"
     },
     {
       "id": "concrete_numbers",
       "blocking": false,
       "pages_missing": 10,
-      "coverage_pct": 80.4,
+      "coverage_pct": 80.8,
       "why": "no concrete cost or timeline figures (agent request #5, 365 occurrences)"
     },
     {
@@ -68,7 +68,7 @@
       "id": "faq",
       "blocking": false,
       "pages_missing": 2,
-      "coverage_pct": 96.1,
+      "coverage_pct": 96.2,
       "why": "no FAQ block or FAQPage schema (agent request #9)"
     },
     {
@@ -81,15 +81,15 @@
     {
       "id": "recommendation_summary",
       "blocking": false,
-      "pages_missing": 31,
-      "coverage_pct": 39.2,
+      "pages_missing": 32,
+      "coverage_pct": 38.5,
       "why": "no recommendation summary - asked for on 913 of 913 agent recommendations, the single most requested block"
     },
     {
       "id": "definition_callout",
       "blocking": false,
-      "pages_missing": 50,
-      "coverage_pct": 2,
+      "pages_missing": 51,
+      "coverage_pct": 1.9,
       "why": "no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\""
     },
     {
@@ -109,21 +109,21 @@
     {
       "id": "protocol",
       "blocking": false,
-      "pages_missing": 37,
-      "coverage_pct": 27.5,
+      "pages_missing": 38,
+      "coverage_pct": 26.9,
       "why": "no ordered protocol - ordered steps are what gets lifted for \"how do I\""
     },
     {
       "id": "cta_callout",
       "blocking": false,
-      "pages_missing": 15,
-      "coverage_pct": 70.6,
+      "pages_missing": 16,
+      "coverage_pct": 69.2,
       "why": "no next-step callout - the conversion link may exist but nothing frames it as the next action"
     },
     {
       "id": "prompt_template",
       "blocking": false,
-      "pages_missing": 51,
+      "pages_missing": 52,
       "coverage_pct": 0,
       "why": "no copy-ready prompt - the artifact this audience actually reuses"
     }
@@ -178,9 +178,9 @@
       "questions/party-decor-services.html",
       "questions/party-rental-games-near-me.html",
       "questions/party-rentals-memphis.html",
+      "questions/princess-rental-for-birthday-party-near-me.html",
       "rentals/giant-lawn-games-memphis.html",
-      "rentals/index.html",
-      "services/baby-shower-decor-memphis.html"
+      "rentals/index.html"
     ],
     "concrete_numbers": [
       "questions/balloon-party-decorations-near-me.html",
@@ -224,8 +224,8 @@
       "questions/party-decor-services.html",
       "questions/party-rental-games-near-me.html",
       "questions/party-rentals-memphis.html",
-      "rentals/giant-lawn-games-memphis.html",
-      "rentals/index.html"
+      "questions/princess-rental-for-birthday-party-near-me.html",
+      "rentals/giant-lawn-games-memphis.html"
     ],
     "definition_callout": [
       "about.html",
@@ -275,13 +275,13 @@
       "questions/local-party-planners-near-me.html",
       "questions/party-rental-games-near-me.html",
       "questions/party-rentals-memphis.html",
+      "questions/princess-rental-for-birthday-party-near-me.html",
       "rentals/giant-lawn-games-memphis.html",
       "rentals/index.html",
       "services/anniversary-hotel-room-setup-memphis.html",
       "services/baby-shower-decor-memphis.html",
       "services/birthday-hotel-room-decorations-for-her-memphis.html",
-      "services/birthday-party-decor-memphis.html",
-      "services/bridal-shower-decor-memphis.html"
+      "services/birthday-party-decor-memphis.html"
     ],
     "cta_callout": [
       "questions/balloon-party-decorations-near-me.html",
@@ -298,7 +298,8 @@
       "questions/local-party-planners-near-me.html",
       "questions/party-decor-services.html",
       "questions/party-rental-games-near-me.html",
-      "questions/party-rentals-memphis.html"
+      "questions/party-rentals-memphis.html",
+      "questions/princess-rental-for-birthday-party-near-me.html"
     ],
     "prompt_template": [
       "about.html",
@@ -357,6 +358,7 @@
       "questions/party-decor-services.html",
       "questions/party-rental-games-near-me.html",
       "questions/party-rentals-memphis.html",
+      "questions/princess-rental-for-birthday-party-near-me.html",
       "rentals/giant-lawn-games-memphis.html",
       "rentals/index.html",
       "services/baby-shower-decor-memphis.html",
@@ -416,6 +418,7 @@
       "questions/party-decor-services.html",
       "questions/party-rental-games-near-me.html",
       "questions/party-rentals-memphis.html",
+      "questions/princess-rental-for-birthday-party-near-me.html",
       "rentals/giant-lawn-games-memphis.html",
       "rentals/index.html",
       "services/anniversary-hotel-room-setup-memphis.html",
@@ -451,6 +454,7 @@
       "questions/party-decor-services.html",
       "questions/party-rental-games-near-me.html",
       "questions/party-rentals-memphis.html",
+      "questions/princess-rental-for-birthday-party-near-me.html",
       "rentals/giant-lawn-games-memphis.html",
       "rentals/index.html",
       "services/anniversary-hotel-room-setup-memphis.html",
@@ -498,6 +502,7 @@
       "questions/local-party-planners-near-me.html",
       "questions/party-rental-games-near-me.html",
       "questions/party-rentals-memphis.html",
+      "questions/princess-rental-for-birthday-party-near-me.html",
       "rentals/giant-lawn-games-memphis.html",
       "rentals/index.html",
       "services/anniversary-hotel-room-setup-memphis.html",
@@ -533,7 +538,8 @@
       "questions/local-party-planners-near-me.html",
       "questions/party-decor-services.html",
       "questions/party-rental-games-near-me.html",
-      "questions/party-rentals-memphis.html"
+      "questions/party-rentals-memphis.html",
+      "questions/princess-rental-for-birthday-party-near-me.html"
     ],
     "prompt_template": [
       "about.html",
@@ -562,6 +568,7 @@
       "questions/party-decor-services.html",
       "questions/party-rental-games-near-me.html",
       "questions/party-rentals-memphis.html",
+      "questions/princess-rental-for-birthday-party-near-me.html",
       "rentals/giant-lawn-games-memphis.html",
       "rentals/index.html",
       "services/anniversary-hotel-room-setup-memphis.html",
