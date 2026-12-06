@@ -8,21 +8,12 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-05",
-  "end_date": "2026-12-02",
-  "collected_at": "2026-12-05T22:34:05.401692+00:00",
+  "start_date": "2026-11-06",
+  "end_date": "2026-12-03",
+  "collected_at": "2026-12-06T22:35:38.945096+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
-    {
-      "keys": [
-        "baby birthday party"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 19
-    },
     {
       "keys": [
         "baby shower"
@@ -40,15 +31,6 @@
       "impressions": 7,
       "ctr": 0,
       "position": 8
-    },
-    {
-      "keys": [
-        "bachelorette party ideas"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 5
     },
     {
       "keys": [
@@ -196,15 +178,6 @@
     },
     {
       "keys": [
-        "host birthday party near me"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 8
-    },
-    {
-      "keys": [
         "party"
       ],
       "clicks": 0,
@@ -235,7 +208,7 @@
         "party planner"
       ],
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 3,
       "ctr": 0,
       "position": 1
     },
@@ -372,9 +345,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 13,
-      "impressions": 198,
-      "ctr": 0.06565656565656566,
-      "position": 4.53030303030303
+      "impressions": 197,
+      "ctr": 0.06598984771573604,
+      "position": 4.563451776649746
     },
     {
       "keys": [
@@ -384,15 +357,6 @@
       "impressions": 10,
       "ctr": 0,
       "position": 3.7
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?gsas=1&ahbb=1&rwg_token=ALcMQYYGAEtn7Qnhso1ij-ezciQ2lx0TbwJiwBqGi-UNqk4xhS56NBxVb-2FF-zti3ECJrAoybHXbpDJe-hKeQe-oiiVE2Ag7w%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 5
     },
     {
       "keys": [
@@ -450,33 +414,6 @@
     },
     {
       "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYZ5ECWJcmPBm5AUVhUsaHhbnaPDQ1Qf4d7o2BgtbdYU7F1yhvArRkoqCbEfIfL-6xDpyk81yQXBEcHRhDXHZTYiWLdytg%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 19
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYZNCCcqHkCy1lpNBmo84hWP22-XReRWAdelVPznh4HkzRoY7ep0Dwrqad8vD1oHsMdnfu56lGCtuciM_9wMjJMtUh630A%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYaFm3osaidorn5zVgT13Wc4ERzM-176TFubrsk1vFGax6wDyNVAILwtB3vB55dvffnMAkcwdZvWe9ipMTtm425k4WXDaQ%3D%3D&source=cat"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
         "https://porchandparty901.com/request?rwg_token=ALcMQYaSqUEHN6rDijO_5ypK5_zhmwOyc1Rr3psTtQc-S4EYb3Gf7ipfFlcp41qSDoBokiu5sPvl71esXshsH1mJF_-7baTDSw%3D%3D"
       ],
       "clicks": 0,
@@ -513,42 +450,6 @@
     },
     {
       "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYb6CpsZo5CeFJB0NELEn2-H06Whyb5rV5nRhyuPDAZ1LveI0b6n8ivqf2_S3-Zmn_R8d3gQqJWQYYImslJCymy0djnSRA%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 8
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYbIe1knRfBuWB6lv_n5KYpjrhBH3VqmtwuCX9NEO1OSDBn7LthXetvBhPqITKAONAr2tGNtuG4V3lij9jMzyGgtWs7GQw%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYbhCmhdv_eHEDTPhcPtdhC71xdqaF3Z3A6DGoaANP4EC0RytdA20_uJopL-iLSxETlzM-zZKx9LNatpAaNA7xRupjZIEg%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYbtSnsARDfz3K-W2MFZLvsxBcpC1VntYYxkIbLq72NMvoQ7oCvVsOFruE-oNM_iGv64a-snuU0GFhHpIcDpDzaMGudcEA%3D%3D&source=cat"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
         "https://porchandparty901.com/request?rwg_token=ALcMQYbttDHywkq8rJPEPRZZZQYs1xi75L_Xh_fxa0HYqftHylR-BBYtKXKdlcxtfuFwkiT9ymiTE7rbBB3Ht75Q17iLFdrJWQ%3D%3D"
       ],
       "clicks": 0,
@@ -569,26 +470,6 @@
   "by_query_page": [
     {
       "keys": [
-        "baby birthday party",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 19
-    },
-    {
-      "keys": [
-        "baby birthday party",
-        "https://porchandparty901.com/request?rwg_token=ALcMQYZ5ECWJcmPBm5AUVhUsaHhbnaPDQ1Qf4d7o2BgtbdYU7F1yhvArRkoqCbEfIfL-6xDpyk81yQXBEcHRhDXHZTYiWLdytg%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 19
-    },
-    {
-      "keys": [
         "baby shower",
         "https://porchandparty901.com/"
       ],
@@ -606,26 +487,6 @@
       "impressions": 7,
       "ctr": 0,
       "position": 8
-    },
-    {
-      "keys": [
-        "bachelorette party ideas",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 5
-    },
-    {
-      "keys": [
-        "bachelorette party ideas",
-        "https://porchandparty901.com/request?gsas=1&ahbb=1&rwg_token=ALcMQYYGAEtn7Qnhso1ij-ezciQ2lx0TbwJiwBqGi-UNqk4xhS56NBxVb-2FF-zti3ECJrAoybHXbpDJe-hKeQe-oiiVE2Ag7w%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 5
     },
     {
       "keys": [
@@ -809,26 +670,6 @@
     },
     {
       "keys": [
-        "host birthday party near me",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 8
-    },
-    {
-      "keys": [
-        "host birthday party near me",
-        "https://porchandparty901.com/request?rwg_token=ALcMQYb6CpsZo5CeFJB0NELEn2-H06Whyb5rV5nRhyuPDAZ1LveI0b6n8ivqf2_S3-Zmn_R8d3gQqJWQYYImslJCymy0djnSRA%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 8
-    },
-    {
-      "keys": [
         "party",
         "https://porchandparty901.com/"
       ],
@@ -863,47 +704,7 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 5,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planner",
-        "https://porchandparty901.com/request?rwg_token=ALcMQYZNCCcqHkCy1lpNBmo84hWP22-XReRWAdelVPznh4HkzRoY7ep0Dwrqad8vD1oHsMdnfu56lGCtuciM_9wMjJMtUh630A%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planner",
-        "https://porchandparty901.com/request?rwg_token=ALcMQYaFm3osaidorn5zVgT13Wc4ERzM-176TFubrsk1vFGax6wDyNVAILwtB3vB55dvffnMAkcwdZvWe9ipMTtm425k4WXDaQ%3D%3D&source=cat"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planner",
-        "https://porchandparty901.com/request?rwg_token=ALcMQYbIe1knRfBuWB6lv_n5KYpjrhBH3VqmtwuCX9NEO1OSDBn7LthXetvBhPqITKAONAr2tGNtuG4V3lij9jMzyGgtWs7GQw%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planner",
-        "https://porchandparty901.com/request?rwg_token=ALcMQYbtSnsARDfz3K-W2MFZLvsxBcpC1VntYYxkIbLq72NMvoQ7oCvVsOFruE-oNM_iGv64a-snuU0GFhHpIcDpDzaMGudcEA%3D%3D&source=cat"
-      ],
-      "clicks": 0,
-      "impressions": 1,
+      "impressions": 3,
       "ctr": 0,
       "position": 1
     },
@@ -1069,9 +870,9 @@
     }
   ],
   "counts": {
-    "by_query": 39,
-    "by_page": 22,
-    "by_query_page": 50
+    "by_query": 36,
+    "by_page": 14,
+    "by_query_page": 40
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
