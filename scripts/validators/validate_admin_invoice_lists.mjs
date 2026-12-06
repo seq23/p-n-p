@@ -89,7 +89,7 @@ must(mixed.lines.length === 1 && mixed.skipped.length === 1 && mixed.skipped[0] 
 const s = await session();
 const ed = (await s.get('/admin/invoices/new')).text;
 const edq = nq(ed);
-must(/<details class="paste" data-paste>/.test(ed), 'the editor has no paste-a-list box');
+must(/<details class="paste" data-paste open>/.test(ed), 'a blank new invoice does not open with Paste your list open (owner, 6 Dec 2026: "the paste your lines is not open as the default first option")');
 must(/<textarea id="paste-text" rows="8" data-paste-text/.test(ed) && /\.paste textarea\{min-height:170px/.test(ed), 'the paste box is not a big multi-line textarea');
 must(/textarea\{width:100%/.test(ed), 'textareas are not full width');
 must(edq.includes('data-paste-cancel') && edq.includes('data-paste-preview hidden'), 'the paste preview lacks its save / cancel');
