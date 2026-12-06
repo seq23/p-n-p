@@ -252,7 +252,8 @@ must(s.util.payPlanOf({ pay_plan: 'half', deposit_due_cents: 0 }, 1000) === 'hal
 const edNow = (await s.get('/admin/invoices/new')).text;
 must(/<textarea name="line_note" rows="3"/.test(edNow) && !/<input name="line_note"/.test(edNow), 'the line note is a one-line input again');
 must(/data-paste/.test(edNow) && /<textarea id="nt" name="notes" rows="6"/.test(edNow), 'the editor lost the paste-a-list box or the full-width invoice note');
-must((edNow.match(/class="btn primary/g) || []).length === 2, 'the editor has more than its two big buttons (＋ Add something, Send invoice)');
+// "Yes, send it" is the second tap inside Send invoice (her ask 6 Dec 2026), hidden until Send is tapped.
+must((edNow.match(/class="btn primary/g) || []).length === 3 && /<details class="sendask" data-send-ask><summary class="btn primary"/.test(edNow), 'the editor has more than its two big buttons (＋ Add something, Send invoice) plus Yes, send it');
 
 // ---- 8. Migration 0020 is additive only ----------------------------------------------------
 const mig = fs.readFileSync(path.join(ROOT, 'migrations/0020_invoice_auto_draft.sql'), 'utf8').replace(/--.*$/gm, '');
