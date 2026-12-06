@@ -2169,7 +2169,7 @@ export function invoiceEditorPage({ invoice, lines, request, action, title, warn
       <template id="line-tpl">${lineRow(blank, { open: true, fresh: true })}</template>
       <div class="sofar" data-total-so-far><span>Total so far</span><strong id="sum-sofar">${money(total)}</strong></div>
       ${quick && quick.roomPresets && quick.roomPresets.length && !invoice.sent_at ? roomPresetBox(quick.roomPresets) : ''}
-      ${pasteBox(lines.length)}
+      ${pasteBox(lines.filter((l) => String(l.description || '').trim()).length)}
       ${addMenu(quick)}</section>
     <section class="card" data-ed-plan><h2>How they pay</h2>
       <div class="plans list">${PLAN_CHOICES.map(([v, big, id]) => `<label class="plan" data-plan-choice="${v}"><input type="radio" name="pay_plan" value="${v}"${plan === v ? ' checked' : ''}><span><strong>${big}</strong><small${id ? ` id="${id}"` : ''}>${esc(id ? amt[id] : 'You type the deposit')}</small></span></label>${v === 'custom' ? `<div id="custom-wrap"${plan === 'custom' ? '' : ' hidden'}><label for="dep">Deposit to ask for ($)</label><input id="dep" name="deposit" type="number" step="0.01" inputmode="decimal" value="${esc((invoice.deposit_due_cents / 100).toFixed(2))}">
