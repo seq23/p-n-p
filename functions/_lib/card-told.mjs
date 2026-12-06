@@ -44,7 +44,9 @@ function facts(r, services, bookings = []) {
   const occasion = real(r.porchSeason || ans(r, /event type/i) || ans(r, /occasion/i));
   const placeKind = real(ans(r, /^where is it/i));
   const location = real(ans(r, /^location/i));
-  const eventDate = parseFormDate(ans(r, /^event date|what date is your event/i)) || (setupB && setupB.date) || '';
+  // The booked setup day first (a calendar move moves the event day), then the form's answer
+  // (or her Change event date over it) - the one rule of event-date.mjs eventDateOf.
+  const eventDate = (setupB && setupB.date) || parseFormDate(ans(r, /^event date|what date is your event/i)) || '';
   return {
     kind, occasion, placeKind, location, eventDate,
     readyBy: setupB && setupB.time ? setupB.time : '',

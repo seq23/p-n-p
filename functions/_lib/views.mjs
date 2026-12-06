@@ -10,6 +10,7 @@ import { servicesOf, cardStage, cardButtons, cardPayment, cardDates, grazingFact
 import { HOLD_DEFAULT_HOURS } from './hold-rules.mjs';
 import { reserveLongerControl, reservedWords, RESERVED_BY_HAND, HOLD_CSS } from './views-messages.mjs';
 import { deriveSteps, undoFor, waitingDays, waitingWords, sentMs, WAIT_HIGHLIGHT_DAYS } from './steps.mjs';
+import { eventDateOf } from './event-date.mjs';
 import { parseFormDate, deliveryAddress, PICKUP_CHOICES, RETURN_CHOICES } from './calendar.mjs';
 import { dueWords, dueCents, balanceWords, depositHeldCents, cancelHeldCents } from './ledger.mjs';
 import { DELIVERY_LINE } from './invoice-note.mjs';
@@ -913,7 +914,8 @@ const chicagoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America
 // from the facts, so doing a thing anywhere ticks its step here).
 export const STEP_CSS = `
 .stepcard{display:grid;gap:12px}
-.stepcard .schead{display:grid;gap:4px;grid-template-columns:minmax(0,1fr) auto;align-items:start}.stepcard .schead>*{grid-column:1}.stepcard .schead>.qa{grid-column:2;grid-row:1 / span 3}
+.stepcard .schead{display:grid;gap:4px;grid-template-columns:minmax(0,1fr) auto;align-items:start}.stepcard .schead>*{grid-column:1}.stepcard .schead>.qa{grid-column:2;grid-row:1 / span 2}
+.stepcard .schead>:not(.qa):not(.custno):not(.sctags){grid-column:1 / -1}
 .stepcard .qa{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:190px}.stepcard .qa a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;border:2px solid var(--accent);border-radius:999px;font-weight:700;font-size:.98rem;text-decoration:none;color:var(--accent);background:#fff;white-space:nowrap}.stepcard .svcs{margin:0}.stepcard .sctags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stepcard h3.who{font-size:1.6rem;margin:0}.stepcard .scwhen{color:var(--muted);font-size:1rem;margin:0}.stepcard .scdelivery{margin:2px 0 0;font-size:1rem}
 .scbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:2px 0 0}.scbar i{display:block;height:100%;background:var(--ok)}
@@ -986,6 +988,12 @@ details.dlprompt>summary{display:inline-flex;align-items:center;min-height:44px;
 .scprog{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.scprog .scof{margin:0;padding:3px 12px;border-radius:999px;background:var(--cream);border:1.5px solid var(--accent);color:var(--accent);font-weight:700;font-size:.95rem}
 .scprog .sclist{display:contents}.scprog .sclist li{padding:3px 10px;border-radius:999px;background:#e7f3ea;color:#2f5a2b;font-size:.9rem;gap:6px}.scprog .sclist li .ck{width:auto;height:auto;border:0;background:none;color:#2f5a2b}.scprog .sclist li.d .t{color:#2f5a2b}
 .scasked{margin:0;color:var(--muted);font-size:.95rem}
+.allsteps{margin:6px 0 0}.allsteps>summary{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700;cursor:pointer;list-style:none}.allsteps>summary::-webkit-details-marker{display:none}
+.allsteps .t-open{display:none}.allsteps[open] .t-open{display:inline}.allsteps[open] .t-shut{display:none}
+.allsteps .sclist li{padding:4px 6px}.allsteps .sclist li .st{margin-left:auto;font-size:.85rem;font-weight:600;color:var(--muted)}.allsteps .sclist li.c .st{color:var(--accent)}.allsteps .sclist li.u .ck{color:#8a7d73}
+.scwhenrow{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.evchg{display:block}.evchg[open]{flex-basis:100%}.evchg>summary{display:inline-flex;align-items:center;min-height:44px;color:#1e3a8a;text-decoration:underline;cursor:pointer;list-style:none;font-size:1rem}.evchg>summary::-webkit-details-marker{display:none}
+.evchg[open]>summary{display:none}.evchg form{display:grid;gap:6px;margin:6px 0 4px;max-width:360px}.evchg label{font-weight:600}.evchg input[type=date]{min-height:48px;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.evchg .evrow{display:flex;flex-wrap:wrap;gap:8px}.evchg .evrow .btn{min-height:48px}.evchg .muted{margin:0;font-size:.9rem}
 .btn.big{min-height:56px;font-size:1.08rem;font-weight:700}
 .told{background:#fbf7f1;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.told dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0}
 .told dt{color:var(--muted)}.told dd{margin:0;font-weight:600;overflow-wrap:anywhere}
@@ -1020,6 +1028,21 @@ function whenLine(r, services, bookings) {
   return [first ? shortDate(first) : '', tail].filter(Boolean).join(' · ');
 }
 
+// Change event date on the card (owner, 6 Dec 2026): a small "Change date" beside the date line
+// opens one date box; Save posts to the same route as Everything about <name> (admin-edit.mjs
+// saveEventDate), which moves the bookings with it and sends nothing.
+export function eventDateHelp(services = [], first = 'the customer') {
+  const svc = services || [];
+  const moves = [svc.includes('porch') ? 'install' : '', svc.includes('party') ? 'setup and takedown' : '', svc.includes('grazing') ? 'grazing setup and pickup' : '', svc.includes('rentals') ? 'game pickup and return' : ''].filter(Boolean);
+  const what = moves.length ? `The ${moves.join(', ')} on the calendar move${moves.length === 1 && !/ and /.test(moves[0]) ? 's' : ''} with it` : 'Anything booked for it on the calendar moves with it';
+  return `${what}${svc.includes('porch') ? '; the porch takedown keeps its day' : ''}. Nothing is sent to ${first}.`;
+}
+function eventDateForm(r, rk, services, bookings) {
+  const now = eventDateOf(r, services, bookings);
+  const id = `evd-${rk}`;
+  return `<details class="evchg" data-event-date><summary${tip('card.changeEventDate')}>${now ? 'Change date' : 'Add the event date'}</summary><form method="post" action="/admin/requests/edit/event-date">${hiddenInputs({ r: rk, from: 'card' })}<label for="${esc(id)}">New event date</label><input id="${esc(id)}" name="date" type="date" required value="${esc(now)}"><p class="muted" data-event-date-help>${esc(eventDateHelp(services, firstName(r.name)))}</p><div class="evrow">${act(`<button class="btn ghost" type="submit"${tip('card.saveEventDate')}>Save new date</button>`, 'card.saveEventDate')}</div></form></details>`;
+}
+
 // The short step bar (owner-approved mock-up, 25 Oct 2026): "Step N of M: <what>", then a green
 // chip only for each step already settled, with the one undo beside the last ✓. Steps still to
 // come are not drawn.
@@ -1040,7 +1063,22 @@ function stepList(s, undo, ctx, services = []) {
     return `<li class="d" data-step="${esc(x.key)}" data-step-done><span class="ck" aria-hidden="true">✓</span><span class="t">${esc(x.label)}<span class="sr"> (done)</span></span>${u}</li>`;
   }).join('');
   const cur = s.finished ? '' : (s.steps.find((x) => x.key === s.current) || null);
-  return `<div class="scprog" data-step-progress><p class="scof" data-step-count${cur ? ` data-step="${esc(cur.key)}" data-step-current` : ''}>${esc(stepNowWords(s, services))}</p>${items ? `<ol class="sclist" data-progress data-step-list>${items}</ol>` : ''}</div>`;
+  return `<div class="scprog" data-step-progress><p class="scof" data-step-count${cur ? ` data-step="${esc(cur.key)}" data-step-current` : ''}>${esc(stepNowWords(s, services))}</p>${items ? `<ol class="sclist" data-progress data-step-list>${items}</ol>` : ''}</div>${allStepsFold(s)}`;
+}
+
+// Every step for this customer (owner, 6 Dec 2026: "i need to see the full set of steps for a
+// customer (right now it only shows what step im on)"): folded under the step bar, opened with
+// one tap. Each step of deriveSteps (steps.mjs) once, in order, with its state in words: done,
+// now (the next step box's step) or to come. No step is made up here.
+export const STEP_STATE = { d: 'done', c: 'now', u: 'to come' };
+export function allStepsFold(s) {
+  if (!s || !(s.steps || []).length) return '';
+  const now = s.finished ? '' : s.current;
+  const li = s.steps.map((x) => {
+    const cls = x.done ? 'd' : (x.key === now ? 'c' : 'u');
+    return `<li class="${cls}" data-all-step="${esc(x.key)}" data-state="${STEP_STATE[cls]}"${cls === 'c' ? ' aria-current="step"' : ''}><span class="ck" aria-hidden="true">${x.done ? '✓' : x.n}</span><span class="t">${esc(x.label)}</span><small class="st">${STEP_STATE[cls]}</small></li>`;
+  }).join('');
+  return `<details class="allsteps" data-all-steps><summary${tip('card.allSteps')}><span class="t-shut">See all ${s.total} steps ▾</span><span class="t-open">Hide the steps ▴</span></summary><ol class="sclist" data-all-steps-list>${li}</ol></details>`;
 }
 
 function undoHtml(u, ctx) {
@@ -1497,7 +1535,7 @@ export function requestCard(r, o) {
   const moreName = esc(r.name ? who : 'this request');
   return `<article class="card stepcard${red ? ' miss' : (miss ? ' tidy' : '')}" ${archived ? 'data-archived' : 'data-card'}="${esc(rk)}" id="c-${esc(rk)}" data-reqcard${isNew ? ' data-new' : ''}${red ? ` data-missed="${esc(miss.id)}"` : (miss ? ` data-tidy="${esc(miss.id)}"` : '')} data-services="${esc(services.join(' '))}" data-stage="${esc(stage)}" data-current-step="${esc(archived ? 'archived' : s.current)}" data-confirmed="${s.confirmed ? '1' : '0'}"${num ? ` data-customer="${num}" data-first="${esc(firstName(r.name) || 'No name')}"` : ''}${first ? ` style="border-left-color:${first.bar}${num ? `;--cc:${first.bar}` : ''}"` : ''}>
       ${num ? `<span class="cnum" data-customer-num aria-hidden="true">${num}</span>` : ''}${red ? `<span class="mchip" data-missed-tag>⚠ ${esc(miss.tag)}</span>` : (miss ? `<span class="ychip" data-tidy-tag>${esc(miss.tag)}</span>` : '')}<div class="schead">${quickContact(r)}${num ? `<p class="custno" data-customer-label>Customer ${num}</p>` : ''}<div class="sctags">${chips}<span class="svcs" data-badges>${svcBadges}</span></div>
-        <h3 class="who">${esc(r.name || 'No name given')}</h3>${r.corporate ? '<p class="muted" data-corporate>Business</p>' : ''}${(() => { const w = whenLine(r, services, bk); return w ? `<p class="scwhen" data-when>${esc(w)}</p>` : ''; })()}
+        <h3 class="who">${esc(r.name || 'No name given')}</h3>${r.corporate ? '<p class="muted" data-corporate>Business</p>' : ''}${(() => { const w = whenLine(r, services, bk); const chg = archived || quiet ? '' : eventDateForm(r, rk, services, bk); return w || chg ? `<div class="scwhenrow" data-when-row>${w ? `<p class="scwhen" data-when>${esc(w)}</p>` : ''}${chg}</div>` : ''; })()}
         ${asked ? `<p class="scasked" data-asked-head>${esc(asked)}</p>` : ''}
         ${bizLine}</div>
       ${step1 ? '' : latest}

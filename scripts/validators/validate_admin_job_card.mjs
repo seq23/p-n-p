@@ -126,7 +126,7 @@ for (const [now, want] of AGES) must(T.askedWords(sent, now) === `Asked Sun 25 O
 // CST (after 1 Nov 2026): 6:00 PM Memphis on 3 Dec = 00:00 UTC on 4 Dec.
 must(T.askedWords({ sortTime: Date.UTC(2026, 11, 3, 18, 0) }, Date.UTC(2026, 11, 4, 3, 0)) === 'Asked Thu 3 Dec, 6:00 PM · 3 hours ago', `askedWords is not Memphis time in CST (${T.askedWords({ sortTime: Date.UTC(2026, 11, 3, 18, 0) }, Date.UTC(2026, 11, 4, 3, 0))})`);
 const hc = V.requestCard({ ...tiff, services: ['party'] }, { st: { status: 'new' }, today: '2026-10-25', nowMs: at(2) });
-must(/<p class="scwhen" data-when>[^<]*<\/p>\s*<p class="scasked" data-asked-head>Asked Sun 25 Oct, 12:06 PM · 2 hours ago<\/p>/.test(hc), 'the header does not read "Asked Sun 25 Oct, 12:06 PM · 2 hours ago" right under the event line');
+must(/<p class="scwhen" data-when>[^<]*<\/p>(?:<details class="evchg" data-event-date>[\s\S]*?<\/details>)?<\/div>\s*<p class="scasked" data-asked-head>Asked Sun 25 Oct, 12:06 PM · 2 hours ago<\/p>/.test(hc), 'the header does not read "Asked Sun 25 Oct, 12:06 PM · 2 hours ago" right under the event line');
 must(/data-details[\s\S]*data-asked>Asked Sun 25 Oct, 12:06 PM/.test(hc), 'More lost the asked line');
 
 // ---- 5. no "Schedule setup / install / pickup" anywhere ----------------------------------------
