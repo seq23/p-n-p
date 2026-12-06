@@ -225,5 +225,15 @@
     "source": "none"
   },
   "shares_audience_with": [],
-  "ledger_dir": "data/search-loop"
+  "ledger_dir": "data/search-loop",
+  "seeds": [
+    {
+      "query": "office lobby holiday decorating service southaven olive branch cost",
+      "wants": [
+        "office lobby",
+        "installation",
+        "pricing"
+      ]
+    }
+  ]
 }
