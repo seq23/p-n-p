@@ -1403,7 +1403,7 @@ export function requestCard(r, o) {
   const T = !archived && !pr.void ? tiers(missed) : { red: [], yellow: [] };
   const miss = T.red[0] || T.yellow[0] || null;
   const red = Boolean(miss && miss.tier === 'red');
-  const nb = archived ? { big: 'pa.bringBack', html: `<section class="nextbox" data-next-step="archived"><p class="what">Put away</p><div class="actions" data-primary>${cardButton('pa.bringBack', ctx, true)}</div></section>` }
+  const nb = archived ? { big: 'pa.bringBack', html: `<section class="nextbox" data-next-step="archived"><p class="what">Put away</p><div class="actions" data-primary>${cardButton('pa.bringBack', ctx, true)}</div>${deleteCardBox(rk, r)}</section>` }
     : (miss ? missedNextBox(miss, { rk }) : nextBox(r, s, x));
   const undo = archived || pr.void ? null : undoFor(s, { tdS, stored });
   const steps = archived || pr.void ? '' : stepList(s, undo, ctx, services);
@@ -1913,11 +1913,14 @@ const EDITOR_JS = `
       opt.disabled=true;opt.textContent=name+' (added)';q.closest('details').open=false;recalc();return;}
     addLine(q.getAttribute('data-desc'),q.hasAttribute('data-price')?q.getAttribute('data-price'):null,{discount:q.hasAttribute('data-discount'),refundable:q.hasAttribute('data-refundable')});});
   form.addEventListener('change',function(e){var l=e.target.closest('[data-discount]');if(l&&e.target.matches('[data-price]')){var v=parseFloat(e.target.value);if(v>0){e.target.value=(-v).toFixed(2);recalc();}}},true);
-  form.addEventListener('submit',function(e){var b=e.submitter||document.activeElement;if(b&&b.name==='go'&&b.value==='send'){
+  form.addEventListener('submit',function(e){var b=e.submitter||document.activeElement;if(b&&b.name==='go'&&b.value==='send_confirmed'){
     var pn=document.getElementById('price-needed');if(pn&&!pn.hidden){e.preventDefault();pn.scrollIntoView({behavior:'smooth'});
       var first=[].slice.call(list.querySelectorAll('[data-line]')).find(function(el){return el.querySelector('[name=line_desc]').value.trim()&&!(parseFloat(el.querySelector('[data-price]').value)>0)&&el.querySelector('[name=line_note]').value!=='free'&&!el.hasAttribute('data-discount');});if(first)openLine(first,'[data-price]');return;}
     b.disabled=true;b.textContent='Sending…';
-    var h=document.createElement('input');h.type='hidden';h.name='go';h.value='send';form.appendChild(h);}});
+    var h=document.createElement('input');h.type='hidden';h.name='go';h.value='send_confirmed';form.appendChild(h);}});
+  form.addEventListener('keydown',function(e){var t=e.target;if(e.key==='Enter'&&t.tagName==='INPUT'&&!/^(submit|button|checkbox|radio)$/.test(t.type))e.preventDefault();});
+  var sa=form.querySelector('[data-send-ask]');if(sa){sa.addEventListener('toggle',function(){if(!sa.open)return;var st=document.getElementById('sum-total'),o=sa.querySelector('[data-send-total]');if(st&&o)o.textContent=st.textContent;var no=sa.querySelector('[data-send-no]');if(no)no.focus();});
+    sa.querySelector('[data-send-no]').addEventListener('click',function(){sa.open=false;});}
   // "📋 Paste a list" (owner, 25 Oct 2026): each pasted row becomes its own priced line. The
   // parser is invoice-view.mjs parseRow / parsePriceList, the same code the server tests run.
   var pb=form.querySelector('[data-paste]');
@@ -2062,15 +2065,15 @@ const EDITOR_CSS = `.ed .card{padding:14px}.ed h2{font-size:1.3rem;margin:0 0 8p
 // "📋 Paste a list" (owner, 25 Oct 2026): a full-width box; every row with a price at its end
 // becomes its own invoice line (EDITOR_JS, invoice-view.mjs parsePriceList). A "Total" row is
 // only checked against the sum. Nothing is saved until "Save these lines".
-function pasteBox() {
-  return `<details class="paste" data-paste><summary${tip('ed.paste')}>📋 Paste a list</summary>
+function pasteBox(had = 0) {
+  return `<details class="paste" data-paste${had ? '' : ' open'}><summary${tip('ed.paste')}>📋 Paste your list${had ? ' (replaces the lines below)' : ''}</summary>
       <p class="muted" style="margin:0 0 6px">Paste one thing per row with its price at the end. Each row becomes its own line on the invoice.</p>
       <label for="paste-text">Your list</label><textarea id="paste-text" rows="8" data-paste-text spellcheck="false" placeholder="Balloon garland    $300&#10;Banner    $25&#10;Total    $325"></textarea>
       <div class="pv" data-paste-preview hidden><p style="margin:0;font-weight:700" id="paste-count"></p>
         <table class="sumlines" data-paste-lines></table>
         <div class="notice" data-paste-total></div>
         <div class="notice warn" data-paste-skipped hidden><strong>These rows have no price, so they are left out:</strong> <span></span></div>
-        <label class="choice" data-paste-replace-wrap style="display:flex;gap:10px;align-items:center;margin-top:8px" hidden><input type="checkbox" data-paste-replace style="width:24px;height:24px;min-height:0"> Take out the lines already on this invoice</label>
+        <label class="choice" data-paste-replace-wrap style="display:flex;gap:10px;align-items:center;margin-top:8px" hidden><input type="checkbox" data-paste-replace checked style="width:24px;height:24px;min-height:0"> Take out the lines already on this invoice</label>
         <p style="margin:8px 0 0">Invoice total after saving: <strong id="paste-newtotal"></strong></p>
         <div class="pvbtns">${act(`<button type="button" class="btn pastesave" data-paste-save${tip('ed.pasteSave')}>Save these lines</button>`, 'ed.pasteSave')}<button type="button" class="btn ghost" data-paste-cancel${tip('ed.pasteCancel')}>Cancel</button></div></div></details>`;
 }
@@ -2140,19 +2143,22 @@ export function invoiceEditorPage({ invoice, lines, request, action, title, warn
   ${pay ? paymentWarning(pay) : ''}
   ${warnings.map((w) => `<div class="notice warn">${esc(w)}</div>`).join('')}
   <form id="inv" class="ed" method="post" action="${esc(action)}" data-who="${esc(who)}" data-today="${esc(today)}">
+    <button type="submit" name="go" value="save" hidden tabindex="-1" aria-hidden="true" data-enter-saves></button>
     ${request ? `<input type="hidden" name="r" value="${esc(b64urlText(request.key))}">` : ''}
     <section class="card who" data-ed-who><span class="muted">For</span> <strong>${esc(invoice.customer_name || 'No name yet')}</strong> <span class="muted">${esc(invoice.customer_email || 'no email: text them the PDF after saving')}</span>
       <details><summary${tip('ed.change')}>Change name, email or phone</summary>
         <label for="cn">Customer name</label><input id="cn" name="customer_name" value="${esc(invoice.customer_name)}">
         <label for="ce">Customer email (leave blank if you only text them)</label><input id="ce" name="customer_email" type="email" value="${esc(invoice.customer_email)}">
         <label for="cp">Customer phone</label><input id="cp" name="customer_phone" type="tel" value="${esc(invoice.customer_phone)}"></details></section>
+    <section class="card note ivnote" data-ed-note><label for="nt"><span${tip('ed.note')}><strong>Message to the customer (optional)</strong></span></label><textarea id="nt" name="notes" rows="6" aria-label="Message to the customer">${esc(invoice.notes)}</textarea>
+      <p class="muted" style="margin:6px 0 0;font-size:.92rem">Line breaks stay as you type them.</p></section>
     <section class="card" data-ed-lines><h2>What ${esc(who === 'they' ? 'they are' : `${who} is`)} paying for</h2>
       <div data-lines>${lines.map((l) => lineRow(l)).join('')}</div>
       <template id="line-tpl">${lineRow(blank, { open: true, fresh: true })}</template>
       <div class="sofar" data-total-so-far><span>Total so far</span><strong id="sum-sofar">${money(total)}</strong></div>
       ${quick && quick.roomPresets && quick.roomPresets.length && !invoice.sent_at ? roomPresetBox(quick.roomPresets) : ''}
-      ${addMenu(quick)}
-      ${pasteBox()}</section>
+      ${pasteBox(lines.length)}
+      ${addMenu(quick)}</section>
     <section class="card" data-ed-plan><h2>How they pay</h2>
       <div class="plans list">${PLAN_CHOICES.map(([v, big, id]) => `<label class="plan" data-plan-choice="${v}"><input type="radio" name="pay_plan" value="${v}"${plan === v ? ' checked' : ''}><span><strong>${big}</strong><small${id ? ` id="${id}"` : ''}>${esc(id ? amt[id] : 'You type the deposit')}</small></span></label>${v === 'custom' ? `<div id="custom-wrap"${plan === 'custom' ? '' : ' hidden'}><label for="dep">Deposit to ask for ($)</label><input id="dep" name="deposit" type="number" step="0.01" inputmode="decimal" value="${esc((invoice.deposit_due_cents / 100).toFixed(2))}">
         <label for="ddd"><span${tip('ed.depositDue')}>Deposit due by</span></label><input id="ddd" name="deposit_due_date" type="date" min="${esc(depDue && depDue < today ? depDue : today)}" value="${esc(depDue || today)}"${depDue ? ` data-saved="${esc(depDue)}"` : ''} data-deposit-due>
@@ -2160,17 +2166,24 @@ export function invoiceEditorPage({ invoice, lines, request, action, title, warn
       <label for="dd">Due date</label><input id="dd" name="due_date" type="date" value="${esc(invoice.due_date)}">
       <p class="muted" style="margin:6px 0 0;font-size:.92rem">The amounts in grey update as you add lines.</p>
       <input type="hidden" name="issue_date" value="${esc(invoice.issue_date)}"></section>
-    <section class="card note ivnote" data-ed-note><label for="nt"><span${tip('ed.note')}><strong>Message to the customer (optional)</strong></span></label><textarea id="nt" name="notes" rows="6" aria-label="Message to the customer">${esc(invoice.notes)}</textarea>
-      <p class="muted" style="margin:6px 0 0;font-size:.92rem">Line breaks stay as you type them.</p></section>
     <section class="card sumbox" data-ed-summary>
       <div class="notice err" id="price-needed"${priceNeeded.length ? '' : ' hidden'}><strong>Add a price first:</strong> <span>${esc(priceNeeded.map((l) => l.description).join(', '))}</span>. Tap ✏️ Change on the line, type the price, then send.</div>
       <div class="row2"><span>Total</span><span class="big" id="sum-total">${money(total)}</span></div>
       <p class="split" id="sum-split"${ps.totalWords ? '' : ' hidden'}>${esc(ps.totalWords)}</p>
       <div id="pay-steps-live" class="paysteps" data-pay-steps>${payStepsHtml(ps, { who }).replace(/^<section[^>]*>|<\/section>$/g, '')}</div></section>
-    <div class="sendrow">${act(`<button class="btn primary" type="submit" name="go" value="send"${tip('ed.sendNow')}>Send invoice</button>`, 'ed.sendNow')}
+    <div class="sendrow">${act(`<details class="sendask" data-send-ask><summary class="btn primary"${tip('ed.sendNow')}>Send invoice</summary>
+        <div class="notice warn" style="margin-top:10px"><strong>Send this invoice to ${esc(invoice.customer_name || 'this customer')}${invoice.customer_email ? ` at ${esc(invoice.customer_email)}` : ''} for <span data-send-total>${money(total)}</span>?</strong>
+        <div class="pvbtns" style="margin-top:10px"><button class="btn primary" type="submit" name="go" value="send_confirmed" data-send-yes>Yes, send it</button><button class="btn ghost" type="button" data-send-no>Cancel</button></div></div></details>`, 'ed.sendNow')}
       <div class="small"><button class="linkbtn" type="submit" name="go" value="save"${tip('ed.saveOnly')}>Save draft</button><button class="linkbtn" type="submit" name="go" value="preview"${tip('ed.preview')}>See it before sending</button></div></div>
   </form>
   <script>${EDITOR_JS}</script>`, { screen: 'invoiceEdit', back: { href: backHref, label: 'Back' } });
+}
+
+// "Delete this card…" on a put-away card (owner, 6 Dec 2026): the second tap names who goes and
+// says the invoices and payments stay on Money. Soft delete (admin-calendar.mjs deleteRequest).
+function deleteCardBox(rk, r) {
+  return `<details class="cxpart" data-delete-card><summary class="linkbtn"${tip('pa.delete')}>Delete this card…</summary><div class="notice warn" style="margin-top:8px"><strong>Delete ${esc(r.name || 'this card')}'s card for good?</strong> It leaves every list. Any invoices and payments stay on Money.
+    <form method="post" action="/admin/requests/delete" style="margin-top:8px">${hiddenInputs({ r: rk, confirm: 'yes' })}<button class="btn danger" type="submit"${tip('pa.deleteYes')}>Yes, delete</button></form></div></details>`;
 }
 
 // Note rows (invoice-view.mjs noteRows) as page HTML: "item ... $price" rows with the price on
@@ -2193,7 +2206,9 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   const id = invoice.id;
   const who = firstName(invoice.customer_name);
   const status = (action, label, key, cls = 'ghost') => `<form method="post" action="/admin/invoices/${id}/status"><input type="hidden" name="action" value="${action}"><button class="btn ${cls}" type="submit"${tip(key)}>${label}</button></form>`;
-  const sendForm = (label, cls, key, test = false) => `<form method="post" action="/admin/invoices/${id}/send">${test ? '<input type="hidden" name="test" value="1">' : ''}<button class="btn ${cls}" type="submit"${tip(key)}>${label}</button></form>`;
+  const sendForm = (label, cls, key, test = false) => (test ? `<form method="post" action="/admin/invoices/${id}/send"><input type="hidden" name="test" value="1"><button class="btn ${cls}" type="submit"${tip(key)}>${label}</button></form>`
+    : `<details class="sendask" data-send-ask><summary class="btn ${cls}"${tip(key)}>${label}</summary><div class="notice warn" style="margin-top:10px"><strong>Send invoice ${esc(invoice.number || '')} to ${esc(invoice.customer_name || 'this customer')}${invoice.customer_email ? ` at ${esc(invoice.customer_email)}` : ''}?</strong>
+      <form method="post" action="/admin/invoices/${id}/send" style="margin-top:10px"><input type="hidden" name="confirm" value="yes"><button class="btn primary" type="submit" data-send-yes>Yes, send it</button></form></div></details>`);
   const voided = invoice.status === 'void';
   const hasEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(invoice.customer_email || '');
   const pdfUrl = `/admin/invoices/${id}/invoice.pdf`;

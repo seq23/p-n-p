@@ -122,7 +122,7 @@ const c = await s.siteRequest({ service: 'party', party_event: 'Birthday', party
 const reqs = await (await mod('functions/_lib/requests.mjs')).loadRequests(env, { fresh: true });
 const pia = reqs.find((r) => r.key === c.row.request_key);
 must(cardOf((await s.get('/admin/')).text, s.rk(pia.key)).includes('data-new-badge'), 'the third request is not NEW before it is acted on');
-await s.invoiceFor(pia, { go: 'send' });
+await s.invoiceFor(pia, { go: 'send_confirmed' });
 must(!cardOf((await s.get('/admin/')).text, s.rk(pia.key)).includes('data-new-badge'), 'sending an invoice did not clear NEW');
 // A website RENTAL: the draft invoice made at submit must not clear NEW (19 Oct 2026 repair).
 const rent = await s.siteRequest({ service: 'rentals', games: ['giant-uno'], duration: 'day', rental_date: plus(21), pickup_when: 'morning', return_when: 'after', name: 'Rhea Rental', phone: '(901) 555-0164', email: 'rhea.rental@example.com' });

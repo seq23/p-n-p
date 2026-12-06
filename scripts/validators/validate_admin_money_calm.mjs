@@ -204,8 +204,8 @@ const s = await session();
 const db = s.db;
 const reqA = s.requests.find((r) => r.email === 'test.renter@example.com');
 const reqB = s.requests.find((r) => r.email === 'weekend.renter@example.com');
-const invA = await s.invoiceFor(reqA, { go: 'send' });
-const invB = await s.invoiceFor(reqB, { go: 'send' });
+const invA = await s.invoiceFor(reqA, { go: 'send_confirmed' });
+const invB = await s.invoiceFor(reqB, { go: 'send_confirmed' });
 await s.post(`/admin/invoices/${invA.id}/status`, { action: 'paid', method: 'zelle' }); // paid in full: confirmed, deposit collected
 const data0 = await AM.moneyData(db);
 const rows0 = await AM.moneyJobs(s.env, data0, s.requests);

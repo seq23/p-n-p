@@ -138,7 +138,7 @@ export function fromRow(row) {
 }
 
 export async function loadRequestsFromDb(db) {
-  const { results } = await db.prepare('SELECT * FROM requests ORDER BY submitted_at DESC').all();
+  const { results } = await db.prepare('SELECT * FROM requests WHERE deleted_at IS NULL ORDER BY submitted_at DESC').all();
   const out = (results || []).map(fromRow).filter(Boolean);
   out.sort((a, b) => b.sortTime - a.sortTime);
   return out;

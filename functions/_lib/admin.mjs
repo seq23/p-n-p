@@ -398,7 +398,7 @@ async function createInvoice(env, request) {
   }
   await syncInvoiceBookings(env, id);
   if (key) await syncExtraGames(env.DB, key);
-  if (form.get('go') === 'send') return afterSend(id, await deliver(env, id, false));
+  if (form.get('go') === 'send_confirmed') return afterSend(id, await deliver(env, id, false));
   return redirect(`/admin/invoices/${id}?m=${encodeURIComponent(afterSaveMessage(form.get('go')))}`);
 }
 
@@ -408,6 +408,7 @@ export { createDraftInvoice } from './auto-draft.mjs';
 
 // 'preview' = she tapped "See it before sending": the invoice page shows the email itself.
 function afterSaveMessage(go) {
+  if (go === 'send') return 'Saved, NOT sent. To send, tap Send invoice, then Yes, send it.';
   return go === 'preview' ? 'Saved, not sent. Below is the email the customer gets. Tap Send when it looks right.' : 'Saved. Not sent yet.';
 }
 
@@ -422,7 +423,7 @@ async function updateInvoice(env, request, id) {
   // An extra game added (or removed) here is held for (or freed from) the rental's days at once.
   const rkey = (await env.DB.prepare('SELECT request_key FROM invoices WHERE id = ?1').bind(id).first() || {}).request_key;
   if (rkey) await syncExtraGames(env.DB, rkey);
-  if (form.get('go') === 'send') return afterSend(id, await deliver(env, id, false));
+  if (form.get('go') === 'send_confirmed') return afterSend(id, await deliver(env, id, false));
   return redirect(`/admin/invoices/${id}?m=${encodeURIComponent(afterSaveMessage(form.get('go')))}`);
 }
 
@@ -506,7 +507,10 @@ function afterSend(id, result) {
 
 async function sendInvoice(env, request, id) {
   const form = await request.formData();
-  return afterSend(id, await deliver(env, id, form.get('test') === '1'));
+  const test = form.get('test') === '1';
+  // A real send needs the second tap ("Yes, send it"); only the test copy to our own inbox skips it.
+  if (!test && form.get('confirm') !== 'yes') return redirect(`/admin/invoices/${id}?e=${encodeURIComponent('Not sent. Tap Send, then Yes, send it.')}`);
+  return afterSend(id, await deliver(env, id, test));
 }
 
 const MONEY_ACTIONS = new Set(['deposit_paid', 'paid', 'texted', 'done', 'unpaid']);
@@ -1006,6 +1010,7 @@ async function routeAdmin(context) {
   if (segs[0] === 'requests' && segs[1] === 'uncancel' && method === 'POST') return AEN.uncancelJob(env, request);
   if (segs[0] === 'requests' && segs[1] === 'archive' && method === 'POST') return AC.archiveRequest(env, request, true);
   if (segs[0] === 'requests' && segs[1] === 'unarchive' && method === 'POST') return AC.archiveRequest(env, request, false);
+  if (segs[0] === 'requests' && segs[1] === 'delete' && method === 'POST') return AC.deleteRequest(env, request);
   // Put away left the main nav (JOB B): it is the collapsed section at the bottom of Requests.
   if (segs[0] === 'archive' && segs.length === 1 && method === 'GET') return redirect(`/admin/?pa=1${url.searchParams.get('m') ? `&m=${encodeURIComponent(url.searchParams.get('m'))}` : ''}#put-away`);
   if (segs[0] === 'search' && method === 'GET') return AC.searchRoute(env, url);
