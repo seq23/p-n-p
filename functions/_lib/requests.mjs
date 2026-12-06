@@ -65,6 +65,16 @@ function applyEdits(out, row) {
     if (hit) out[hit.group] = out[hit.group].map((x) => (x === hit.item ? { ...x, value: edits[f] } : x));
     else if (edits[f]) out.other = [...(out.other || []), { label, value: edits[f] }];
   }
+  // Change event date (event-date.mjs): her new date replaces the form's answer on every screen;
+  // the form's own answer stays in answers / raw_row ("The form said:" on Everything about).
+  if (typeof edits.event_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(edits.event_date)) {
+    const hit = detailAnswer(out, /^event date$|what date is your event/i);
+    if (hit) { out.eventDateSent = String(hit.item.value || ''); out[hit.group] = out[hit.group].map((x) => (x === hit.item ? { ...x, value: edits.event_date } : x)); }
+    else {
+      const g = (out.services || []).length && !(out.services || []).some((k) => k !== 'rentals') ? 'rentals' : 'decor';
+      out[g] = [...(out[g] || []), { label: 'Event date', value: edits.event_date }];
+    }
+  }
   if (typeof edits.delivery_address === 'string') {
     const strip = (g) => (out[g] || []).filter((x) => !DELIVERY_LABELS.test(String(x.label || '')));
     for (const g of ['rentals', 'decor', 'other']) if (out[g]) out[g] = strip(g);

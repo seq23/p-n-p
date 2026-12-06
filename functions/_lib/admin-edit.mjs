@@ -39,6 +39,7 @@ import * as V from './views.mjs';
 import { TRACK_TABLE } from './prices.mjs';
 import { depositLeft, depositReceived } from './deposit-paid.mjs';
 import { confirmHold } from './holds.mjs';
+import { planEventDateChange, eventDateOf, STAYS, EVENT_RE } from './event-date.mjs';
 
 export const WHO = 'Valerie';
 export const SECTIONS = ['want', 'customer', 'id', 'answers', 'bookings', 'dates', 'invoice', 'payments', 'status'];
@@ -173,7 +174,7 @@ function bookingsSection(d, rk) {
     </div>`;
   }).join('');
   return `<section class="card yours" id="bookings" data-edit-section="bookings"><h2>5. Bookings</h2>
-    ${rows || `<p>Nothing is on the calendar for this request yet.</p><p><a class="btn ghost" href="/admin/calendar/new?r=${esc(rk)}"${tip('edit.schedule')}>Put it on the calendar</a></p>`}</section>`;
+    ${eventDateBlock(d, rk)}${rows || `<p>Nothing is on the calendar for this request yet.</p><p><a class="btn ghost" href="/admin/calendar/new?r=${esc(rk)}"${tip('edit.schedule')}>Put it on the calendar</a></p>`}</section>`;
 }
 
 function datesSection(d, rk) {
@@ -281,8 +282,19 @@ function idSection(d, rk) {
 export function sentAnswers(r) {
   const skip = (l) => ADDRESS_RE.test(l) || NOTES_RE.test(l) || DELIVERY_LABELS.test(l);
   const rows = [...(r.decor || []), ...(r.rentals || []), ...(r.other || [])].filter((x) => x && x.value && !skip(String(x.label || '')));
-  return [...rows.map((x) => [x.label, V.answerWords(x.value)]),
+  // Her Change event date sits over the answer on every other screen; here it is what they sent.
+  const sent = (x) => (typeof r.eventDateSent === 'string' && EVENT_RE.test(String(x.label || '')) ? r.eventDateSent : x.value);
+  return [...rows.map((x) => [x.label, V.answerWords(sent(x))]),
     ...[['Date of birth', V.dobWords(r.dob)], ['Social media', [r.social1, r.social2].filter(Boolean).join(', ')], ['Found us through', r.heard]].filter(([, v]) => v)];
+}
+
+// Change event date on Everything about <name> (the card has the same form, views.mjs eventDateForm).
+function eventDateBlock(d, rk) {
+  const now = eventDateOf(d.r, d.services, d.bookings);
+  return `<div class="bk" id="event-date" data-edit-event-date><h3>Event date · ${esc(now ? shortDate(now) : 'not set yet')}</h3>
+    ${form('event-date', rk, `${field('evd', 'New event date', `<input id="evd" name="date" type="date" required value="${esc(now)}">`)}
+      <p class="muted" style="margin:4px 0 8px" data-event-date-help>${esc(V.eventDateHelp(d.services, V.firstName(d.r.name)))}</p>
+      ${save('edit.saveEventDate', 'Save new event date')}`)}</div>`;
 }
 
 function answersSection(d, rk) {
@@ -396,9 +408,59 @@ export async function editRoute(env, request, what) {
   const d = what === 'deposit-paid' ? await loadPaymentCard(env, key, Number(f.get('invoice_id'))) : (key ? await loadEdit(env, key) : null);
   if (!d) return redirect('/admin/?e=That request was not found.');
   const db = env.DB;
-  const H = { 'rental-dates': saveRentalDates, booking: saveBooking, 'booking-remove': removeBooking, dates: saveDates, invoice: saveInvoice, payment: savePayment, 'payment-remove': removePayment, 'payment-add': addPayment, 'deposit-paid': confirmDepositPayment, status: saveStatus, customer: saveCustomer, want: saveWant, takedown: saveTakedown }[what];
+  const H = { 'event-date': saveEventDate, 'rental-dates': saveRentalDates, booking: saveBooking, 'booking-remove': removeBooking, dates: saveDates, invoice: saveInvoice, payment: savePayment, 'payment-remove': removePayment, 'payment-add': addPayment, 'deposit-paid': confirmDepositPayment, status: saveStatus, customer: saveCustomer, want: saveWant, takedown: saveTakedown }[what];
   if (!H) return back(rk, 'want', 'Nothing to save there.', true);
   return H({ db, f, d, key, rk });
+}
+
+// Change event date (event-date.mjs): the answer and every linked booking move together, the
+// unsent draft's due date is pulled in when it now falls after the event, a sent invoice is only
+// pointed out. One history line per change, "old → new (by Valerie)". Nothing is sent.
+async function saveEventDate({ db, f, d, key, rk }) {
+  const fromCard = f.get('from') === 'card';
+  const done = (m, e = false, w = '') => (fromCard
+    ? redirect(`/admin/?${e ? 'e' : 'm'}=${encodeURIComponent([m, w].filter(Boolean).join(' '))}#c-${rk}`)
+    : back(rk, 'bookings', m, e, w));
+  const newDate = dateIn(f.get('date'));
+  if (!newDate) return done('Pick the new event date, then tap Save.', true);
+  const plan = planEventDateChange({ r: d.r, services: d.services, bookings: d.bookings, newDate });
+  if (plan.from === newDate) return done(`The event date is already ${shortDate(newDate)}. Nothing changed.`);
+  const row = await db.prepare('SELECT details_edits FROM requests WHERE request_key = ?1').bind(key).first();
+  let edits = {};
+  try { edits = JSON.parse((row && row.details_edits) || '{}') || {}; } catch { edits = {}; }
+  edits.event_date = newDate;
+  await db.prepare("UPDATE requests SET details_edits = ?2 WHERE request_key = ?1").bind(key, JSON.stringify(edits)).run();
+  await log(db, key, changed('Event date', plan.from ? shortDate(plan.from) : '', shortDate(newDate)));
+  for (const m of plan.moves) {
+    await C.editBookingWhen(db, m.booking.id, { date: m.to, time: m.booking.time || null });
+    await log(db, key, changed(`${C.KIND_LABELS[m.booking.kind] || m.booking.kind} moved with it`, shortDate(m.booking.date), shortDate(m.to)));
+  }
+  // A party takedown day the form gave (not yet booked) follows too; a porch one is the season's end.
+  if (plan.delta && !d.services.includes('porch') && isDate(d.r.takedownDate)) {
+    const td = C.addDays(d.r.takedownDate, plan.delta);
+    await db.prepare('UPDATE requests SET takedown_date = ?2 WHERE request_key = ?1').bind(key, td).run();
+    await log(db, key, changed('Takedown day they asked for', shortDate(d.r.takedownDate), shortDate(td)));
+  }
+  const warns = [];
+  const today = d.today;
+  const { results: invs } = await db.prepare('SELECT id, number, status, sent_at, due_date FROM invoices WHERE request_key = ?1').bind(key).all();
+  for (const inv of invs || []) {
+    if (inv.status === 'void' || !isDate(inv.due_date) || inv.due_date <= newDate) continue;
+    if (inv.status === 'draft' && !inv.sent_at) {
+      if (newDate < today) continue;
+      await db.prepare("UPDATE invoices SET due_date = ?2, updated_at = datetime('now') WHERE id = ?1 AND status = 'draft' AND sent_at IS NULL").bind(inv.id, newDate).run();
+      await log(db, key, changed(`Invoice${inv.number ? ` ${inv.number}` : ''} draft due date`, shortDate(inv.due_date), shortDate(newDate)));
+    } else warns.push(`Invoice${inv.number ? ` ${inv.number}` : ''} was already sent with the rest due ${shortDate(inv.due_date)}, after the new date. Change it on the invoice if you want; nothing was sent.`);
+  }
+  for (const s of plan.stays) {
+    if (s.why === STAYS.porch_takedown && s.booking.date < newDate) warns.push(`The porch takedown on ${shortDate(s.booking.date)} is now before the install. Change it under Bookings.`);
+  }
+  if (newDate < today) warns.push(`${shortDate(newDate)} has already passed.`);
+  const rp = plan.moves.find((m) => m.booking.kind === 'rental_pickup');
+  const rr = plan.moves.find((m) => m.booking.kind === 'rental_return');
+  if (rp && rr) { const w = await rentalClashWords(db, key, { start: rp.to, end: rr.to, items: rp.booking.items || rr.booking.items }); if (w) warns.push(w); }
+  const moved = plan.moves.length ? ` The calendar moved with it (${plan.moves.map((m) => `${(C.KIND_LABELS[m.booking.kind] || 'booking').toLowerCase()} ${shortDate(m.to)}`).join(', ')}).` : '';
+  return done(`Event date changed to ${shortDate(newDate)} ✓${moved} Nothing was sent to ${V.firstName(d.r.name) || 'the customer'}.`, false, warns.join(' '));
 }
 
 async function saveRentalDates({ db, f, d, key, rk }) {
