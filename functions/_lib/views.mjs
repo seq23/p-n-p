@@ -914,7 +914,8 @@ const chicagoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America
 // from the facts, so doing a thing anywhere ticks its step here).
 export const STEP_CSS = `
 .stepcard{display:grid;gap:12px}
-.stepcard .schead{display:grid;gap:4px;grid-template-columns:minmax(0,1fr) auto;align-items:start}.stepcard .schead>*{grid-column:1}.stepcard .schead>.qa{grid-column:2;grid-row:1 / span 3}
+.stepcard .schead{display:grid;gap:4px;grid-template-columns:minmax(0,1fr) auto;align-items:start}.stepcard .schead>*{grid-column:1}.stepcard .schead>.qa{grid-column:2;grid-row:1 / span 2}
+.stepcard .schead>:not(.qa):not(.custno):not(.sctags){grid-column:1 / -1}
 .stepcard .qa{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:190px}.stepcard .qa a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;border:2px solid var(--accent);border-radius:999px;font-weight:700;font-size:.98rem;text-decoration:none;color:var(--accent);background:#fff;white-space:nowrap}.stepcard .svcs{margin:0}.stepcard .sctags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stepcard h3.who{font-size:1.6rem;margin:0}.stepcard .scwhen{color:var(--muted);font-size:1rem;margin:0}.stepcard .scdelivery{margin:2px 0 0;font-size:1rem}
 .scbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:2px 0 0}.scbar i{display:block;height:100%;background:var(--ok)}
