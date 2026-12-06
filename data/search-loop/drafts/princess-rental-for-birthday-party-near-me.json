@@ -1,0 +1,80 @@
+{
+  "h1": "Do you offer princess rentals for a birthday party?",
+  "title_lead": "Princess party decor and setup in Memphis",
+  "meta_description": "Porch & Party provides custom birthday party decor and setup in Memphis. While we do not rent princess costumes or characters, we create magical themes.",
+  "direct_answer": "Porch & Party is a Memphis-area company that specializes in professional birthday party decor and celebration setups. We do not rent princess costumes, provide character performers, or host princess-themed entertainment. Instead, we focus on transforming your home or hotel room with custom decorations to match your child’s chosen celebration theme.",
+  "sections": [
+    {
+      "heading": "How we help with your birthday party",
+      "paragraphs": [
+        "Planning a birthday celebration involves many moving parts. While you might be looking for a specific character to visit your home, our team focuses on the visual environment. We bring all the necessary decor items directly to your address. Our team handles the entire setup process so you can focus on your guests. Whether you are hosting at home or in a hotel room, we create a festive atmosphere that fits your vision. We work closely with you to ensure the decor reflects the style you want for the big day.",
+        "Our services are designed to make your event look polished and professional. We offer a variety of setup options for birthdays, surprises, and other milestones. You pick the date and the location, and we arrive to assemble everything. We do not provide entertainers or costumes, but our decor serves as the perfect backdrop for any activities or characters you choose to hire separately. By handling the heavy lifting of decorating, we help you save time and energy during your event planning process."
+      ],
+      "bullets": [
+        "Custom decor design for your specific space",
+        "Full setup of all items at your chosen location",
+        "Birthday and surprise party decoration services",
+        "Hotel room transformations for special occasions",
+        "Professional styling to match your party theme"
+      ]
+    },
+    {
+      "heading": "Our party planning and decor services",
+      "paragraphs": [
+        "Beyond standard birthday setups, we offer a range of services to elevate your celebration. If you are planning a larger gathering, our grazing table styling is a popular choice for food presentation. We can style boards or full tables to create a beautiful focal point for your guests. We also offer giant yard games that are perfect for outdoor birthday fun. These rentals are available for pickup at our designated location, allowing you to add interactive elements to your party at your own pace.",
+        "We serve a wide area across the Memphis region. Our team is dedicated to providing consistent service for families in Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch, among other nearby cities. We aim to make the booking process as simple as possible. You can find more details about our specific offerings on our birthday party decor page or our birthday party planner page. We are here to help you create a memorable environment for your next event."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Working with our team",
+      "paragraphs": [
+        "When you choose to work with us, you get a team that values your time. We communicate clearly about what is available on your requested date. Once you submit a request, we reply within one business day to confirm the details. We pride ourselves on being a reliable partner for your home or hotel celebrations. Our goal is to provide a seamless experience from the moment you reach out until the final decor piece is in place.",
+        "We understand that every event is unique. That is why we tailor our approach to the specific requirements of your space. Whether it is a small birthday surprise or a large party, we bring the same level of care to every setup. We invite you to explore our hotel room decor options if you are planning a celebration away from home. Our team is ready to help you transform your space into a festive celebration area that your guests will enjoy."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you rent princess costumes or provide character performers?",
+      "a": "No, Porch & Party does not rent princess costumes or provide character performers for events. We focus exclusively on professional party decor, celebration setups, and grazing table styling. We can transform your home or hotel room with beautiful decorations, but we do not supply entertainment or costumed staff for your party."
+    },
+    {
+      "q": "How does the party setup service work?",
+      "a": "You choose the date and the address for your celebration. Our team brings every item needed for your decor package directly to your location. We handle the entire setup process, ensuring everything is arranged according to your design. You simply enjoy the space once our team has finished the professional installation."
+    },
+    {
+      "q": "What areas do you serve without a travel fee?",
+      "a": "We provide service without a travel fee to Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch. For locations outside of these specific areas, a flat travel fee applies. This fee is clearly shown on your quote upfront so you know exactly what to expect before you book."
+    },
+    {
+      "q": "How do I request a booking?",
+      "a": "You can request a quote online at our website by filling out a short form that takes about three minutes. You may also call or text us at 901-355-1518. We will reply within one business day to let you know what is open on your date and provide a total quote."
+    }
+  ],
+  "facts_heading": "Important details for your party planning",
+  "facts": [
+    {
+      "claim": "Celebration setups for homes and hotel rooms start at $300.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Giant yard game rentals are $40 a game a day or $60 for the weekend.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch have no travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

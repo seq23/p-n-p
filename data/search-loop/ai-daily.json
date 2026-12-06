@@ -575,6 +575,25 @@
           "Amazonbot": 5
         }
       }
+    },
+    "2026-12-06": {
+      "ai_visitors": {
+        "total": 0,
+        "by_engine": {},
+        "by_path": {},
+        "source": "web-analytics"
+      },
+      "ai_bot_hits": {
+        "total": 74,
+        "by_bot": {
+          "OAI-SearchBot (ChatGPT search)": 23,
+          "ClaudeBot": 37,
+          "GPTBot (OpenAI training)": 1,
+          "ChatGPT-User (ChatGPT fetch)": 5,
+          "Amazonbot": 7,
+          "Meta-ExternalAgent": 1
+        }
+      }
     }
   }
 }

@@ -1763,6 +1763,33 @@
   ],
   "strengthen": [
     {
+      "query": "porch decorating near me",
+      "page": "/services/porch-decorating",
+      "url": "https://porchandparty901.com/services/porch-decorating",
+      "score": 25,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-06"
+    },
+    {
+      "query": "christmas themed rentals near me",
+      "page": "/questions/christmas-decor-rentals-near-me",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "score": 66.3,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-06"
+    },
+    {
+      "query": "christmas decoration rentals near me",
+      "page": "/questions/christmas-decor-rentals-near-me",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "score": 66.3,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-06"
+    },
+    {
       "query": "fall porch decor service near me",
       "page": "/services/fall-porch-decorating",
       "url": "https://porchandparty901.com/services/fall-porch-decorating",

@@ -2,13 +2,13 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W49",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-05T21:23:22.030Z",
+  "generated_at": "2026-12-06T21:24:46.449Z",
   "state": "running",
-  "published": 1,
+  "published": 2,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 153,
+  "ai_bot_hits": 205,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
@@ -110,18 +110,35 @@
       "strengthen": "https://porchandparty901.com/services/fall-porch-decorating",
       "matched_by": "high token overlap (0.75 >= 0.6)",
       "at": "2026-12-05"
+    },
+    {
+      "query": "christmas decoration rentals near me",
+      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-06"
+    },
+    {
+      "query": "christmas themed rentals near me",
+      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-06"
+    },
+    {
+      "query": "porch decorating near me",
+      "strengthen": "https://porchandparty901.com/services/porch-decorating",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-06"
     }
   ],
   "cap": {
     "max_live_pages": 35,
-    "live": 12,
-    "room": 23,
+    "live": 13,
+    "room": 22,
     "why": "up from 31 to 35: Google impressions 187 in the last 28 days beat 87 in the 28 before"
   },
   "notes": [
-    "BUILD distinct gate: 2 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
-    "IndexNow: 1 new page(s) not live yet; submitted when they answer 200"
+    "BUILD distinct gate: 3 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json"
   ],
   "lanes": {
     "ratio": {
@@ -129,7 +146,7 @@
       "striking": 1
     },
     "can_be_one": {
-      "pages": 4,
+      "pages": 5,
       "measured": 3,
       "top3": 0,
       "hit_rate": 0
@@ -178,6 +195,18 @@
     "confirmed": 0,
     "queued": []
   },
-  "seeds": "not read: this site has no seeds in its config",
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/47570870828"
+  "seeds": {
+    "configured": 1,
+    "built": [],
+    "strengthened": [],
+    "answered_by": [],
+    "refused": [],
+    "queued": [
+      {
+        "query": "office lobby holiday decorating service southaven olive branch cost",
+        "reason": "FIND has not read this seed yet"
+      }
+    ]
+  },
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/47703718908"
 }
