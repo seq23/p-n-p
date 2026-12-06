@@ -270,7 +270,7 @@ function idSection(d, rk) {
   const opts = { from: 'edit' };
   let body;
   if (r.idDeletedAt) body = `<p data-id-deleted>${esc(V.idDeletedWords(r))}</p>`;
-  else if (r.idObject) body = `<div class="idacts">${V.act(V.idOpenLink(r, rk).replace('<a href=', '<a class="btn ghost" href=').replace('>Open ID photo</a>', '>🪪 Open ID photo</a>'), 'card.idPhoto')}${V.deleteIdStep(r, rk, opts)}</div>`;
+  else if (r.idObject) body = `<div class="idacts">${V.act(V.idOpenLink(r, rk).replace('<a href=', '<a class="btn ghost" href=').replace('>Open ID photo</a>', '>🪪 Open ID photo</a>'), 'card.idPhoto')}${V.idExtraLinks(r, rk)}${V.deleteIdStep(r, rk, opts)}</div>${V.idMoreForm(rk, opts)}`;
   else if (r.idFile) body = `<div data-id-cell>${V.idCell(r, rk, opts)}</div><div class="idacts">${V.deleteIdStep(r, rk, opts)}</div>`;
   else body = `<p class="muted" data-id-none><strong>${isPhone(r) ? 'Phone booking, no ID yet' : 'No ID photo on file'}</strong></p>${V.idUploadForm(rk, opts)}`;
   return `<section class="card" id="id" data-edit-section="id"><h2>3. ID and rules</h2>${V.rulesLine(r) || '<p class="muted" data-rules>Rules: no agreement on file</p>'}${body}</section>`;
