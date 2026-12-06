@@ -185,7 +185,18 @@ must(/const view = invoiceView\(\{ invoice, lines \}\);[\s\S]*linesText\(view[\s
 const before = s.env.sent.length;
 await s.post(`/admin/invoices/${invId}/send`, { test: '1' });
 must(s.env.sent.length === before + 1 && (await s.all('SELECT * FROM invoice_sent_copies WHERE invoice_id = ?1', invId)).length === 0, 'a TEST send kept a "What we sent" copy');
-const sent = await s.post(`/admin/invoices/${invId}/send`, {});
+// No send without the second tap ("Yes, send it", her ask 6 Dec 2026): a bare POST, or the editor's
+// unconfirmed go=send (what Enter used to fire), saves and sends nothing.
+const bare = await s.post(`/admin/invoices/${invId}/send`, {});
+must(s.env.sent.length === before + 1 && /Not%20sent/.test(bare.location || ''), `a send with no "Yes, send it" went out: ${bare.location}`);
+const edSrc = viewsSrc.slice(viewsSrc.indexOf('export function invoiceEditorPage'), viewsSrc.indexOf('// Note rows'));
+const firstSubmit = (edSrc.match(/type="submit"[^>]*>/) || [''])[0];
+must(/name="go" value="save"/.test(firstSubmit), `Enter must save, not send: the editor's first submit button is ${firstSubmit}`);
+must(!/value="send"/.test(edSrc) && /value="send_confirmed"[\s\S]*Yes, send it/.test(edSrc) && /data-send-ask/.test(edSrc), 'the editor sends without the "Yes, send it" step');
+must(edSrc.indexOf('data-ed-note') > 0 && edSrc.indexOf('data-ed-note') < edSrc.indexOf('data-ed-lines'), 'the message to the customer is not above the lines');
+must(edSrc.indexOf('${pasteBox(') > 0 && edSrc.indexOf('${pasteBox(') < edSrc.indexOf('${addMenu('), 'Paste is not the first way to add lines');
+must(/data-paste-replace checked/.test(viewsSrc), 'a paste does not replace the lines by default');
+const sent = await s.post(`/admin/invoices/${invId}/send`, { confirm: 'yes' });
 const payload = s.env.sent[s.env.sent.length - 1];
 must(sent.status === 303 && /Sent/.test(decodeURIComponent(sent.location)) && payload.to === 'robin.example@example.com', `the real send did not go out: ${sent.location}`);
 must(payload.bcc === 'hello@porchandparty901.com' && !JSON.stringify(payload).includes('valeriektaylor13'), `the invoice Bcc is not exactly hello@: ${payload.bcc}`);

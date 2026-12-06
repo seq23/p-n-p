@@ -85,6 +85,19 @@ export async function archiveRequest(env, request, on) {
   return redirect(form.get('from') === 'archive' ? '/admin/?pa=1&m=Brought back ✓#put-away' : '/admin/?m=Brought back ✓');
 }
 
+// Delete a put-away card (owner, 6 Dec 2026). Only a put-away card, only with the second tap
+// ("Yes, delete"). Soft: deleted_at hides it everywhere; its invoices and payments stay on Money.
+export async function deleteRequest(env, request) {
+  const form = await request.formData();
+  const key = decodeKey(form.get('r'));
+  if (!key || form.get('confirm') !== 'yes') return redirect('/admin/?pa=1&e=Not deleted. Tap Delete this card, then Yes, delete.#put-away');
+  const st = await env.DB.prepare('SELECT archived_at FROM request_status WHERE request_key = ?1').bind(key).first();
+  if (!st || !st.archived_at) return redirect('/admin/?e=Put the card away first, then delete it from Put away.');
+  await env.DB.prepare("UPDATE requests SET deleted_at = datetime('now') WHERE request_key = ?1").bind(key).run();
+  await env.DB.prepare("INSERT INTO request_events (request_key, who, what) VALUES (?1, 'owner', 'deleted the card')").bind(key).run();
+  return redirect('/admin/?pa=1&m=Deleted ✓#put-away');
+}
+
 // ---- Calendar --------------------------------------------------------------------------
 
 export async function calendarPage(env, url) {

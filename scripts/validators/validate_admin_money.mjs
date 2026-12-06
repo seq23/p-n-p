@@ -159,7 +159,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 // ---- Damage deposit refund / kept ----------------------------------------------------------
 {
   const req = s.requests[0];
-  const inv = await s.invoiceFor(req, { go: 'send' });
+  const inv = await s.invoiceFor(req, { go: 'send_confirmed' });
   await s.post(`/admin/invoices/${inv.id}/status`, { action: 'paid', method: 'zelle' });
   await s.post(`/admin/invoices/${inv.id}/deposit`, { kind: 'deposit_kept', amount: '20.00' });
   await s.post(`/admin/invoices/${inv.id}/deposit`, { kind: 'refund', amount: '999' });

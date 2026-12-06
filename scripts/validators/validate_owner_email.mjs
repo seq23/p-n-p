@@ -57,7 +57,7 @@ const sentSince = (n) => env.sent.slice(n);
 {
   const req = s.requests[0];
   const before = env.sent.length;
-  const inv = await s.invoiceFor(req, { go: 'send' });
+  const inv = await s.invoiceFor(req, { go: 'send_confirmed' });
   const mails = sentSince(before);
   must(inv.id > 0 && mails.length === 1 && mails[0].bcc === HELLO && mails[0].to === req.email, `a real invoice send does not copy hello@: ${JSON.stringify(mails.map((m) => ({ to: m.to, bcc: m.bcc })))}`);
   const b2 = env.sent.length;

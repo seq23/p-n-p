@@ -86,7 +86,7 @@ must(!/data-want-heads-up/.test(want0), 'the booking heads-up shows with nothing
 // She sends the auto draft and the deposit comes in: a SENT invoice, which a change to what they
 // want never touches (only an unsent auto draft is rebuilt; validate:admin-invoice-calm).
 const inv = { id: draft0 ? draft0.id : 0 };
-await s.post(`/admin/invoices/${inv.id}/send`, {});
+await s.post(`/admin/invoices/${inv.id}/send`, { confirm: 'yes' });
 await s.post(`/admin/invoices/${inv.id}/status`, { action: 'deposit_paid', method: 'zelle' });
 must((await s.one('SELECT status FROM invoices WHERE id = ?1', inv.id)).status === 'deposit_paid', 'the auto draft was not sent and paid (deposit)');
 for (const [kind, date, time] of [['porch_install', plus(8), '10:00'], ['porch_takedown', plus(12), ''], ['grazing_setup', plus(8), '15:00']]) {

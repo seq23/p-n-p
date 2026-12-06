@@ -89,7 +89,7 @@ must(req.status === 303 && req.row, 'the porch request did not go through');
 const key = req.row.request_key;
 const rk = s.rk(key);
 const reqObj = (await RQ.loadRequests(s.env)).find((x) => x.key === key);
-const inv = await s.invoiceFor(reqObj, { go: 'send' });
+const inv = await s.invoiceFor(reqObj, { go: 'send_confirmed' });
 must(inv.id > 0, 'no invoice was made');
 const sentBefore = s.env.sent.length;
 await s.post(`/admin/invoices/${inv.id}/status`, { action: 'deposit_paid', method: 'zelle' });
@@ -224,7 +224,7 @@ await logged(/Payment removed: \$20\.00 .* → removed, kept in the history/, 'p
 {
   const sr = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Home', event_date: plus(6), location: 'Bartlett', name: 'Stan Status', phone: '901-555-0953', email: 'stan.status@example.com' });
   const k3 = sr.row.request_key; const rk3 = s.rk(k3);
-  const inv3 = await s.invoiceFor((await RQ.loadRequests(s.env)).find((x) => x.key === k3), { go: 'send' });
+  const inv3 = await s.invoiceFor((await RQ.loadRequests(s.env)).find((x) => x.key === k3), { go: 'send_confirmed' });
   const evs = async () => (await s.all('SELECT what, who FROM request_events WHERE request_key = ?1 ORDER BY id DESC', k3));
   const WANT = { void: 'Void — cancelled', invoiced: '2. Invoice sent', new: '1. New', deposit_paid: '3. Deposit paid', scheduled: '3. Deposit paid', job_done: '5. Job done', paid: '6. Paid in full' };
   for (const step of ['void', 'invoiced', 'new', 'deposit_paid', 'scheduled', 'job_done', 'paid']) {

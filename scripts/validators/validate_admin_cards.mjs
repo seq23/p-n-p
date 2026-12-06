@@ -398,7 +398,7 @@ must(np.owed[0].services.join() === 'porch' && np.owed[2].services.join() === 'g
 // ---- end to end: Money, the chip, the reminders, scheduling links ----------------------
 const s = await session();
 const reqA = s.requests.find((r) => r.email === 'test.renter@example.com');
-const inv = await s.invoiceFor(reqA, { go: 'send' });
+const inv = await s.invoiceFor(reqA, { go: 'send_confirmed' });
 await s.db.prepare("UPDATE invoices SET due_date = '2020-01-01' WHERE id = ?1").bind(inv.id).run();
 const money = (await s.get('/admin/money')).text;
 const npBox = money.slice(money.indexOf('data-not-paid-box'), money.indexOf('</section>', money.indexOf('data-not-paid-box')));
@@ -479,7 +479,7 @@ must(CAL.returnDateFor('2030-12-06', 'Weekend (Friday pickup, Monday return)') =
 const rq = s.requests.find((r) => r.email === 'weekend.renter@example.com');
 must(new RegExp(`name="return_date" type="date" value="${CAL.returnDateFor(CAL.bookingFromRequest(rq, s.PRICE_TABLE).date, rq.durationAnswer)}"`).test((await s.get(`/admin/calendar/new?r=${s.rk(rq.key)}&kind=rental_pickup`)).text), 'the pickup screen does not prefill the return day from the length');
 // Day sheet: a customer with a balance booked that day -> the Not paid yet count + total.
-const owe = await s.invoiceFor(reqA, { go: 'send' });
+const owe = await s.invoiceFor(reqA, { go: 'send_confirmed' });
 const pick = await s.one("SELECT date FROM bookings WHERE request_key = ?1 AND kind = 'rental_pickup'", reqA.key);
 const daySheet = (await s.get(`/admin/day/${pick.date}`)).text;
 must(owe.id && /data-day-not-paid>[\s\S]*Not paid yet in all: \d+ customers? owes? \$/.test(daySheet), 'the Day sheet does not show the Not paid yet count + total when a customer with a balance is booked');

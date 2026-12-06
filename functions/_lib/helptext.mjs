@@ -463,6 +463,8 @@ export const HELP = {
 
   // Put away
   'pa.bringBack': H('archive', 'Bring back', 'Puts this card back where it was: active cards with the active ones, a done card in Done, a cancelled one in Cancelled.', '', 'Nothing changed while it was put away.'),
+  'pa.delete': H('archive', 'Delete this card…', 'Shows the second tap to delete this put-away card for good.', '', 'Nothing is deleted until you tap Yes, delete.', ''),
+  'pa.deleteYes': H('archive', 'Yes, delete', 'The second tap: the card leaves every list. Its invoices and payments stay on Money.', '', '', 'Cannot be undone from the screen.'),
 
   // Settings
   'set.save': H('settings', 'Save', 'Saves your payment details. They go on every invoice.', '', 'Saves Zelle, Cash App, the QR code and the business details.'),
