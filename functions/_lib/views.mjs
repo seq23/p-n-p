@@ -1368,7 +1368,7 @@ function endedCard(r, { stage, st, inv, outs, rk, num, first, svcBadges, ctx, se
         ${groups}
         <div class="morerow quiet" data-more-row><a class="editlink" href="/admin/requests/edit?r=${esc(rk)}" data-edit-link${tip('card.edit')}>Edit</a></div>
       </details>
-      <div class="cardfoot" data-card-foot>${cancelRow(r, inv, ctx, !done)}</div>
+      <div class="cardfoot" data-card-foot>${cancelRow(r, inv, ctx, !done)}${done ? '' : deleteCardBox(rk, r, 'btn ghost')}</div>
       ${quickMenu({ r, bookings: bk, inv, hold, dates: services.includes('rentals') ? rentalDates(r, bk) : {}, services, current: 'finished', rk })}
     </article>`;
 }
@@ -1800,13 +1800,13 @@ export function dashboardPage({ newKeys = new Set(), remindersLine = '', request
     const word = isDone ? 'done' : 'cancelled';
     return `<section class="endgrp ${isDone ? 'okgrp' : 'cxgrp'}" id="${word}-section" data-${word}-group>
       <details class="endd" id="${word}-list" data-remember="${word}"${open ? ' open' : ''}${forced ? ' data-forced' : ''}><summary${tip(isDone ? 'req.doneToggle' : 'req.cancelledToggle')}><span class="eh">${isDone ? '✓ Done' : '✕ Cancelled'} (${list.length})</span><span class="tog"><span class="t-open">Hide ${word} ▴</span><span class="t-shut">Show ${word} ▾</span></span></summary>
-        ${list.length ? list.map((x) => x.html(nums.get(x.r.key))).join('') : `<p class="muted" data-${word}-empty>${isDone ? 'Nothing done yet. A finished card gets a ✓ Mark as done button; done cards wait here.' : 'Nothing cancelled. Cancel this job… (under Show more on a card) moves a card here.'}</p>`}
+        ${isDone || f !== 'all' ? '' : deleteAllBox('cancelled', list.length)}${list.length ? list.map((x) => x.html(nums.get(x.r.key))).join('') : `<p class="muted" data-${word}-empty>${isDone ? 'Nothing done yet. A finished card gets a ✓ Mark as done button; done cards wait here.' : 'Nothing cancelled. Cancel this job… (under Show more on a card) moves a card here.'}</p>`}
       </details></section>`;
   };
   const endSections = `${f === 'active' || f === 'cancelled' ? '' : endSection('done', doneRows)}${f === 'active' || f === 'done' ? '' : endSection('cancelled', cancRows)}`;
   const putSection = `<section class="putaway" id="put-away-section" data-put-away><h2>Put away (${putRows.length}) <small class="panote" data-put-away-note>(these are cards we want to move out of the way and can be put back at any time)</small></h2>
     <details class="disclose" id="put-away"${openPutAway ? ' open' : ''}><summary${tip('pa.show')}>Show put-away requests</summary>
-      ${putRows.length ? putRows.map((x) => x.html()).join('') : '<p class="muted">Nothing put away yet. Tap <strong>Put away</strong> on any card to move it here.</p>'}
+      ${f === 'all' ? deleteAllBox('putaway', putRows.length) : ''}${putRows.length ? putRows.map((x) => x.html()).join('') : '<p class="muted">Nothing put away yet. Tap <strong>Put away</strong> on any card to move it here.</p>'}
     </details></section>`;
   // Phone first (owner, 19 Oct 2026): the request list comes straight after the heading and the
   // one-line week card; tomorrow's reminders are one tappable line at the bottom; the three-step
@@ -2193,9 +2193,17 @@ export function invoiceEditorPage({ invoice, lines, request, action, title, warn
 
 // "Delete this card…" on a put-away card (owner, 6 Dec 2026): the second tap names who goes and
 // says the invoices and payments stay on Money. Soft delete (admin-calendar.mjs deleteRequest).
-function deleteCardBox(rk, r) {
+// "Delete all" (owner, 6 Dec 2026: "make sure there is a delete all option! for cancelled and for the
+// put away"): the whole group, second tap names the count; the server deletes only if the count still matches.
+export function deleteAllBox(group, n) {
+  if (!n) return '';
+  const word = group === 'cancelled' ? 'cancelled' : 'put-away';
+  return `<details class="cxpart delall" data-delete-all="${group}"><summary class="linkbtn"${tip('pa.deleteAll')}>Delete all ${n} ${word} card${n === 1 ? '' : 's'}…</summary><div class="notice warn" style="margin-top:8px"><strong>Delete all ${n} ${word} card${n === 1 ? '' : 's'} for good?</strong> They leave every list. Their invoices and payments stay on Money.
+    <form method="post" action="/admin/requests/delete-all" style="margin-top:8px">${hiddenInputs({ group, n: String(n), confirm: 'yes' })}<button class="btn ${group === 'cancelled' ? 'ghost' : 'danger'}" type="submit"${tip('pa.deleteAllYes')}>Yes, delete all ${n}</button></form></div></details>`;
+}
+function deleteCardBox(rk, r, cls = 'btn danger') {
   return `<details class="cxpart" data-delete-card><summary class="linkbtn"${tip('pa.delete')}>Delete this card…</summary><div class="notice warn" style="margin-top:8px"><strong>Delete ${esc(r.name || 'this card')}'s card for good?</strong> It leaves every list. Any invoices and payments stay on Money.
-    <form method="post" action="/admin/requests/delete" style="margin-top:8px">${hiddenInputs({ r: rk, confirm: 'yes' })}<button class="btn danger" type="submit"${tip('pa.deleteYes')}>Yes, delete</button></form></div></details>`;
+    <form method="post" action="/admin/requests/delete" style="margin-top:8px">${hiddenInputs({ r: rk, confirm: 'yes' })}<button class="${cls}" type="submit"${tip('pa.deleteYes')}>Yes, delete</button></form></div></details>`;
 }
 
 // Note rows (invoice-view.mjs noteRows) as page HTML: "item ... $price" rows with the price on
