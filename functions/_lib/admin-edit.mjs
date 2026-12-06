@@ -245,7 +245,7 @@ function paymentsSection(d, rk) {
 function stepsSection(d, rk) {
   const live = !d.st.archived_at && !d.pr.void && !(d.inv && d.inv.status === 'void');
   const ctx = live ? { rk, inv: d.inv, td: d.td, stored: d.stored, from: 'edit' } : null;
-  return `<section class="card yours allsteps" id="steps" data-edit-section="steps"><h2>Steps</h2>
+  return `<style>${V.ALLSTEPS_CSS}</style><section class="card yours allsteps" id="steps" data-edit-section="steps"><h2>Steps</h2>
     <p class="muted">${live ? 'Tick any step, in any order. The next step on the card is the first one still open. A money step ticked by hand records no payment.' : 'This card is put away or cancelled. Bring it back to tick steps.'}</p>
     <ol class="sclist" data-all-steps-list>${V.allStepsList(d.s, { ctx })}</ol></section>`;
 }
