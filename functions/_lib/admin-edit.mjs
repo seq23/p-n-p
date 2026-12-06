@@ -33,6 +33,7 @@ import { rebuildAutoDraft } from './auto-draft.mjs';
 import { serviceOfKind } from './kinds.mjs';
 import { isPhone } from './phone-requests.mjs';
 import { deriveProgress, STEP_KEYS } from './progress.mjs';
+import { deriveSteps, loadStored, depositOutcomes } from './steps.mjs';
 import { takedownState, loadTakedownFacts, TAKEDOWN_KINDS } from './takedown.mjs';
 import { tip } from './helptext.mjs';
 import * as V from './views.mjs';
@@ -42,9 +43,9 @@ import { confirmHold } from './holds.mjs';
 import { planEventDateChange, eventDateOf, STAYS, EVENT_RE } from './event-date.mjs';
 
 export const WHO = 'Valerie';
-export const SECTIONS = ['want', 'customer', 'id', 'answers', 'bookings', 'dates', 'invoice', 'payments', 'status'];
+export const SECTIONS = ['want', 'customer', 'id', 'answers', 'steps', 'bookings', 'dates', 'invoice', 'payments', 'status'];
 // The "Jump to:" line (owner-approved mock-up, 20 Oct 2026): one anchor per section, History last.
-export const JUMP = [['want', 'What they want'], ['customer', 'Contact'], ['id', 'ID'], ['answers', 'Answers'], ['bookings', 'Bookings'], ['dates', 'Done dates'], ['invoice', 'Invoice'], ['payments', 'Payments'], ['status', 'Status'], ['history', 'History']];
+export const JUMP = [['want', 'What they want'], ['customer', 'Contact'], ['id', 'ID'], ['answers', 'Answers'], ['steps', 'Steps'], ['bookings', 'Bookings'], ['dates', 'Done dates'], ['invoice', 'Invoice'], ['payments', 'Payments'], ['status', 'Status'], ['history', 'History']];
 // Section 1 tick boxes, canonical order (cards.mjs CARD_SERVICES).
 export const WANT_WORDS = { porch: 'Porch', party: 'Party & decor', grazing: 'Grazing', rentals: 'Game rentals' };
 export const wantWords = (list) => (list.length ? list.map((k) => WANT_WORDS[k] || k).join(' + ') : '(nothing)');
@@ -100,7 +101,11 @@ export async function loadEdit(env, key) {
   // "Customer N", the same plain counter as the main page (over every request not put away).
   const away = new Set(((await db.prepare('SELECT request_key FROM request_status WHERE archived_at IS NOT NULL').all()).results || []).map((x) => x.request_key));
   const num = st.archived_at ? null : V.customerNumbers(all.filter((x) => !away.has(x.key))).get(key) || null;
-  return { r, st, inv, lines, payments, balance, bookings, notes, ret, events, services, today, td, pr, num };
+  // The card's steps (steps.mjs), for "Steps" on this page and the any-order tick route.
+  const stored = (await loadStored(db))[key] || null;
+  const depositOut = inv ? ((await depositOutcomes(db))[inv.id] || null) : null;
+  const s = deriveSteps({ r, services, pr, inv: inv ? { ...inv, balance } : null, st, bookings, ret, tdS: td, stored, depositOut, today });
+  return { r, st, inv, lines, payments, balance, bookings, notes, ret, events, services, today, td, pr, num, stored, s };
 }
 
 // ---- The page --------------------------------------------------------------------------
@@ -236,6 +241,15 @@ function paymentsSection(d, rk) {
       ${save('edit.addPayment', 'Add this payment')}`)}</div></section>`;
 }
 
+// Steps, any order (owner, 6 Dec 2026): the card's full steps list with its ticks, open here.
+function stepsSection(d, rk) {
+  const live = !d.st.archived_at && !d.pr.void && !(d.inv && d.inv.status === 'void');
+  const ctx = live ? { rk, inv: d.inv, td: d.td, stored: d.stored, from: 'edit' } : null;
+  return `<style>${V.ALLSTEPS_CSS}</style><section class="card yours allsteps" id="steps" data-edit-section="steps"><h2>Steps</h2>
+    <p class="muted">${live ? 'Tick any step, in any order. The next step on the card is the first one still open. A money step ticked by hand records no payment.' : 'This card is put away or cancelled. Bring it back to tick steps.'}</p>
+    <ol class="sclist" data-all-steps-list>${V.allStepsList(d.s, { ctx })}</ol></section>`;
+}
+
 export function currentStep(d) { return d.pr.void ? 'void' : d.pr.current; }
 function statusSection(d, rk) {
   const now = currentStep(d);
@@ -354,7 +368,7 @@ export function editPageHtml(d, { flash = '', error = '', warn = '', at = '' } =
     <p style="font-size:1.15rem;margin-bottom:6px"><strong>${esc(d.r.name || 'No name given')}</strong> · ${d.num ? `Customer ${d.num} · ` : ''}now: ${esc(STEP_WORDS[currentStep(d)])}${d.pr.finished ? ' · Finished' : ''}${d.st.archived_at ? ' · Put away' : ''}${sent ? ` · sent ${esc(sent)}` : ''}</p>
     ${jump}
     <div class="editcols"><div data-edit-part="sent"><div class="editpart">What they sent</div>${wantSection(d, rk)}${customerSection(d, rk)}${idSection(d, rk)}${answersSection(d, rk)}</div>
-    <div data-edit-part="yours"><div class="editpart">Your side</div>${bookingsSection(d, rk)}${datesSection(d, rk)}${invoiceSection(d, rk)}${paymentsSection(d, rk)}${statusSection(d, rk)}</div></div>
+    <div data-edit-part="yours"><div class="editpart">Your side</div>${stepsSection(d, rk)}${bookingsSection(d, rk)}${datesSection(d, rk)}${invoiceSection(d, rk)}${paymentsSection(d, rk)}${statusSection(d, rk)}</div></div>
     ${ev ? `<section class="card" id="history" data-edit-history><h2>History</h2><ul>${ev}</ul></section>` : ''}</div>`;
   return V.layout(`Everything about ${first}`, placeNotices(body, SECTIONS.includes(at) ? at : '', notes), { screen: 'edit', wide: true, back: { href: d.st.archived_at ? '/admin/?pa=1#put-away' : `/admin/#c-${rk}`, label: 'Back to main page' } });
 }

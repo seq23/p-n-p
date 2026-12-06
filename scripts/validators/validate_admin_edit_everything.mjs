@@ -64,7 +64,10 @@ must(order.join(',') === AE.SECTIONS.join(','), `sections out of order: ${order.
 const iSent = h0.indexOf('data-edit-part="sent"'); const iYours = h0.indexOf('data-edit-part="yours"');
 must(iSent > 0 && iYours > iSent && h0.indexOf('data-edit-section="answers"') < iYours && h0.indexOf('data-edit-section="bookings"') > iYours, 'sections 1-4 are not under What they sent and 5-9 under Your side');
 must(/<div class="editpart">What they sent<\/div>/.test(h0) && /<div class="editpart">Your side<\/div>/.test(h0), 'the part labels are missing');
-const heads = [...h0.matchAll(/data-edit-section="[^"]+"><h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
+// Steps (any order, 6 Dec 2026) is the one unnumbered section, first under Your side.
+const allHeads = [...h0.matchAll(/data-edit-section="[^"]+"><h2>([^<]+)<\/h2>/g)].map((m) => m[1]);
+must(allHeads[4] === 'Steps', `the Steps section is not first under Your side: ${allHeads.join('|')}`);
+const heads = allHeads.filter((h) => h !== 'Steps');
 // The website request already has its auto draft (auto-draft.mjs, 20 Oct 2026), so section 7 names it.
 const draft0 = await s.one("SELECT id, number, status, auto_draft FROM invoices WHERE request_key = ?1", key);
 must(draft0 && draft0.status === 'draft' && draft0.auto_draft === 1, 'the website request has no auto draft invoice');

@@ -945,10 +945,8 @@ async function routeAdmin(context) {
     const key = decodeKey(form.get('r'));
     const undo = form.get('undo') === '1';
     if (key) {
-      if (undo) await env.DB.prepare("UPDATE request_status SET job_done_at = NULL, status = COALESCE(prev_status, status), prev_status = NULL, updated_at = datetime('now') WHERE request_key = ?1").bind(key).run();
-      else await env.DB.prepare(`INSERT INTO request_status (request_key, status, job_done_at, prev_status, updated_at) VALUES (?1, 'job_done', datetime('now'), 'new', datetime('now'))
-        ON CONFLICT(request_key) DO UPDATE SET prev_status = CASE WHEN request_status.status = 'job_done' THEN request_status.prev_status ELSE request_status.status END,
-          status = 'job_done', job_done_at = COALESCE(request_status.job_done_at, datetime('now')), updated_at = datetime('now')`).bind(key).run();
+      if (undo) await ST.undoJobDone(env.DB, key);
+      else await ST.markJobDone(env.DB, key);
     }
     return redirect(`/admin/?m=${encodeURIComponent(undo ? 'Job done undone.' : 'Job done ✓')}${key ? `#c-${b64urlText(key)}` : ''}`);
   }
@@ -1003,6 +1001,7 @@ async function routeAdmin(context) {
   // the undo of Called back; Add a note.
   if (segs[0] === 'requests' && segs[1] === 'talked' && method === 'POST') return AS.talkedRoute(env, request);
   if (segs[0] === 'requests' && segs[1] === 'called' && method === 'POST') return AS.calledRoute(env, request);
+  if (segs[0] === 'requests' && segs[1] === 'step' && method === 'POST') return AS.stepTickRoute(env, request);
   if (segs[0] === 'requests' && segs[1] === 'note' && method === 'POST') return AS.noteRoute(env, request);
   if (segs[0] === 'requests' && segs[1] === 'delivery' && method === 'POST') return AS.deliveryRoute(env, request);
   // "Change anything on this request" (owner, 18 Oct 2026): one page, one Save per section, at any stage.

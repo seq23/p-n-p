@@ -9,7 +9,7 @@ import { tip, hint, stepsBar, stepsPanel, helpGlossary, STEPS } from './helptext
 import { servicesOf, cardStage, cardButtons, cardPayment, cardDates, grazingFacts, notPaidYet, matchesFilter, serviceBadge, FILTERS, GROUP_FILTERS, inlineRowKind, SCHEDULE_FIRST, groupOf, endedMoneyWords } from './cards.mjs';
 import { HOLD_DEFAULT_HOURS } from './hold-rules.mjs';
 import { reserveLongerControl, reservedWords, RESERVED_BY_HAND, HOLD_CSS } from './views-messages.mjs';
-import { deriveSteps, undoFor, waitingDays, waitingWords, sentMs, WAIT_HIGHLIGHT_DAYS } from './steps.mjs';
+import { deriveSteps, undoFor, undoStep, tickHow, handWords, MONEY_STEPS, waitingDays, waitingWords, sentMs, WAIT_HIGHLIGHT_DAYS } from './steps.mjs';
 import { eventDateOf } from './event-date.mjs';
 import { parseFormDate, deliveryAddress, PICKUP_CHOICES, RETURN_CHOICES } from './calendar.mjs';
 import { dueWords, dueCents, balanceWords, depositHeldCents, cancelHeldCents } from './ledger.mjs';
@@ -912,14 +912,8 @@ const chicagoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America
 // (What they booked (open), Money, Their details and ID, Notes and history) and a quiet row
 // (Edit · Print checklist · Put away · Cancel this job…). The steps come from steps.mjs (derived
 // from the facts, so doing a thing anywhere ticks its step here).
-export const STEP_CSS = `
-.stepcard{display:grid;gap:12px}
-.stepcard .schead{display:grid;gap:4px;grid-template-columns:minmax(0,1fr) auto;align-items:start}.stepcard .schead>*{grid-column:1}.stepcard .schead>.qa{grid-column:2;grid-row:1 / span 2}
-.stepcard .schead>:not(.qa):not(.custno):not(.sctags){grid-column:1 / -1}
-.stepcard .qa{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:190px}.stepcard .qa a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;border:2px solid var(--accent);border-radius:999px;font-weight:700;font-size:.98rem;text-decoration:none;color:var(--accent);background:#fff;white-space:nowrap}.stepcard .svcs{margin:0}.stepcard .sctags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.stepcard h3.who{font-size:1.6rem;margin:0}.stepcard .scwhen{color:var(--muted);font-size:1rem;margin:0}.stepcard .scdelivery{margin:2px 0 0;font-size:1rem}
-.scbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:2px 0 0}.scbar i{display:block;height:100%;background:var(--ok)}
-.scof{font-size:.9rem;color:var(--muted);margin:4px 0 0}
+// The steps list (the short bar's chips, See all steps, the Edit page's Steps): one set of rules.
+export const ALLSTEPS_CSS = `
 .sclist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
 .sclist li{display:flex;align-items:center;gap:10px;padding:6px 6px;border-radius:8px;font-size:1rem;flex-wrap:wrap}
 .sclist .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.85rem;font-weight:700;flex:none;background:#fff}
@@ -931,6 +925,21 @@ export const STEP_CSS = `
 .undolink::-webkit-details-marker{display:none}
 .undobox{margin:6px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:400}
 .undobox form{margin:8px 0 0}.undobox .btn{min-height:48px}
+.allsteps{margin:6px 0 0}.allsteps>summary{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700;cursor:pointer;list-style:none}.allsteps>summary::-webkit-details-marker{display:none}
+.allsteps .t-open{display:none}.allsteps[open] .t-open{display:inline}.allsteps[open] .t-shut{display:none}
+.allsteps .sclist li{padding:4px 6px}.allsteps .sclist li .t{flex:1 1 9em;min-width:0}.allsteps .sclist li .tk{margin-left:auto;display:flex;align-items:center;gap:8px}.allsteps .sclist li .st{font-size:.85rem;font-weight:600;color:var(--muted)}
+.allsteps .tick{margin:0}.allsteps .tickbtn{width:auto;min-height:44px;padding:4px 12px;font-size:.92rem}.allsteps .hw{display:block;font-weight:400;font-size:.85rem;color:#7a4a00}.allsteps .hw a{font-weight:700}
+.allsteps .anyorder{margin:4px 0 2px;font-size:.92rem}.allsteps details.undo[open]{flex-basis:100%;margin-left:36px}.allsteps .sclist li.c .st{color:var(--accent)}.allsteps .sclist li.u .ck{color:#8a7d73}
+`;
+export const STEP_CSS = `
+.stepcard{display:grid;gap:12px}
+.stepcard .schead{display:grid;gap:4px;grid-template-columns:minmax(0,1fr) auto;align-items:start}.stepcard .schead>*{grid-column:1}.stepcard .schead>.qa{grid-column:2;grid-row:1 / span 2}
+.stepcard .schead>:not(.qa):not(.custno):not(.sctags){grid-column:1 / -1}
+.stepcard .qa{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:190px}.stepcard .qa a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;border:2px solid var(--accent);border-radius:999px;font-weight:700;font-size:.98rem;text-decoration:none;color:var(--accent);background:#fff;white-space:nowrap}.stepcard .svcs{margin:0}.stepcard .sctags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stepcard h3.who{font-size:1.6rem;margin:0}.stepcard .scwhen{color:var(--muted);font-size:1rem;margin:0}.stepcard .scdelivery{margin:2px 0 0;font-size:1rem}
+.scbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:2px 0 0}.scbar i{display:block;height:100%;background:var(--ok)}
+.scof{font-size:.9rem;color:var(--muted);margin:4px 0 0}
+${ALLSTEPS_CSS}
 .nextbox{border-radius:12px;background:var(--cream);border:1px solid var(--line);padding:12px;display:grid;gap:10px}
 .nextbox .lbl{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0}
 .nextbox .what{font-weight:700;font-size:1.15rem;line-height:1.3;margin:0}
@@ -988,9 +997,6 @@ details.dlprompt>summary{display:inline-flex;align-items:center;min-height:44px;
 .scprog{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.scprog .scof{margin:0;padding:3px 12px;border-radius:999px;background:var(--cream);border:1.5px solid var(--accent);color:var(--accent);font-weight:700;font-size:.95rem}
 .scprog .sclist{display:contents}.scprog .sclist li{padding:3px 10px;border-radius:999px;background:#e7f3ea;color:#2f5a2b;font-size:.9rem;gap:6px}.scprog .sclist li .ck{width:auto;height:auto;border:0;background:none;color:#2f5a2b}.scprog .sclist li.d .t{color:#2f5a2b}
 .scasked{margin:0;color:var(--muted);font-size:.95rem}
-.allsteps{margin:6px 0 0}.allsteps>summary{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:700;cursor:pointer;list-style:none}.allsteps>summary::-webkit-details-marker{display:none}
-.allsteps .t-open{display:none}.allsteps[open] .t-open{display:inline}.allsteps[open] .t-shut{display:none}
-.allsteps .sclist li{padding:4px 6px}.allsteps .sclist li .st{margin-left:auto;font-size:.85rem;font-weight:600;color:var(--muted)}.allsteps .sclist li.c .st{color:var(--accent)}.allsteps .sclist li.u .ck{color:#8a7d73}
 .scwhenrow{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.evchg{display:block}.evchg[open]{flex-basis:100%}.evchg>summary{display:inline-flex;align-items:center;min-height:44px;color:#1e3a8a;text-decoration:underline;cursor:pointer;list-style:none;font-size:1rem}.evchg>summary::-webkit-details-marker{display:none}
 .evchg[open]>summary{display:none}.evchg form{display:grid;gap:6px;margin:6px 0 4px;max-width:360px}.evchg label{font-weight:600}.evchg input[type=date]{min-height:48px;font:inherit;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
 .evchg .evrow{display:flex;flex-wrap:wrap;gap:8px}.evchg .evrow .btn{min-height:48px}.evchg .muted{margin:0;font-size:.9rem}
@@ -1007,6 +1013,8 @@ details.disclose.more>summary{flex-wrap:wrap}.msub{flex-basis:100%;font-weight:4
 .cardfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;border-top:1px solid var(--line);padding-top:10px}
 .cardfoot .cxrow{margin:0;padding:0;border:0;margin-left:auto}.cardfoot .cxrow:has(details[open]){flex-basis:100%;margin-left:0}
 .footinv{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:1rem}.footinv .btn{width:auto;min-height:44px;padding:6px 14px}
+
+${ALLSTEPS_CSS}
 `;
 
 const wdOf = (d) => shortDate(d).split(' ')[0];
@@ -1057,40 +1065,62 @@ export function stepNowWords(s, services = []) {
   const what = s.current === 'setup' && services.includes('porch') ? 'install day' : (STEP_NOW[s.current] || cur.label.toLowerCase());
   return `Step ${cur.n} of ${s.total}: ${what}`;
 }
-function stepList(s, undo, ctx, services = []) {
+function stepList(s, undo, ctx, services = [], fold = {}) {
   const items = s.steps.filter((x) => x.done).map((x) => {
     const u = undo && s.lastDone && s.lastDone.key === x.key ? undoHtml(undo, ctx) : '';
-    return `<li class="d" data-step="${esc(x.key)}" data-step-done><span class="ck" aria-hidden="true">✓</span><span class="t">${esc(x.label)}<span class="sr"> (done)</span></span>${u}</li>`;
+    return `<li class="d" data-step="${esc(x.key)}" data-step-done${x.hand ? ' data-hand' : ''}><span class="ck" aria-hidden="true">✓</span><span class="t">${esc(x.label)}${x.hand ? ' · by hand' : ''}<span class="sr"> (done)</span></span>${u}</li>`;
   }).join('');
   const cur = s.finished ? '' : (s.steps.find((x) => x.key === s.current) || null);
-  return `<div class="scprog" data-step-progress><p class="scof" data-step-count${cur ? ` data-step="${esc(cur.key)}" data-step-current` : ''}>${esc(stepNowWords(s, services))}</p>${items ? `<ol class="sclist" data-progress data-step-list>${items}</ol>` : ''}</div>${allStepsFold(s)}`;
+  return `<div class="scprog" data-step-progress><p class="scof" data-step-count${cur ? ` data-step="${esc(cur.key)}" data-step-current` : ''}>${esc(stepNowWords(s, services))}</p>${items ? `<ol class="sclist" data-progress data-step-list>${items}</ol>` : ''}</div>${allStepsFold(s, { ...fold, ctx })}`;
 }
 
 // Every step for this customer (owner, 6 Dec 2026: "i need to see the full set of steps for a
 // customer (right now it only shows what step im on)"): folded under the step bar, opened with
 // one tap. Each step of deriveSteps (steps.mjs) once, in order, with its state in words: done,
 // now (the next step box's step) or to come. No step is made up here.
+// Any order (owner, 6 Dec 2026: "if i want to check something off or work out of order i can"):
+// with ctx (a live card or the Edit page) each open step has "Mark done" and each done step its
+// undo (steps.mjs tickHow / undoStep). A hand tick says so, with the way to record the real thing.
 export const STEP_STATE = { d: 'done', c: 'now', u: 'to come' };
-export function allStepsFold(s) {
-  if (!s || !(s.steps || []).length) return '';
+export function handLink(x, ctx) {
+  if (!x.hand || !MONEY_STEPS.includes(x.key)) return '';
+  if (ctx.inv) return ` <a href="/admin/invoices/${ctx.inv.id}" data-hand-link${tip('step.handRecord')}>${x.key === 'invoiced' ? 'Open the invoice' : 'Record the payment'}</a>`;
+  return x.key === 'invoiced' ? ` <a href="/admin/invoices/new?r=${esc(ctx.rk)}" data-hand-link${tip('card.createInvoice')}>Create invoice</a>` : ` <a href="/admin/money" data-hand-link${tip('step.handMoney')}>Open Money</a>`;
+}
+function tickControl(s, x, ctx) {
+  if (!ctx) return '';
+  if (x.done) {
+    const u = undoStep(s, x, { tdS: ctx.td || null, stored: ctx.stored || null });
+    return u ? undoHtml(u, ctx, { attr: 'data-row-undo' }) : '';
+  }
+  const how = tickHow(s, x.key);
+  if (how.kind === 'returns') return `<a class="btn ghost tickbtn" href="/admin/returns?k=${esc(ctx.rk)}" data-tick="${esc(x.key)}"${tip('step.tickReturned')}>Mark done</a>`;
+  if (how.kind === 'none') return '';
+  return `<form class="tick" method="post" action="/admin/requests/step">${hiddenInputs({ r: ctx.rk, step: x.key, do: 'done', from: ctx.from || 'card' })}<button class="btn ghost tickbtn" type="submit" data-tick="${esc(x.key)}"${tip(how.kind === 'hand' ? 'step.tickHand' : 'step.tick')}>Mark done</button></form>`;
+}
+export function allStepsList(s, { ctx = null } = {}) {
   const now = s.finished ? '' : s.current;
-  const li = s.steps.map((x) => {
+  return s.steps.map((x) => {
     const cls = x.done ? 'd' : (x.key === now ? 'c' : 'u');
-    return `<li class="${cls}" data-all-step="${esc(x.key)}" data-state="${STEP_STATE[cls]}"${cls === 'c' ? ' aria-current="step"' : ''}><span class="ck" aria-hidden="true">${x.done ? '✓' : x.n}</span><span class="t">${esc(x.label)}</span><small class="st">${STEP_STATE[cls]}</small></li>`;
+    const hand = x.hand ? `<small class="hw" data-hand>${esc(handWords(x.key))}${ctx ? handLink(x, ctx) : ''}</small>` : '';
+    return `<li class="${cls}" data-all-step="${esc(x.key)}" data-state="${STEP_STATE[cls]}"${x.hand ? ' data-by-hand' : ''}${cls === 'c' ? ' aria-current="step"' : ''}><span class="ck" aria-hidden="true">${x.done ? '✓' : x.n}</span><span class="t">${esc(x.label)}${hand}</span><span class="tk"><small class="st">${STEP_STATE[cls]}</small>${tickControl(s, x, ctx)}</span></li>`;
   }).join('');
-  return `<details class="allsteps" data-all-steps><summary${tip('card.allSteps')}><span class="t-shut">See all ${s.total} steps ▾</span><span class="t-open">Hide the steps ▴</span></summary><ol class="sclist" data-all-steps-list>${li}</ol></details>`;
+}
+export function allStepsFold(s, { ctx = null } = {}) {
+  if (!s || !(s.steps || []).length) return '';
+  return `<details class="allsteps" data-all-steps><summary${tip('card.allSteps')}><span class="t-shut">See all ${s.total} steps ▾</span><span class="t-open">Hide the steps ▴</span></summary>${ctx ? '<p class="muted anyorder" data-any-order>Tick any step, in any order. The next step is the first one still open.</p>' : ''}<ol class="sclist" data-all-steps-list>${allStepsList(s, { ctx })}</ol></details>`;
 }
 
-function undoHtml(u, ctx) {
+function undoHtml(u, ctx, { attr = 'data-undo' } = {}) {
   let body;
   if (u.kind === 'form') {
-    body = `<p style="margin:0"><strong>${esc(u.question)}</strong></p><form method="post" action="${esc(u.action)}">${hiddenInputs({ r: ctx.rk, ...u.fields })}<button class="btn ghost" type="submit"${tip('step.undoYes')}>Yes, take it back</button></form>`;
+    body = `<p style="margin:0"><strong>${esc(u.question)}</strong></p><form method="post" action="${esc(u.action)}">${hiddenInputs({ r: ctx.rk, ...u.fields, ...(u.action === '/admin/requests/step' ? { from: ctx.from || 'card' } : {}) })}<button class="btn ghost" type="submit"${tip('step.undoYes')}>Yes, take it back</button></form>`;
   } else if (u.kind === 'returns') {
     body = `<p style="margin:0">${esc(u.question)}</p><p style="margin:8px 0 0"><a href="/admin/returns?k=${esc(ctx.rk)}"${tip('ret.see')}>See the check-in</a></p>`;
   } else {
     body = `<p style="margin:0">${esc(u.words)}</p>${u.link === 'invoice' && ctx.inv ? `<p style="margin:8px 0 0"><a href="/admin/invoices/${ctx.inv.id}"${tip('step.undoOpen')}>Open the invoice</a> · <a href="/admin/requests/edit?r=${esc(ctx.rk)}"${tip('card.edit')}>Edit page</a></p>` : ''}`;
   }
-  return `<details class="undo" data-undo="${esc(u.key)}" data-undo-kind="${esc(u.kind)}"><summary class="undolink"${tip('step.undo')}>undo</summary><div class="undobox">${body}</div></details>`;
+  return `<details class="undo" ${attr}="${esc(u.key)}" data-undo-kind="${esc(u.kind)}"><summary class="undolink"${tip('step.undo')}>undo</summary><div class="undobox">${body}</div></details>`;
 }
 
 // The ONE "Yes, book it" form (owner-approved 19 Oct 2026): the day(s) she sees, editable, then
@@ -1183,6 +1213,16 @@ function nextBox(r, s, x) {
       const facts = [bal ? 'Paid' : 'Paid in full', services.includes('rentals') ? (x.ret && x.ret.returned_at ? 'games back' : '') : 'job done',
         bal && bal.refundable > 0 ? (held ? `${money(held)} deposit still held` : (out && out.kept && !out.refunded ? 'deposit kept' : 'deposit returned')) : ''].filter(Boolean);
       return { big: 'card.markDone', html: `<section class="nextbox" data-next-step="finished"><p class="done-msg" data-put-away-prompt>Everything is finished</p><p class="why" data-finished-facts>${esc(facts.join(', '))}.</p><div class="actions" data-primary>${cardButton('card.markDone', ctx, true)}</div><div class="secrow" data-finished-putaway>${cardButton('card.archive', ctx, false)}</div></section>` };
+    }
+    case 'ticked': {
+      // Every step is ticked, some only by hand (steps.mjs): never "finished", which says paid and
+      // done. It names the hand ticks and where the real thing is recorded.
+      const names = s.handDone.map((h) => h.label).join(', ');
+      const moneyHand = s.handDone.some((h) => MONEY_STEPS.includes(h.key));
+      const why = moneyHand ? `Marked by hand: ${names}. No payment or invoice is recorded for ${s.handDone.length === 1 ? 'it' : 'them'}. When the money comes in, record it on the invoice.` : `Marked by hand: ${names}.`;
+      const actions = moneyHand ? (inv ? bigA('step.handRecord', `/admin/invoices/${inv.id}`, 'Open the invoice') : bigA('card.createInvoice', `/admin/invoices/new?r=${rk}`, 'Create invoice'))
+        : (s.paidFull ? `<div class="actions" data-primary>${cardButton('card.markDone', ctx, true)}</div>` : '');
+      return box('Every step is ticked', why, actions, '', moneyHand ? (inv ? 'step.handRecord' : 'card.createInvoice') : (s.paidFull ? 'card.markDone' : ''));
     }
     case 'called': {
       // Step 1 (owner-approved mock-up, 25 Oct 2026): two big buttons while she is on the phone,
@@ -1456,7 +1496,7 @@ export function requestCard(r, o) {
   const nb = archived ? { big: 'pa.bringBack', html: `<section class="nextbox" data-next-step="archived"><p class="what">Put away</p><div class="actions" data-primary>${cardButton('pa.bringBack', ctx, true)}</div>${deleteCardBox(rk, r)}</section>` }
     : (miss ? missedNextBox(miss, { rk }) : nextBox(r, s, x));
   const undo = archived || pr.void ? null : undoFor(s, { tdS, stored });
-  const steps = archived || pr.void ? '' : stepList(s, undo, ctx, services);
+  const steps = archived || pr.void ? '' : stepList(s, undo, { ...ctx, stored, from: 'card' }, services);
   const big = nb.big;
   // The takedown / pickup line lives in the next-step box while it IS the next step; otherwise
   // under More, never twice.
