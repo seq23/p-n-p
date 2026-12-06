@@ -17,6 +17,13 @@
 //                 was none to give back
 //   paid          paid in full on Money
 // Only "Called back" (and the "Yes, book it" answer, `confirmed`) needed new stored facts.
+// Steps in any order (owner, 6 Dec 2026: "id like the propsoed default order but if i want to check
+// something off or work out of order i can"): every step on "See all steps" and the Edit page has
+// its own tick and untick. A stored step ticks through the same stored write as everywhere else
+// (tickHow). A step nothing on file can tick (HAND_STEPS: the money and invoice steps, a takedown
+// or pickup with no booking) gets a hand tick (request_step_ticks, migration 0030): a NOTE only,
+// shown "marked by hand", that never counts as money in, an invoice sent, confirmed or finished.
+// A real fact later wins: the step shows done once, by the real fact.
 // The one place a request counts as CONFIRMED (its calendar chips solid, off the Unconfirmed
 // requests list): she answered "Yes, book it", or it came by phone, or money came in, or the job
 // is done. Everything else on the calendar is a tentative, outlined "Requested · not confirmed".
@@ -58,6 +65,15 @@ export function stepPlan(services = [], { extraPaid = false } = {}) {
   if (rentals) plan.push('deposit_back');
   if (!decor.length && !rentals) plan.push('setup', 'paid');
   return plan;
+}
+
+// The steps a hand tick can stand for, and what it says beside the step.
+export const HAND_STEPS = ['invoiced', 'deposit', 'paid', 'deposit_back', 'takedown', 'pickup', 'picked'];
+export const MONEY_STEPS = ['invoiced', 'deposit', 'paid', 'deposit_back'];
+export function handWords(key) {
+  if (key === 'invoiced') return 'marked by hand (no invoice recorded as sent)';
+  if (MONEY_STEPS.includes(key)) return 'marked by hand (no payment recorded)';
+  return 'marked by hand';
 }
 
 export function stepLabel(key, services = [], { auto = '' } = {}) {
@@ -114,6 +130,11 @@ export function deriveSteps({ r = {}, services = [], pr, inv = null, st = {}, bo
   const owed = bal ? bal.owed : 0;
   const extraPaid = services.includes('rentals') && !services.some((k) => DECOR.includes(k)) && picked && !paidFull && Boolean(inv);
   const plan = stepPlan(services, { extraPaid });
+  // Hand ticks (a note only): read for the step list and the next step, never for money, confirmed,
+  // "later" (Called back) or finished. A booked takedown / pickup follows its booking instead.
+  const ticks = (stored && stored.ticks) || {};
+  const booking = { takedown: td.booking || null, pickup: grazingB, picked: pickupB };
+  const handOk = (k) => HAND_STEPS.includes(k) && Boolean(ticks[k]) && !booking[k];
   const later = pastFirstCall({ sent, depositIn, jobDone, picked, booked: bookedByHand(st, bookings) });
   const doneOf = {
     called: Boolean(stored && stored.called_at) || r.source === 'phone' || later,
@@ -121,7 +142,7 @@ export function deriveSteps({ r = {}, services = [], pr, inv = null, st = {}, bo
     picked, returned, deposit_back: facts.deposit_back.done, paid: paidFull,
   };
   const steps = plan.map((key, i) => ({
-    key, n: i + 1, done: Boolean(doneOf[key]), auto: (facts[key] && facts[key].auto) || '',
+    key, n: i + 1, done: Boolean(doneOf[key]) || handOk(key), hand: !doneOf[key] && handOk(key), auto: (facts[key] && facts[key].auto) || '',
     label: stepLabel(key, services, { auto: doneOf[key] ? (facts[key] && facts[key].auto) || '' : '' }),
     how: key === 'called' && !(stored && stored.called_at) ? (r.source === 'phone' ? 'phone' : 'later') : ((facts[key] && facts[key].how) || ''),
   }));
@@ -141,12 +162,15 @@ export function deriveSteps({ r = {}, services = [], pr, inv = null, st = {}, bo
   const allDone = !firstOpen;
   const finished = allDone && paidFull && !isVoid && !(pr && pr.takedownPending);
   const lastDone = [...steps].reverse().find((s) => s.done) || null;
+  // Every step ticked, but some only by hand: never "finished" (that says paid and done).
+  const handDone = steps.filter((x) => x.hand);
+  const current = isVoid ? 'void' : (firstOpen ? firstOpen.key : (handDone.length ? 'ticked' : 'finished'));
   return {
-    plan, steps, total: steps.length, doneCount: steps.filter((s) => s.done).length,
-    current: isVoid ? 'void' : (firstOpen ? firstOpen.key : 'finished'), currentN: firstOpen ? firstOpen.n : steps.length + 1,
-    finished, allDone, lastDone, confirmed: isConfirmed({ r, stored, depositIn, jobDone }), called: doneOf.called,
+    plan, steps, total: steps.length, doneCount: steps.filter((s) => s.done).length, handDone,
+    current, currentN: firstOpen ? firstOpen.n : steps.length + 1,
+    finished, allDone, lastDone, calledLater: later, confirmed: isConfirmed({ r, stored, depositIn, jobDone }), called: doneOf.called,
     paidFull, depositIn, sent, owed, held, refundable, picked, returned, jobDone,
-    pickupBooking: pickupB, grazingPickup: grazingB, today,
+    pickupBooking: pickupB, grazingPickup: grazingB, takedownBooking: td.booking || null, today,
   };
 }
 
@@ -154,12 +178,16 @@ export function deriveSteps({ r = {}, services = [], pr, inv = null, st = {}, bo
 // lives on this card is taken back here; a step that follows Money or the invoice says where
 // to change it instead. -> { key, kind: 'form' | 'explain', ... }
 export function undoFor(s, { tdS = null, stored = null } = {}) {
-  const last = s.lastDone;
-  if (!last) return null;
+  return undoStep(s, s.lastDone, { tdS, stored });
+}
+// The undo for any one done step (the last ✓, every row of "See all steps" and the Edit page).
+export function undoStep(s, last, { tdS = null, stored = null } = {}) {
+  if (!last || !last.done) return null;
   const k = last.key;
+  if (last.hand) return { key: k, kind: 'form', action: '/admin/requests/step', fields: { step: k, do: 'undo' }, question: `Untick "${STEP_LABELS[k]}"? It was only marked by hand${MONEY_STEPS.includes(k) ? ': no money or invoice changes' : ''}.` };
   if (k === 'called') {
     if (last.how === 'phone') return { key: k, kind: 'explain', words: 'This request came by phone, so it counts as called. Nothing to undo.' };
-    if (!(stored && stored.called_at)) return { key: k, kind: 'explain', words: 'This ticked itself because a later step is done.' };
+    if (!(stored && stored.called_at) || s.calledLater) return { key: k, kind: 'explain', words: 'This ticked itself because a later step is done.' };
     return { key: k, kind: 'form', action: '/admin/requests/called', fields: { undo: '1' }, question: 'Take back "Called back"? Any booking stays on the calendar, marked not confirmed.' };
   }
   if (k === 'setup') return { key: k, kind: 'form', action: '/admin/requests/jobdone', fields: { undo: '1' }, question: 'Take back "Setup done"? Nothing is sent to the customer.' };
@@ -184,11 +212,40 @@ export function undoFor(s, { tdS = null, stored = null } = {}) {
   return { key: k, kind: 'explain', words: 'Money is changed on the invoice: open it and use "That was a mistake: mark as not paid" or the damage deposit box. Nothing is ever deleted.', link: 'invoice' };
 }
 
+// What one tick on "See all steps" or the Edit page writes (the route, admin-steps.mjs stepTickRoute):
+//   stored   called -> markCalled; setup -> request_status.job_done_at (the Day sheet's fact)
+//   booking  takedown / pickup / picked with a booking -> that booking's done_at (only that one:
+//            earlier steps are never ticked with it)
+//   returns  returned -> the check-in page (it asks which games came back)
+//   hand     anything else in HAND_STEPS -> a request_step_ticks row (a note only)
+export function tickHow(s, key) {
+  if (key === 'called' || key === 'setup') return { kind: 'stored' };
+  if (key === 'returned') return { kind: 'returns' };
+  const b = key === 'takedown' ? (s.takedownBooking || null) : (key === 'pickup' ? s.grazingPickup : (key === 'picked' ? s.pickupBooking : null));
+  if (b) return { kind: 'booking', bookingId: b.id };
+  return HAND_STEPS.includes(key) ? { kind: 'hand' } : { kind: 'none' };
+}
+
+// request_steps rows by request, each with .ticks { step: done_at } (hand ticks). A failed read of
+// the hand ticks leaves them out (the step shows open, never done).
 export async function loadStored(db) {
+  let out = {};
   try {
     const { results } = await db.prepare('SELECT request_key, called_at, confirmed_at FROM request_steps').all();
-    return Object.fromEntries((results || []).map((x) => [x.request_key, x]));
-  } catch { return {}; }
+    out = Object.fromEntries((results || []).map((x) => [x.request_key, x]));
+  } catch { out = {}; }
+  try {
+    const { results } = await db.prepare('SELECT request_key, step, done_at FROM request_step_ticks').all();
+    for (const t of results || []) {
+      const row = out[t.request_key] || (out[t.request_key] = { request_key: t.request_key, called_at: null, confirmed_at: null });
+      (row.ticks || (row.ticks = {}))[t.step] = t.done_at;
+    }
+  } catch (e) { console.log(`hand ticks not read: ${e && e.message ? e.message : e}`); }
+  return out;
+}
+export async function setHandTick(db, key, step, on) {
+  if (on) await db.prepare("INSERT OR IGNORE INTO request_step_ticks (request_key, step, done_at) VALUES (?1, ?2, datetime('now'))").bind(key, step).run();
+  else await db.prepare('DELETE FROM request_step_ticks WHERE request_key = ?1 AND step = ?2').bind(key, step).run();
 }
 
 // Damage deposit refunded / kept, per invoice (ledger.mjs depositHeld, for every invoice at once).
@@ -221,6 +278,16 @@ export async function markCalled(db, key, { confirm = false, how = '' } = {}) {
     ON CONFLICT(request_key) DO UPDATE SET called_at = COALESCE(request_steps.called_at, datetime('now')),
       confirmed_at = CASE WHEN ?2 = 1 THEN COALESCE(request_steps.confirmed_at, datetime('now')) ELSE request_steps.confirmed_at END, how = ?3, updated_at = datetime('now')`)
     .bind(key, confirm ? 1 : 0, String(how).slice(0, 40)).run();
+}
+// "Setup done" / "Install done" (the card's Mark job done, the steps list, the Day sheet's fact):
+// request_status.job_done_at. Undo puts the status back where it was.
+export async function markJobDone(db, key) {
+  await db.prepare(`INSERT INTO request_status (request_key, status, job_done_at, prev_status, updated_at) VALUES (?1, 'job_done', datetime('now'), 'new', datetime('now'))
+    ON CONFLICT(request_key) DO UPDATE SET prev_status = CASE WHEN request_status.status = 'job_done' THEN request_status.prev_status ELSE request_status.status END,
+      status = 'job_done', job_done_at = COALESCE(request_status.job_done_at, datetime('now')), updated_at = datetime('now')`).bind(key).run();
+}
+export async function undoJobDone(db, key) {
+  await db.prepare("UPDATE request_status SET job_done_at = NULL, status = COALESCE(prev_status, status), prev_status = NULL, updated_at = datetime('now') WHERE request_key = ?1").bind(key).run();
 }
 export async function markConfirmed(db, key, how = '') { await markCalled(db, key, { confirm: true, how }); }
 export async function undoCalled(db, key) {

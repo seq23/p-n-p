@@ -7,6 +7,11 @@
 //        go=later Not yet: called only; the date stays a tentative "Requested · not confirmed".
 //        go=no    No, put it away: called, games released, put away (Bring back undoes it).
 //   POST /admin/requests/called   undo=1: takes back "Called back" (and the Yes) only; bookings stay.
+//   POST /admin/requests/step     Any step, in any order (owner, 6 Dec 2026), from "See all steps" or
+//                 the Edit page: step=<key> do=done|undo from=card|edit. Every fact is read again
+//                 here (steps.mjs deriveSteps); the form only names the step. done writes the step's
+//                 own stored fact (steps.mjs tickHow) or a hand tick (a note: never money, an invoice
+//                 or confirmed); undo takes back only a hand tick (other undos keep their own routes).
 //   POST /admin/requests/note     Add a note (internal, only Valerie sees it).
 //   POST /admin/requests/delivery "How do they get the games?" (Step 1, rentals): pickup at the
 //                 safe exchange zone, or business delivery to a business name + address
@@ -18,7 +23,8 @@ import { autoBookTakedown } from './takedown.mjs';
 import { servicesOf, SCHEDULE_FIRST } from './cards.mjs';
 import * as C from './calendar.mjs';
 import { getHold, keepHolding, releaseHold } from './holds.mjs';
-import { markCalled, markConfirmed, undoCalled } from './steps.mjs';
+import { markCalled, markConfirmed, undoCalled, markJobDone, tickHow, setHandTick, handWords } from './steps.mjs';
+import { loadEdit } from './admin-edit.mjs';
 import { markOpened } from './request-new.mjs';
 import { syncExtraGames } from './extra-games.mjs';
 import { setDelivery, deliveryFeeCents } from './delivery.mjs';
@@ -148,4 +154,44 @@ export async function deliveryRoute(env, request) {
   if (!out.changed) return toCard(key, 'Nothing changed.');
   const fee = out.words.some((w) => /^Delivery fee added/.test(w)) ? ` The $${deliveryFeeCents() / 100} delivery fee is on the draft invoice.` : '';
   return toCard(key, how === 'delivery' ? `Saved ✓ Business delivery to ${[name, address].filter(Boolean).join(', ')}.${fee} Nothing was sent to them.` : `Saved ✓ They pick up at ${PRICE_TABLE.pickupPlace}. Nothing was sent to them.`);
+}
+
+// Steps in any order (see the header). One history line per tick and untick, by Valerie.
+export async function stepTickRoute(env, request) {
+  const form = await request.formData();
+  const key = decodeKey(form.get('r'));
+  const step = String(form.get('step') || '');
+  const undo = form.get('do') === 'undo';
+  if (!key) return redirect('/admin/');
+  const back = (m, e = false) => (form.get('from') === 'edit'
+    ? redirect(`/admin/requests/edit?r=${encodeURIComponent(b64urlText(key))}&${e ? 'e' : 'm'}=${encodeURIComponent(m)}&at=steps#steps`) : toCard(key, m, e));
+  const d = await loadEdit(env, key);
+  if (!d) return redirect(`/admin/?e=${encodeURIComponent('That request was not found.')}`);
+  if (d.st.archived_at) return back('This card is put away. Bring it back first.', true);
+  if (d.pr.void || (d.inv && d.inv.status === 'void')) return back('This job is cancelled. Bring it back first.', true);
+  const x = d.s.steps.find((k) => k.key === step);
+  if (!x) return back('That step is not on this card.', true);
+  const db = env.DB;
+  try {
+    if (undo) {
+      if (!x.hand) return back(`"${x.label}" was not marked by hand, so it is taken back with the undo beside it.`, true);
+      await setHandTick(db, key, step, false);
+      await logEvent(db, key, `${x.label}: hand tick taken back`, 'Valerie');
+      return back(`"${x.label}" unticked.`);
+    }
+    if (x.done) return back(`"${x.label}" is ticked already.`);
+    const how = tickHow(d.s, step);
+    if (how.kind === 'returns') return redirect(`/admin/returns?k=${encodeURIComponent(b64urlText(key))}`);
+    if (how.kind === 'none') return back('That step ticks itself. Nothing to tick here.', true);
+    if (how.kind === 'stored' && step === 'called') await markCalled(db, key, { how: 'steps list' });
+    else if (how.kind === 'stored') await markJobDone(db, key);
+    else if (how.kind === 'booking') await db.prepare("UPDATE bookings SET done_at = COALESCE(done_at, datetime('now')) WHERE id = ?1 AND request_key = ?2").bind(how.bookingId, key).run();
+    else await setHandTick(db, key, step, true);
+    const hand = how.kind === 'hand';
+    await logEvent(db, key, hand ? `${x.label}: ${handWords(step)}` : `${x.label}: ticked on the steps list`, 'Valerie');
+    return back(hand ? `${x.label} ✓ ${handWords(step).replace(/^m/, 'M')}.` : `${x.label} ✓`);
+  } catch (e) {
+    console.log(`step tick: ${e && e.message ? e.message : e}`);
+    return back('That tick may not have saved. Look at the step and try again.', true);
+  }
 }

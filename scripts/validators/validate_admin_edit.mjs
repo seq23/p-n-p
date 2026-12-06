@@ -112,7 +112,7 @@ must(hasEdit((await s.get('/admin/?pa=1')).text, rk), 'a Put away card on Reques
 const page = await s.get(`/admin/requests/edit?r=${rk}`);
 must(page.status === 200, `the edit page answered ${page.status}`);
 const order = [...page.text.matchAll(/data-edit-section="([^"]+)"/g)].map((m) => m[1]);
-must(order.join(',') === 'want,customer,id,answers,bookings,dates,invoice,payments,status', `sections out of order or missing: ${order.join(',')}`);
+must(order.join(',') === 'want,customer,id,answers,steps,bookings,dates,invoice,payments,status', `sections out of order or missing: ${order.join(',')}`);
 for (const [sec, saveKey] of [['want', 'edit.saveWant'], ['answers', 'edit.saveTakedown'], ['dates', 'edit.saveDates'], ['invoice', 'edit.saveInvoice'], ['status', 'edit.saveStatus'], ['customer', 'edit.saveCustomer']]) {
   const part = page.text.slice(page.text.indexOf(`data-edit-section="${sec}"`), page.text.indexOf('</section>', page.text.indexOf(`data-edit-section="${sec}"`)));
   must((part.match(new RegExp(`data-help="${saveKey}"`, 'g')) || []).length === 1, `section ${sec} does not have exactly one Save`);
