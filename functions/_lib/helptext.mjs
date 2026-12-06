@@ -464,7 +464,9 @@ export const HELP = {
 
   // Put away
   'pa.bringBack': H('archive', 'Bring back', 'Puts this card back where it was: active cards with the active ones, a done card in Done, a cancelled one in Cancelled.', '', 'Nothing changed while it was put away.'),
-  'pa.delete': H('archive', 'Delete this card…', 'Shows the second tap to delete this put-away card for good.', '', 'Nothing is deleted until you tap Yes, delete.', ''),
+  'pa.deleteAll': H('archive', 'Delete all', 'Deletes every card in this group at once. Asks first, with the number of cards.', '', 'Their invoices and payments stay on Money.'),
+  'pa.deleteAllYes': H('archive', 'Yes, delete all', 'Deletes every card in this group for good.', '', 'Only the cards you saw: if one arrived since, nothing is deleted and it asks you to look again.'),
+  'pa.delete': H('archive', 'Delete this card…', 'Shows the second tap to delete this put-away or cancelled card for good.', '', 'Nothing is deleted until you tap Yes, delete.', ''),
   'pa.deleteYes': H('archive', 'Yes, delete', 'The second tap: the card leaves every list. Its invoices and payments stay on Money.', '', '', 'Cannot be undone from the screen.'),
 
   // Settings

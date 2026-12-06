@@ -91,11 +91,15 @@ export async function deleteRequest(env, request) {
   const form = await request.formData();
   const key = decodeKey(form.get('r'));
   if (!key || form.get('confirm') !== 'yes') return redirect('/admin/?pa=1&e=Not deleted. Tap Delete this card, then Yes, delete.#put-away');
-  const st = await env.DB.prepare('SELECT archived_at FROM request_status WHERE request_key = ?1').bind(key).first();
-  if (!st || !st.archived_at) return redirect('/admin/?e=Put the card away first, then delete it from Put away.');
+  // A put-away card, or a Cancelled one (owner, 6 Dec 2026: "what bout cancelled section?"), the same
+  // test the main page uses to put a card under Cancelled (cards.mjs groupOf).
+  const st = await env.DB.prepare('SELECT s.archived_at, s.status, i.status AS inv_status FROM request_status s LEFT JOIN invoices i ON i.id = s.invoice_id WHERE s.request_key = ?1').bind(key).first();
+  const cancelled = Boolean(st) && (st.status === 'void' || st.inv_status === 'void');
+  if (!st || !(st.archived_at || cancelled)) return redirect('/admin/?e=Only a put-away or cancelled card can be deleted. Put the card away first.');
+  const back = st.archived_at ? '/admin/?pa=1&m=Deleted ✓#put-away' : '/admin/?m=Deleted ✓';
   await env.DB.prepare("UPDATE requests SET deleted_at = datetime('now') WHERE request_key = ?1").bind(key).run();
   await env.DB.prepare("INSERT INTO request_events (request_key, who, what) VALUES (?1, 'owner', 'deleted the card')").bind(key).run();
-  return redirect('/admin/?pa=1&m=Deleted ✓#put-away');
+  return redirect(back);
 }
 
 // ---- Calendar --------------------------------------------------------------------------
@@ -727,3 +731,22 @@ export async function regenerateToken(env) {
 }
 
 export { todayISO, b64urlText };
+
+// "Delete all" for Put away or Cancelled (owner, 6 Dec 2026). Same soft delete as one card, same
+// groups as the main page (put away = archived; cancelled = void and not put away). Only with the
+// second tap, and only if the count she saw (n) still matches, so a card that arrived since is never swept up.
+export async function deleteAllRequests(env, request) {
+  const form = await request.formData();
+  const group = String(form.get('group') || '');
+  const back = group === 'putaway' ? '/admin/?pa=1&' : '/admin/?';
+  const anchor = group === 'putaway' ? '#put-away' : '#cancelled-section';
+  if (form.get('confirm') !== 'yes' || !['putaway', 'cancelled'].includes(group)) return redirect(`${back}e=${encodeURIComponent('Not deleted. Tap Delete all, then Yes, delete all.')}${anchor}`);
+  const where = group === 'putaway' ? 's.archived_at IS NOT NULL' : "s.archived_at IS NULL AND (s.status = 'void' OR i.status = 'void')";
+  const { results = [] } = await env.DB.prepare(`SELECT r.request_key FROM requests r JOIN request_status s ON s.request_key = r.request_key LEFT JOIN invoices i ON i.id = s.invoice_id WHERE r.deleted_at IS NULL AND ${where}`).all();
+  if (String(results.length) !== String(form.get('n'))) return redirect(`${back}e=${encodeURIComponent('Not deleted: the list changed since you opened it. Look again, then Delete all.')}${anchor}`);
+  for (const row of results) {
+    await env.DB.prepare("UPDATE requests SET deleted_at = datetime('now') WHERE request_key = ?1").bind(row.request_key).run();
+    await env.DB.prepare("INSERT INTO request_events (request_key, who, what) VALUES (?1, 'owner', 'deleted the card (Delete all)')").bind(row.request_key).run();
+  }
+  return redirect(`${back}m=${encodeURIComponent(`Deleted ${results.length} ✓`)}${anchor}`);
+}

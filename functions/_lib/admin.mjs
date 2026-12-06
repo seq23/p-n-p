@@ -1026,6 +1026,7 @@ async function routeAdmin(context) {
   if (segs[0] === 'requests' && segs[1] === 'archive' && method === 'POST') return AC.archiveRequest(env, request, true);
   if (segs[0] === 'requests' && segs[1] === 'unarchive' && method === 'POST') return AC.archiveRequest(env, request, false);
   if (segs[0] === 'requests' && segs[1] === 'delete' && method === 'POST') return AC.deleteRequest(env, request);
+  if (segs[0] === 'requests' && segs[1] === 'delete-all' && method === 'POST') return AC.deleteAllRequests(env, request);
   // Put away left the main nav (JOB B): it is the collapsed section at the bottom of Requests.
   if (segs[0] === 'archive' && segs.length === 1 && method === 'GET') return redirect(`/admin/?pa=1${url.searchParams.get('m') ? `&m=${encodeURIComponent(url.searchParams.get('m'))}` : ''}#put-away`);
   if (segs[0] === 'search' && method === 'GET') return AC.searchRoute(env, url);
