@@ -1800,13 +1800,13 @@ export function dashboardPage({ newKeys = new Set(), remindersLine = '', request
     const word = isDone ? 'done' : 'cancelled';
     return `<section class="endgrp ${isDone ? 'okgrp' : 'cxgrp'}" id="${word}-section" data-${word}-group>
       <details class="endd" id="${word}-list" data-remember="${word}"${open ? ' open' : ''}${forced ? ' data-forced' : ''}><summary${tip(isDone ? 'req.doneToggle' : 'req.cancelledToggle')}><span class="eh">${isDone ? '✓ Done' : '✕ Cancelled'} (${list.length})</span><span class="tog"><span class="t-open">Hide ${word} ▴</span><span class="t-shut">Show ${word} ▾</span></span></summary>
-        ${isDone ? '' : deleteAllBox('cancelled', list.length)}${list.length ? list.map((x) => x.html(nums.get(x.r.key))).join('') : `<p class="muted" data-${word}-empty>${isDone ? 'Nothing done yet. A finished card gets a ✓ Mark as done button; done cards wait here.' : 'Nothing cancelled. Cancel this job… (under Show more on a card) moves a card here.'}</p>`}
+        ${isDone || f !== 'all' ? '' : deleteAllBox('cancelled', list.length)}${list.length ? list.map((x) => x.html(nums.get(x.r.key))).join('') : `<p class="muted" data-${word}-empty>${isDone ? 'Nothing done yet. A finished card gets a ✓ Mark as done button; done cards wait here.' : 'Nothing cancelled. Cancel this job… (under Show more on a card) moves a card here.'}</p>`}
       </details></section>`;
   };
   const endSections = `${f === 'active' || f === 'cancelled' ? '' : endSection('done', doneRows)}${f === 'active' || f === 'done' ? '' : endSection('cancelled', cancRows)}`;
   const putSection = `<section class="putaway" id="put-away-section" data-put-away><h2>Put away (${putRows.length}) <small class="panote" data-put-away-note>(these are cards we want to move out of the way and can be put back at any time)</small></h2>
     <details class="disclose" id="put-away"${openPutAway ? ' open' : ''}><summary${tip('pa.show')}>Show put-away requests</summary>
-      ${deleteAllBox('putaway', putRows.length)}${putRows.length ? putRows.map((x) => x.html()).join('') : '<p class="muted">Nothing put away yet. Tap <strong>Put away</strong> on any card to move it here.</p>'}
+      ${f === 'all' ? deleteAllBox('putaway', putRows.length) : ''}${putRows.length ? putRows.map((x) => x.html()).join('') : '<p class="muted">Nothing put away yet. Tap <strong>Put away</strong> on any card to move it here.</p>'}
     </details></section>`;
   // Phone first (owner, 19 Oct 2026): the request list comes straight after the heading and the
   // one-line week card; tomorrow's reminders are one tappable line at the bottom; the three-step

@@ -6,6 +6,7 @@ import { depositReceived } from './deposit-paid.mjs';
 import { redirect, htmlResponse, getSettings, putSetting, fromB64urlText, b64urlText, shortDate, todayISO, FROM_EMAIL, isEnded } from './util.mjs';
 import { loadRequests, loadRequestsFromDb, logEvent } from './requests.mjs';
 import * as ST from './steps.mjs';
+import { deleteIdNow } from './id-auto.mjs';
 import { loadTakedownFacts, takedownsToSchedule } from './takedown.mjs';
 import { TRACK_TABLE as PRICE_TABLE } from './prices.mjs';
 import { autoBookTakedown, inlineKindFor } from './takedown.mjs';
@@ -85,6 +86,12 @@ export async function archiveRequest(env, request, on) {
   return redirect(form.get('from') === 'archive' ? '/admin/?pa=1&m=Brought back ✓#put-away' : '/admin/?m=Brought back ✓');
 }
 
+// A deleted card takes its ID photos with it (review 6 Dec 2026: a deleted card is in no list, so its
+// ID could never be deleted later). Same one path as Delete this ID and the hourly cron.
+async function dropIdWithCard(env, key) {
+  const row = await env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first();
+  if (row && !row.id_deleted_at && (row.id_object || row.id_file || row.extra_ids)) await deleteIdNow(env, key, row, { who: 'owner (card deleted)' });
+}
 // Delete a put-away card (owner, 6 Dec 2026). Only a put-away card, only with the second tap
 // ("Yes, delete"). Soft: deleted_at hides it everywhere; its invoices and payments stay on Money.
 export async function deleteRequest(env, request) {
@@ -97,6 +104,7 @@ export async function deleteRequest(env, request) {
   const cancelled = Boolean(st) && (st.status === 'void' || st.inv_status === 'void');
   if (!st || !(st.archived_at || cancelled)) return redirect('/admin/?e=Only a put-away or cancelled card can be deleted. Put the card away first.');
   const back = st.archived_at ? '/admin/?pa=1&m=Deleted ✓#put-away' : '/admin/?m=Deleted ✓';
+  await dropIdWithCard(env, key);
   await env.DB.prepare("UPDATE requests SET deleted_at = datetime('now') WHERE request_key = ?1").bind(key).run();
   await env.DB.prepare("INSERT INTO request_events (request_key, who, what) VALUES (?1, 'owner', 'deleted the card')").bind(key).run();
   return redirect(back);
@@ -745,6 +753,7 @@ export async function deleteAllRequests(env, request) {
   const { results = [] } = await env.DB.prepare(`SELECT r.request_key FROM requests r JOIN request_status s ON s.request_key = r.request_key LEFT JOIN invoices i ON i.id = s.invoice_id WHERE r.deleted_at IS NULL AND ${where}`).all();
   if (String(results.length) !== String(form.get('n'))) return redirect(`${back}e=${encodeURIComponent('Not deleted: the list changed since you opened it. Look again, then Delete all.')}${anchor}`);
   for (const row of results) {
+    await dropIdWithCard(env, row.request_key);
     await env.DB.prepare("UPDATE requests SET deleted_at = datetime('now') WHERE request_key = ?1").bind(row.request_key).run();
     await env.DB.prepare("INSERT INTO request_events (request_key, who, what) VALUES (?1, 'owner', 'deleted the card (Delete all)')").bind(row.request_key).run();
   }

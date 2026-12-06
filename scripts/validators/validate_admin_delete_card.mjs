@@ -73,5 +73,22 @@ if (checks < 8) errors.push(`Rule 0: only ${checks} checks ran`);
   k = await keys();
   must(yesCx.status === 303 && !k.has(c.key) && k.has(d.key), 'Delete all (cancelled) did not delete the cancelled cards, or deleted active ones');
 }
+// A deleted card takes its ID photo with it (review 6 Dec 2026), single and Delete all.
+{
+  const put = async (n) => { const o = `ids/delid-${n}.jpg`; await s.env.IDS.put(o, new Uint8Array([0xff, 0xd8, 0xff, 0xd9])); const key = `delid-${n}`;
+    await s.db.prepare(`INSERT INTO requests (request_key, source, submitted_at, services, name, email, phone, answers, id_object, id_type, extra_ids) VALUES (?1, 'site', datetime('now'), '["porch"]', ?2, ?3, '9015550000', '[]', ?4, 'image/jpeg', ?5)`).bind(key, `Del Id ${n}`, `delid${n}@example.com`, o, JSON.stringify([{ o: `${o}.x`, t: 'image/jpeg' }])).run();
+    await s.env.IDS.put(`${o}.x`, new Uint8Array([0xff, 0xd8, 0xff, 0xd9])); return { key, o }; };
+  const has = async (o) => Boolean(await s.env.IDS.get(o));
+  const one1 = await put(1); const two2 = await put(2);
+  await s.post('/admin/requests/archive', { r: b64urlText(one1.key) });
+  await s.post('/admin/requests/delete', { r: b64urlText(one1.key), confirm: 'yes' });
+  must(!(await has(one1.o)) && !(await has(`${one1.o}.x`)), 'Delete this card left the customer ID photo (or an extra ID) in private storage');
+  await s.post('/admin/requests/archive', { r: b64urlText(two2.key) });
+  const n = Number(((await s.get('/admin/?pa=1')).text.match(/Delete all (\d+) put-away card/) || [])[1]);
+  await s.post('/admin/requests/delete-all', { group: 'putaway', n: String(n), confirm: 'yes' });
+  must(!(await has(two2.o)) && !(await has(`${two2.o}.x`)), 'Delete all left a customer ID photo in private storage');
+}
+// With a filter on, Delete all is not offered (it would act on cards she cannot see).
+must(!(await s.get('/admin/?pa=1&f=porch')).text.includes('data-delete-all='), 'Delete all is offered under a filter');
 if (errors.length) { console.error(`VALIDATION FAIL: delete a card (${errors.length} of ${checks})`); for (const e of errors) console.error(`- ${e}`); process.exit(1); }
 console.log(`validate_admin_delete_card: OK (${checks} checks: Delete on put-away and cancelled cards, second tap required, gone from every list, logged)`);
