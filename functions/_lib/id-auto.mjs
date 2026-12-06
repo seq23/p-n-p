@@ -97,13 +97,16 @@ export async function syncClock(db, { all, ready }, { now = Date.now(), clear = 
   return { started, cleared };
 }
 
-// Delete one ID for good: the ONE code path for "Delete now" / "Delete this ID" and the cron.
-export async function deleteIdNow(env, key, row, { auto = false, who = '', now = Date.now() } = {}) {
-  if (row.id_object && env.IDS) await env.IDS.delete(row.id_object);
-  // Extra IDs (owner, 6 Dec 2026) go with the first one, always: read here so no caller can miss them.
+// Every photo of one card's ID: the first plus any extra IDs (owner, 6 Dec 2026), read here so no caller can miss them.
+async function idObjects(env, key, row) {
   const ex = await env.DB.prepare('SELECT extra_ids FROM requests WHERE request_key = ?1').bind(key).first();
   let extras = []; try { extras = JSON.parse((ex && ex.extra_ids) || '[]'); } catch { extras = []; }
-  if (env.IDS) for (const x of Array.isArray(extras) ? extras : []) if (x && x.o) await env.IDS.delete(x.o);
+  return [row.id_object, ...(Array.isArray(extras) ? extras : []).map((x) => x && x.o)].filter(Boolean);
+}
+
+// Delete one ID for good: the ONE code path for "Delete now" / "Delete this ID" and the cron.
+export async function deleteIdNow(env, key, row, { auto = false, who = '', now = Date.now() } = {}) {
+  if (env.IDS) for (const o of await idObjects(env, key, row)) await env.IDS.delete(o);
   await env.DB.prepare('UPDATE requests SET id_deleted_at = ?1, id_object = NULL, extra_ids = NULL, id_deleted_auto = ?2 WHERE request_key = ?3').bind(sqlNow(now), auto ? 1 : 0, key).run();
   const what = auto ? AUTO_EVENT
     : (row.source !== 'google_form' ? 'ID photo deleted for good from private storage' : 'ID marked deleted (the Drive copy is deleted by hand from the ID folder)');
