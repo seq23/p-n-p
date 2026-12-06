@@ -71,7 +71,7 @@ const pKey = party.row.request_key; const pRk = s.rk(pKey);
   must(called.status === 303, 'Called back did not save');
   c = await card(pRk);
   st = allStates(c);
-  must(st[0][0] === 'called' && st[0][1] === 'done' && st[1][1] === 'now' && st.slice(2).every(([, v]) => v === 'to come'), `after Called back the states are not done, now, to come (${st.map((x) => x.join(':')).join(' ')})`);
+  must(st.length === 6 && st[0][0] === 'called' && st[0][1] === 'done' && st[1][1] === 'now' && st.slice(2).every(([, v]) => v === 'to come'), `after Called back the states are not done, now, to come (${st.map((x) => x.join(':')).join(' ')})`);
   must(/data-all-step="called" data-state="done"><span class="ck" aria-hidden="true">✓<\/span>/.test(c), 'a done step does not show its ✓');
 }
 // Pure: a finished card has no "now"; no steps -> nothing drawn; rentals steps are the rentals plan.
