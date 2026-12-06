@@ -609,9 +609,18 @@ async function changePassword(env, request) {
 
 // The site form's ID photo, from the private R2 bucket (binding IDS). Signed-in only (guard),
 // never cached, never public: the bucket has no public URL and this is its only reader.
+const extraIds = (row) => { try { const l = JSON.parse((row && row.extra_ids) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 async function idPhoto(env, url) {
   const key = decodeKey(url.searchParams.get('r') || '');
-  const row = key ? await env.DB.prepare('SELECT id_object, id_type, id_deleted_at FROM requests WHERE request_key = ?1').bind(key).first() : null;
+  const row = key ? await env.DB.prepare('SELECT id_object, id_type, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first() : null;
+  // ?x=N opens the Nth extra ID (owner, 6 Dec 2026), same private bucket and rules.
+  const xs = url.searchParams.has('x') ? extraIds(row) : null;
+  if (xs) {
+    const x = xs[Number(url.searchParams.get('x'))];
+    const obj = x && !row.id_deleted_at && env.IDS ? await env.IDS.get(x.o) : null;
+    if (!obj) return htmlResponse(V.layout('No ID', '<p>That ID photo is not on file.</p>', { screen: 'notfound', back: { href: '/admin/', label: 'Back to main page' } }), 404);
+    return new Response(obj.body, { headers: { 'Content-Type': x.t || 'image/jpeg', 'Cache-Control': 'private, no-store', 'Content-Disposition': 'inline; filename="photo-id"' } });
+  }
   if (!row || !row.id_object || row.id_deleted_at || !env.IDS) return htmlResponse(V.layout('No ID', '<p>No ID photo is on file for this request.</p>', { screen: 'notfound', back: { href: '/admin/', label: 'Back to main page' } }), 404);
   const obj = await env.IDS.get(row.id_object);
   if (!obj) return htmlResponse(V.layout('No ID', '<p>No ID photo is on file for this request.</p>', { screen: 'notfound', back: { href: '/admin/', label: 'Back to main page' } }), 404);
@@ -697,9 +706,10 @@ async function addId(env, request) {
   const back = key ? `#c-${b64urlText(key)}` : '';
   const toEdit = idBackTo(form, key);
   const go = (k, m) => (toEdit ? toEdit(k, m) : redirect(`/admin/?${k}=${encodeURIComponent(m)}${back}`));
-  const row = key ? await env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at FROM requests WHERE request_key = ?1').bind(key).first() : null;
+  const row = key ? await env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first() : null;
   if (!row) return redirect(`/admin/?e=${encodeURIComponent('That request was not found.')}`);
-  if (row.id_object || (row.id_file && !row.id_deleted_at)) return go('m', 'An ID is already on file for this request.');
+  // An ID already on file: this one is added beside it (owner, 6 Dec 2026), never replaces it.
+  const extra = Boolean(row.id_object || (row.id_file && !row.id_deleted_at));
   const file = form.get('id_photo');
   if (!env.IDS || !file || typeof file !== 'object' || !file.size) return go('e', 'Pick a photo of their ID first.');
   if (file.size > 10 * 1024 * 1024) return go('e', 'That photo is too big. Take it again with your phone camera.');
@@ -707,6 +717,11 @@ async function addId(env, request) {
   if (!image) return go('e', 'That file is not a photo we can use. Use a JPG or PNG.');
   const idObject = `ids/${[...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')}.${image.type === 'image/png' ? 'png' : 'jpg'}`;
   await env.IDS.put(idObject, image.bytes, { httpMetadata: { contentType: image.type } });
+  if (extra) {
+    await env.DB.prepare('UPDATE requests SET extra_ids = ?1 WHERE request_key = ?2').bind(JSON.stringify([...extraIds(row), { o: idObject, t: image.type }]), key).run();
+    await logEvent(env.DB, key, 'Another ID photo added by Valerie (kept in private storage)', 'Valerie');
+    return go('m', 'Another ID photo added ✓');
+  }
   // A new photo starts fresh: no clock, no keep, not "deleted automatically" (id-auto.mjs).
   await env.DB.prepare('UPDATE requests SET id_object = ?1, id_type = ?2, id_size = ?3, id_deleted_at = NULL, id_deleted_auto = 0, id_ready_since = NULL, id_keep_until = NULL, id_keep_forever = 0 WHERE request_key = ?4').bind(idObject, image.type, image.bytes.length, key).run();
   await logEvent(env.DB, key, 'ID photo added by Valerie (kept in private storage)', 'Valerie');

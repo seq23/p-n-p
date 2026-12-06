@@ -431,14 +431,26 @@ export function idUploadForm(rk, { from = '' } = {}) {
       <label for="idp-${esc(rk)}">Add their ID photo (optional)</label><input id="idp-${esc(rk)}" type="file" name="id_photo" accept="image/jpeg,image/png" required${tip('card.idUpload')}>
       ${act(`<button class="btn ghost" type="submit"${tip('card.idUpload')}>Add ID photo</button>`, 'card.idUpload')}</form>`;
 }
+// "Add another ID" (owner, 6 Dec 2026): a second (third...) ID once one is on file. Folded shut so the
+// card stays calm; same upload route, which adds it beside the first (admin.mjs addId).
+export function idMoreForm(rk, { from = '' } = {}) {
+  return `<details class="idmore" data-id-more><summary${tip('card.idMore')}>＋ Add another ID</summary><form class="idup" method="post" action="/admin/requests/id/upload" enctype="multipart/form-data">${hiddenInputs(from ? { r: rk, from } : { r: rk })}
+      <label for="idm-${esc(rk)}">Another photo ID</label><input id="idm-${esc(rk)}" type="file" name="id_photo" accept="image/jpeg,image/png" required>
+      <button class="btn ghost" type="submit">Add this ID</button></form></details>`;
+}
+// The extra IDs' links: each opens over the card like the first one.
+export function idExtraLinks(r, rk) {
+  const n = (r.extraIds || []).length;
+  return Array.from({ length: n }, (_, i) => ` · <a href="/admin/requests/id?r=${esc(rk)}&amp;x=${i}" data-id-open data-id-extra data-src="/admin/requests/id?r=${esc(rk)}&amp;x=${i}" data-who="${esc(`${r.name || 'Customer'} · ID ${i + 2}`)}"${tip('card.idPhoto')}>Open ID ${i + 2}</a>`).join('');
+}
 // "deleted automatically on Mon 26 Oct" (the hourly cron, id-auto.mjs): Memphis day of id_deleted_at.
 export const autoDeletedDay = (r) => (r.idDeletedAt ? dayWords(chicagoDate(new Date(`${String(r.idDeletedAt).replace(' ', 'T')}Z`))) : '');
 export function idCell(r, rk, { from = '' } = {}) {
   if (r.idDeletedAt && r.idDeletedAuto) return `<span data-id-auto-deleted>deleted automatically on ${esc(autoDeletedDay(r))}</span>`;
   if (r.idDeletedAt) return esc(`Deleted ${memphisWhen(r.idDeletedAt)}`);
   if (isPhone(r) && !r.idObject) return `<span data-id-phone>Not collected (phone booking)</span>${idUploadForm(rk, { from })}`;
-  if (r.idObject) return idOpenLink(r, rk);
-  return r.idFile ? r.idFile.split(/,\s*/).map((u, i) => link(u, i ? `Open ID photo ${i + 1}` : 'Open ID photo', 'card.idPhoto')).join('<br>') : '';
+  if (r.idObject) return `${idOpenLink(r, rk)}${idExtraLinks(r, rk)}${idMoreForm(rk, { from })}`;
+  return r.idFile ? `${r.idFile.split(/,\s*/).map((u, i) => link(u, i ? `Open ID photo ${i + 1}` : 'Open ID photo', 'card.idPhoto')).join('<br>')}${idExtraLinks(r, rk)}${idMoreForm(rk, { from })}` : '';
 }
 
 // Inspiration photos (owner, 5 Nov 2026): each opens over the card like the ID photo.

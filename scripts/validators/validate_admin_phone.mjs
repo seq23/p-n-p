@@ -151,6 +151,20 @@ const withId = await one('SELECT id_object FROM requests WHERE request_key = ?1'
 must(up.status === 303 && withId.id_object && env.idObjects.has(withId.id_object), 'Add ID photo: the photo was not stored');
 card = cardOf((await get('/admin/')).text, pr.request_key);
 must(/Open ID photo/.test(card) && !/Not collected/.test(card), 'Add ID photo: the card still says Not collected');
+// Add another ID (owner, 6 Dec 2026): a second photo goes beside the first, never over it; Delete this ID removes both.
+must(/data-id-more/.test(card), 'Add another ID: no Add another ID on a card with an ID on file');
+const jpg2 = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 3, 0xff, 0xd9])], 'id2.jpg', { type: 'image/jpeg' });
+const up2 = await post('/admin/requests/id/upload', { r: rk(pr.request_key), id_photo: jpg2 });
+const two = await one('SELECT id_object, extra_ids FROM requests WHERE request_key = ?1', pr.request_key);
+const xs = JSON.parse(two.extra_ids || '[]');
+must(up2.status === 303 && two.id_object === withId.id_object && xs.length === 1 && env.idObjects.has(xs[0].o), 'Add another ID: the second photo was not stored beside the first');
+card = cardOf((await get('/admin/')).text, pr.request_key);
+must(/Open ID 2/.test(card) && /Open ID photo/.test(card), 'Add another ID: the card does not show both IDs');
+const xr = await get(`/admin/requests/id?r=${rk(pr.request_key)}&x=0`);
+must(xr.status === 200, `Add another ID: opening ID 2 gave ${xr.status}`);
+await post('/admin/requests/id/delete', { r: rk(pr.request_key) });
+const gone = await one('SELECT id_object, extra_ids FROM requests WHERE request_key = ?1', pr.request_key);
+must(!gone.id_object && !gone.extra_ids && !env.idObjects.has(withId.id_object) && xs.length === 1 && !env.idObjects.has(xs[0].o), 'Delete this ID: an extra ID was left in private storage');
 
 // Porch by phone + calendar note + no name.
 const n1 = await reqCount();
