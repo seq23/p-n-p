@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-06",
-  "end_date": "2026-12-03",
-  "collected_at": "2026-12-06T22:35:38.945096+00:00",
+  "start_date": "2026-11-08",
+  "end_date": "2026-12-05",
+  "collected_at": "2026-12-08T04:45:35.076703+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -40,6 +40,24 @@
       "impressions": 1,
       "ctr": 0,
       "position": 38
+    },
+    {
+      "keys": [
+        "birthday party"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 34
+    },
+    {
+      "keys": [
+        "birthday party ideas near me"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 19
     },
     {
       "keys": [
@@ -76,6 +94,15 @@
       "impressions": 18,
       "ctr": 0,
       "position": 1
+    },
+    {
+      "keys": [
+        "christmas decor rental near me"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 3
     },
     {
       "keys": [
@@ -196,6 +223,15 @@
     },
     {
       "keys": [
+        "party event rentals"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 6
+    },
+    {
+      "keys": [
         "party needs rental near me"
       ],
       "clicks": 0,
@@ -268,6 +304,15 @@
     },
     {
       "keys": [
+        "party planning business"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 1
+    },
+    {
+      "keys": [
         "party rental places near me"
       ],
       "clicks": 0,
@@ -283,6 +328,15 @@
       "impressions": 1,
       "ctr": 0,
       "position": 42
+    },
+    {
+      "keys": [
+        "party room rentals near me"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 30
     },
     {
       "keys": [
@@ -310,6 +364,15 @@
       "impressions": 1,
       "ctr": 0,
       "position": 1
+    },
+    {
+      "keys": [
+        "rent christmas decorations"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 2
     },
     {
       "keys": [
@@ -344,10 +407,10 @@
       "keys": [
         "https://porchandparty901.com/"
       ],
-      "clicks": 13,
-      "impressions": 197,
-      "ctr": 0.06598984771573604,
-      "position": 4.563451776649746
+      "clicks": 11,
+      "impressions": 196,
+      "ctr": 0.05612244897959184,
+      "position": 5.229591836734694
     },
     {
       "keys": [
@@ -360,15 +423,6 @@
     },
     {
       "keys": [
-        "https://porchandparty901.com/request?gsas=1&ahbb=1&rwg_token=ALcMQYbUT0qJ3Cc0G62SgDj-pkb5DGVS7E5U0rAzTcJv64dpCFGj4QHkLCOCbFUali6VU140infSbElWfcbZaJRExXiG9bYOaw%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 3
-    },
-    {
-      "keys": [
         "https://porchandparty901.com/request?rwg_token=ALcMQYY1Cbw97V_87_iNoeG8IB1JzUjiXnPFj5lFFUmYxTzGRto4VWNOHmtpXS8sYxkJVWCBcXSzV9AvXBOY8rxFYDWuFnzNAg%3D%3D"
       ],
       "clicks": 0,
@@ -378,57 +432,12 @@
     },
     {
       "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYY7mnqurFul8IcJXK0oAVIeTO_A33-rheBwX-sm-0ied6vMA52mL0rTOnVioGmUWVA37oY9iqsxW7Zd0JkY7nBZgJJmuQ%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 3
-    },
-    {
-      "keys": [
         "https://porchandparty901.com/request?rwg_token=ALcMQYY82AGgmIND4J0NhG72PlZQH_0byzvN-rgam7WCkEF7j6U6Y5xNHv8GaejX2CeqrNxevwrbtC9cQjIM44g9Rsi1mEcv-A%3D%3D"
       ],
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
       "position": 41
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYYUj6RTplMZQa-szxhtesny_mmzFbN2skkXC0ZAdUNTmfvDxHsPdtgwgCqAA-J6ZLRYpr7iokgLBiL0F8v0bIBXhfxWcg%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 3
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYYa6Wi0kHsqngMBbzf7wXJkdsQKf-Udv6NwQiZg0qPrnpCCqLHmEh2UWG3pAun0rf7G79__aMRD286oHiaank_lWomKzA%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYaSqUEHN6rDijO_5ypK5_zhmwOyc1Rr3psTtQc-S4EYb3Gf7ipfFlcp41qSDoBokiu5sPvl71esXshsH1mJF_-7baTDSw%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 7
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYaam8xW9m5_g4o3lJcaVHSJABeD7lNmv_l7mKqx1I03rb239X95A_loAUvtL6oI_d5b2U-a_dIp_-OK0O5by3B5ZlFnMg%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 3
     },
     {
       "keys": [
@@ -447,15 +456,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 14
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYbttDHywkq8rJPEPRZZZQYs1xi75L_Xh_fxa0HYqftHylR-BBYtKXKdlcxtfuFwkiT9ymiTE7rbBB3Ht75Q17iLFdrJWQ%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 12
     },
     {
       "keys": [
@@ -500,6 +500,26 @@
     },
     {
       "keys": [
+        "birthday party",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 34
+    },
+    {
+      "keys": [
+        "birthday party ideas near me",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 19
+    },
+    {
+      "keys": [
         "birthday party places memphis tn",
         "https://porchandparty901.com/"
       ],
@@ -540,6 +560,16 @@
     },
     {
       "keys": [
+        "christmas decor rental near me",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 3
+    },
+    {
+      "keys": [
         "christmas rentals near me",
         "https://porchandparty901.com/"
       ],
@@ -555,16 +585,6 @@
       ],
       "clicks": 0,
       "impressions": 3,
-      "ctr": 0,
-      "position": 3
-    },
-    {
-      "keys": [
-        "engagement party",
-        "https://porchandparty901.com/request?gsas=1&ahbb=1&rwg_token=ALcMQYbUT0qJ3Cc0G62SgDj-pkb5DGVS7E5U0rAzTcJv64dpCFGj4QHkLCOCbFUali6VU140infSbElWfcbZaJRExXiG9bYOaw%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
       "ctr": 0,
       "position": 3
     },
@@ -690,6 +710,16 @@
     },
     {
       "keys": [
+        "party event rentals",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 6
+    },
+    {
+      "keys": [
         "party needs rental near me",
         "https://porchandparty901.com/"
       ],
@@ -770,6 +800,16 @@
     },
     {
       "keys": [
+        "party planning business",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 1
+    },
+    {
+      "keys": [
         "party rental places near me",
         "https://porchandparty901.com/"
       ],
@@ -797,6 +837,16 @@
       "impressions": 1,
       "ctr": 0,
       "position": 42
+    },
+    {
+      "keys": [
+        "party room rentals near me",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 30
     },
     {
       "keys": [
@@ -840,6 +890,16 @@
     },
     {
       "keys": [
+        "rent christmas decorations",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 2
+    },
+    {
+      "keys": [
         "rentals for birthday parties",
         "https://porchandparty901.com/"
       ],
@@ -870,9 +930,9 @@
     }
   ],
   "counts": {
-    "by_query": 36,
-    "by_page": 14,
-    "by_query_page": 40
+    "by_query": 43,
+    "by_page": 7,
+    "by_query_page": 46
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }

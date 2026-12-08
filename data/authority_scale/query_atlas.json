@@ -51,7 +51,7 @@
       "photo-ready-event-styling"
     ]
   },
-  "evidence_backed_count": 62,
+  "evidence_backed_count": 65,
   "rejected_policy": "A query whose disposition begins REJECTED_ in data/demand/measured_demand.json, or on its own evidence row, is excluded from this atlas entirely. It is recorded below so the exclusion is visible, and it is never publishable.",
   "rejected_count": 3,
   "rejected": [
@@ -465,6 +465,31 @@
       "publishable": true
     },
     {
+      "query": "engagement party",
+      "evidence_tier": "T1",
+      "source_type": "gsc_search_analytics",
+      "search_volume": null,
+      "impressions_90d": 4,
+      "demand_basis": "impressions_90d",
+      "rank_band": "own_impressions",
+      "keyword_difficulty": null,
+      "weak_incumbent_score": 0.5,
+      "intent": null,
+      "intent_method": null,
+      "target_domain": "porchandparty901.com",
+      "inherited": {
+        "taxonomy_source": "fanout_dimensions",
+        "topic": "party decor",
+        "topic_confidence": 0.57,
+        "audience": null,
+        "modifier": null,
+        "format": null,
+        "semantic_cluster": "party-decor"
+      },
+      "rank_score": 2,
+      "publishable": true
+    },
+    {
       "query": "event management services",
       "evidence_tier": "T1",
       "source_type": "gsc_search_analytics",
@@ -585,31 +610,6 @@
         "modifier": null,
         "format": null,
         "semantic_cluster": "birthday-party-decor"
-      },
-      "rank_score": 1.5,
-      "publishable": true
-    },
-    {
-      "query": "engagement party",
-      "evidence_tier": "T1",
-      "source_type": "gsc_search_analytics",
-      "search_volume": null,
-      "impressions_90d": 3,
-      "demand_basis": "impressions_90d",
-      "rank_band": "own_impressions",
-      "keyword_difficulty": null,
-      "weak_incumbent_score": 0.5,
-      "intent": null,
-      "intent_method": null,
-      "target_domain": "porchandparty901.com",
-      "inherited": {
-        "taxonomy_source": "fanout_dimensions",
-        "topic": "party decor",
-        "topic_confidence": 0.57,
-        "audience": null,
-        "modifier": null,
-        "format": null,
-        "semantic_cluster": "party-decor"
       },
       "rank_score": 1.5,
       "publishable": true
@@ -1015,6 +1015,31 @@
       "publishable": true
     },
     {
+      "query": "birthday party ideas near me",
+      "evidence_tier": "T1",
+      "source_type": "gsc_search_analytics",
+      "search_volume": null,
+      "impressions_90d": 1,
+      "demand_basis": "impressions_90d",
+      "rank_band": "own_impressions",
+      "keyword_difficulty": null,
+      "weak_incumbent_score": 0.5,
+      "intent": null,
+      "intent_method": null,
+      "target_domain": "porchandparty901.com",
+      "inherited": {
+        "taxonomy_source": "fanout_dimensions",
+        "topic": "birthday party decor",
+        "topic_confidence": 0.749,
+        "audience": "birthday hosts",
+        "modifier": null,
+        "format": null,
+        "semantic_cluster": "birthday-party-decor"
+      },
+      "rank_score": 0.5,
+      "publishable": true
+    },
+    {
       "query": "birthday party places memphis tn",
       "evidence_tier": "T1",
       "source_type": "gsc_search_analytics",
@@ -1315,6 +1340,31 @@
       "publishable": true
     },
     {
+      "query": "party event rentals",
+      "evidence_tier": "T1",
+      "source_type": "gsc_search_analytics",
+      "search_volume": null,
+      "impressions_90d": 1,
+      "demand_basis": "impressions_90d",
+      "rank_band": "own_impressions",
+      "keyword_difficulty": null,
+      "weak_incumbent_score": 0.5,
+      "intent": null,
+      "intent_method": null,
+      "target_domain": "porchandparty901.com",
+      "inherited": {
+        "taxonomy_source": "fanout_dimensions",
+        "topic": "party decor",
+        "topic_confidence": 0.57,
+        "audience": "event hosts",
+        "modifier": null,
+        "format": null,
+        "semantic_cluster": "party-decor"
+      },
+      "rank_score": 0.5,
+      "publishable": true
+    },
+    {
       "query": "party needs rental near me",
       "evidence_tier": "T1",
       "source_type": "gsc_search_analytics",
@@ -1416,6 +1466,31 @@
     },
     {
       "query": "party rentals near me",
+      "evidence_tier": "T1",
+      "source_type": "gsc_search_analytics",
+      "search_volume": null,
+      "impressions_90d": 1,
+      "demand_basis": "impressions_90d",
+      "rank_band": "own_impressions",
+      "keyword_difficulty": null,
+      "weak_incumbent_score": 0.5,
+      "intent": null,
+      "intent_method": null,
+      "target_domain": "porchandparty901.com",
+      "inherited": {
+        "taxonomy_source": "fanout_dimensions",
+        "topic": "party decor",
+        "topic_confidence": 0.57,
+        "audience": null,
+        "modifier": null,
+        "format": null,
+        "semantic_cluster": "party-decor"
+      },
+      "rank_score": 0.5,
+      "publishable": true
+    },
+    {
+      "query": "party room rentals near me",
       "evidence_tier": "T1",
       "source_type": "gsc_search_analytics",
       "search_volume": null,
