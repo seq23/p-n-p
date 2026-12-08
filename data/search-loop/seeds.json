@@ -1,4 +1,11 @@
 {
   "schema": "search-loop-seeds-v1",
-  "seeds": {}
+  "seeds": {
+    "branch cost decorat holiday lobby office olive service southaven": {
+      "query": "office lobby holiday decorating service southaven olive branch cost",
+      "status": "refused",
+      "reason": "not a page-sized search (too short or long, a navigation search, or a find.exclude_words word)",
+      "at": "2026-12-07"
+    }
+  }
 }

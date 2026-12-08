@@ -1,62 +1,20 @@
 {
   "schema": "search-loop-week-v1",
-  "week": "2026-W49",
+  "week": "2026-W50",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-06T21:24:46.449Z",
-  "state": "running",
+  "generated_at": "2026-12-08T03:05:49.457Z",
+  "state": "slow",
   "published": 2,
   "indexed": 0,
-  "pace": 10,
+  "pace": 3,
   "ai_visitors": 0,
-  "ai_bot_hits": 205,
+  "ai_bot_hits": 190,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "christmas party rentals near me",
-      "strengthen": "https://porchandparty901.com/questions/party-rentals-memphis",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "party planners near me baby shower",
-      "strengthen": "https://porchandparty901.com/services/baby-shower-decor-memphis",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "party planning events companies",
-      "strengthen": "https://porchandparty901.com/questions/local-event-planning-companies",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "christmas porch decorating service near me",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "outdoor christmas decorating service near me",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "outdoor christmas decorating company near me",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "christmas porch decorating service",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-30"
-    },
     {
       "query": "christmas outdoor decorating services",
       "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
@@ -128,17 +86,58 @@
       "strengthen": "https://porchandparty901.com/services/porch-decorating",
       "matched_by": "high token overlap (0.75 >= 0.6)",
       "at": "2026-12-06"
+    },
+    {
+      "query": "christmas tree rental near me",
+      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-07"
+    },
+    {
+      "query": "christmas party decor rentals near me",
+      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "matched_by": "same wording",
+      "at": "2026-12-07"
+    },
+    {
+      "query": "birthday party ideas near me",
+      "strengthen": "https://porchandparty901.com/questions/birthday-party-organisers-near-me",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-07"
+    },
+    {
+      "query": "christmas cabin rentals near me",
+      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-07"
+    },
+    {
+      "query": "christmas decor hire near me",
+      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-07"
+    },
+    {
+      "query": "christmas vacation rentals near me",
+      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-07"
     }
   ],
   "cap": {
-    "max_live_pages": 35,
+    "max_live_pages": 39,
     "live": 13,
-    "room": 22,
-    "why": "up from 31 to 35: Google impressions 187 in the last 28 days beat 87 in the 28 before"
+    "room": 26,
+    "why": "up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before"
   },
   "notes": [
-    "BUILD distinct gate: 3 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json"
+    "FIND relevance_screen: not read: every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (gemini_free:gemini-3.6-flash:http_429, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty, all::backoff 5s, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried (lexical floor only)",
+    "cap: up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before",
+    "NAMED NOTE [FREE_MODEL_RATE_LIMITED] the free model route is rate-limited or exhausted (every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); this run dropped itself to slow for today",
+    "BUILD distinct gate: 6 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD published 0 of quota 3: 6 draft(s) failed the gate and were dropped; 2 got no answer from the free model and stay queued",
+    "CHECK runs weekly in mode=slow; last ran 2026-12-06",
+    "NAMED NOTE [NO_FREE_MODEL] every free model lane is out; 0 of 3 page(s) published, the searches stay queued for the next run (run 1 in a row since 2026-12-08T03:05:49.457Z) — every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried"
   ],
   "lanes": {
     "ratio": {
@@ -164,7 +163,7 @@
       "demand": 10
     },
     "weight_changes": [],
-    "competition": "ok: 5 top-10 read(s) via brave"
+    "competition": "ok: 15 top-10 read(s) via brave"
   },
   "ai_misses": {
     "read": "ok",
@@ -175,15 +174,15 @@
     "skipped": [
       {
         "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
-        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
+        "reason": "CHECK runs weekly in mode=slow and did not run today"
       },
       {
         "id": "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0",
-        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
+        "reason": "CHECK runs weekly in mode=slow and did not run today"
       },
       {
         "id": "af22753796548c4ce92b6b7ae6b59b01c5c62974",
-        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
+        "reason": "CHECK runs weekly in mode=slow and did not run today"
       }
     ],
     "rejected": [],
@@ -192,21 +191,41 @@
   "comparison": {
     "pulled": "ok: 0 row(s)",
     "candidates": 0,
-    "confirmed": 0,
+    "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (gemini_free:gemini-3.6-flash:http_429, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty, all::backoff 5s, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); no comparison priority this run",
     "queued": []
+  },
+  "zero_published": {
+    "runs": 1,
+    "since": "2026-12-08T03:05:49.457Z",
+    "quota": 3,
+    "reasons": [
+      {
+        "reason": "b5 FAQ answer is N words",
+        "count": 4
+      },
+      {
+        "reason": "no answer from the free model",
+        "count": 2
+      },
+      {
+        "reason": "b4 direct answer under the H1 is 24 words",
+        "count": 1
+      }
+    ],
+    "red": false
   },
   "seeds": {
     "configured": 1,
     "built": [],
     "strengthened": [],
     "answered_by": [],
-    "refused": [],
-    "queued": [
+    "refused": [
       {
         "query": "office lobby holiday decorating service southaven olive branch cost",
-        "reason": "FIND has not read this seed yet"
+        "reason": "not a page-sized search (too short or long, a navigation search, or a find.exclude_words word)"
       }
-    ]
+    ],
+    "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/47703718908"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/47976003505"
 }

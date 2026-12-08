@@ -299,7 +299,8 @@
       },
       "extra_queries": [
         "birthday party coordinator near me",
-        "birthday party planner near me reviews"
+        "birthday party planner near me reviews",
+        "birthday party ideas near me"
       ],
       "indexnow_at": "2026-11-07",
       "inspected_at": "2026-12-06",
@@ -928,7 +929,12 @@
       ],
       "extra_queries": [
         "christmas decoration rentals near me",
-        "christmas themed rentals near me"
+        "christmas themed rentals near me",
+        "christmas tree rental near me",
+        "christmas party decor rentals near me",
+        "christmas cabin rentals near me",
+        "christmas decor hire near me",
+        "christmas vacation rentals near me"
       ],
       "indexnow_at": "2026-12-06"
     },
@@ -992,7 +998,8 @@
       "checks": {},
       "gate_notes": [
         "b1 title does not put the search first"
-      ]
+      ],
+      "indexnow_at": "2026-12-07"
     }
   ],
   "dropped": [
@@ -1880,6 +1887,58 @@
       "reason": [
         "off-audience: small party planners near me availability"
       ]
+    },
+    {
+      "query": "party planning events near me",
+      "at": "2026-12-07",
+      "gate": 2,
+      "reason": [
+        "b4 direct answer under the H1 is 24 words (aim 40-60)",
+        "b5 FAQ answer is 17 words (aim 40-60): \"Do you plan the full party or only the decor?\"",
+        "b5 FAQ answer is 20 words (aim 40-60): \"Can you set up a hotel room the night before check\"",
+        "b5 FAQ answer is 19 words (aim 40-60): \"Is food included with a grazing table?\"",
+        "b5 FAQ answer is 14 words (aim 40-60): \"What happens if it storms on the event day?\""
+      ]
+    },
+    {
+      "query": "party planning business names",
+      "at": "2026-12-07",
+      "gate": 2,
+      "reason": [
+        "off-audience: The search 'party planning business names' is about generating name ideas for a new business, not about hiring Porch & P"
+      ]
+    },
+    {
+      "query": "party planning business code",
+      "at": "2026-12-07",
+      "gate": 2,
+      "reason": [
+        "off-audience: The search asks for a party planning business classification code (likely NAICS), which is a government regulatory code,"
+      ]
+    },
+    {
+      "query": "party planning business for sale",
+      "at": "2026-12-07",
+      "gate": 2,
+      "reason": [
+        "off-audience: The search 'party planning business for sale' is looking to purchase a business, but Porch & Party is a service provider"
+      ]
+    },
+    {
+      "query": "party planning business cards",
+      "at": "2026-12-07",
+      "gate": 2,
+      "reason": [
+        "off-audience: The search is about business cards for a party planning business, which is not a service Porch & Party offers. Porch & P"
+      ]
+    },
+    {
+      "query": "party planning business logo",
+      "at": "2026-12-07",
+      "gate": 2,
+      "reason": [
+        "off-audience: The search is about logo design for party planning businesses, which is not a service Porch & Party offers. Porch & Part"
+      ]
     }
   ],
   "redirected": [
@@ -2442,6 +2501,66 @@
       "matched_by": "high token overlap (0.75 >= 0.6)",
       "matched_text": "Seasonal Porch Decorating in Memphis | Porch & Party",
       "stage": "draft"
+    },
+    {
+      "query": "christmas tree rental near me",
+      "at": "2026-12-07",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "route": "/questions/christmas-decor-rentals-near-me",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "christmas decor rentals near me",
+      "stage": "search"
+    },
+    {
+      "query": "christmas party decor rentals near me",
+      "at": "2026-12-07",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "route": "/questions/christmas-decor-rentals-near-me",
+      "kind": "engine",
+      "matched_by": "same wording",
+      "matched_text": "christmas decor rentals near me",
+      "stage": "search"
+    },
+    {
+      "query": "birthday party ideas near me",
+      "at": "2026-12-07",
+      "url": "https://porchandparty901.com/questions/birthday-party-organisers-near-me",
+      "route": "/questions/birthday-party-organisers-near-me",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "matched_text": "birthday party organisers near me",
+      "stage": "search"
+    },
+    {
+      "query": "christmas cabin rentals near me",
+      "at": "2026-12-07",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "route": "/questions/christmas-decor-rentals-near-me",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "christmas decor rentals near me",
+      "stage": "search"
+    },
+    {
+      "query": "christmas decor hire near me",
+      "at": "2026-12-07",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "route": "/questions/christmas-decor-rentals-near-me",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "christmas decor rentals near me",
+      "stage": "search"
+    },
+    {
+      "query": "christmas vacation rentals near me",
+      "at": "2026-12-07",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "route": "/questions/christmas-decor-rentals-near-me",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "christmas decor rentals near me",
+      "stage": "search"
     }
   ]
 }

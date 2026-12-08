@@ -1,17 +1,17 @@
 {
   "schema": "search-loop-targets-v1",
   "site": "porchandparty901.com",
-  "week": "2026-W49",
-  "generated_at": "2026-12-01T04:00:49.455Z",
+  "week": "2026-W50",
+  "generated_at": "2026-12-08T03:05:49.457Z",
   "sources": {
-    "search_console": "ok: 53 rows",
+    "search_console": "ok: 46 rows",
     "comparison_pull": "ok: 0 row(s)",
     "bing_webmaster": "ok: 20 rows",
-    "easy_wins": "ok: 22 easy win(s) in Search Console",
+    "easy_wins": "ok: 24 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
     "api.bing.com": "ok",
-    "relevance_screen": "ok: kept 57 of 150 (free model)",
-    "top10": "ok: 5 top-10 read(s) via brave"
+    "relevance_screen": "not read: every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (gemini_free:gemini-3.6-flash:http_429, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty, all::backoff 5s, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried (lexical floor only)",
+    "top10": "ok: 15 top-10 read(s) via brave"
   },
   "targets": [
     {
@@ -32,35 +32,35 @@
           "words": 5,
           "covered": 0.4,
           "parts_best_position": 1,
-          "parts_rows": 20
+          "parts_rows": 15
         },
         "top10": {
           "provider": "brave",
-          "weakness": 1,
+          "weakness": 0.92,
           "counts": {
             "results": 10,
-            "directories": 10,
+            "directories": 9,
             "forums": 0,
             "off_target_national": 0,
             "thin_or_old": 0,
             "exact_answer": 0
           },
           "reasons": [
-            "top 10: 10 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+            "top 10: 9 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
           ]
         }
       },
       "scores": {
         "striking": 20,
-        "can_be_one": 108
+        "can_be_one": 104.8
       },
-      "score": 108,
+      "score": 104.8,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
         "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
         "no site page answers this 5-word question, and the site holds its parts at position 1",
-        "weak top 10 (1): 10 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "weak top 10 (0.92): 9 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
         "people search it (autocomplete or impressions)"
       ]
     },
@@ -93,6 +93,135 @@
       ]
     },
     {
+      "query": "party planning business near me",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 15
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.92,
+          "counts": {
+            "results": 10,
+            "directories": 9,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 9 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 103.1
+      },
+      "score": 103.1,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.92): 9 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planning events near me",
+      "variants": [
+        "party event planners near me",
+        "event party planners near me"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 20
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.62,
+          "counts": {
+            "results": 10,
+            "directories": 5,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 5 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 91.1
+      },
+      "score": 91.1,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.62): 5 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "bachelorette party",
+      "variants": [],
+      "signals": {
+        "words": 2,
+        "question": false,
+        "gsc_position": 8,
+        "gsc_impressions": 7,
+        "gsc_page": "https://porchandparty901.com/",
+        "neighbour": {
+          "sim": 0.5,
+          "of": "engagement party",
+          "why": "top 3 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 52,
+        "can_be_one": 27.5
+      },
+      "score": 52,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "already ranks 8 in Search Console (7 impressions)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
       "query": "birthday party planners near me packages",
       "variants": [
         "birthday party planner near me packages"
@@ -110,7 +239,7 @@
           "words": 5,
           "covered": 0.4,
           "parts_best_position": 1,
-          "parts_rows": 20
+          "parts_rows": 15
         },
         "top10": {
           "provider": "brave",
@@ -143,6 +272,128 @@
       ]
     },
     {
+      "query": "christmas tree rental near me",
+      "variants": [
+        "christmas tree rentals near me"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.38,
+          "counts": {
+            "results": 10,
+            "directories": 3,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 3 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 81.5
+      },
+      "score": 81.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.38): 3 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "rentals for birthday parties",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "gsc_position": 12,
+        "gsc_impressions": 1,
+        "gsc_page": "https://porchandparty901.com/",
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 46.7,
+        "can_be_one": 0
+      },
+      "score": 46.7,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "already ranks 12 in Search Console (1 impressions)"
+      ]
+    },
+    {
+      "query": "christmas party rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 9
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.38,
+          "counts": {
+            "results": 10,
+            "directories": 2,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 1,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 2 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 81.5
+      },
+      "score": 81.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.38): 2 directories, 0 forums, 0 off-target national, 1 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
       "query": "birthday party event planner near me",
       "variants": [
         "birthday party event planners near me",
@@ -163,84 +414,67 @@
           "words": 5,
           "covered": 0.4,
           "parts_best_position": 1,
-          "parts_rows": 25
-        },
-        "top10": {
-          "provider": "brave",
-          "weakness": 0.46,
-          "counts": {
-            "results": 10,
-            "directories": 4,
-            "forums": 0,
-            "off_target_national": 0,
-            "thin_or_old": 0,
-            "exact_answer": 0
-          },
-          "reasons": [
-            "top 10: 4 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
-          ]
-        }
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 86.4
-      },
-      "score": 86.4,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
-        "no site page answers this 5-word question, and the site holds its parts at position 1",
-        "weak top 10 (0.46): 4 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "host birthday party near me",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "gsc_position": 8,
-        "gsc_impressions": 1,
-        "gsc_page": "https://porchandparty901.com/request?rwg_token=ALcMQYb6CpsZo5CeFJB0NELEn2-H06Whyb5rV5nRhyuPDAZ1LveI0b6n8ivqf2_S3-Zmn_R8d3gQqJWQYYImslJCymy0djnSRA%3D%3D",
-        "neighbour": {
-          "sim": 0.75,
-          "of": "birthday party planner near me",
-          "why": "top 1 with 18 impressions"
-        },
-        "unanswered": {
-          "words": 4,
-          "covered": 0.25,
-          "parts_best_position": 1,
-          "parts_rows": 9
+          "parts_rows": 20
         },
         "top10": {
           "provider": "brave",
           "weakness": 0.31,
           "counts": {
             "results": 10,
-            "directories": 3,
+            "directories": 2,
             "forums": 0,
             "off_target_national": 0,
             "thin_or_old": 0,
             "exact_answer": 0
           },
           "reasons": [
-            "top 10: 3 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+            "top 10: 2 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
           ]
         }
       },
       "scores": {
-        "striking": 54,
-        "can_be_one": 78.7
+        "striking": 40,
+        "can_be_one": 80.4
       },
-      "score": 54,
+      "score": 80.4,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.31): 2 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party planner near me",
+      "variants": [
+        "birthday party planners near me",
+        "birthday party planning near me"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 45,
+        "can_be_one": 36.3
+      },
+      "score": 45,
       "kind": "new",
       "lane": "striking",
       "reasons": [
-        "already ranks 8 in Search Console (1 impressions)",
-        "can-be-#1 score 78.7 too (taken by the striking lane's turn)"
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
       ]
     },
     {
@@ -259,7 +493,7 @@
           "words": 5,
           "covered": 0.4,
           "parts_best_position": 1,
-          "parts_rows": 20
+          "parts_rows": 15
         },
         "top10": {
           "provider": "brave",
@@ -292,6 +526,466 @@
       ]
     },
     {
+      "query": "rent christmas decorations near me",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.23,
+          "counts": {
+            "results": 10,
+            "directories": 2,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 2 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 75.5
+      },
+      "score": 75.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"rent christmas decorations\" (top 2 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.23): 2 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "wedding planner memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 45,
+        "can_be_one": 27.5
+      },
+      "score": 45,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planning business names",
+      "variants": [
+        "party planning business names ideas"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "party planning business",
+          "why": "top 1 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.23,
+          "counts": {
+            "results": 10,
+            "directories": 1,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 2,
+            "exact_answer": 3
+          },
+          "reasons": [
+            "top 10: 1 directories, 0 forums, 0 off-target national, 2 thin or old, 3 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 75.5
+      },
+      "score": 75.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"party planning business\" (top 1 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.23): 1 directories, 0 forums, 0 off-target national, 2 thin or old, 3 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas party decor rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.8,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 9
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.15,
+          "counts": {
+            "results": 10,
+            "directories": 1,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 1 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 74
+      },
+      "score": 74,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.15): 1 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planner near me",
+      "variants": [
+        "party planning near me",
+        "party planners near me"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "google_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 1,
+          "of": "party planners near me",
+          "why": "top 1 with 19 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 45,
+        "can_be_one": 45
+      },
+      "score": 45,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 45 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "birthday party ideas near me",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "gsc_position": 19,
+        "gsc_impressions": 1,
+        "gsc_page": "https://porchandparty901.com/",
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.33,
+          "parts_best_position": 1,
+          "parts_rows": 7
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.15,
+          "counts": {
+            "results": 10,
+            "directories": 1,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 1 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 34,
+        "can_be_one": 72.3
+      },
+      "score": 72.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.15): 1 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas decoration rentals near me",
+      "variants": [
+        "christmas rental decorations near me"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.08,
+          "counts": {
+            "results": 10,
+            "directories": 1,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 1 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 69.5
+      },
+      "score": 69.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.08): 1 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party planner template",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 36.3
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "christmas cabin rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planning business code",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "party planning business",
+          "why": "top 1 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0,
+          "counts": {
+            "results": 10,
+            "directories": 0,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"party planning business\" (top 1 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0): 0 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party planners for kids",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 36.3
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
       "query": "birthday party coordinator near me",
       "variants": [],
       "signals": {
@@ -307,7 +1001,7 @@
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 9
+          "parts_rows": 7
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -325,129 +1019,66 @@
       ]
     },
     {
-      "query": "halloween rentals near me",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "gsc_position": 9,
-        "gsc_impressions": 1,
-        "gsc_page": "https://porchandparty901.com/",
-        "neighbour": {
-          "sim": 0.67,
-          "of": "christmas rentals near me",
-          "why": "top 1 with 1 impressions"
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 52.2,
-        "can_be_one": 33.5
-      },
-      "score": 52.2,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "already ranks 9 in Search Console (1 impressions)",
-        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
-      ]
-    },
-    {
-      "query": "christmas decoration rentals near me",
-      "variants": [
-        "christmas rental decorations near me"
-      ],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "google_suggest": true,
-        "bing_suggest": true,
-        "neighbour": {
-          "sim": 0.75,
-          "of": "christmas rentals near me",
-          "why": "top 1 with 1 impressions"
-        },
-        "unanswered": {
-          "words": 4,
-          "covered": 0.25,
-          "parts_best_position": 1,
-          "parts_rows": 3
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 66.3
-      },
-      "score": 66.3,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
-        "no site page answers this 4-word question, and the site holds its parts at position 1",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "christmas party rentals near me",
+      "query": "christmas decor hire near me",
       "variants": [],
       "signals": {
         "words": 5,
         "question": false,
         "google_suggest": true,
-        "bing_suggest": true,
         "neighbour": {
           "sim": 0.75,
-          "of": "christmas rentals near me",
-          "why": "top 1 with 1 impressions"
-        },
-        "unanswered": {
-          "words": 4,
-          "covered": 0.25,
-          "parts_best_position": 1,
-          "parts_rows": 9
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 40,
-        "can_be_one": 66.3
-      },
-      "score": 66.3,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
-        "no site page answers this 4-word question, and the site holds its parts at position 1",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "bachelorette party",
-      "variants": [],
-      "signals": {
-        "words": 2,
-        "question": false,
-        "gsc_position": 8.5,
-        "gsc_impressions": 6,
-        "gsc_page": "https://porchandparty901.com/",
-        "neighbour": {
-          "sim": 0.5,
-          "of": "engagement party",
+          "of": "christmas decor rental near me",
           "why": "top 3 with 1 impressions"
         },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 50.3,
-        "can_be_one": 27.5
+        "striking": 25,
+        "can_be_one": 66.3
       },
-      "score": 50.3,
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party planners near me for kids",
+      "variants": [
+        "kid birthday party planner near me",
+        "kids birthday party planner near me"
+      ],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "bing_suggest": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.8,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 38
+      },
+      "score": 40,
       "kind": "new",
       "lane": "striking",
       "reasons": [
-        "already ranks 8.5 in Search Console (6 impressions)",
-        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 38 too (taken by the striking lane's turn)"
       ]
     },
     {
@@ -459,14 +1090,14 @@
         "google_suggest": true,
         "neighbour": {
           "sim": 0.75,
-          "of": "christmas rentals near me",
-          "why": "top 1 with 1 impressions"
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
         },
         "unanswered": {
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 3
+          "parts_rows": 4
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -478,9 +1109,75 @@
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas vacation rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "kids party planner near me",
+      "variants": [
+        "kids party planning near me",
+        "party planners near me for kids",
+        "party planner near me kids",
+        "party planner near me for kids",
+        "party planners near me kids"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 36.3
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
       ]
     },
     {
@@ -492,14 +1189,14 @@
         "google_suggest": true,
         "neighbour": {
           "sim": 0.75,
-          "of": "christmas rentals near me",
-          "why": "top 1 with 1 impressions"
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
         },
         "unanswered": {
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 3
+          "parts_rows": 4
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -511,31 +1208,9 @@
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "rentals for birthday parties",
-      "variants": [],
-      "signals": {
-        "words": 4,
-        "question": false,
-        "gsc_position": 12,
-        "gsc_impressions": 1,
-        "gsc_page": "https://porchandparty901.com/",
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 46.7,
-        "can_be_one": 0
-      },
-      "score": 46.7,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "already ranks 12 in Search Console (1 impressions)"
       ]
     },
     {
@@ -547,14 +1222,14 @@
         "google_suggest": true,
         "neighbour": {
           "sim": 0.75,
-          "of": "christmas rentals near me",
-          "why": "top 1 with 1 impressions"
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
         },
         "unanswered": {
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 3
+          "parts_rows": 4
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -566,28 +1241,375 @@
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "christmas decor rentals near me",
-      "variants": [],
+      "query": "planners near me for birthdays",
+      "variants": [
+        "birthday planner near me"
+      ],
       "signals": {
         "words": 5,
         "question": false,
         "bing_suggest": true,
+        "google_suggest": true,
         "neighbour": {
           "sim": 0.75,
-          "of": "christmas rentals near me",
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 36.3
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planning business for sale",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "party planning business",
           "why": "top 1 with 1 impressions"
         },
         "unanswered": {
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 3
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"party planning business\" (top 1 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planning business cards",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "party planning business",
+          "why": "top 1 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"party planning business\" (top 1 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday event planners near me",
+      "variants": [
+        "event planner near me birthday",
+        "event planner near me for birthday"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 36.3
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planning business logo",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "party planning business",
+          "why": "top 1 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"party planning business\" (top 1 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "rent christmas decorations outdoor",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 2,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"rent christmas decorations\" (top 2 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 2",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 36.3
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "rent christmas decorations dubai",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 2,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"rent christmas decorations\" (top 2 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 2",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "rent christmas decorations uk",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 2,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"rent christmas decorations\" (top 2 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 2",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas decorations for rent",
+      "variants": [
+        "rent christmas decorations",
+        "can you rent christmas decorations"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 1,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 45
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 45 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "rent christmas decorations nearby",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 2,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"rent christmas decorations\" (top 2 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 2",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas decor rentals virginia",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 2
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -599,13 +1621,13 @@
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "local event planners near me",
+      "query": "party planning business start up",
       "variants": [],
       "signals": {
         "words": 5,
@@ -613,28 +1635,28 @@
         "google_suggest": true,
         "bing_suggest": true,
         "neighbour": {
-          "sim": 0.75,
-          "of": "event planner near me",
-          "why": "top 1 with 2 impressions"
+          "sim": 0.6,
+          "of": "party planning business",
+          "why": "top 1 with 1 impressions"
         },
         "unanswered": {
-          "words": 4,
+          "words": 5,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 10
+          "parts_rows": 11
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
         "striking": 40,
-        "can_be_one": 66.3
+        "can_be_one": 61
       },
       "score": 40,
       "kind": "new",
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)",
-        "can-be-#1 score 66.3 too (taken by the striking lane's turn)"
+        "can-be-#1 score 61 too (taken by the striking lane's turn)"
       ]
     },
     {
@@ -646,14 +1668,14 @@
         "bing_suggest": true,
         "neighbour": {
           "sim": 0.75,
-          "of": "christmas rentals near me",
-          "why": "top 1 with 1 impressions"
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
         },
         "unanswered": {
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 7
+          "parts_rows": 9
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -665,7 +1687,7 @@
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
@@ -688,7 +1710,7 @@
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 19
+          "parts_rows": 15
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -702,6 +1724,277 @@
       "reasons": [
         "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas porch decorating ideas",
+      "variants": [
+        "porch decorating for christmas"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 0
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "party planner school near me",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 15
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 66.3
+      },
+      "score": 66.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party places memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "gsc_position": 30,
+        "gsc_impressions": 1,
+        "gsc_page": "https://porchandparty901.com/",
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 29,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "fall porch decor ideas",
+      "variants": [
+        "porch decor for fall"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 0
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "birthday party planner template free",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party planner online free",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "fall decoration ideas for front porch",
+      "variants": [
+        "front porch fall decorations"
+      ],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 40,
+        "can_be_one": 0
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "outdoor christmas decoration rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas tree rental service near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
     },
@@ -730,71 +2023,67 @@
       ]
     },
     {
-      "query": "birthday party places memphis tn",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "gsc_position": 30,
-        "gsc_impressions": 1,
-        "gsc_page": "https://porchandparty901.com/",
-        "bing_suggest": true,
-        "local": true,
-        "neighbour": {
-          "sim": 0.6,
-          "of": "birthday party planner memphis",
-          "why": "top 1 with 3 impressions"
-        },
-        "unanswered": {
-          "words": 5,
-          "covered": 0.4,
-          "parts_best_position": 1,
-          "parts_rows": 8
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 29,
-        "can_be_one": 61
-      },
-      "score": 61,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
-        "no site page answers this 5-word question, and the site holds its parts at position 1",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "christmas decoration rentals near me reviews",
+      "query": "artificial christmas tree rental near me",
       "variants": [],
       "signals": {
         "words": 6,
         "question": false,
-        "bing_suggest": true,
+        "google_suggest": true,
         "neighbour": {
           "sim": 0.6,
-          "of": "christmas rentals near me",
-          "why": "top 1 with 1 impressions"
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
         },
         "unanswered": {
           "words": 5,
           "covered": 0.2,
           "parts_best_position": 1,
-          "parts_rows": 3
+          "parts_rows": 4
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 20,
+        "striking": 25,
         "can_be_one": 61
       },
       "score": 61,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "potted christmas tree rental near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
         "no site page answers this 5-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
@@ -823,6 +2112,39 @@
       ]
     },
     {
+      "query": "where can i find christmas decor rentals",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 2
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
       "query": "event management near me for birthday party",
       "variants": [
         "event management for birthday party near me"
@@ -840,7 +2162,7 @@
           "words": 5,
           "covered": 0.2,
           "parts_best_position": 1,
-          "parts_rows": 14
+          "parts_rows": 13
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -853,39 +2175,6 @@
       "lane": "can_be_one",
       "reasons": [
         "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
-        "no site page answers this 5-word question, and the site holds its parts at position 1",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "event management near me for baby shower",
-      "variants": [],
-      "signals": {
-        "words": 7,
-        "question": false,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.6,
-          "of": "event management near me",
-          "why": "top 1 with 4 impressions"
-        },
-        "unanswered": {
-          "words": 5,
-          "covered": 0.4,
-          "parts_best_position": 1,
-          "parts_rows": 6
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 61
-      },
-      "score": 61,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"event management near me\" (top 1 with 4 impressions)",
         "no site page answers this 5-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
@@ -914,6 +2203,39 @@
       ]
     },
     {
+      "query": "event management near me for baby shower",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "event management near me",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 6
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"event management near me\" (top 1 with 3 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
       "query": "event planner near me baby shower",
       "variants": [],
       "signals": {
@@ -929,7 +2251,7 @@
           "words": 5,
           "covered": 0.4,
           "parts_best_position": 1,
-          "parts_rows": 11
+          "parts_rows": 10
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -942,39 +2264,6 @@
       "lane": "can_be_one",
       "reasons": [
         "easy-win neighbour of \"event planner near me\" (top 1 with 2 impressions)",
-        "no site page answers this 5-word question, and the site holds its parts at position 1",
-        "people search it (autocomplete or impressions)"
-      ]
-    },
-    {
-      "query": "party planners near me baby shower",
-      "variants": [],
-      "signals": {
-        "words": 6,
-        "question": false,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.6,
-          "of": "birthday party planner near me",
-          "why": "top 1 with 18 impressions"
-        },
-        "unanswered": {
-          "words": 5,
-          "covered": 0.4,
-          "parts_best_position": 1,
-          "parts_rows": 20
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 61
-      },
-      "score": 61,
-      "kind": "new",
-      "lane": "can_be_one",
-      "reasons": [
-        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
         "no site page answers this 5-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
@@ -1003,12 +2292,12 @@
       ]
     },
     {
-      "query": "small party planners near me reviews",
+      "query": "party planners near me baby shower",
       "variants": [],
       "signals": {
         "words": 6,
         "question": false,
-        "bing_suggest": true,
+        "google_suggest": true,
         "neighbour": {
           "sim": 0.6,
           "of": "birthday party planner near me",
@@ -1016,14 +2305,14 @@
         },
         "unanswered": {
           "words": 5,
-          "covered": 0.2,
+          "covered": 0.4,
           "parts_best_position": 1,
-          "parts_rows": 19
+          "parts_rows": 16
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 20,
+        "striking": 25,
         "can_be_one": 61
       },
       "score": 61,
@@ -1036,34 +2325,34 @@
       ]
     },
     {
-      "query": "small party planners near me availability",
+      "query": "party planning business name ideas",
       "variants": [],
       "signals": {
-        "words": 6,
+        "words": 5,
         "question": false,
-        "bing_suggest": true,
+        "google_suggest": true,
         "neighbour": {
           "sim": 0.6,
-          "of": "birthday party planner near me",
-          "why": "top 1 with 18 impressions"
+          "of": "party planning business",
+          "why": "top 1 with 1 impressions"
         },
         "unanswered": {
           "words": 5,
-          "covered": 0.2,
+          "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 19
+          "parts_rows": 11
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 20,
+        "striking": 25,
         "can_be_one": 61
       },
       "score": 61,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "easy-win neighbour of \"party planning business\" (top 1 with 1 impressions)",
         "no site page answers this 5-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
@@ -1090,10 +2379,135 @@
       ]
     },
     {
-      "query": "princess rental for birthday party near me",
+      "query": "birthday party planner in rhode island",
       "variants": [],
       "signals": {
-        "words": 7,
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas decoration rentals near me reviews",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "grazing table examples",
+      "variants": [
+        "easy grazing table ideas",
+        "simple grazing table ideas",
+        "ideas for a grazing table"
+      ],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "local": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 35,
+        "can_be_one": 0
+      },
+      "score": 35,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "virtual event planning services for parties",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "event planning for parties",
+          "why": "top 2 with 6 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 61
+      },
+      "score": 61,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"event planning for parties\" (top 2 with 6 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "small party planners near me reviews",
+      "variants": [],
+      "signals": {
+        "words": 6,
         "question": false,
         "bing_suggest": true,
         "neighbour": {
@@ -1105,7 +2519,7 @@
           "words": 5,
           "covered": 0.2,
           "parts_best_position": 1,
-          "parts_rows": 12
+          "parts_rows": 15
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -1148,114 +2562,179 @@
         "striking": 34,
         "can_be_one": 57.5
       },
-      "score": 57.5,
+      "score": 34,
       "kind": "new",
-      "lane": "can_be_one",
+      "lane": "striking",
       "reasons": [
-        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
-        "no site page answers this 4-word question, and the site holds its parts at position 1",
-        "people search it (autocomplete or impressions)"
+        "already ranks 19 in Search Console (1 impressions)",
+        "can-be-#1 score 57.5 too (taken by the striking lane's turn)"
       ]
     },
     {
-      "query": "halloween party near me",
+      "query": "small party planners near me availability",
       "variants": [],
       "signals": {
-        "words": 4,
+        "words": 6,
         "question": false,
-        "gsc_position": 20,
-        "gsc_impressions": 1,
-        "gsc_page": "https://porchandparty901.com/",
+        "bing_suggest": true,
         "neighbour": {
-          "sim": 0.67,
-          "of": "party planner near me",
-          "why": "top 1 with 3 impressions"
+          "sim": 0.6,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 15
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 32.2,
-        "can_be_one": 33.5
+        "striking": 20,
+        "can_be_one": 61
       },
-      "score": 32.2,
+      "score": 61,
       "kind": "new",
-      "lane": "striking",
+      "lane": "can_be_one",
       "reasons": [
-        "already ranks 20 in Search Console (1 impressions)",
-        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "rent christmas decorations near me",
+      "query": "party stores in memphis tn",
       "variants": [],
       "signals": {
         "words": 5,
         "question": false,
         "bing_suggest": true,
+        "local": true,
         "neighbour": {
           "sim": 0.5,
-          "of": "christmas rentals near me",
-          "why": "top 1 with 1 impressions"
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
         },
         "unanswered": {
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 1
+          "parts_rows": 3
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 20,
+        "striking": 25,
         "can_be_one": 57.5
       },
       "score": 57.5,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "party planning events companies",
+      "query": "birthday party planner",
       "variants": [],
       "signals": {
-        "words": 4,
+        "words": 3,
         "question": false,
+        "google_suggest": true,
         "bing_suggest": true,
         "neighbour": {
-          "sim": 0.5,
-          "of": "birthday party planner",
-          "why": "top 1 with 8 impressions"
-        },
-        "unanswered": {
-          "words": 4,
-          "covered": 0.25,
-          "parts_best_position": 1,
-          "parts_rows": 19
+          "sim": 0.75,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 20,
+        "striking": 30,
+        "can_be_one": 36.3
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "memphis party store memphis michigan",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
         "can_be_one": 57.5
       },
       "score": 57.5,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party city in memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "local event planners",
-      "variants": [
-        "local event planning"
-      ],
+      "query": "engagement party decorations",
+      "variants": [],
       "signals": {
         "words": 3,
         "question": false,
@@ -1263,8 +2742,8 @@
         "bing_suggest": true,
         "neighbour": {
           "sim": 0.67,
-          "of": "event planner near me",
-          "why": "top 1 with 2 impressions"
+          "of": "engagement party",
+          "why": "top 3 with 3 impressions"
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -1281,67 +2760,166 @@
       ]
     },
     {
-      "query": "people who decorate for christmas",
+      "query": "party works memphis tn",
       "variants": [],
       "signals": {
-        "words": 5,
+        "words": 4,
         "question": false,
         "bing_suggest": true,
+        "local": true,
         "neighbour": {
           "sim": 0.5,
-          "of": "hire someone to decorate for christmas",
-          "why": "top 1 with 1 impressions"
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
         },
         "unanswered": {
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 2
+          "parts_rows": 3
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 20,
+        "striking": 25,
         "can_be_one": 57.5
       },
       "score": 57.5,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"hire someone to decorate for christmas\" (top 1 with 1 impressions)",
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "party decorations for hire near me",
+      "query": "party connection memphis tn",
       "variants": [],
       "signals": {
-        "words": 6,
+        "words": 4,
         "question": false,
         "bing_suggest": true,
+        "local": true,
         "neighbour": {
           "sim": 0.5,
-          "of": "birthday party planner near me",
-          "why": "top 1 with 18 impressions"
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
         },
         "unanswered": {
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 6
+          "parts_rows": 3
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 20,
+        "striking": 25,
         "can_be_one": 57.5
       },
       "score": 57.5,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "event planning parties",
+      "variants": [
+        "event planner for parties",
+        "event planner ideas for parties",
+        "parties event planning"
+      ],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 1,
+          "of": "event planning for parties",
+          "why": "top 2 with 6 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 45
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 45 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planners san francisco",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planner bay area",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
@@ -1376,10 +2954,10 @@
       ]
     },
     {
-      "query": "party decor services near me",
+      "query": "party planners near me within 5 mi",
       "variants": [],
       "signals": {
-        "words": 5,
+        "words": 7,
         "question": false,
         "google_suggest": true,
         "neighbour": {
@@ -1388,10 +2966,10 @@
           "why": "top 1 with 18 impressions"
         },
         "unanswered": {
-          "words": 4,
-          "covered": 0.25,
+          "words": 6,
+          "covered": 0.17,
           "parts_best_position": 1,
-          "parts_rows": 7
+          "parts_rows": 15
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -1404,15 +2982,75 @@
       "lane": "can_be_one",
       "reasons": [
         "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 6-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "hire christmas decorations near me",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
         "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "grazing table for birthday party",
+      "query": "party planner template",
       "variants": [],
       "signals": {
-        "words": 5,
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 33.5
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "birthday party cake setup",
+      "variants": [],
+      "signals": {
+        "words": 4,
         "question": false,
         "google_suggest": true,
         "neighbour": {
@@ -1424,7 +3062,42 @@
           "words": 4,
           "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 6
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party setup ideas",
+      "variants": [
+        "birthday party setup"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.33,
+          "parts_best_position": 1,
+          "parts_rows": 3
         },
         "top10": "not read: outside this run's top-10 budget"
       },
@@ -1469,56 +3142,68 @@
       ]
     },
     {
-      "query": "christmas porch decorating service near me",
+      "query": "birthday party required things",
       "variants": [],
       "signals": {
-        "words": 6,
+        "words": 4,
         "question": false,
         "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
         "unanswered": {
-          "words": 5,
-          "covered": 0.4,
+          "words": 4,
+          "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 1
+          "parts_rows": 3
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
         "striking": 25,
-        "can_be_one": 40
+        "can_be_one": 57.5
       },
-      "score": 40,
+      "score": 57.5,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "outdoor christmas decorating service near me",
+      "query": "party decor services near me",
       "variants": [],
       "signals": {
-        "words": 6,
+        "words": 5,
         "question": false,
         "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
         "unanswered": {
-          "words": 5,
-          "covered": 0.4,
+          "words": 4,
+          "covered": 0.25,
           "parts_best_position": 1,
-          "parts_rows": 1
+          "parts_rows": 7
         },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
         "striking": 25,
-        "can_be_one": 40
+        "can_be_one": 57.5
       },
-      "score": 40,
+      "score": 57.5,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
-        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
         "people search it (autocomplete or impressions)"
       ]
     },
@@ -1552,12 +3237,1454 @@
       ]
     },
     {
-      "query": "outdoor christmas decorating company near me",
+      "query": "grazing table for birthday party",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "grazing table for engagement party",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "engagement party",
+          "why": "top 3 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 3,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"engagement party\" (top 3 with 3 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 3",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planning business",
+      "variants": [
+        "party planning business ideas"
+      ],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 33.5
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party store memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party supplies memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "what decorations do you need for a birthday party",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 27.5
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "christmas decoration rental and installation",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "city christmas decoration rentals",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "how to decorate for a baby shower",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "free christmas vacation rentals",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 2
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planning events ideas",
+      "variants": [
+        "party and event planner",
+        "party planning events tips",
+        "party and event planning",
+        "party and event planners"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.33,
+          "parts_best_position": 1,
+          "parts_rows": 16
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "what decorations do you need for a baby shower",
+      "variants": [],
+      "signals": {
+        "words": 9,
+        "question": true,
+        "google_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "party planning events companies",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 16
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "fall party event planning",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 16
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "bachelorette party decorations",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "party planning events themes",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 16
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "people who decorate for christmas",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "hire someone to decorate for christmas",
+          "why": "top 1 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 2
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"hire someone to decorate for christmas\" (top 1 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "bachelorette party themes",
+      "variants": [],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 30,
+        "can_be_one": 0
+      },
+      "score": 30,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "party decorations for hire near me",
       "variants": [],
       "signals": {
         "words": 6,
         "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planner template free",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party planner app",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
         "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 36.3
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planner las vegas",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planners greensboro nc",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party planner checklist",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 36.3
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planners lakewood nj",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planners south florida",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party planner printable",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 36.3
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planner new york",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planner columbus ohio",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party places memphis",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 36.3
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planners fayetteville nc",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planner los angeles",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "kids birthday party places memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 27.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planners new jersey",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planners phoenix az",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday dinner restaurants memphis",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 27.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "princess rental for birthday party",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 6
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas decorations outdoor porch",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 2,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"rent christmas decorations\" (top 2 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 2",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party works in memphis",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "party planner memphis",
+          "why": "top 1 with 4 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 33.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "birthday party table setup",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party room rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "gsc_position": 30,
+        "gsc_impressions": 1,
+        "gsc_page": "https://porchandparty901.com/",
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 9
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 14,
+        "can_be_one": 57.5
+      },
+      "score": 57.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party building rentals in downtown memphis",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 40 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "birthday party planner olive branch",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "local": true,
+        "place_variant_of": "birthday party planner memphis",
+        "neighbour": {
+          "sim": 0.6,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 51
+      },
+      "score": 51,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1"
+      ]
+    },
+    {
+      "query": "event planning for parties olive branch",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "local": true,
+        "place_variant_of": "event planning for parties memphis",
+        "neighbour": {
+          "sim": 0.6,
+          "of": "event planning for parties",
+          "why": "top 2 with 6 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 51
+      },
+      "score": 51,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"event planning for parties\" (top 2 with 6 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1"
+      ]
+    },
+    {
+      "query": "party rentals memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 27.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planner olive branch",
+      "variants": [
+        "party planners olive branch"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "local": true,
+        "place_variant_of": "party planners memphis",
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 15,
+        "can_be_one": 47.5
+      },
+      "score": 47.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1"
+      ]
+    },
+    {
+      "query": "party planner memphis",
+      "variants": [
+        "party planners memphis"
+      ],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 1,
+          "of": "party planners memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 45
+      },
+      "score": 45,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"party planners memphis\" (top 1 with 3 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "free birthday meals memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
         "unanswered": {
           "words": 5,
           "covered": 0.4,
@@ -1570,11 +4697,1104 @@
         "striking": 25,
         "can_be_one": 40
       },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 40 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "affordable party rentals memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
       "score": 40,
       "kind": "new",
       "lane": "can_be_one",
       "reasons": [
         "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planner dungeon crawler carl",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party city in memphis",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "party planner memphis",
+          "why": "top 1 with 4 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 33.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "christmas porch decorating service near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 2
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "outdoor christmas decorating service near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 2
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party places in memphis",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "party planner memphis",
+          "why": "top 1 with 4 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 33.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "outdoor christmas decorating company near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 2
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "fall porch decor service near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 3,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 3",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday dinner for him memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 0
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "where to buy birthday party decorations",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": true,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party room decoration service near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "affordable party rentals memphis",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 27.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party supplies rental memphis tn",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "giant yard game rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "event planning for childrens parties",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "event planning for parties",
+          "why": "top 2 with 6 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 36.3
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "giant lawn game rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "large yard game rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "event planner for kids parties",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "event planning for parties",
+          "why": "top 2 with 6 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 36.3
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "event plannings on offer for themed parties",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "company to put up christmas decorations",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 2,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 2",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "event planners for birthday parties",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "event planning for parties",
+          "why": "top 2 with 6 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 36.3
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "party planning software for small businesses",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party set up ideas",
+      "variants": [
+        "birthday party set up"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "event management for birthday parties",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "event management",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 27.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "design your own baby shower decorations",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 7,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 7",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "baby shower set up images",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 7,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 7",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "event rental memphis tn",
+      "variants": [
+        "event rentals memphis tn"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "event planning for parties memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 27.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "baby shower room set up",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 7,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 7",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "yard game rentals near me reviews",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planners near me for adults",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 36.3
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "giant party games rental",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 6,
+          "parts_rows": 2
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 4-word question, and the site holds its parts at position 6",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "large game rentals near me availability",
+      "variants": [],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 40
+      },
+      "score": 40,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planners in my area",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 33.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "rent christmas decorations for home",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"rent christmas decorations\" (top 2 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "birthday party planners nyc",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planners for kids",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 33.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 33.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "online birthday party planner",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "rental decor near me",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "hire christmas decorations for home",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "hire someone to decorate for christmas",
+          "why": "top 1 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 25,
+        "can_be_one": 27.5
+      },
+      "score": 25,
+      "kind": "new",
+      "lane": "striking",
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ]
+    },
+    {
+      "query": "christmas decor near me",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "event planning app for parties",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "event planning for parties",
+          "why": "top 2 with 6 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"event planning for parties\" (top 2 with 6 impressions)",
         "people search it (autocomplete or impressions)"
       ]
     },
@@ -1599,6 +5819,58 @@
       ]
     },
     {
+      "query": "event planning for private parties",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "event planning for parties",
+          "why": "top 2 with 6 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"event planning for parties\" (top 2 with 6 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "best event planning for a birthday party",
+      "variants": [],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
       "query": "christmas outdoor decorating services",
       "variants": [],
       "signals": {
@@ -1616,6 +5888,61 @@
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "event planner memphis",
+      "variants": [
+        "event planners memphis"
+      ],
+      "signals": {
+        "words": 3,
+        "question": false,
+        "google_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "event planning for parties memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"event planning for parties memphis\" (top 1 with 3 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "party planners for childrens birthdays",
+      "variants": [],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 36.3
+      },
+      "score": 36.3,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "people search it (autocomplete or impressions)"
       ]
     },
     {
@@ -1639,6 +5966,60 @@
       ]
     },
     {
+      "query": "rental decorations near me",
+      "variants": [
+        "decoration rental near me"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "christmas rentals near me",
+          "why": "top 1 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 33.5
+      },
+      "score": 33.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "christmas decoration near me",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "christmas rentals near me",
+          "why": "top 1 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 33.5
+      },
+      "score": 33.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
       "query": "exterior christmas decorating service",
       "variants": [],
       "signals": {
@@ -1656,6 +6037,58 @@
       "lane": "striking",
       "reasons": [
         "autocomplete demand (google/bing)"
+      ]
+    },
+    {
+      "query": "holiday rentals near me",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "christmas rentals near me",
+          "why": "top 1 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 33.5
+      },
+      "score": 33.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
+      ]
+    },
+    {
+      "query": "cabin rentals for christmas",
+      "variants": [],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "christmas rentals near me",
+          "why": "top 1 with 1 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "scores": {
+        "striking": 20,
+        "can_be_one": 33.5
+      },
+      "score": 33.5,
+      "kind": "new",
+      "lane": "can_be_one",
+      "reasons": [
+        "easy-win neighbour of \"christmas rentals near me\" (top 1 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
       ]
     },
     {
@@ -1679,72 +6112,62 @@
       ]
     },
     {
-      "query": "porch decorating service near me",
-      "variants": [],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "bing_suggest": true,
-        "local": true,
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "scores": {
-        "striking": 25,
-        "can_be_one": 0
-      },
-      "score": 25,
-      "kind": "new",
-      "lane": "striking",
-      "reasons": [
-        "autocomplete demand (google/bing)"
-      ]
-    },
-    {
-      "query": "porch decorating near me",
+      "query": "christmas decorations for work",
       "variants": [],
       "signals": {
         "words": 4,
         "question": false,
         "bing_suggest": true,
-        "local": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 25,
-        "can_be_one": 0
+        "striking": 20,
+        "can_be_one": 33.5
       },
-      "score": 25,
+      "score": 33.5,
       "kind": "new",
-      "lane": "striking",
+      "lane": "can_be_one",
       "reasons": [
-        "autocomplete demand (google/bing)"
+        "easy-win neighbour of \"rent christmas decorations\" (top 2 with 1 impressions)",
+        "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "fall porch decor service",
+      "query": "party planners in nyc",
       "variants": [],
       "signals": {
         "words": 4,
         "question": false,
-        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.67,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
         "top10": "not read: outside this run's top-10 budget"
       },
       "scores": {
-        "striking": 25,
-        "can_be_one": 0
+        "striking": 20,
+        "can_be_one": 33.5
       },
-      "score": 25,
+      "score": 33.5,
       "kind": "new",
-      "lane": "striking",
+      "lane": "can_be_one",
       "reasons": [
-        "autocomplete demand (google/bing)"
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "people search it (autocomplete or impressions)"
       ]
     },
     {
-      "query": "fall porch decor service near me",
+      "query": "christmas porch sign ideas",
       "variants": [],
       "signals": {
-        "words": 6,
+        "words": 4,
         "question": false,
         "google_suggest": true,
         "top10": "not read: outside this run's top-10 budget"
@@ -1763,175 +6186,58 @@
   ],
   "strengthen": [
     {
-      "query": "porch decorating near me",
-      "page": "/services/porch-decorating",
-      "url": "https://porchandparty901.com/services/porch-decorating",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-06"
-    },
-    {
-      "query": "christmas themed rentals near me",
+      "query": "christmas vacation rentals near me",
       "page": "/questions/christmas-decor-rentals-near-me",
       "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
       "score": 66.3,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-06"
+      "at": "2026-12-07"
     },
     {
-      "query": "christmas decoration rentals near me",
+      "query": "christmas decor hire near me",
       "page": "/questions/christmas-decor-rentals-near-me",
       "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
       "score": 66.3,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-06"
+      "at": "2026-12-07"
     },
     {
-      "query": "fall porch decor service near me",
-      "page": "/services/fall-porch-decorating",
-      "url": "https://porchandparty901.com/services/fall-porch-decorating",
-      "score": 25,
+      "query": "christmas cabin rentals near me",
+      "page": "/questions/christmas-decor-rentals-near-me",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "score": 66.3,
       "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-05"
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-07"
     },
     {
-      "query": "porch decorating service near me",
-      "page": "/services/porch-decorating",
-      "url": "https://porchandparty901.com/services/porch-decorating",
-      "score": 25,
+      "query": "birthday party ideas near me",
+      "page": "/questions/birthday-party-organisers-near-me",
+      "url": "https://porchandparty901.com/questions/birthday-party-organisers-near-me",
+      "score": 72.3,
       "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-05"
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-07"
     },
     {
-      "query": "birthday party planners near me reviews",
-      "page": "/services/birthday-party-planner-memphis",
-      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "score": 108,
+      "query": "christmas party decor rentals near me",
+      "page": "/questions/christmas-decor-rentals-near-me",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "score": 74,
       "from": "distinct-gate",
       "matched_by": "same wording",
-      "at": "2026-12-04"
+      "at": "2026-12-07"
     },
     {
-      "query": "christmas prop rentals near me",
-      "page": "/services/christmas-porch-decorating",
-      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "score": 66.3,
-      "from": "distinct-gate",
-      "matched_by": "same 3 intent words plus modifiers",
-      "at": "2026-12-03"
-    },
-    {
-      "query": "fall porch decor service",
-      "page": "/areas/",
-      "url": "https://porchandparty901.com/areas/",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-12-02"
-    },
-    {
-      "query": "christmas outdoor decorating company",
-      "page": "/services/christmas-porch-decorating",
-      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "same 3 intent words plus modifiers",
-      "at": "2026-12-02"
-    },
-    {
-      "query": "exterior christmas decorating service",
-      "page": "/services/christmas-porch-decorating",
-      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "score": 25,
+      "query": "christmas tree rental near me",
+      "page": "/questions/christmas-decor-rentals-near-me",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "score": 81.5,
       "from": "distinct-gate",
       "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-02"
-    },
-    {
-      "query": "christmas porch decorating company",
-      "page": "/services/christmas-porch-decorating",
-      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-02"
-    },
-    {
-      "query": "christmas outdoor decorating services",
-      "page": "/services/christmas-porch-decorating",
-      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-02"
-    },
-    {
-      "query": "christmas porch decorating service",
-      "page": "/services/christmas-porch-decorating",
-      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "score": 25,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "outdoor christmas decorating company near me",
-      "page": "/services/christmas-porch-decorating",
-      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "outdoor christmas decorating service near me",
-      "page": "/services/christmas-porch-decorating",
-      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "christmas porch decorating service near me",
-      "page": "/services/christmas-porch-decorating",
-      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "score": 40,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "party planning events companies",
-      "page": "/questions/local-event-planning-companies",
-      "url": "https://porchandparty901.com/questions/local-event-planning-companies",
-      "score": 57.5,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "party planners near me baby shower",
-      "page": "/services/baby-shower-decor-memphis",
-      "url": "https://porchandparty901.com/services/baby-shower-decor-memphis",
-      "score": 61,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-11-30"
-    },
-    {
-      "query": "christmas party rentals near me",
-      "page": "/questions/party-rentals-memphis",
-      "url": "https://porchandparty901.com/questions/party-rentals-memphis",
-      "score": 66.3,
-      "from": "distinct-gate",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-11-30"
+      "at": "2026-12-07"
     },
     {
       "query": "baby shower ideas setup",

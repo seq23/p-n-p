@@ -1,4 +1,39 @@
 {
   "last_check": "2026-12-06",
-  "history": []
+  "history": [],
+  "no_free_model": {
+    "since": "2026-12-08T03:05:49.457Z",
+    "runs": 1,
+    "last_at": "2026-12-08T03:05:49.457Z"
+  },
+  "zero_published": {
+    "since": "2026-12-08T03:05:49.457Z",
+    "runs": 1,
+    "last_at": "2026-12-08T03:05:49.457Z",
+    "quota": 3,
+    "drop_reasons": {
+      "b4 direct answer under the H1 is 24 words": 1,
+      "b5 FAQ answer is N words": 4,
+      "off-audience: The search 'party planning business names' is about generating name ideas for a new bu": 1,
+      "off-audience: The search asks for a party planning business classification code": 1,
+      "no answer from the free model": 2,
+      "off-audience: The search 'party planning business for sale' is looking to purchase a business, but P": 1,
+      "off-audience: The search is about business cards for a party planning business, which is not a servi": 1,
+      "off-audience: The search is about logo design for party planning businesses, which is not a service": 1
+    },
+    "reasons": [
+      {
+        "reason": "b5 FAQ answer is N words",
+        "count": 4
+      },
+      {
+        "reason": "no answer from the free model",
+        "count": 2
+      },
+      {
+        "reason": "b4 direct answer under the H1 is 24 words",
+        "count": 1
+      }
+    ]
+  }
 }
