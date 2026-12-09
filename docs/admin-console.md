@@ -503,6 +503,22 @@ another tab/retry queue, the cron hook).
   refused (with a retry and the phone number). Past 20 an hour from one IP the form stops storing
   and asks them to call; past 40 owner notices in 24 hours the notice waits on /admin. The
   customer's name in the confirmation email is plain letters only (`first()` in `messages.mjs`).
+- **Tries that did not go through (9 Dec 2026)**: the honeypot box is `HONEYPOT` in
+  `request-form.mjs` (a name no autofill knows, `autocomplete="new-password"`, the password
+  managers' ignore marks; it used to be `website`, which autofill could fill, dropping a real
+  request with a fake thank-you). Filled with no name, phone or ID photo: answered like a success,
+  nothing stored. Filled WITH a person's details: it goes the normal way and, if it passes, is KEPT
+  like the held-back requests above ("the hidden spam-trap box was filled in"). Every try that does
+  not go through (a field to fix, the page stamp, the robot check, too many from one IP, our own
+  save error, a trapped bot) leaves one `form_failures` row (migration 0031,
+  `functions/_lib/form-failures.mjs`): time, field names or check keys, browser family, keyed hashes
+  of the IP and email; never an answer. Capped at 10 per IP per hour and 300 per 24 hours; rows
+  older than 30 days are deleted on the next form try or /admin main-page load. /admin shows them
+  as "Tried to send but didn't go through", says "Went through later: <name>" when the same email
+  sent a request after, and "Check this email" (POST `/admin/tried`) finds the tries for an email
+  Valerie types (shown back to her, never stored). A form that did not go through shows "Your
+  request has not been sent yet" at the top, scrolled to, with 901-355-1518. Guard:
+  `npm run validate:request-lost`.
 - **Rentals are a booking**: live availability (`/api/request/availability`, counts only) greys
   booked games; the exact total, due-now (damage deposit + 50%) and at-pickup amounts are shown;
   submitting holds the games 24 hours (`holds`, Settings `hold_hours`, `hold_auto_expire`), puts

@@ -26,6 +26,12 @@ export const ID_NOTE = 'Your photo ID is for our safety and security. We never s
 export const AGREE_LABEL = "I have read and agree to Porch & Party's Rules & Responsibilities and Terms & Conditions";
 export const PARTY_PARENTHETICAL = '(hotel-room surprises, home celebrations, showers, event spaces — big or small)';
 export const MAX_ID_BYTES = 10 * 1024 * 1024;
+// The hidden spam-trap box (9 Dec 2026). It was name="website" with autocomplete="off", which a
+// browser or password manager may still fill, so a real customer was answered "thank you" and her
+// request was dropped. Now a name no autofill knows, autocomplete="new-password" (browsers do not
+// fill saved data into it) and the password managers' own ignore marks. Server: request-submit.mjs.
+export const HONEYPOT = 'rq_hush_9';
+export const CALL_TEXT = '901-355-1518';
 export const ID_TYPES = ['image/jpeg', 'image/png'];
 
 const dollars = (p) => Number(String(p).replace(/[^0-9.]/g, ''));
@@ -361,7 +367,9 @@ export function renderForm({ offers, table, values = {}, errors = {}, ts = '', s
   const Q = questions(offers, table);
   const choices = serviceChoices(offers, table);
   const errList = Object.entries(errors);
-  const summary = errList.length ? `<div class="rq-summary" role="alert" tabindex="-1" id="rq-errors"><h2>Please fix ${errList.length === 1 ? 'one thing' : `${errList.length} things`}</h2><ul>${errList.map(([k, m]) => `<li><a href="#q-${esc(k)}">${esc(m)}</a></li>`).join('')}</ul><p>If you added your ID photo, please add it again: we never keep a photo from a form that did not go through.</p></div>` : '';
+  // Anything that blocks the send is said at the top of the form, scrolled to and focused (FORM_JS),
+  // never only by one field: what to fix, the photo to add again, and the number to call or text.
+  const summary = errList.length ? `<div class="rq-summary" role="alert" tabindex="-1" id="rq-errors" data-not-sent><h2>Your request has not been sent yet</h2><p class="rq-sum-lead">Please fix ${errList.length === 1 ? 'one thing' : `${errList.length} things`}, then tap Send my request again:</p><ul>${errList.map(([k, m]) => `<li><a href="#q-${esc(k)}">${esc(m)}</a></li>`).join('')}</ul><p>If you added your ID photo, please add it again: we never keep a photo from a form that did not go through.</p><p class="rq-sum-call">Stuck? Call or text <a href="tel:+19013551518">${CALL_TEXT}</a> and we will take your request by phone.</p></div>` : '';
   const svc = String(values.service || '');
   const multi = Array.isArray(values.multi) ? values.multi : [];
   // Whole tile = the label around a real radio (or tick box): works without JavaScript, same
@@ -407,7 +415,7 @@ export function renderForm({ offers, table, values = {}, errors = {}, ts = '', s
     <p class="rq-help">Takes about 3 minutes. No account needed. We usually reply within a day. Questions? Call or text <a href="tel:+19013551518">901-355-1518</a>.</p>`);
   return `<!--request-form--><div class="rq-wrap" id="request-form">${summary}
   <form class="rq-form" method="post" action="/request" enctype="multipart/form-data" novalidate data-today="${esc(today)}">
-    <div class="rq-hp" aria-hidden="true"><label for="f-website">Leave this empty</label><input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="rq-hp" aria-hidden="true"><label for="f-${HONEYPOT}">Leave this empty</label><input type="text" id="f-${HONEYPOT}" name="${HONEYPOT}" value="" tabindex="-1" autocomplete="new-password" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"></div>
     <input type="hidden" name="ts" value="${esc(ts)}"><input type="hidden" name="ref" value="${esc(referral)}"><input type="hidden" name="src" value="${esc(cleanSrc(values.src))}"><input type="hidden" name="first_touch" id="rq-ft" value=""><script>${FIRST_TOUCH_FILL}</script>
     ${page1}${sections}${contact}${id}${agree}
   </form></div>
@@ -421,7 +429,7 @@ const FORM_CSS = `.rq-range{font-weight:600;color:#3b302a}.rq-wrap{max-width:680
 .rq-legal{margin:0 0 6px;color:#5f5148}.rq-legal-links{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-direction:column;gap:6px}.rq-legal-links a{display:inline-flex;align-items:center;min-height:44px;color:#7a4b1f;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}.rq-legal-links a:hover,.rq-legal-links a:focus{color:#5a3412}.rq-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.rq-help{margin:2px 0 8px;color:#5f5148;font-size:.95rem}.rq-note{font-weight:400;color:#5f5148}.rq-choice{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 10px;border:1px solid #e8dfd4;border-radius:10px;margin:0 0 8px;cursor:pointer;font-size:1rem;line-height:1.35}
 .rq-choice input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:#a8442b}.rq-q input[type=text],.rq-q input[type=tel],.rq-q input[type=email],.rq-q input[type=date],.rq-q textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px;border:1px solid #c9b8a8;border-radius:10px;background:#fff;color:#3b302a}
 .rq-q input[type=file]{font-size:16px;width:100%}.rq-bad input,.rq-bad textarea,.rq-bad .rq-choice{border-color:#a8442b}.rq-error{color:#a8442b;font-weight:600;margin:4px 0 8px}
-.rq-summary{border:2px solid #a8442b;border-radius:14px;padding:14px 16px;background:#fff6f3;margin:12px 0}.rq-summary h2{font-size:1.3rem;margin:0 0 6px}.rq-summary a{color:#a8442b}
+.rq-summary{border:3px solid #a8442b;border-radius:14px;padding:16px;background:#fff6f3;color:#2a1a28;margin:12px 0;scroll-margin-top:90px;font-size:1.05rem}.rq-summary h2{font-size:1.4rem;margin:0 0 6px;color:#a8442b}.rq-summary ul{margin:6px 0 10px;padding-left:20px}.rq-summary li{margin:0 0 6px}.rq-summary a{color:#a8442b;font-weight:600}.rq-sum-lead{margin:0;font-weight:600}.rq-sum-call{margin:8px 0 0;font-weight:600}.rq-sum-call a{padding:10px 0}
 .rq-idnote{background:#faf7f2;border-left:4px solid #b85f40;padding:10px 12px;border-radius:8px;font-weight:600}.rq-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .rq-game.rq-off{opacity:.45}.rq-left{margin-left:auto;font-size:.9rem;color:#6b5c52}.rq-total{background:#faf7f2;border-radius:12px;padding:4px 14px}.rq-total table{width:100%;border-collapse:collapse}.rq-total td{padding:4px 0}.rq-total td+td{text-align:right}
 .rq-submit{width:100%;min-height:52px;font-size:1.1rem;margin-top:8px;border:0;cursor:pointer}.rq-multi{margin:6px 0 0}
@@ -470,4 +478,4 @@ if(b){b.disabled=true;b.textContent='Sending…';}});
 function tok(){var t=f.querySelector('input[name="cf-turnstile-response"]');return !!(t&&t.value);}
 function biz(){var c=f.querySelector('input[name=audience][value=corporate]');var on=!!(c&&c.checked);[].slice.call(f.querySelectorAll('[data-lobby-q]')).forEach(function(d){d.hidden=!on;if(!on)[].slice.call(d.querySelectorAll('input')).forEach(function(i){i.checked=false;});});}
 [].slice.call(f.querySelectorAll('input[name=audience]')).forEach(function(i){i.addEventListener('change',biz);});biz();
-var es=document.getElementById('rq-errors');if(es)es.focus();lens();sync();})();`;
+lens();sync();var es=document.getElementById('rq-errors');if(es){try{es.scrollIntoView({block:'start'});}catch(x){es.scrollIntoView();}try{es.focus({preventScroll:true});}catch(x){es.focus();}}})();`;

@@ -12,6 +12,8 @@
 // 24 hours across the site. Otherwise it is KEPT for Valerie, flagged "sent without the robot check",
 // with her notice and the draft invoice, but no email to the typed address and no hold (HELD_BACK).
 // A forged token is the only refusal; past IP_HARD_HOUR from one address the form asks them to call.
+// Every try that does not go through (refused, paused, our own error, a trapped bot) leaves a
+// form_failures row for /admin, never an answer (form-failures.mjs, 9 Dec 2026).
 import offers from '../../data/offers/services.json';
 import games from '../../data/rentals/games.json';
 import { useInventory } from './inventory.mjs';
@@ -29,6 +31,7 @@ import { sendMessage } from './messages.mjs';
 import { sendNewRequestEmail } from './owner-new-request.mjs';
 import { makeAutoDraft } from './auto-draft.mjs';
 import { syncSafely } from './admin-money.mjs';
+import { formKey, recordFailure } from './form-failures.mjs';
 
 const HEADERS = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Content-Type-Options': 'nosniff' };
 const MIN_SECONDS = 3;
@@ -50,6 +53,7 @@ export const HELD_BACK_WHY = {
   ip: `more than ${RATE.perIpHour} website requests from one internet address in an hour`,
   email: `more than ${RATE.perEmailDay} website requests for this email address in 24 hours`,
   site: `more than ${RATE.confirmationsDay} confirmation emails in 24 hours`,
+  honeypot: 'the hidden spam-trap box was filled in (a browser autofill can do this)',
 };
 export const heldBackNote = (why) => `${HELD_BACK}: ${HELD_BACK_WHY[why]} (a safety limit against spam). Check it looks real, then text or email them yourself.`;
 const REF_COOKIE = 'pnp_ref';
@@ -70,7 +74,6 @@ export function isSelfReferral(referrer, me) {
 const CODE_RE = /^[a-hjkmnp-z2-9]{8}$/;
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 
-const formKey = (env) => env.PNP_ADMIN_SESSION_KEY || env.PNP_FORM_KEY || '';
 async function hmac(secret, message) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return b64url(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message)));
@@ -217,33 +220,77 @@ export async function handleRequestPage(context) {
   return submit(context);
 }
 
+// Our own failure while storing (D1, R2, a bug): never a blank error. The try is recorded for
+// /admin and the customer is told plainly that it did not go through, with the number to call.
+const notSent = () => new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your request did not go through | Porch &amp; Party</title><div role="alert" style="font:18px/1.5 sans-serif;max-width:560px;margin:40px auto;padding:16px;border:2px solid #a8442b;border-radius:14px;background:#fff6f3"><h1 style="font-size:1.4rem;margin:0 0 8px">Your request did not go through</h1><p style="margin:0">Something went wrong on our side, so your request was not saved. Please call or text <a href="tel:+19013551518">901-355-1518</a> and we will take it by phone.</p></div>', { status: 500, headers: HEADERS });
+
 async function submit(context) {
+  const { request, env } = context;
+  const stage = { stored: false, email: '', name: '', step: 'read', key: '' };
+  try {
+    return await submitInner(context, stage);
+  } catch (e) {
+    console.error(`REQUEST_NOT_SAVED: ${String((e && e.message) || e).slice(0, 200)}`);
+    // The row names the step it broke at (never the error text, which could hold an answer), so a
+    // crash can be found without logs (Pages Functions logs are not kept).
+    if (!stage.stored) await recordFailure(env, request, { outcome: 'error', reasons: ['server_error', `step_${stage.step}`], email: stage.email, name: stage.name, ip: request.headers.get('CF-Connecting-IP') || 'local' });
+    // Stored, then a later step failed: the request is on /admin, so the customer is told it came in,
+    // and the card says something after saving went wrong.
+    if (stage.stored) await logEvent(env.DB, stage.key, 'Something went wrong on our side right after this request was saved. Check its bookings, hold and invoice draft.', 'website form').catch(() => {});
+    if (stage.stored) return new Response(null, { status: 303, headers: { Location: '/request/received?k=thanks', 'Cache-Control': 'no-store' } });
+    return notSent();
+  }
+}
+
+async function submitInner(context, stage) {
   const { request, env } = context;
   const url = new URL(request.url);
   const pending = [];
   const later = (p) => { const q = p.catch(() => {}); if (typeof context.waitUntil === 'function') context.waitUntil(q); else pending.push(q); };
   if (!env.DB || !env.IDS) return new Response('The request form is resting for a moment. Please call or text 901-355-1518.', { status: 503, headers: { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } });
-  let form;
-  try { form = await request.formData(); } catch { return formPage(env, url, { errors: { service: 'That did not come through. Please try again.' }, status: 400 }); }
-  const fields = fieldsOf(form);
-  // Honeypot: a person never sees the field. Answer like a success, store nothing.
-  if (String(fields.website || '').trim()) return Response.redirect(new URL('/request/received?k=thanks', url).toString(), 303);
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  // Every try that does not go through leaves a trace for /admin (form-failures.mjs): field names
+  // and check keys only, never an answer.
+  const failed = (outcome, reasons) => recordFailure(env, request, { outcome, reasons, email: stage.email, name: stage.name, ip });
+  let form;
+  try { form = await request.formData(); } catch {
+    await failed('refused', ['unreadable']);
+    return formPage(env, url, { errors: { service: 'That did not come through. Please try again.' }, status: 400 });
+  }
+  const fields = fieldsOf(form);
+  stage.email = String(fields.email || ''); stage.name = String(fields.name || '');
+  // Honeypot: a person never sees the box (F.HONEYPOT, renamed and shielded from autofill, 9 Dec
+  // 2026). Filled with nothing a person typed (no name, phone or ID photo): a bot. It is answered
+  // like a success and stores no request, but the try is recorded. Filled AND a person's details:
+  // a browser autofill can do that, so it goes the normal way and, if it passes, is KEPT for
+  // Valerie without the confirmation email or a hold (HELD_BACK_WHY.honeypot).
+  const idFile = form.get('id_photo');
+  const trapped = Boolean(String(fields[F.HONEYPOT] || '').trim());
+  const person = Boolean(String(fields.name || '').trim() || String(fields.phone || '').trim() || (idFile && typeof idFile === 'object' && idFile.size > 0));
+  if (trapped && !person) {
+    await failed('dropped', ['honeypot']);
+    return Response.redirect(new URL('/request/received?k=thanks', url).toString(), 303);
+  }
   const ipHash = (await sha256Hex(`${formKey(env)}|${ip}`)).slice(0, 32);
   const values = { ...fields };
-  delete values.ts; delete values['cf-turnstile-response'];
+  delete values.ts; delete values['cf-turnstile-response']; delete values[F.HONEYPOT];
   // The robot check comes first. Only 'ok' (or no keys yet: the named note) can earn the full flow;
   // a forged token is refused; anything else is kept for Valerie without the email and the hold.
   const robot = await verifyTurnstile(env, String(fields['cf-turnstile-response'] || ''), ip);
   if (robot === 'not_configured' && !noKeyNoted) { noKeyNoted = true; console.warn('TURNSTILE_NOT_CONFIGURED: TURNSTILE_SITEKEY / TURNSTILE_SECRET are not set on this deployment; website requests run on the limits alone (docs/admin-console.md "Spam").'); }
+  if (robot === 'bad') await failed('refused', trapped ? ['robot_check', 'honeypot'] : ['robot_check']);
   if (robot === 'bad') return formPage(env, url, { values, errors: { agree: 'The robot check did not pass. Please tick the box again and send again, or call or text 901-355-1518.' }, status: 400 });
   const ts = await checkTs(env, fields.ts);
+  if (ts !== 'ok') await failed('refused', trapped ? [`page_${ts}`, 'honeypot'] : [`page_${ts}`]);
   if (ts !== 'ok') return formPage(env, url, { values, errors: { agree: ts === 'old' ? 'This page was open a long time. Please check your answers and send again.' : 'Please check your answers and send again.' }, status: 400 });
+  stage.step = 'limits';
   const fromIp = await ipCount(env, ipHash, Date.now());
-  if (fromIp >= RATE.ipHardHour) return tooMany();
+  if (fromIp >= RATE.ipHardHour) { await failed('paused', ['too_many']); return tooMany(); }
   let heldBack = robot === 'ok' || robot === 'not_configured' ? null : robot;
+  if (!heldBack && trapped) heldBack = 'honeypot';
   if (!heldBack && fromIp >= RATE.perIpHour) heldBack = 'ip';
 
+  stage.step = 'photos';
   const file = form.get('id_photo');
   const fileInfo = file && typeof file === 'object' ? { size: file.size, type: file.type || 'application/octet-stream' } : null;
   if (fileInfo && fileInfo.type === 'application/octet-stream') fileInfo.type = 'image/jpeg';
@@ -277,9 +324,13 @@ async function submit(context) {
     const busy = F.rentalItems(PRICE_TABLE).filter((i) => clean.games.includes(i.slug) && left[i.slug] !== undefined && left[i.slug] < Math.max(1, takes[i.name] || 0));
     if (busy.length) errors.games = `${busy.map((i) => i.name).join(', ')} ${busy.length === 1 ? 'is' : 'are'} already booked for those dates. Untick ${busy.length === 1 ? 'it' : 'them'} or pick another date.`;
   }
-  if (Object.keys(errors).length) { delete values.id_photo; return formPage(env, url, { values, errors, status: 400 }); }
+  if (Object.keys(errors).length) {
+    await failed('refused', trapped ? [...Object.keys(errors), 'honeypot'] : Object.keys(errors));
+    delete values.id_photo; return formPage(env, url, { values, errors, status: 400 });
+  }
 
   // ---- Limits, then store it -----------------------------------------------------------------
+  stage.step = 'save';
   const now = Date.now();
   if (!heldBack && await emailCount(env, now, clean.email) >= RATE.perEmailDay) heldBack = 'email';
   await env.DB.prepare('INSERT INTO form_attempts (ip_hash, ts) VALUES (?1, ?2)').bind(ipHash, Math.floor(now / 1000)).run();
@@ -315,6 +366,7 @@ async function submit(context) {
     .bind(key, submitted, JSON.stringify(services), clean.name, clean.email, clean.phone, clean.dob, clean.social || '', clean.heard || '',
       JSON.stringify([...answers, ...extra]), idObject, image.type, image.bytes.length, F.RULES_VERSION, ip, clean.takedown_plan || null, code, referredBy, receipt,
       robot === 'ok' ? 'turnstile' : 'no-js', C.normName(clean.name), C.digitsOf(clean.phone), sourceTag, clean.corporate ? 1 : 0, inspoObjects.length ? JSON.stringify(inspoObjects) : null).run();
+  stage.stored = true; stage.key = key; stage.step = 'after_save';
   await logEvent(env.DB, key, `Agreed to the Rules & Responsibilities (version ${F.RULES_VERSION}) and the Terms & Conditions, as "${clean.name}"`, 'website form');
   // The site-wide cap counts this request, now stored. A held-back request says why on its card at
   // once (the count above reads that note), and gets no confirmation email, hold, rental bookings or
