@@ -220,7 +220,7 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   must(/Tried to send but didn&#39;t go through|Tried to send but didn't go through/.test(box), 'the main page has no "Tried to send but didn\'t go through" box');
   must(/data-tried-row data-outcome="refused"/.test(box) && /Date of birth/.test(box) && /Safari on iPhone/.test(box), 'the box does not show a refused try with what stopped it and the browser');
   const robotRow = (box.match(/<li class="tried-row" data-tried-row data-outcome="dropped">[\s\S]*?<\/li>/) || [''])[0];
-  must(/nothing was saved/.test(robotRow) && /data-tried-robot/.test(robotRow) && !/data-tried-lost/.test(robotRow), 'the box does not show the dropped try as a likely robot, apart from people');
+  must(/no request was saved/.test(robotRow) && /data-tried-robot/.test(robotRow) && !/data-tried-lost/.test(robotRow), 'the box does not show the dropped try as a likely robot, apart from people');
   must(/data-tried-lost/.test(box) && /data-tried-test>TEST/.test(box), 'the box does not mark tries not on the page yet, or the TEST try');
   must(!/Old browser/.test(box) && !(await s.one("SELECT 1 AS y FROM form_failures WHERE ip_hash = 'old2'")), 'a row older than 30 days is shown on /admin or kept after it loads');
   const shown = leaks(box, ['lost1@example.com', 'Dana Lostreq1', '1984-07-19', '(901) 555-2101', 'Magnolia']);

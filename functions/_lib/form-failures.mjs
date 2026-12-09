@@ -111,7 +111,7 @@ function labelOf(key) {
 }
 export const OUTCOME_WORDS = {
   refused: 'They saw the form again with what to fix.',
-  dropped: 'No name, phone or ID photo was typed, so it was treated as a spam robot: it was shown a thank-you page and nothing was saved.',
+  dropped: 'No name, phone or ID photo was typed, so it was treated as a spam robot: it was shown a thank-you page and no request was saved.',
   paused: 'They were asked to call or text.',
   error: 'They were asked to call or text.',
 };
@@ -169,7 +169,7 @@ export function triedBox(rows, now = Date.now()) {
   if (!rows.length) return '';
   const recentLost = rows.some((r) => !isRobot(r) && !r.later && !r.earlier && !r.is_test && String(r.at) >= sqlTime(now - 3 * DAY_MS));
   return `${TRIED_CSS}<section class="card triedcard" data-tried><details${recentLost ? ' open' : ''}><summary>Tried to send but didn't go through (${rows.length})</summary>
-    <p class="muted">Website request tries from the last ${KEEP_DAYS} days that did not reach this page. We keep only the time, what stopped it and the browser, never their answers.</p>
+    <p class="muted">Website request tries from the last ${KEEP_DAYS} days that did not reach this page. We keep only the time, what stopped it, the browser and a scrambled copy of the internet address and email, never their answers.</p>
     <ul class="tried-list">${rows.map((r) => rowHtml(r)).join('')}</ul>${lookupForm()}</details></section>`;
 }
 
