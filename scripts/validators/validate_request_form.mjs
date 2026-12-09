@@ -72,7 +72,7 @@ for (const sec of ['porch', 'party', 'grazing', 'event', 'rentals', 'contact', '
 must(blank.includes(F.ID_NOTE) && F.ID_NOTE === 'Your photo ID is for our safety and security. We never share it, and we delete it after your final payment.', 'the owner ID note is missing or reworded');
 must(blank.indexOf(F.ID_NOTE) < blank.indexOf('name="id_photo"'), 'the ID note is not right above the upload');
 must(/href="\/rules" target="_blank"/.test(blank) && /href="\/terms-and-conditions" target="_blank"/.test(blank), 'the agreement links do not open the rules and terms in a new tab');
-must(/name="website"[^>]*tabindex="-1"/.test(blank) && blank.includes('class="rq-hp" aria-hidden="true"'), 'no hidden honeypot field');
+must(new RegExp(`name="${F.HONEYPOT}"[^>]*tabindex="-1"`).test(blank) && blank.includes('class="rq-hp" aria-hidden="true"'), 'no hidden honeypot field');
 must(/<label for="f-name">/.test(blank) && /<legend>What are you planning\?/.test(blank), 'questions are not labelled (label/legend)');
 must(blank.includes('enctype="multipart/form-data"') && blank.includes('action="/request"') && blank.includes('method="post"'), 'the form does not post to /request without JavaScript');
 const page = fs.readFileSync(path.join(ROOT, 'request.html'), 'utf8');
@@ -111,7 +111,7 @@ const T = await import(new URL('../../functions/_lib/card-told.mjs', import.meta
 const handler = (ctx) => RS.handleRequestPage(ctx);
 async function send(fields, { file = JPEG_EXIF, type = 'image/jpeg', ip = null, ts = null, cookie = '' } = {}) {
   const fd = new FormData();
-  const all = { ts: ts === null ? await RS.signTs(env, Date.now() - 10000) : ts, website: '', agree: 'yes', rules_version: F.RULES_VERSION, ...fields };
+  const all = { ts: ts === null ? await RS.signTs(env, Date.now() - 10000) : ts, agree: 'yes', rules_version: F.RULES_VERSION, ...fields };
   for (const [k, v] of Object.entries(all)) (Array.isArray(v) ? v : [v]).forEach((x) => { if (x !== undefined && x !== null) fd.append(k, x); });
   if (file) fd.append('id_photo', new File([file], 'id.jpg', { type }));
   ipN += 1;
@@ -495,7 +495,9 @@ must(RS.isSelfReferral({ email: 'a@x.com', phone: '9015550111', name: 'Ann Lee' 
 
 // ---- 7. Spam protection ----------------------------------------------------------------
 const before = (await s.one('SELECT COUNT(*) AS n FROM requests')).n;
-const hp = await send({ ...PATHS.porch, ...contact(40), website: 'http://spam.example' });
+// A bot: the trap filled and nothing a person typed (no name, phone or ID photo). The person case is
+// validate_request_lost.mjs (kept for Valerie, never dropped).
+const hp = await send({ ...PATHS.porch, email: 'bot40@example.com', [F.HONEYPOT]: 'http://spam.example' }, { file: null });
 must(hp.status === 303 && (await s.one('SELECT COUNT(*) AS n FROM requests')).n === before, 'the honeypot let a bot request in');
 const fast = await send({ ...PATHS.porch, ...contact(41) }, { ts: await RS.signTs(env, Date.now()) });
 must(fast.status === 400, 'a submission faster than a person was accepted');

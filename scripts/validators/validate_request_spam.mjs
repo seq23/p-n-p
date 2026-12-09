@@ -68,7 +68,7 @@ async function world({ keys = true } = {}) {
   async function send(fields, { token = undefined, ip = null } = {}) {
     n += 1;
     const fd = new FormData();
-    const all = { ts: await s.RS.signTs(s.env, Date.now() - 10000), website: '', agree: 'yes', rules_version: F.RULES_VERSION, ...fields };
+    const all = { ts: await s.RS.signTs(s.env, Date.now() - 10000), agree: 'yes', rules_version: F.RULES_VERSION, ...fields };
     if (token !== undefined) all['cf-turnstile-response'] = token;
     for (const [k, v] of Object.entries(all)) (Array.isArray(v) ? v : [v]).forEach((x) => fd.append(k, x));
     fd.append('id_photo', new File([JPEG], 'id.jpg', { type: 'image/jpeg' }));

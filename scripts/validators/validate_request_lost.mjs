@@ -1,0 +1,240 @@
+#!/usr/bin/env node
+/**
+ * A website request that fails or is dropped never vanishes without trace (owner, 9 Dec 2026: a
+ * customer texted that she sent a request; nothing was on /admin, and form_attempts was empty).
+ * Drives the real public form handler and the real /admin router over a fresh local database
+ * (never production). Fails when:
+ *  1. the hidden spam-trap box can be filled by autofill (old name "website", no new-password /
+ *     password-manager ignore marks);
+ *  2. a refused try (a field to fix, the page stamp, the robot check, too many from one
+ *     connection, our own error, a spam-trap hit) leaves no form_failures row, or the row holds any
+ *     answer (name, phone, email, date of birth, address, notes) or a plain IP;
+ *  3. a spam-trap hit WITH a person's details is silently dropped (it must be kept for Valerie,
+ *     without the confirmation email or a hold), or one with a field to fix gets a fake thank-you;
+ *  4. the "not sent" summary is not at the top of the form, not scrolled to, or has no number;
+ *  5. a failure to record (table gone) changes or breaks the customer's answer, or the main
+ *     /admin page breaks when it cannot read the table;
+ *  6. a flood fills the table past its caps, a row older than 30 days survives or is shown, or
+ *     a branch preview with no key stores a hash;
+ *  7. /admin does not show the try ("Tried to send but didn't go through"), shows an answer,
+ *     does not say when the same email went through later, or the email check does not find it.
+ */
+import { session } from './lib/admin_scenario.mjs';
+import { mod, makeDb, makeEnv } from './lib/admin_harness.mjs';
+
+let checks = 0;
+const fails = [];
+const must = (ok, msg) => { checks += 1; if (!ok) fails.push(msg); };
+
+const F = await mod('functions/_lib/request-form.mjs');
+const FF = await mod('functions/_lib/form-failures.mjs');
+const today = F.chicagoToday();
+const plus = (n) => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 2, 0xff, 0xd9]);
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1';
+const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+const s = await session();
+let ipN = 0;
+async function send(fields, { file = JPEG, ip = null, ua = IPHONE, ts = null, env = s.env } = {}) {
+  const fd = new FormData();
+  const all = { ts: ts === null ? await s.RS.signTs(env, Date.now() - 10000) : ts, [F.HONEYPOT]: '', agree: 'yes', rules_version: F.RULES_VERSION, ...fields };
+  for (const [k, v] of Object.entries(all)) (Array.isArray(v) ? v : [v]).forEach((x) => { if (x !== undefined && x !== null) fd.append(k, x); });
+  if (file) fd.append('id_photo', new File([file], 'id.jpg', { type: 'image/jpeg' }));
+  ipN += 1;
+  const request = new Request('https://porchandparty901.com/request', { method: 'POST', body: fd, headers: { 'CF-Connecting-IP': ip || `198.51.100.${ipN}`, 'User-Agent': ua } });
+  const res = await s.RS.handleRequestPage({ request, env, params: {} });
+  return { status: res.status, location: res.headers.get('Location') || '', text: res.status === 303 ? '' : await res.text() };
+}
+const porch = (n, extra = {}) => ({ service: 'porch', porch_season: 'Fall / Halloween', porch_decor: 'not_sure', porch_address: `${700 + n} Magnolia Ln, Germantown, TN 38138`, porch_size: 'A wide or wraparound porch',
+  porch_steps: '4 or more', porch_features: ['Columns or railings'], porch_takedown: 'not_sure', event_date: plus(14), location: 'Germantown',
+  name: `Dana Lostreq${n}`, phone: `(901) 555-2${String(100 + n).slice(-3)}`, email: `lost${n}@example.com`, dob: '1984-07-19', heard: 'Instagram', notes: `Plum and gold ${n}`, ...extra });
+const rows = () => s.all('SELECT * FROM form_failures ORDER BY id');
+const lastRow = async () => { const r = await rows(); return r[r.length - 1] || null; };
+const rowCount = async () => (await s.one('SELECT COUNT(*) AS n FROM form_failures')).n;
+const reasons = (r) => (r ? JSON.parse(r.reasons) : []);
+// Nothing a customer typed may sit in a row, in any column.
+function leaks(row, answers) {
+  const flat = JSON.stringify(row);
+  return answers.filter((a) => a && flat.includes(String(a)));
+}
+
+// ---- 1. The trap box cannot be autofilled ----------------------------------------------------
+const blank = await (await s.RS.handleRequestPage({ request: new Request('https://porchandparty901.com/request'), env: s.env, params: {} })).text();
+const trap = (blank.match(new RegExp(`<input[^>]*name="${F.HONEYPOT}"[^>]*>`)) || [''])[0];
+must(trap && !/name="website"/.test(blank), 'the spam-trap box is missing or still named "website" (browsers autofill it)');
+must(/autocomplete="new-password"/.test(trap) && /data-1p-ignore/.test(trap) && /data-lpignore="true"/.test(trap) && /tabindex="-1"/.test(trap), `the spam-trap box lacks its autofill shields (${trap})`);
+must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT), `the spam-trap name "${F.HONEYPOT}" looks like a field autofill knows`);
+
+// ---- 2 + 4. A refused try: a row with field names only, and the summary at the top ---------------
+{
+  const n = 1;
+  const typed = porch(n, { dob: '' });
+  const r = await send(typed, { file: null });
+  const row = await lastRow();
+  must(r.status === 400 && row && row.outcome === 'refused', `a try missing the date of birth and ID left no refused row (status ${r.status}, row ${JSON.stringify(row)})`);
+  must(reasons(row).includes('dob') && reasons(row).includes('id_photo'), `the refused row does not name the fields that stopped it (${row && row.reasons})`);
+  must(row && row.browser === 'Safari on iPhone', `the browser family is wrong (${row && row.browser})`);
+  must(row && /^[0-9a-f]{32}$/.test(row.email_hash || '') && row.email_hash === await FF.hashEmail(s.env, typed.email), 'the typed email is not kept as its keyed hash');
+  must(row && /^[0-9a-f]{32}$/.test(row.ip_hash) && !row.ip_hash.includes('198.51.100'), 'the IP is not kept as a hash');
+  const leaked = leaks(row, [typed.name, typed.phone, typed.email, '1984-07-19', typed.porch_address, typed.notes, 'Dana', '198.51.100']);
+  must(!leaked.length, `a failure row holds what the customer typed: ${leaked.join(', ')}`);
+  must(row && row.is_test === 0, 'a real try was marked TEST');
+  // The summary: first thing in the form block, says it was not sent, the call/text number, and
+  // the page scrolls to it and focuses it.
+  const block = r.text.slice(r.text.indexOf('<!--request-form-->'));
+  const sum = (block.match(/<div class="rq-summary"[\s\S]*?<\/div>/) || [''])[0];
+  must(sum && block.indexOf('rq-summary') < block.indexOf('<form'), 'the "not sent" summary is not at the top of the form');
+  must(/role="alert"/.test(sum) && /data-not-sent/.test(sum) && /href="tel:\+19013551518"/.test(sum), 'the summary is not an alert that says it was not sent with the number to call or text');
+  must(/href="#q-dob"/.test(sum) && /href="#q-id_photo"/.test(sum), 'the summary does not list each thing to fix');
+  must(/getElementById\('rq-errors'\);if\(es\)\{try\{es\.scrollIntoView\(\{block:'start'\}\)/.test(r.text) && /es\.focus\(/.test(r.text), 'the page does not scroll to and focus the summary');
+}
+
+// The page stamp (too fast), a forged robot check and the paused connection each leave a row.
+{
+  const fast = await send(porch(2), { ts: await s.RS.signTs(s.env, Date.now()) });
+  must(fast.status === 400 && reasons(await lastRow()).join() === 'page_fast', `a too-fast try left no page_fast row (status ${fast.status})`);
+  const gone = await send(porch(3), { ts: '' });
+  must(gone.status === 400 && reasons(await lastRow()).join() === 'page_missing', 'a try with no page stamp left no page_missing row');
+  s.env.TURNSTILE_SITEKEY = 'k'; s.env.TURNSTILE_SECRET = 'sec';
+  s.env.FETCH = async () => Response.json({ success: false, 'error-codes': ['invalid-input-response'] });
+  const bad = await send({ ...porch(4), 'cf-turnstile-response': 'forged' });
+  must(bad.status === 400 && reasons(await lastRow()).join() === 'robot_check', 'a failed robot check left no robot_check row');
+  delete s.env.TURNSTILE_SITEKEY; delete s.env.TURNSTILE_SECRET; delete s.env.FETCH;
+  const ip = '203.0.113.9';
+  const h = (await s.util.sha256Hex(`${FF.formKey(s.env)}|${ip}`)).slice(0, 32);
+  for (let i = 0; i < s.RS.RATE.ipHardHour; i += 1) await s.db.prepare('INSERT INTO form_attempts (ip_hash, ts) VALUES (?1, ?2)').bind(h, Math.floor(Date.now() / 1000)).run();
+  const paused = await send(porch(5), { ip });
+  const pr = await lastRow();
+  must(paused.status === 429 && pr.outcome === 'paused' && reasons(pr).join() === 'too_many', `a paused connection left no paused row (status ${paused.status})`);
+}
+
+// Our own error while saving: a plain "did not go through" page with the number, and a row.
+{
+  const realPrepare = s.db.prepare;
+  s.db.prepare = (sql) => (/^\s*INSERT INTO requests/.test(sql) ? { bind: () => ({ run: async () => { throw new Error('TEST D1 outage'); } }) } : realPrepare(sql));
+  const r = await send(porch(6), { ua: CHROME });
+  s.db.prepare = realPrepare;
+  const row = await lastRow();
+  must(r.status === 500 && /did not go through/i.test(r.text) && /tel:\+19013551518/.test(r.text), `our own save error did not tell the customer plainly, with the number (status ${r.status})`);
+  must(row && row.outcome === 'error' && reasons(row).join() === 'server_error' && row.browser === 'Chrome on computer', `our own save error left no error row (${JSON.stringify(row)})`);
+  must(!(await s.one('SELECT 1 AS y FROM requests WHERE email = ?1', 'lost6@example.com')), 'the failed save left a request row behind');
+}
+
+// ---- 3. The spam trap --------------------------------------------------------------------------
+{
+  // A bot: the trap filled, no name, phone or ID photo -> the thank-you page, nothing stored, a row.
+  const before = (await s.one('SELECT COUNT(*) AS n FROM requests')).n;
+  const bot = await send({ service: 'porch', email: 'bot7@example.com', [F.HONEYPOT]: 'http://spam.example' }, { file: null });
+  const br = await lastRow();
+  must(bot.status === 303 && /k=thanks/.test(bot.location) && (await s.one('SELECT COUNT(*) AS n FROM requests')).n === before, `a bot was not answered like a success with nothing stored (status ${bot.status})`);
+  must(br && br.outcome === 'dropped' && reasons(br).join() === 'honeypot', `a dropped bot left no dropped row (${JSON.stringify(br)})`);
+
+  // A person whose browser filled the trap: KEPT for Valerie, no confirmation email, no hold.
+  const mailBefore = s.env.sent.length;
+  const ok = await send(porch(8, { [F.HONEYPOT]: 'autofilled-secret' }));
+  const row = await s.one('SELECT * FROM requests WHERE email = ?1', 'lost8@example.com');
+  const held = row ? await s.one('SELECT what FROM request_events WHERE request_key = ?1 AND what = ?2', row.request_key, s.RS.heldBackNote('honeypot')) : null;
+  const newMail = s.env.sent.slice(mailBefore);
+  must(ok.status === 303 && !/k=thanks/.test(ok.location) && row, `a person with the trap autofilled was dropped (status ${ok.status}, ${ok.location})`);
+  must(Boolean(held), 'the kept request does not say on its card why it was held back');
+  must(!newMail.some((m) => m.to === 'lost8@example.com'), 'a trap-hit request got the confirmation email');
+  must(newMail.some((m) => /^New request: /.test(m.subject)), "Valerie's new-request email did not go for the kept request");
+  must(!/autofilled-secret/.test(JSON.stringify(row)), 'the trap box value was stored with the request');
+
+  // A person with the trap filled AND a field to fix: the form again with the summary, never a fake thank-you.
+  const fix = await send(porch(9, { [F.HONEYPOT]: 'x', phone: '' }));
+  const fr = await lastRow();
+  must(fix.status === 400 && /data-not-sent/.test(fix.text), `a person with the trap filled and a field to fix got a fake thank-you (status ${fix.status})`);
+  must(fr && reasons(fr).includes('phone') && reasons(fr).includes('honeypot'), `that try's row does not name the field and the trap (${fr && fr.reasons})`);
+}
+
+// ---- 5. Outages: recording never breaks the form or /admin ---------------------------------------
+{
+  const db = makeDb();
+  await db.prepare('DROP TABLE form_failures').run();
+  const env = makeEnv(db);
+  const errs = [];
+  const realErr = console.error;
+  console.error = (m) => errs.push(String(m));
+  let r;
+  try { r = await send(porch(10, { dob: '' }), { env }); } finally { console.error = realErr; }
+  must(r.status === 400 && /data-not-sent/.test(r.text), `with the table gone the customer's answer changed (status ${r.status})`);
+  must(errs.some((m) => /FORM_FAILURE_NOT_RECORDED/.test(m)), 'a failed record is not named in the log');
+  const s2 = await session({ db });
+  console.error = () => {};
+  let home;
+  try { home = await s2.get('/admin/'); } finally { console.error = realErr; }
+  must(home.status === 200 && /data-tried-unread/.test(home.text), `the main page broke or hid the outage when the table could not be read (status ${home.status})`);
+}
+
+// ---- 6. Caps, the 30-day delete, and no key -------------------------------------------------------
+{
+  const ip = '192.0.2.44';
+  const start = await rowCount();
+  for (let i = 0; i < FF.CAP.perIpHour + 3; i += 1) await send(porch(20 + i, { dob: '' }), { ip });
+  must(await rowCount() - start === FF.CAP.perIpHour, `one connection stored ${await rowCount() - start} rows in an hour (cap ${FF.CAP.perIpHour})`);
+  const sql = (ms) => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+  await s.db.prepare("INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash) VALUES (?1, 'refused', '[\"dob\"]', 'Old browser', 'old')").bind(sql(Date.now() - 31 * 86400000)).run();
+  await s.db.prepare("INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash) VALUES (?1, 'refused', '[\"dob\"]', 'Kept browser', 'kept')").bind(sql(Date.now() - 29 * 86400000)).run();
+  await send(porch(40, { dob: '' }));
+  must(!(await s.one("SELECT 1 AS y FROM form_failures WHERE ip_hash = 'old'")), 'a row older than 30 days survived the next form try');
+  must(Boolean(await s.one("SELECT 1 AS y FROM form_failures WHERE ip_hash = 'kept'")), 'a 29-day-old row was deleted early');
+  // A day cap: the table never grows past CAP.perDay rows in 24 hours.
+  const filled = await rowCount();
+  for (let i = filled; i < FF.CAP.perDay + 1; i += 1) await s.db.prepare("INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash) VALUES (?1, 'refused', '[]', 'x', ?2)").bind(sql(Date.now()), `f${i}`).run();
+  const atCap = await rowCount();
+  await send(porch(41, { dob: '' }));
+  must(await rowCount() === atCap, 'a try past the day cap was still stored');
+  await s.db.prepare("DELETE FROM form_failures WHERE browser = 'x'").run();
+  // No key (a branch preview): no hash of the IP or the email is stored.
+  const noKey = { ...s.env };
+  delete noKey.PNP_ADMIN_SESSION_KEY; delete noKey.PNP_FORM_KEY;
+  await send(porch(42, { dob: '' }), { env: noKey });
+  const nk = await lastRow();
+  must(nk && nk.email_hash === null && nk.ip_hash === '' && reasons(nk).includes('page_missing'), `with no key a hash was stored or the try was lost (${JSON.stringify(nk)})`);
+}
+
+// ---- 7. /admin ---------------------------------------------------------------------------------------
+{
+  // A TEST try is marked TEST.
+  await send(porch(50, { name: 'TEST Lostreq Proof', dob: '' }));
+  must((await lastRow()).is_test === 1, 'a TEST try was not marked TEST');
+  // A row past 30 days that no form try has deleted yet: the main page deletes it and never shows it.
+  await s.db.prepare("INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash) VALUES (?1, 'refused', '[\"dob\"]', 'Old browser', 'old2')").bind(new Date(Date.now() - 31 * 86400000).toISOString().slice(0, 19).replace('T', ' ')).run();
+  const home = await s.get('/admin/');
+  const box = (home.text.match(/<section class="card triedcard" data-tried>[\s\S]*?<\/section>/) || [''])[0];
+  must(/Tried to send but didn&#39;t go through|Tried to send but didn't go through/.test(box), 'the main page has no "Tried to send but didn\'t go through" box');
+  must(/data-tried-row data-outcome="refused"/.test(box) && /Date of birth/.test(box) && /Safari on iPhone/.test(box), 'the box does not show a refused try with what stopped it and the browser');
+  must(/data-tried-row data-outcome="dropped"/.test(box) && /nothing was saved/.test(box), 'the box does not show the dropped spam-trap try');
+  must(/data-tried-lost/.test(box) && /data-tried-test>TEST/.test(box), 'the box does not mark tries not on the page yet, or the TEST try');
+  must(!/Old browser/.test(box) && !(await s.one("SELECT 1 AS y FROM form_failures WHERE ip_hash = 'old2'")), 'a row older than 30 days is shown on /admin or kept after it loads');
+  const shown = leaks(box, ['lost1@example.com', 'Dana Lostreq1', '1984-07-19', '(901) 555-2101', 'Magnolia']);
+  must(!shown.length, `the box shows what a customer typed: ${shown.join(', ')}`);
+  // The same email later goes through: the try says so, with a link to her card.
+  const later = await send(porch(1));
+  const lr = await s.one('SELECT request_key FROM requests WHERE email = ?1', 'lost1@example.com');
+  const home2 = await s.get('/admin/');
+  must(later.status === 303 && lr && home2.text.includes(`data-tried-later>Went through later: Dana L.`) && home2.text.includes(`#c-${s.rk(lr.request_key)}`), 'a try whose email later went through does not say so with a link to the card');
+  // The email check: she types the email the customer told her.
+  const look = await s.post('/admin/tried', { email: ' LOST9@example.com ' });
+  must(look.status === 200 && /data-tried-row/.test(look.text) && /lost9@example\.com/i.test(look.text) && /Phone|Mobile number/.test(look.text), `the email check does not find the try for that email (status ${look.status})`);
+  const none = await s.post('/admin/tried', { email: 'nobody@example.com' });
+  must(none.status === 200 && /data-tried-none/.test(none.text) && /data-tried-norequest/.test(none.text), 'the email check does not say when an email has no tries and no request');
+  const anon = await s.post('/admin/tried', { email: 'lost9@example.com' }, { auth: false });
+  must(anon.status !== 200 || !/data-tried-row/.test(anon.text), 'the email check answers without signing in');
+}
+
+// ---- Browser family ----------------------------------------------------------------------------
+for (const [ua, want] of [[IPHONE, 'Safari on iPhone'], ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1', 'Chrome on iPhone'],
+  ['Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/121.0 Mobile Safari/537.36', 'Samsung Internet on Android'],
+  ['Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/440.0]', 'Facebook app on iPhone'], [CHROME, 'Chrome on computer'], ['', 'Unknown browser']]) {
+  must(FF.browserFamily(ua) === want, `browserFamily gave "${FF.browserFamily(ua)}" for ${want}`);
+}
+
+if (fails.length) {
+  console.error(`VALIDATION FAIL: lost requests (${fails.length} of ${checks} checks)`);
+  for (const f of fails) console.error(`- ${f}`);
+  process.exit(1);
+}
+console.log(`validate_request_lost: OK (${checks} checks: trap box autofill-proof; every refused, paused, broken and trapped try leaves a row with field names only; a person in the trap is kept; summary on top with the number; outages never break the form or /admin; caps, 30-day delete, no-key; /admin box, later match and email check)`);

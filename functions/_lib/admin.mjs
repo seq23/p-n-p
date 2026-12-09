@@ -28,6 +28,7 @@ import { prefillLines, porchPrefill, isRentalInvoice, isRoomSetup } from './pric
 import { pickupNote, businessDelivery } from './invoice-note.mjs';
 import { renderInvoiceEmail, paymentStatus } from './email.mjs';
 import * as V from './views.mjs';
+import * as FF from './form-failures.mjs';
 import { sendTodoEmail } from './todo-email.mjs';
 import { nextInvoiceNumber } from './auto-draft.mjs';
 import SERVICES_DATA from '../../data/offers/services.json';
@@ -286,13 +287,17 @@ async function dashboard(env, url) {
   const stored = await ST.loadStored(env.DB);
   const depositOut = await ST.depositOutcomes(env.DB);
   const holdsBy = Object.fromEntries(holds.map((h) => [h.request_key, h]));
+  // "Tried to send but didn't go through" (form-failures.mjs): a read failure hides the box and is
+  // named in the log; it never breaks the main page.
+  let triedTop = '';
+  try { triedTop = FF.triedBox(await FF.loadFailures(env)); } catch (e) { console.error(`FORM_FAILURES_UNREAD: ${String((e && e.message) || e).slice(0, 160)}`); triedTop = '<section class="card" data-tried-unread><p>Could not check for website tries that did not go through. Reload the page in a minute.</p></section>'; }
   const tdKey = url.searchParams.get('tdok') ? decodeKey(url.searchParams.get('tdok')) : '';
   const soon = endingSoon(holds, Date.now(), settings);
   // NEW until opened or acted on (request-new.mjs, migration 0016).
   const opened = await RN.openedSet(env.DB);
   const newKeys = new Set(open.filter((r) => RN.isNewRequest(r, { st: statuses[r.key], opened: opened.has(r.key) })).map((r) => r.key));
   return htmlResponse(V.dashboardPage({ newKeys, requests: open, statuses, checklists, invoices, schedule, returns, folderUrl: fUrl, sheetError, referrers,
-    stored, depositOut, holds: holdsBy, holdHtml,
+    stored, depositOut, holds: holdsBy, holdHtml, extraTop: triedTop,
     weekBox: V.weekBox(week, newKeys), idsBox: V.idsReadyBox(idsReady, { today: chicagoDate(), folderUrl: fUrl }), cardExtras: extras, cardMsgs: msgs, cardBottom: bottom, tdSaved: tdKey ? { key: tdKey, words: url.searchParams.get('tdm') || 'Saved ✓' } : null, bookings: bookingsBy, takedownInvoices: tdFacts.invoiceIds, today: chicagoDate(),
     archived, filter: url.searchParams.get('f') || 'all', openPutAway: url.searchParams.get('pa') === '1', kinds, events, notes,
     foodPerHead: SERVICES_DATA.services.grazing.foodPerHead || null, pickupPlace: PRICE_TABLE.pickupPlace,
@@ -951,6 +956,10 @@ async function routeAdmin(context) {
     return redirect(`/admin/?m=${encodeURIComponent(undo ? 'Job done undone.' : 'Job done ✓')}${key ? `#c-${b64urlText(key)}` : ''}`);
   }
   if (segs[0] === 'holds' && method === 'POST' && ['extend', 'keep', 'release'].includes(segs[1])) return holdAction(env, request, segs[1]);
+  if (segs[0] === 'tried' && segs.length === 1 && method === 'POST') {
+    const form = await request.formData();
+    return htmlResponse(V.layout('Website tries', await FF.lookupPage(env, String(form.get('email') || '')), { back: { href: '/admin/', label: 'Back to the main page' } }));
+  }
   if (segs[0] === 'msg' && segs[1] === 'email' && method === 'POST') return emailMessage(env, request);
   if (segs[0] === 'msg' && segs[1] === 'tapped' && method === 'POST') return tappedMessage(env, request);
   if (segs[0] === 'requests' && segs[1] === 'opened' && method === 'POST') {
