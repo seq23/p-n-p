@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-08",
-  "end_date": "2026-12-05",
-  "collected_at": "2026-12-08T04:45:35.076703+00:00",
+  "start_date": "2026-11-09",
+  "end_date": "2026-12-06",
+  "collected_at": "2026-12-09T01:36:37.379409+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -349,15 +349,6 @@
     },
     {
       "keys": [
-        "porch"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 6
-    },
-    {
-      "keys": [
         "princess rental near me"
       ],
       "clicks": 0,
@@ -408,9 +399,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 11,
-      "impressions": 196,
-      "ctr": 0.05612244897959184,
-      "position": 5.229591836734694
+      "impressions": 193,
+      "ctr": 0.05699481865284974,
+      "position": 4.9067357512953365
     },
     {
       "keys": [
@@ -420,51 +411,6 @@
       "impressions": 10,
       "ctr": 0,
       "position": 3.7
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYY1Cbw97V_87_iNoeG8IB1JzUjiXnPFj5lFFUmYxTzGRto4VWNOHmtpXS8sYxkJVWCBcXSzV9AvXBOY8rxFYDWuFnzNAg%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 4
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYY82AGgmIND4J0NhG72PlZQH_0byzvN-rgam7WCkEF7j6U6Y5xNHv8GaejX2CeqrNxevwrbtC9cQjIM44g9Rsi1mEcv-A%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 41
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYahHUzuxZj2J8m6ea1SdE9pl8Dzqy2PprAAC6UUSO9M6oWDOixTNVMorx5wggD8ezqt_o-y__ehcv6aEw9klvJF3jH8yg%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 17
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYalTw722wVCcBzh_0wQaBWawUBgDbFhUggGXPqXp6B3LSVEgtB2ELAwl9cnnaQU6Q8cfVuE02QLxZ7VaICyKK8ms5V3Yw%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 14
-    },
-    {
-      "keys": [
-        "https://porchandparty901.com/request?rwg_token=ALcMQYbudI-aZ-uC8QkaoYBgVhxpA0dpFntZJIGhjwzaFkw0abyUiSkLB22POncmqifbz1vzjlVWfQiodF_PKMHkiYTP7QCR9A%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 6
     }
   ],
   "by_query_page": [
@@ -860,26 +806,6 @@
     },
     {
       "keys": [
-        "porch",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 6
-    },
-    {
-      "keys": [
-        "porch",
-        "https://porchandparty901.com/request?rwg_token=ALcMQYbudI-aZ-uC8QkaoYBgVhxpA0dpFntZJIGhjwzaFkw0abyUiSkLB22POncmqifbz1vzjlVWfQiodF_PKMHkiYTP7QCR9A%3D%3D"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 6
-    },
-    {
-      "keys": [
         "princess rental near me",
         "https://porchandparty901.com/"
       ],
@@ -930,9 +856,9 @@
     }
   ],
   "counts": {
-    "by_query": 43,
-    "by_page": 7,
-    "by_query_page": 46
+    "by_query": 42,
+    "by_page": 2,
+    "by_query_page": 44
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
