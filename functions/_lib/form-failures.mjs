@@ -111,7 +111,7 @@ function labelOf(key) {
 }
 export const OUTCOME_WORDS = {
   refused: 'They saw the form again with what to fix.',
-  dropped: 'They saw a thank-you page, but nothing was saved.',
+  dropped: 'No name, phone or ID photo was typed, so it was treated as a spam robot: it was shown a thank-you page and nothing was saved.',
   paused: 'They were asked to call or text.',
   error: 'They were asked to call or text.',
 };
@@ -149,12 +149,16 @@ export async function loadFailures(env, now = Date.now()) {
 }
 
 const cardLink = (key) => `/admin/#c-${b64urlText(key)}`;
+// A trapped try with no name, phone or ID photo (outcome dropped) is a robot, told apart from a
+// person (a person in the trap is kept as a request, or refused with the fields to fix).
+const isRobot = (r) => r.outcome === 'dropped';
 function rowHtml(r, { email = '' } = {}) {
-  const match = r.later ? `<a href="${esc(cardLink(r.later.request_key))}" data-tried-later>Went through later: ${esc(firstAndInitial(r.later.name))}</a>`
+  const match = isRobot(r) && !r.later && !r.earlier ? '<span class="muted" data-tried-robot>Likely a spam robot. Nothing to do.</span>'
+    : r.later ? `<a href="${esc(cardLink(r.later.request_key))}" data-tried-later>Went through later: ${esc(firstAndInitial(r.later.name))}</a>`
     : r.earlier ? `<span class="muted" data-tried-earlier>Same email as an earlier request: <a href="${esc(cardLink(r.earlier.request_key))}">${esc(firstAndInitial(r.earlier.name))}</a></span>`
       : '<strong class="tried-lost" data-tried-lost>Not on this page yet</strong>';
   return `<li class="tried-row" data-tried-row data-outcome="${esc(r.outcome)}">${r.is_test ? '<span class="tried-test" data-tried-test>TEST</span> ' : ''}<b>${esc(memphisWords(r.at))}</b> · ${esc(r.browser)}${email ? ` · ${esc(email)}` : ''}
-    <br>${esc(whyWords(r.reasons))} ${esc(OUTCOME_WORDS[r.outcome] || '')}<br>${match}</li>`;
+    <br>${isRobot(r) ? 'The hidden spam trap was filled in.' : esc(whyWords(r.reasons))} ${esc(OUTCOME_WORDS[r.outcome] || '')}<br>${match}</li>`;
 }
 const TRIED_CSS = '<style>.triedcard{padding:10px}.triedcard summary{cursor:pointer;font-weight:700;padding:4px 2px;min-height:44px;display:flex;align-items:center}.tried-list{list-style:none;padding:0;margin:8px 0}.tried-row{border-top:1px solid var(--line,#e5e0da);padding:10px 0;line-height:1.45}.tried-row:first-child{border-top:0}.tried-lost{color:#a8442b}.tried-test{background:#eee;border-radius:6px;padding:0 6px;font-weight:700}.tried-form{display:grid;gap:6px;margin:8px 0 0}.tried-form input{font-size:16px;padding:10px;border:1px solid #c9b8a8;border-radius:10px}.tried-form .btn{min-height:44px}</style>';
 const lookupForm = () => `<form class="tried-form" method="post" action="/admin/tried" data-tried-lookup><label for="tried-email">A customer says she sent a request? Type her email to check:</label><input id="tried-email" type="email" name="email" autocomplete="off" required><button class="btn" type="submit">Check this email</button></form>`;
@@ -163,7 +167,7 @@ const lookupForm = () => `<form class="tried-form" method="post" action="/admin/
 // in the last 3 days is not on the page yet.
 export function triedBox(rows, now = Date.now()) {
   if (!rows.length) return '';
-  const recentLost = rows.some((r) => !r.later && !r.earlier && !r.is_test && String(r.at) >= sqlTime(now - 3 * DAY_MS));
+  const recentLost = rows.some((r) => !isRobot(r) && !r.later && !r.earlier && !r.is_test && String(r.at) >= sqlTime(now - 3 * DAY_MS));
   return `${TRIED_CSS}<section class="card triedcard" data-tried><details${recentLost ? ' open' : ''}><summary>Tried to send but didn't go through (${rows.length})</summary>
     <p class="muted">Website request tries from the last ${KEEP_DAYS} days that did not reach this page. We keep only the time, what stopped it and the browser, never their answers.</p>
     <ul class="tried-list">${rows.map((r) => rowHtml(r)).join('')}</ul>${lookupForm()}</details></section>`;

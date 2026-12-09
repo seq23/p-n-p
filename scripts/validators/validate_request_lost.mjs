@@ -219,7 +219,8 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   const box = (home.text.match(/<section class="card triedcard" data-tried>[\s\S]*?<\/section>/) || [''])[0];
   must(/Tried to send but didn&#39;t go through|Tried to send but didn't go through/.test(box), 'the main page has no "Tried to send but didn\'t go through" box');
   must(/data-tried-row data-outcome="refused"/.test(box) && /Date of birth/.test(box) && /Safari on iPhone/.test(box), 'the box does not show a refused try with what stopped it and the browser');
-  must(/data-tried-row data-outcome="dropped"/.test(box) && /nothing was saved/.test(box), 'the box does not show the dropped spam-trap try');
+  const robotRow = (box.match(/<li class="tried-row" data-tried-row data-outcome="dropped">[\s\S]*?<\/li>/) || [''])[0];
+  must(/nothing was saved/.test(robotRow) && /data-tried-robot/.test(robotRow) && !/data-tried-lost/.test(robotRow), 'the box does not show the dropped try as a likely robot, apart from people');
   must(/data-tried-lost/.test(box) && /data-tried-test>TEST/.test(box), 'the box does not mark tries not on the page yet, or the TEST try');
   must(!/Old browser/.test(box) && !(await s.one("SELECT 1 AS y FROM form_failures WHERE ip_hash = 'old2'")), 'a row older than 30 days is shown on /admin or kept after it loads');
   const shown = leaks(box, ['lost1@example.com', 'Dana Lostreq1', '1984-07-19', '(901) 555-2101', 'Magnolia']);
@@ -236,6 +237,12 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   must(none.status === 200 && /data-tried-none/.test(none.text) && /data-tried-norequest/.test(none.text), 'the email check does not say when an email has no tries and no request');
   const anon = await s.post('/admin/tried', { email: 'lost9@example.com' }, { auth: false });
   must(anon.status !== 200 || !/data-tried-row/.test(anon.text), 'the email check answers without signing in');
+}
+
+// Only robots in the box: it stays closed (nothing for Valerie to do); a person's try opens it.
+{
+  const robots = [{ id: 1, at: new Date().toISOString().slice(0, 19).replace('T', ' '), outcome: 'dropped', reasons: ['honeypot'], browser: 'Chrome', email_hash: null, is_test: 0 }];
+  must(/<details>/.test(FF.triedBox(robots)) && /<details open>/.test(FF.triedBox([...robots, { ...robots[0], id: 2, outcome: 'refused', reasons: ['dob'] }])), 'the box opens for robots only, or stays closed for a person not on the page yet');
 }
 
 // ---- Browser family ----------------------------------------------------------------------------
