@@ -127,8 +127,9 @@ for (const [f, min] of [['rentals/index.html', 3], ['faq/index.html', 2], ['rule
   const t = read(f).replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   must(t.split(BDL).length - 1 >= min, `${f} lacks the business delivery line`);
 }
-// Every "business" on the form page is the LocalBusiness schema / its #business @id, nothing else.
-const formWords = (html) => html.replace(/"LocalBusiness"/g, '').replace(/\/#business\b/g, '').replace(/BUSINESS_ID/g, '');
+// Every "business" on the form page is the LocalBusiness schema, its #business @id, or an unrelated
+// /questions/<slug> footer href (visible link text is still checked); nothing else may mention business.
+const formWords = (html) => html.replace(/"LocalBusiness"/g, '').replace(/\/#business\b/g, '').replace(/BUSINESS_ID/g, '').replace(/href="\/questions\/[^"]*"/g, '');
 const formFile = read('request.html');
 // The form the server renders (a GET, and a re-shown form after an error, even one posted with
 // business_delivery=yes: no tick, no field, nothing sticky).
