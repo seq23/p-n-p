@@ -117,7 +117,20 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   s.db.prepare = realPrepare;
   const row = await lastRow();
   must(r.status === 500 && /did not go through/i.test(r.text) && /tel:\+19013551518/.test(r.text), `our own save error did not tell the customer plainly, with the number (status ${r.status})`);
-  must(row && row.outcome === 'error' && reasons(row).join() === 'server_error' && row.browser === 'Chrome on computer', `our own save error left no error row (${JSON.stringify(row)})`);
+  must(row && row.outcome === 'error' && reasons(row).join() === 'server_error,step_save' && row.browser === 'Chrome on computer', `our own save error left no error row naming the step (${JSON.stringify(row)})`);
+  // A crash while checking the limits (a D1 hiccup) names that step; a crash after the row is saved
+  // tells the customer it came in and notes it on the card, with no failure row.
+  s.db.prepare = (sql) => (/FROM form_attempts WHERE ip_hash/.test(sql) ? { bind: () => ({ first: async () => { throw new Error('TEST D1 outage'); } }) } : realPrepare(sql));
+  const r2 = await send(porch(60));
+  s.db.prepare = realPrepare;
+  must(r2.status === 500 && reasons(await lastRow()).join() === 'server_error,step_limits', `a crash while checking the limits did not name its step (${(await lastRow()).reasons})`);
+  const n0 = await rowCount();
+  s.db.prepare = (sql) => (/^\s*SELECT \* FROM requests WHERE request_key/.test(sql) ? { bind: () => ({ first: async () => { throw new Error('TEST D1 outage'); } }) } : realPrepare(sql));
+  const r3 = await send(porch(61));
+  s.db.prepare = realPrepare;
+  const saved = await s.one('SELECT request_key FROM requests WHERE email = ?1', 'lost61@example.com');
+  const note = saved ? await s.one("SELECT 1 AS y FROM request_events WHERE request_key = ?1 AND what LIKE 'Something went wrong%'", saved.request_key) : null;
+  must(r3.status === 303 && saved && note && await rowCount() === n0, `a crash after saving did not tell the customer it came in and note it on the card (status ${r3.status}, saved ${Boolean(saved)}, note ${Boolean(note)})`);
   must(!(await s.one('SELECT 1 AS y FROM requests WHERE email = ?1', 'lost6@example.com')), 'the failed save left a request row behind');
 }
 

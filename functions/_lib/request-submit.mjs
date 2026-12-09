@@ -226,13 +226,17 @@ const notSent = () => new Response('<!doctype html><meta charset="utf-8"><meta n
 
 async function submit(context) {
   const { request, env } = context;
-  const stage = { stored: false, email: '', name: '' };
+  const stage = { stored: false, email: '', name: '', step: 'read', key: '' };
   try {
     return await submitInner(context, stage);
   } catch (e) {
     console.error(`REQUEST_NOT_SAVED: ${String((e && e.message) || e).slice(0, 200)}`);
-    if (!stage.stored) await recordFailure(env, request, { outcome: 'error', reasons: ['server_error'], email: stage.email, name: stage.name, ip: request.headers.get('CF-Connecting-IP') || 'local' });
-    // Stored, then a later step failed: the request is on /admin, so the customer is told it came in.
+    // The row names the step it broke at (never the error text, which could hold an answer), so a
+    // crash can be found without logs (Pages Functions logs are not kept).
+    if (!stage.stored) await recordFailure(env, request, { outcome: 'error', reasons: ['server_error', `step_${stage.step}`], email: stage.email, name: stage.name, ip: request.headers.get('CF-Connecting-IP') || 'local' });
+    // Stored, then a later step failed: the request is on /admin, so the customer is told it came in,
+    // and the card says something after saving went wrong.
+    if (stage.stored) await logEvent(env.DB, stage.key, 'Something went wrong on our side right after this request was saved. Check its bookings, hold and invoice draft.', 'website form').catch(() => {});
     if (stage.stored) return new Response(null, { status: 303, headers: { Location: '/request/received?k=thanks', 'Cache-Control': 'no-store' } });
     return notSent();
   }
@@ -279,12 +283,14 @@ async function submitInner(context, stage) {
   const ts = await checkTs(env, fields.ts);
   if (ts !== 'ok') await failed('refused', trapped ? [`page_${ts}`, 'honeypot'] : [`page_${ts}`]);
   if (ts !== 'ok') return formPage(env, url, { values, errors: { agree: ts === 'old' ? 'This page was open a long time. Please check your answers and send again.' : 'Please check your answers and send again.' }, status: 400 });
+  stage.step = 'limits';
   const fromIp = await ipCount(env, ipHash, Date.now());
   if (fromIp >= RATE.ipHardHour) { await failed('paused', ['too_many']); return tooMany(); }
   let heldBack = robot === 'ok' || robot === 'not_configured' ? null : robot;
   if (!heldBack && trapped) heldBack = 'honeypot';
   if (!heldBack && fromIp >= RATE.perIpHour) heldBack = 'ip';
 
+  stage.step = 'photos';
   const file = form.get('id_photo');
   const fileInfo = file && typeof file === 'object' ? { size: file.size, type: file.type || 'application/octet-stream' } : null;
   if (fileInfo && fileInfo.type === 'application/octet-stream') fileInfo.type = 'image/jpeg';
@@ -324,6 +330,7 @@ async function submitInner(context, stage) {
   }
 
   // ---- Limits, then store it -----------------------------------------------------------------
+  stage.step = 'save';
   const now = Date.now();
   if (!heldBack && await emailCount(env, now, clean.email) >= RATE.perEmailDay) heldBack = 'email';
   await env.DB.prepare('INSERT INTO form_attempts (ip_hash, ts) VALUES (?1, ?2)').bind(ipHash, Math.floor(now / 1000)).run();
@@ -359,7 +366,7 @@ async function submitInner(context, stage) {
     .bind(key, submitted, JSON.stringify(services), clean.name, clean.email, clean.phone, clean.dob, clean.social || '', clean.heard || '',
       JSON.stringify([...answers, ...extra]), idObject, image.type, image.bytes.length, F.RULES_VERSION, ip, clean.takedown_plan || null, code, referredBy, receipt,
       robot === 'ok' ? 'turnstile' : 'no-js', C.normName(clean.name), C.digitsOf(clean.phone), sourceTag, clean.corporate ? 1 : 0, inspoObjects.length ? JSON.stringify(inspoObjects) : null).run();
-  stage.stored = true;
+  stage.stored = true; stage.key = key; stage.step = 'after_save';
   await logEvent(env.DB, key, `Agreed to the Rules & Responsibilities (version ${F.RULES_VERSION}) and the Terms & Conditions, as "${clean.name}"`, 'website form');
   // The site-wide cap counts this request, now stored. A held-back request says why on its card at
   // once (the count above reads that note), and gets no confirmation email, hold, rental bookings or

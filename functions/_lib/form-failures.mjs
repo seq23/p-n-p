@@ -95,6 +95,10 @@ const CHECK_WORDS = {
   unreadable: 'the form did not arrive in one piece',
   too_many: 'more than 20 tries from one connection in an hour',
   server_error: 'our website had a problem saving it',
+  step_read: 'while reading the form',
+  step_limits: 'while checking the spam limits',
+  step_photos: 'while reading the photos or answers',
+  step_save: 'while saving the request',
 };
 const FIELD_WORDS = { service: 'What are you planning', multi: 'Which services', audience: 'Who is this for', games: 'Which games', id_photo: 'Photo ID', inspo_photos: 'Inspiration photos', agree: 'The agree box' };
 let labels = null;
