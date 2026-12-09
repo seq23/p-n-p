@@ -1,0 +1,80 @@
+{
+  "h1": "Where can I find Christmas decor rentals in Memphis?",
+  "title_lead": "Christmas decor rentals in Memphis",
+  "meta_description": "Find professional Christmas porch decorating services for your Memphis home. We bring the decor, handle the setup, and include January takedown for you.",
+  "direct_answer": "Porch & Party is a Memphis-area company that provides seasonal porch decorating services for the holidays. We create custom designs for your home, bring all the necessary decor items to your address, and handle the full setup. We also include January takedown for all winter and Christmas porch packages.",
+  "sections": [
+    {
+      "heading": "How we decorate your porch for the holidays",
+      "paragraphs": [
+        "Getting your home ready for the holidays is a big task. We make it simple by handling the entire process for you. You pick the date and the address, and our team brings every item needed to transform your front entrance. We create a design specifically for your porch space. Our team arrives to set everything up so you can enjoy a festive look without the work. We do not put up Christmas lights, but we provide all other seasonal decor to make your home stand out for the season.",
+        "We serve a wide area including Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. If you are located in our primary service area, there is no travel fee. For locations further away, a flat travel fee applies. We confirm the final details after a quick look at your porch to ensure the design fits your home perfectly."
+      ],
+      "bullets": [
+        "Custom design for your specific porch",
+        "All decor items brought to your door",
+        "Professional setup by our team",
+        "January takedown included in your package",
+        "Savings available when booking fall and Christmas together"
+      ]
+    },
+    {
+      "heading": "Other ways we help you celebrate",
+      "paragraphs": [
+        "Beyond porch decorating, we help with many types of local events. If you are planning a birthday, anniversary, or surprise, we offer celebration setups for homes and hotel rooms. We provide decor that ranges from simple accents to full-room transformations. For hotel room setups, we generally arrive around check-in time to prepare the space with LED candles and tea lights. We do not use open-flame candles in any hotel room.",
+        "We also style grazing tables for your events. We provide the board or table setup and styling, and food sourcing is available if you need help with the menu. If you are hosting a party and need entertainment, we have giant yard games and inflatable movie screens available for rent. These items are picked up and returned at Mt. Moriah Station in Memphis with a government photo ID."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Planning your holiday setup",
+      "paragraphs": [
+        "We want to make your booking process as smooth as possible. You can request a quote online in about three minutes without needing an account. You can also call or text us. We reply within one business day to let you know what dates are open and provide your total. We require a deposit to hold your date, and nothing is held until that payment is received. We accept payment by Zelle or Cash App only.",
+        "If your plans change, we offer a clear cancellation policy. You can cancel 48 hours or more before your scheduled date to receive your deposit back in full. If rain or a storm affects your event, we can move your date free of charge within 30 days. We are here to help you host a great celebration or enjoy a beautifully decorated home throughout the holiday season."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you provide Christmas lights for the porch?",
+      "a": "We do not install Christmas lights. Instead, our seasonal porch decorating service focuses on other festive elements. We use greenery, ornaments, and various accents to create a beautiful, welcoming look for your home entrance. Please contact us if you would like to discuss these alternative options for your holiday display."
+    },
+    {
+      "q": "How do I get my party game rentals?",
+      "a": "You can pick up and return your party game rentals at Mt. Moriah Station in Memphis. Please bring a government photo ID to complete the pickup process. If you are a business, you may choose to have these items delivered to your location for an additional fee upon your request."
+    },
+    {
+      "q": "Can I have food included with my grazing table?",
+      "a": "Grazing table food is not included in our standard service. However, we can source the food for you for an extra fee. To get a quote, please share your menu preferences and the total number of guests attending your event so we can provide an accurate estimate for your needs."
+    },
+    {
+      "q": "What happens if it rains on my event date?",
+      "a": "If rain or storms affect your event, we are happy to move your booking to a different date at no extra cost. You are welcome to reschedule your event within 30 days of your original date. Please reach out to us as soon as possible to confirm your new time."
+    }
+  ],
+  "facts_heading": "Before you request your holiday decor",
+  "facts": [
+    {
+      "claim": "Winter and Christmas porch packages start at $450 for the Stoop package, $750 for Classic, $1,050 for Grand, and $1,600 for Showstopper, with January takedown included.",
+      "source_url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Booking fall and Christmas porches together saves 10% on the Christmas package.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch have no travel fee, while anywhere further is a flat $75 travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

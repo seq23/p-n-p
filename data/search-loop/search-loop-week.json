@@ -2,13 +2,13 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W50",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-08T03:05:49.457Z",
-  "state": "slow",
-  "published": 2,
+  "generated_at": "2026-12-09T00:12:59.119Z",
+  "state": "running",
+  "published": 12,
   "indexed": 0,
-  "pace": 3,
+  "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 190,
+  "ai_bot_hits": 214,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
@@ -122,22 +122,66 @@
       "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
       "matched_by": "high token overlap (0.60 >= 0.6)",
       "at": "2026-12-07"
+    },
+    {
+      "query": "rent christmas decorations dubai",
+      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "rent christmas decorations uk",
+      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "rent christmas decorations nearby",
+      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "christmas decor rentals virginia",
+      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "birthday party planner online free",
+      "strengthen": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "outdoor christmas decoration rentals near me",
+      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "christmas tree rental service near me",
+      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "potted christmas tree rental near me",
+      "strengthen": "https://porchandparty901.com/questions/artificial-christmas-tree-rental-near-me",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-08"
     }
   ],
   "cap": {
     "max_live_pages": 39,
-    "live": 13,
-    "room": 26,
+    "live": 23,
+    "room": 16,
     "why": "up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before"
   },
   "notes": [
-    "FIND relevance_screen: not read: every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (gemini_free:gemini-3.6-flash:http_429, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty, all::backoff 5s, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried (lexical floor only)",
-    "cap: up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before",
-    "NAMED NOTE [FREE_MODEL_RATE_LIMITED] the free model route is rate-limited or exhausted (every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); this run dropped itself to slow for today",
-    "BUILD distinct gate: 6 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD published 0 of quota 3: 6 draft(s) failed the gate and were dropped; 2 got no answer from the free model and stay queued",
-    "CHECK runs weekly in mode=slow; last ran 2026-12-06",
-    "NAMED NOTE [NO_FREE_MODEL] every free model lane is out; 0 of 3 page(s) published, the searches stay queued for the next run (run 1 in a row since 2026-12-08T03:05:49.457Z) — every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried"
+    "BUILD distinct gate: 8 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD gate notes (not blocking): 2 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
+    "IndexNow: 10 new page(s) not live yet; submitted when they answer 200"
   ],
   "lanes": {
     "ratio": {
@@ -145,7 +189,7 @@
       "striking": 1
     },
     "can_be_one": {
-      "pages": 5,
+      "pages": 15,
       "measured": 3,
       "top3": 0,
       "hit_rate": 0
@@ -174,15 +218,15 @@
     "skipped": [
       {
         "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
-        "reason": "CHECK runs weekly in mode=slow and did not run today"
+        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
       },
       {
         "id": "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0",
-        "reason": "CHECK runs weekly in mode=slow and did not run today"
+        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
       },
       {
         "id": "af22753796548c4ce92b6b7ae6b59b01c5c62974",
-        "reason": "CHECK runs weekly in mode=slow and did not run today"
+        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
       }
     ],
     "rejected": [],
@@ -193,26 +237,6 @@
     "candidates": 0,
     "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (gemini_free:gemini-3.6-flash:http_429, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty, all::backoff 5s, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); no comparison priority this run",
     "queued": []
-  },
-  "zero_published": {
-    "runs": 1,
-    "since": "2026-12-08T03:05:49.457Z",
-    "quota": 3,
-    "reasons": [
-      {
-        "reason": "b5 FAQ answer is N words",
-        "count": 4
-      },
-      {
-        "reason": "no answer from the free model",
-        "count": 2
-      },
-      {
-        "reason": "b4 direct answer under the H1 is 24 words",
-        "count": 1
-      }
-    ],
-    "red": false
   },
   "seeds": {
     "configured": 1,
@@ -227,5 +251,5 @@
     ],
     "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/47976003505"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/48193944436"
 }

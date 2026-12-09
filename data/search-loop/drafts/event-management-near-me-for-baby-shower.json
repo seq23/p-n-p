@@ -1,0 +1,84 @@
+{
+  "h1": "Event management for your Memphis baby shower",
+  "title_lead": "Event management for your baby shower",
+  "meta_description": "Planning a baby shower in Memphis? Let us handle the decor and grazing table styling so you can focus on your guests. Request your custom event quote today.",
+  "direct_answer": "Porch & Party is a Memphis-area company that manages event decor and styling for baby showers. We bring all the items to your chosen address and handle the full setup. Whether you need a styled grazing table or room decor, we provide the design and labor to make your celebration look complete.",
+  "sections": [
+    {
+      "heading": "How we help with your baby shower",
+      "paragraphs": [
+        "Hosting a baby shower involves many moving parts. You want the space to look welcoming for your friends and family. We specialize in transforming homes into beautiful event spaces. You pick the date and the address for your celebration. Our team arrives with every item needed for your decor. We handle the physical setup so you do not have to worry about the details. We focus on creating a cohesive look that matches your vision for the day. You can find more details on our baby shower decor in Memphis page.",
+        "We serve a wide area including Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch. We also travel to Cordova, Millington, Oakland, Horn Lake, and Hernando. Our goal is to make your event planning process simple and stress-free. We bring the decor to you, set it up, and ensure everything is in place before your guests arrive. You get a professional setup without the hassle of doing it yourself."
+      ],
+      "bullets": [
+        "Custom event decor setup",
+        "Professional grazing table styling",
+        "Service across the Memphis metro area",
+        "Full onsite installation by our team"
+      ]
+    },
+    {
+      "heading": "Styling your food and grazing tables",
+      "paragraphs": [
+        "A grazing table acts as a centerpiece for any baby shower. We style these tables to provide a visual focal point for your food display. You can choose from different sizes depending on your guest count and table space. We bring the boards and styling materials to your location. If you need help with the food, we offer sourcing services to complete the display. We coordinate the menu and headcount to ensure the table is ready for your event. This service allows you to offer a beautiful spread that encourages guests to mingle. We handle the arrangement of all items on the table. You simply provide the space and we take care of the rest."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Adding fun with party game rentals",
+      "paragraphs": [
+        "Entertainment keeps guests engaged during a baby shower. We offer a variety of giant yard games that are perfect for outdoor celebrations. These games are available for daily or weekend rentals. You can pick up your selected games at the Mt. Moriah Station in Memphis. Please bring a government photo ID when you arrive for pickup. If you are a business hosting an event, we can deliver these rentals directly to you. We provide everything from classic yard games to inflatable movie screens. These activities add a lighthearted touch to your shower and give guests something fun to do together."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Booking your event decor",
+      "paragraphs": [
+        "We make the booking process quick and easy. You can request a quote online in about three minutes. You do not need to create an account to start the process. Once you submit your request, we reply within one business day. We will let you know what is open on your date and provide the total for your setup. We hold your date once the deposit is received. If your plans change, we offer clear rules for cancellations and weather-related adjustments. Our team is dedicated to providing a smooth experience from your first inquiry to the final setup at your home or venue."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I start the booking process?",
+      "a": "You can request a quote through our website or by calling or texting us. The process takes about three minutes and does not require an account. We will review your date and location, then reply within one business day with the availability and the total for your event setup."
+    },
+    {
+      "q": "Do you provide the food for grazing tables?",
+      "a": "We do not include food with our grazing tables as a standard service. However, we can source the items for you for an extra charge. We will provide a specific quote for this service once you confirm your menu choices and the final count of guests attending your baby shower event."
+    },
+    {
+      "q": "Can you deliver party games to my home?",
+      "a": "We do not deliver party game rentals to homes. You must pick up and return all game rentals at the Mt. Moriah Station in Memphis. If you are a business, we can arrange for delivery of your game rentals for a fee."
+    },
+    {
+      "q": "What happens if it rains on my event day?",
+      "a": "If rain or a storm affects your scheduled date, we can move your event to a new date within 30 days at no extra charge. We aim to be flexible so your celebration can proceed smoothly despite changing weather conditions."
+    }
+  ],
+  "facts_heading": "Important details for your planning",
+  "facts": [
+    {
+      "claim": "We serve Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch with no travel fee, while other locations incur a flat seventy-five dollar travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Grazing table styling starts at two hundred fifty dollars for a board, with food sourcing quoted separately based on your menu and headcount.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Party game rentals require a fifty dollar refundable damage deposit plus fifty percent of the rental fee to hold your items.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

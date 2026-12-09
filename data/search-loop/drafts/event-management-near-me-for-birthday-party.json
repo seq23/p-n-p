@@ -1,0 +1,87 @@
+{
+  "h1": "Event management and party planning in Memphis",
+  "title_lead": "Event management for your Memphis party",
+  "meta_description": "Porch & Party provides event management and decor setups for birthdays and celebrations in Memphis, Germantown, Collierville, and surrounding areas.",
+  "direct_answer": "Porch & Party is a Memphis-area company that manages event decor and setups for birthdays, showers, and holiday celebrations. We handle the design, transport, and assembly of your party decor at your home or hotel. You pick the date and the address, and our team brings every item to set up.",
+  "sections": [
+    {
+      "heading": "How we manage your birthday party decor",
+      "paragraphs": [
+        "Planning a birthday party involves many small details. Our team takes the work of decorating off your hands. We specialize in transforming homes and hotel rooms into celebration spaces. Whether you are hosting a small gathering or a large surprise, we bring the decor to you. You choose the location and the date, and we arrive to handle the setup.",
+        "We offer specific services for birthday celebrations, including our birthday party decor page and our birthday party planner in Memphis for kids, adult and hotel-room parties. If you are hosting someone at a hotel, we also provide options on our birthday hotel room decorations for her in Memphis page. We use LED candles and tea lights to create an atmosphere without open flames. Our team ensures that your space is ready for your guests to arrive."
+      ],
+      "bullets": [
+        "Full decor setup at your chosen address",
+        "Custom designs for home or hotel celebrations",
+        "Coordination of birthday and surprise party themes",
+        "Safe lighting options for hotel room setups"
+      ]
+    },
+    {
+      "heading": "Where we provide event services",
+      "paragraphs": [
+        "We serve a wide area across the Memphis region. Our team travels to Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch without a travel fee. We also support celebrations in Cordova, Millington, Oakland, Horn Lake, and Hernando. If your location is outside of our primary service area, a flat travel fee applies to your quote.",
+        "Our goal is to make your event planning process simple. You can request a quote online in about three minutes. We reply within one business day to let you know what is open on your date. We do not hold any dates until the deposit is received. Every final quote depends on the date, the city, and the amount of styling required for your specific event."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Additional party services",
+      "paragraphs": [
+        "Beyond birthday decor, we help with other event needs. We style grazing tables for your guests. We also offer giant yard game rentals for your outdoor parties. These games include options like an inflatable movie screen. You can pick up and return these rentals at the Mt. Moriah Station police department with a government photo ID. Businesses may request delivery for these items.",
+        "We also provide seasonal porch decorating services. This includes fall and Halloween displays with pumpkins and mums, as well as winter and Christmas porch decor. We do not install Christmas lights. Our team handles the setup for all these services so you can focus on your guests. We aim to provide a clear and practical experience for every host in the Memphis area."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Planning your next celebration",
+      "paragraphs": [
+        "When you are ready to start, our process is straightforward. You provide the date and the address, and we handle the rest. We use Zelle or Cash App for all payments. If you need to cancel, doing so at least forty-eight hours in advance allows for a full refund of your deposit. Rain or storms will not ruin your plans, as we can move your date within thirty days at no extra charge.",
+        "We do not provide catering services or rent chairs. Our focus remains on the visual transformation of your event space. We look forward to helping you create a memorable environment for your next birthday or holiday party. Please reach out to us to discuss your vision and confirm our availability for your upcoming date."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I book my party decor?",
+      "a": "To book your decor, please request a quote on our website or contact us by phone or text. We will reply within one business day to confirm our availability and provide a total cost. Please note that your date remains open until you have successfully paid the required deposit amount."
+    },
+    {
+      "q": "Do you deliver party game rentals?",
+      "a": "We do not offer delivery for game rentals to residential homes. You must pick up and return all items at Mt. Moriah Station while presenting a government photo ID. If you are a business, please contact us to discuss potential delivery options, which are available for an additional service fee."
+    },
+    {
+      "q": "What happens if it rains on my event day?",
+      "a": "If inclement weather like rain or storms impacts your scheduled event, we are happy to help you reschedule. You may move your event to a new date within thirty days of the original booking. We provide this service at no extra cost to ensure your celebration can still take place."
+    },
+    {
+      "q": "Do you provide food for grazing tables?",
+      "a": "Our grazing table styling does not include food by default. However, we can source the food for you if you prefer. To provide an accurate price for this service, we first need to know your specific menu choices and the total headcount for your event. Please reach out for details."
+    }
+  ],
+  "facts_heading": "Details for your planning",
+  "facts": [
+    {
+      "claim": "Hotel room setup packages start at $300 for Basic, $500 for Luxury, and $1,500 for Signature, with optional takedown for $75.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "A flat $75 travel fee applies to locations outside of Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Giant yard game rentals are $40 per game per day or $60 for the weekend, with a $50 refundable damage deposit required.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

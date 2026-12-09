@@ -82,7 +82,7 @@
         "before_hash": "ede79ed3b628de2a5dcf3d707a769a04f71f61413f8bf4c38b48c7dbd14b9e3a",
         "after_hash": "33407564af453f158ed8bf36b25d7fd6c3c894cda064178fe5ab8579dce88e94"
       },
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false,
       "modified_at": "2026-11-20",
       "extra_queries": [
@@ -154,7 +154,7 @@
         }
       },
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -230,7 +230,7 @@
         "balloon party decor near me reviews"
       ],
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -303,7 +303,7 @@
         "birthday party ideas near me"
       ],
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -371,7 +371,7 @@
         }
       },
       "indexnow_at": "2026-11-08",
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -445,6 +445,18 @@
           "checkpoint": "w2",
           "lane": "can_be_one",
           "top3": false
+        },
+        "w4": {
+          "at": "2026-12-08",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w4",
+          "lane": "can_be_one",
+          "top3": false
         }
       },
       "extra_queries": [
@@ -454,7 +466,7 @@
       ],
       "indexnow_at": "2026-11-09",
       "modified_at": "2026-11-27",
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -541,6 +553,18 @@
           "checkpoint": "w2",
           "lane": "can_be_one",
           "top3": false
+        },
+        "w4": {
+          "at": "2026-12-08",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w4",
+          "lane": "can_be_one",
+          "top3": false
         }
       },
       "gate_notes": [
@@ -553,7 +577,7 @@
         "local event planners",
         "party planning events companies"
       ],
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -640,6 +664,18 @@
           "checkpoint": "w2",
           "lane": "striking",
           "top3": false
+        },
+        "w4": {
+          "at": "2026-12-08",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w4",
+          "lane": "striking",
+          "top3": false
         }
       },
       "gate_notes": [
@@ -653,7 +689,7 @@
       "extra_queries": [
         "event planner for kids parties"
       ],
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false
     },
     {
@@ -731,7 +767,7 @@
       },
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false
     },
     {
@@ -792,7 +828,7 @@
       ],
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false
     },
     {
@@ -877,7 +913,7 @@
         ],
         "week": "2026-W48"
       },
-      "inspected_at": "2026-12-06",
+      "inspected_at": "2026-12-08",
       "indexed": false
     },
     {
@@ -934,7 +970,8 @@
         "christmas party decor rentals near me",
         "christmas cabin rentals near me",
         "christmas decor hire near me",
-        "christmas vacation rentals near me"
+        "christmas vacation rentals near me",
+        "christmas decor rentals virginia"
       ],
       "indexnow_at": "2026-12-06"
     },
@@ -1000,6 +1037,517 @@
         "b1 title does not put the search first"
       ],
       "indexnow_at": "2026-12-07"
+    },
+    {
+      "slug": "party-planning-business-near-me",
+      "query": "party planning business near me",
+      "lane": "can_be_one",
+      "score": 103.1,
+      "scores": {
+        "striking": 40,
+        "can_be_one": 103.1
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "weak top 10 (0.92): 9 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 15
+        },
+        "top10": {
+          "provider": "brave",
+          "weakness": 0.92,
+          "counts": {
+            "results": 10,
+            "directories": 9,
+            "forums": 0,
+            "off_target_national": 0,
+            "thin_or_old": 0,
+            "exact_answer": 0
+          },
+          "reasons": [
+            "top 10: 9 directories, 0 forums, 0 off-target national, 0 thin or old, 0 answer the exact question"
+          ]
+        }
+      },
+      "rel": "questions/party-planning-business-near-me.html",
+      "route": "/questions/party-planning-business-near-me",
+      "url": "https://porchandparty901.com/questions/party-planning-business-near-me",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "bdd61dd373b10c0fac4e65039c39b18391b0b48de4906420d96d8dcf981e4099",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/areas/",
+        "https://porchandparty901.com/rules",
+        "https://porchandparty901.com/rentals/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "birthday-party-coordinator-near-me",
+      "query": "birthday party coordinator near me",
+      "lane": "can_be_one",
+      "score": 66.3,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 7
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/birthday-party-coordinator-near-me.html",
+      "route": "/questions/birthday-party-coordinator-near-me",
+      "url": "https://porchandparty901.com/questions/birthday-party-coordinator-near-me",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "4d062fc94daaebc11277d290cfb96bbd0309edf34329a9756a7b26c5d426f6aa",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/services/hotel-room-decor-memphis",
+        "https://porchandparty901.com/areas/"
+      ],
+      "linked_from": [
+        {
+          "rel": "services/birthday-party-planner-memphis.html",
+          "route": "/services/birthday-party-planner-memphis",
+          "before_hash": "1629d5b796c79f56aff3703ef7036ce051a46221522d03574c672d9c6c57b0ae",
+          "after_hash": "d51108afd52c99a67f8bbc42a80741b7e781b3045645fd03ba9f986f97388839"
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "slug": "rent-christmas-decorations-outdoor",
+      "query": "rent christmas decorations outdoor",
+      "lane": "can_be_one",
+      "score": 66.3,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 66.3
+      },
+      "reasons": [
+        "easy-win neighbour of \"rent christmas decorations\" (top 2 with 1 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 2",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "rent christmas decorations",
+          "why": "top 2 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 2,
+          "parts_rows": 1
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/rent-christmas-decorations-outdoor.html",
+      "route": "/questions/rent-christmas-decorations-outdoor",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "2919dec5c08e0f14b5c12a75a4601acd452432e775845644f668eea45c5ab101",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/services/christmas-porch-decorating"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "rent christmas decorations dubai",
+        "rent christmas decorations uk",
+        "rent christmas decorations nearby",
+        "outdoor christmas decoration rentals near me"
+      ]
+    },
+    {
+      "slug": "party-planner-school-near-me",
+      "query": "party planner school near me",
+      "lane": "can_be_one",
+      "score": 66.3,
+      "scores": {
+        "striking": 20,
+        "can_be_one": 66.3
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 15
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/party-planner-school-near-me.html",
+      "route": "/questions/party-planner-school-near-me",
+      "url": "https://porchandparty901.com/questions/party-planner-school-near-me",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "3450d9596f43e44c8b23320bd0ee543d19e3bf91e22766937937829899ede5fe",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/areas/",
+        "https://porchandparty901.com/faq/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b1 title does not put the search first"
+      ]
+    },
+    {
+      "slug": "birthday-party-planner-template-free",
+      "query": "birthday party planner template free",
+      "lane": "can_be_one",
+      "score": 61,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/birthday-party-planner-template-free.html",
+      "route": "/questions/birthday-party-planner-template-free",
+      "url": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "6b68035f0d4f83f626f956cad970e357b092a7994c35b77245bb4acc9bdf17cc",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/rentals/",
+        "https://porchandparty901.com/areas/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "birthday party planner online free"
+      ]
+    },
+    {
+      "slug": "artificial-christmas-tree-rental-near-me",
+      "query": "artificial christmas tree rental near me",
+      "lane": "can_be_one",
+      "score": 61,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 4
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/artificial-christmas-tree-rental-near-me.html",
+      "route": "/questions/artificial-christmas-tree-rental-near-me",
+      "url": "https://porchandparty901.com/questions/artificial-christmas-tree-rental-near-me",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "e3bc10f77c656896f7775ad427c2b719aebf99384ef3892741df7ca3edd1ef54",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/services/christmas-porch-decorating",
+        "https://porchandparty901.com/areas/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b2 meta description is 162 chars (aim 120-160)"
+      ],
+      "extra_queries": [
+        "potted christmas tree rental near me"
+      ]
+    },
+    {
+      "slug": "where-can-i-find-christmas-decor-rentals",
+      "query": "where can i find christmas decor rentals",
+      "lane": "can_be_one",
+      "score": 61,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "reasons": [
+        "easy-win neighbour of \"christmas decor rental near me\" (top 3 with 1 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 7,
+        "question": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "christmas decor rental near me",
+          "why": "top 3 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 2
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/where-can-i-find-christmas-decor-rentals.html",
+      "route": "/questions/where-can-i-find-christmas-decor-rentals",
+      "url": "https://porchandparty901.com/questions/where-can-i-find-christmas-decor-rentals",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "339bea5ec6003356e12f8b10ba3556060322b3d5b0153f0f43690b319e2ae733",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/services/christmas-porch-decorating",
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/areas/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "event-management-near-me-for-birthday-party",
+      "query": "event management near me for birthday party",
+      "lane": "can_be_one",
+      "score": 61,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner near me\" (top 1 with 18 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.2,
+          "parts_best_position": 1,
+          "parts_rows": 13
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/event-management-near-me-for-birthday-party.html",
+      "route": "/questions/event-management-near-me-for-birthday-party",
+      "url": "https://porchandparty901.com/questions/event-management-near-me-for-birthday-party",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "55f493e550d30d65d16e5a021060fab60396d10d5f28acc65e49ccdefd79e048",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/areas/",
+        "https://porchandparty901.com/rentals/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "event-management-near-me-for-baby-shower",
+      "query": "event management near me for baby shower",
+      "lane": "can_be_one",
+      "score": 61,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "reasons": [
+        "easy-win neighbour of \"event management near me\" (top 1 with 3 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 7,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "event management near me",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 6
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/event-management-near-me-for-baby-shower.html",
+      "route": "/questions/event-management-near-me-for-baby-shower",
+      "url": "https://porchandparty901.com/questions/event-management-near-me-for-baby-shower",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "13a8e91c5446977609c311420e8345bce8200c5d964ff409e6959dd1bddec99e",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/areas/",
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/rentals/"
+      ],
+      "linked_from": [
+        {
+          "rel": "services/baby-shower-decor-memphis.html",
+          "route": "/services/baby-shower-decor-memphis",
+          "before_hash": "53d906c4c8e1cd597080e8ceeb9dd9acd4cd19939eb56b41e85ac2bd9844be3b",
+          "after_hash": "4b7ca45a55b67889cc959c271d06d9e7488900dc32c35667f137a8f20fe516ef"
+        }
+      ],
+      "checks": {}
+    },
+    {
+      "slug": "party-planning-business-name-ideas",
+      "query": "party planning business name ideas",
+      "lane": "can_be_one",
+      "score": 61,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 61
+      },
+      "reasons": [
+        "easy-win neighbour of \"party planning business\" (top 1 with 1 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "party planning business",
+          "why": "top 1 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/party-planning-business-name-ideas.html",
+      "route": "/questions/party-planning-business-name-ideas",
+      "url": "https://porchandparty901.com/questions/party-planning-business-name-ideas",
+      "published_at": "2026-12-08",
+      "status": "live",
+      "hash": "230cf42922ce4098027176dd2ed67fede0cc0bd2657eac35fa78bd42cb42b2b9",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/areas/",
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/rentals/"
+      ],
+      "linked_from": [
+        {
+          "rel": "guides/couples-staycation-ideas-memphis.html",
+          "route": "/guides/couples-staycation-ideas-memphis",
+          "before_hash": "f7ec2728bd6998deee4dc657d58a6a6bfa5d36da3015758712661925a8e667fd",
+          "after_hash": "5dcdb1c2b940b4ecd48aa99cfc97626dc32e854b016ecfdff276031548836206"
+        }
+      ],
+      "checks": {}
     }
   ],
   "dropped": [
@@ -2560,6 +3108,86 @@
       "kind": "engine",
       "matched_by": "high token overlap (0.60 >= 0.6)",
       "matched_text": "christmas decor rentals near me",
+      "stage": "search"
+    },
+    {
+      "query": "rent christmas decorations dubai",
+      "at": "2026-12-08",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "route": "/questions/rent-christmas-decorations-outdoor",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "rent christmas decorations outdoor",
+      "stage": "search"
+    },
+    {
+      "query": "rent christmas decorations uk",
+      "at": "2026-12-08",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "route": "/questions/rent-christmas-decorations-outdoor",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "rent christmas decorations outdoor",
+      "stage": "search"
+    },
+    {
+      "query": "rent christmas decorations nearby",
+      "at": "2026-12-08",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "route": "/questions/rent-christmas-decorations-outdoor",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "rent christmas decorations outdoor",
+      "stage": "search"
+    },
+    {
+      "query": "christmas decor rentals virginia",
+      "at": "2026-12-08",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "route": "/questions/christmas-decor-rentals-near-me",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "christmas decor rentals near me",
+      "stage": "search"
+    },
+    {
+      "query": "birthday party planner online free",
+      "at": "2026-12-08",
+      "url": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
+      "route": "/questions/birthday-party-planner-template-free",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "birthday party planner template free",
+      "stage": "search"
+    },
+    {
+      "query": "outdoor christmas decoration rentals near me",
+      "at": "2026-12-08",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "route": "/questions/rent-christmas-decorations-outdoor",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "matched_text": "How to get seasonal outdoor Christmas decorations in Memphis",
+      "stage": "draft"
+    },
+    {
+      "query": "christmas tree rental service near me",
+      "at": "2026-12-08",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "route": "/services/christmas-porch-decorating",
+      "kind": "page",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "matched_text": "Christmas Porch Decorating Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "potted christmas tree rental near me",
+      "at": "2026-12-08",
+      "url": "https://porchandparty901.com/questions/artificial-christmas-tree-rental-near-me",
+      "route": "/questions/artificial-christmas-tree-rental-near-me",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "matched_text": "artificial christmas tree rental near me",
       "stage": "search"
     }
   ]

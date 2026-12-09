@@ -1,0 +1,80 @@
+{
+  "h1": "Do you offer artificial Christmas tree rentals?",
+  "title_lead": "Artificial Christmas tree rental options",
+  "meta_description": "Porch & Party does not rent artificial Christmas trees. We specialize in custom seasonal porch decorating, party setups, and grazing table styling in Memphis.",
+  "direct_answer": "Porch & Party is a Memphis-area company that focuses on seasonal porch decorating, party planning, and event decor. We do not rent artificial Christmas trees. Instead, we provide full-service seasonal porch packages, including design and setup, for homes and offices throughout the Memphis area, including Germantown, Collierville, Lakeland, and Southaven.",
+  "sections": [
+    {
+      "heading": "How our porch decorating services work",
+      "paragraphs": [
+        "We handle the design and installation of your seasonal decor so you do not have to. Our team creates a custom look for your home or office entrance. We bring every item needed for the display directly to your address. You pick the date, and we arrive to complete the full setup.",
+        "Our seasonal porch packages include everything from the initial design to the final placement of items. Whether you are preparing for fall pumpkins or winter greenery, we manage the logistics. We do not put up Christmas lights, but we do provide a complete seasonal look for your porch area."
+      ],
+      "bullets": [
+        "Custom design for your specific porch layout",
+        "All decor items brought to your location",
+        "Professional setup by our local team",
+        "January takedown included for winter packages"
+      ]
+    },
+    {
+      "heading": "Other ways we help you celebrate",
+      "paragraphs": [
+        "Beyond porch decor, we offer services for birthdays, showers, and holiday parties. We provide styled event decor and grazing table setups to make your gathering stand out. Our team can transform hotel rooms or home spaces with themed decor for surprises, anniversaries, or proposals. We bring the items and handle the arrangement.",
+        "If you need entertainment, we have giant yard games and inflatable movie screens available. These items are picked up and returned at the Mt. Moriah Station in Memphis. Please bring a government photo ID for your pickup. Businesses may request delivery for these rentals for an additional fee."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Service areas and local coverage",
+      "paragraphs": [
+        "We serve a wide range of communities across the Memphis area. Our service area includes Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch. We also travel to Cordova, Millington, Oakland, Horn Lake, and Hernando. A travel fee applies for locations outside our primary service zone.",
+        "Our team is ready to help you plan your next event or seasonal display. We reply to all requests within one business day to confirm availability. Once you provide your date and location, we can discuss the details of your setup."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Planning your decor or event",
+      "paragraphs": [
+        "To get started, you can request a quote online. The process takes about three minutes and does not require an account. We confirm the final details and the total after reviewing your specific needs and location. We hold dates with a deposit to ensure our team is ready for your setup.",
+        "We use Zelle or Cash App for all payments. If you need to change your plans due to weather, we can move your date within a thirty-day window at no extra charge. We look forward to helping you create a welcoming space for your family or guests."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you provide Christmas lights for porches?",
+      "a": "No, Porch & Party does not put up Christmas lights. We focus on seasonal porch decorating packages that include custom designs, greenery, and other decor items brought to your home or office. We handle the full setup process so your entrance looks festive for the holiday season."
+    },
+    {
+      "q": "Can I have party games delivered to my home?",
+      "a": "We do not deliver party game rentals to residential addresses. These items must be picked up and returned at the Mt. Moriah Station in Memphis by the customer. A business location may request delivery for an additional fee. Please have a government photo ID ready when you pick up your items."
+    },
+    {
+      "q": "How do I request a quote for my event?",
+      "a": "You can request a quote by visiting our website or by calling or texting us. We reply within one business day to let you know what dates are open. Every final quote depends on the date, the city, and the amount of styling required for your specific event or porch."
+    },
+    {
+      "q": "What happens if it rains on my event day?",
+      "a": "If rain or a storm affects your scheduled date, we can move your event to a new date within thirty days at no extra cost. We want to ensure your setup is successful, so we work with you to adjust the schedule if the weather does not cooperate."
+    }
+  ],
+  "facts_heading": "Important details for your planning",
+  "facts": [
+    {
+      "claim": "Winter porch packages start at $450 for the Stoop package, $750 for Classic, $1,050 for Grand, and $1,600 for Showstopper, with January takedown included.",
+      "source_url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch have no travel fee, while other areas incur a flat $75 travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

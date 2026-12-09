@@ -6186,6 +6186,78 @@
   ],
   "strengthen": [
     {
+      "query": "potted christmas tree rental near me",
+      "page": "/questions/artificial-christmas-tree-rental-near-me",
+      "url": "https://porchandparty901.com/questions/artificial-christmas-tree-rental-near-me",
+      "score": 61,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "christmas tree rental service near me",
+      "page": "/services/christmas-porch-decorating",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "score": 61,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "outdoor christmas decoration rentals near me",
+      "page": "/questions/rent-christmas-decorations-outdoor",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "score": 61,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "birthday party planner online free",
+      "page": "/questions/birthday-party-planner-template-free",
+      "url": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
+      "score": 61,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "christmas decor rentals virginia",
+      "page": "/questions/christmas-decor-rentals-near-me",
+      "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
+      "score": 66.3,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "rent christmas decorations nearby",
+      "page": "/questions/rent-christmas-decorations-outdoor",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "score": 66.3,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "rent christmas decorations uk",
+      "page": "/questions/rent-christmas-decorations-outdoor",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "score": 66.3,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
+      "query": "rent christmas decorations dubai",
+      "page": "/questions/rent-christmas-decorations-outdoor",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "score": 66.3,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-08"
+    },
+    {
       "query": "christmas vacation rentals near me",
       "page": "/questions/christmas-decor-rentals-near-me",
       "url": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",

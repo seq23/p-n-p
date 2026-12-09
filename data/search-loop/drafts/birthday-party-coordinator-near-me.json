@@ -1,0 +1,80 @@
+{
+  "h1": "Need a birthday party coordinator in Memphis?",
+  "title_lead": "Birthday party coordinator in Memphis",
+  "meta_description": "Porch & Party helps Memphis families plan and style birthday celebrations. We bring the decor to your home or hotel and handle the full setup for you.",
+  "direct_answer": "Porch & Party is a Memphis-area company that acts as your birthday party coordinator. We specialize in home and hotel room celebrations. You pick the date and the address, and our team brings every item to your location. We handle the entire setup so you can enjoy the party with your guests.",
+  "sections": [
+    {
+      "heading": "How we help you plan your birthday",
+      "paragraphs": [
+        "Planning a birthday should be fun, not a chore. Whether you are hosting a small gathering at home or a surprise in a hotel room, we provide the decor to make the space look festive. You do not need to worry about sourcing items or spending hours arranging balloons and banners. We bring everything needed to transform your chosen space into a celebration zone.",
+        "Our team works with you to ensure the decor matches your vision. We handle the heavy lifting and the fine details of the setup. Once the date is set, you simply point us to the address. We arrive, unpack our supplies, and arrange everything according to the plan. You walk into a finished room ready for your guests to arrive."
+      ],
+      "bullets": [
+        "Custom decor for home parties",
+        "Hotel room surprise setups",
+        "Professional setup at your location",
+        "Stress-free event preparation"
+      ]
+    },
+    {
+      "heading": "Where we provide birthday services",
+      "paragraphs": [
+        "We serve families across the Memphis area. Our team travels to homes and hotels in Memphis, Germantown, Collierville, Bartlett, and Lakeland. We also cover Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. If you are located within our primary service zone, there is no travel fee added to your quote.",
+        "For locations further out, we include a flat travel fee on your initial quote. We keep our process simple and transparent. You can find more details about our service areas on our website. We want to make sure your birthday setup is handled by a team that knows the area and arrives on time for your event."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "More ways to celebrate with us",
+      "paragraphs": [
+        "Beyond birthday decor, we offer several ways to elevate your party. If you want to feed your guests, we provide grazing table styling. We can arrange boards or full tables to hold your food. While we do not provide the food itself, we can help with sourcing if you need assistance with the menu.",
+        "We also offer giant yard game rentals for outdoor fun. You can pick these up at the Mt. Moriah Station. We have games like giant Jenga or cornhole to keep your guests entertained. If you are planning a movie night, we even have an inflatable screen available for rent. These additions help turn a standard party into a memorable event for everyone involved."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Getting started with your request",
+      "paragraphs": [
+        "Ready to start planning? You can request a quote online in about three minutes. You do not need to create an account to start the process. Once you submit your details, we will reply within one business day to let you know if we are available on your date. We will provide a total for your setup based on the location and the amount of decor you need.",
+        "If you have questions about our birthday party decor page or need help with a specific theme, feel free to reach out. We also have a dedicated birthday party planner in Memphis for kids, adult and hotel-room parties page that explains our process in more detail. We look forward to helping you host a great celebration. Request a quote from Porch & Party."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I book a birthday setup?",
+      "a": "You can request a quote online at our website. It takes about three minutes and requires no account. We will reply within one business day to confirm if your date is open and provide a total for your event based on your chosen location and the amount of decor requested."
+    },
+    {
+      "q": "Do you provide food for the grazing tables?",
+      "a": "We style the grazing tables, but we do not include the food by default. Food sourcing is available for an additional fee. We will quote this separately once we have confirmed your menu and the total headcount for your party."
+    },
+    {
+      "q": "Can I pick up party games for my event?",
+      "a": "Yes, you can pick up and return giant yard games at the Mt. Moriah Station. You will need to bring a government photo ID to collect your rental items. We hold rentals with a refundable damage deposit and a portion of the total rental fee."
+    },
+    {
+      "q": "What happens if the weather is bad?",
+      "a": "If rain or a storm affects your outdoor party plans, we allow you to move your date free of charge within 30 days. We want to ensure your event goes smoothly, so we are flexible when weather conditions interfere with your scheduled setup."
+    }
+  ],
+  "facts_heading": "Important details for your planning",
+  "facts": [
+    {
+      "claim": "For a hotel room setup, Porch & Party generally needs to be there from 3 to 6 PM, which is around the standard check-in time.",
+      "source_url": "https://porchandparty901.com/services/hotel-room-decor-memphis",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch have no travel fee, while anywhere further is a flat travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

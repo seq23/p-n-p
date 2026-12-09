@@ -1,0 +1,76 @@
+{
+  "h1": "How to plan a party in Memphis",
+  "title_lead": "Planning a party in Memphis",
+  "meta_description": "Looking for party planning help in Memphis? Porch & Party handles decor, grazing tables, and seasonal porch setups so you can focus on your guests.",
+  "direct_answer": "Porch & Party is a Memphis-area service that handles the physical setup for your celebrations. Instead of attending a school for party planning, you can hire our team to design your seasonal porch, style your grazing tables, or set up decor for birthdays and hotel rooms. We bring all items to your location.",
+  "sections": [
+    {
+      "heading": "What we do for your events",
+      "paragraphs": [
+        "You do not need to learn professional planning techniques to host a memorable event. Our team manages the visual elements of your gathering. We serve Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. You pick the date and the address, and we arrive with every item needed for your specific setup. We handle the heavy lifting and the arrangement so your space is ready when guests arrive. Whether you are hosting a holiday party, a birthday, or a surprise, we provide the decor and the styling expertise. You can find more details on our birthday party decor page regarding how we transform homes and hotel rooms for your special occasions."
+      ],
+      "bullets": [
+        "Seasonal porch decorating",
+        "Party planning and celebration setups",
+        "Grazing table styling",
+        "Giant yard game rentals"
+      ]
+    },
+    {
+      "heading": "How our service works",
+      "paragraphs": [
+        "We simplify the process of hosting. You request a date and location through our online form. We reply within one business day to confirm availability and provide a total. Once you approve the quote and provide the deposit, your date is secured. For hotel room setups, we typically arrive between 3 PM and 6 PM to ensure the room is ready for your check-in. For porch decorating, we design a look that fits your home and manage the installation. We do not provide Christmas light installation or chair rentals, but we do offer a wide range of decor and game options to keep your guests entertained."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Setting up your party games",
+      "paragraphs": [
+        "If you want to add activity to your party, we offer giant yard game rentals. These include items like oversized lawn games and inflatable movie screens. You pick up these rentals at the Mt. Moriah Station, Memphis Police Department, using a government photo ID. If you are a business, we can arrange for delivery. We require a damage deposit and a portion of the rental fee to hold your items. These games are a practical way to keep guests of all ages engaged during outdoor gatherings, birthday parties, or office events."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Styling your food displays",
+      "paragraphs": [
+        "A grazing table acts as a centerpiece for your event. We offer professional styling for boards and tables of various sizes. While we handle the aesthetic arrangement and the decor, food sourcing is a separate service that we can quote based on your specific headcount and menu preferences. This allows you to have a beautiful, curated display that complements your party theme without needing to arrange the food yourself. We work with you to ensure the table layout fits your venue, whether you are hosting in a home or a rented event space."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you offer classes or training?",
+      "a": "We do not provide educational courses or school programs. Instead, we function as a professional service provider. Our team focuses exclusively on managing the physical setup and decorative elements for your events located within the Memphis area. Please contact us if you need help preparing your next upcoming special occasion."
+    },
+    {
+      "q": "How do I start the booking process?",
+      "a": "To begin your booking, please submit a quote request through our website or reach out via phone call or text message. Our office staff will review your request and get back to you within one business day. We will then confirm our availability and provide the total cost for you."
+    },
+    {
+      "q": "What areas do you serve?",
+      "a": "We provide our event services to Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. If your event location falls outside of these primary service zones, please be aware that additional travel fees will be applied to your final bill for the trip."
+    },
+    {
+      "q": "What happens if it rains?",
+      "a": "If severe weather like rain or storms impacts your scheduled event date, we offer a flexible solution. You may reschedule your event to a different date within a thirty-day window. We provide this change at no additional cost to ensure your celebration can still take place under better weather conditions."
+    }
+  ],
+  "facts_heading": "Details to help you plan",
+  "facts": [
+    {
+      "claim": "The travel fee is a flat amount for locations outside of Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "A deposit of 50% of the quote is required to hold your date for porch, party, room decor, and grazing table services.",
+      "source_url": "https://porchandparty901.com/faq/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

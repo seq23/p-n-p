@@ -1,0 +1,87 @@
+{
+  "h1": "Party planning and event decor services in Memphis",
+  "title_lead": "Party planning and event decor in Memphis",
+  "meta_description": "Porch & Party provides professional event decor, seasonal porch styling, and grazing table setups for homes and offices across the Memphis area.",
+  "direct_answer": "Porch & Party is a Memphis-based company specializing in event decor and seasonal styling. We handle party planning, birthday setups, hotel room transformations, and grazing table styling for homes and offices. You pick the date and the location, and our team brings all necessary items to complete your custom setup.",
+  "sections": [
+    {
+      "heading": "Seasonal porch decorating for your home",
+      "paragraphs": [
+        "Your front porch makes the first impression for every guest. We design and install seasonal decor that matches your home and the time of year. Our team brings all the materials, including pumpkins, mums, and other seasonal accents, to create a look for your entryway. We handle the placement and styling so you can enjoy the festive season without the work. Whether you want a simple touch or a grand display, we tailor the design to your specific porch layout.",
+        "We serve a wide area including Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. We provide a custom design for your space and manage the entire installation process. You simply choose your preferred date and address, and we arrive with everything needed to transform your porch."
+      ],
+      "bullets": [
+        "Custom designs for every porch size",
+        "Full installation of seasonal decor",
+        "Fall and Halloween styling packages",
+        "Winter and Christmas decor setups"
+      ]
+    },
+    {
+      "heading": "Party planning and celebration decor",
+      "paragraphs": [
+        "Hosting a birthday, anniversary, or surprise party requires attention to detail. We provide celebration setups for homes and hotel rooms to make your event stand out. Our team creates immersive environments using balloons, lighting, and themed decor. For hotel room surprises, we coordinate with your check-in time to ensure the room is ready when you arrive. We use LED candles and tea lights to create a warm atmosphere without open flames.",
+        "Our team manages the setup from start to finish. We bring all the decor items to your location, arrange them according to your vision, and ensure everything is in place before your guests arrive. This service is available for private homes, offices, and hotels across our service area."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Grazing table styling for your guests",
+      "paragraphs": [
+        "A beautifully styled grazing table serves as the centerpiece for your gathering. We offer professional styling services for boards and tables of various sizes. Our team arranges the display to create a visual impact that encourages guests to gather and enjoy. While we focus on the aesthetic presentation and styling, we can also assist with food sourcing if you need help coordinating the menu for your event.",
+        "We offer options ranging from small boards to large, multi-table displays. Once you confirm your headcount and menu preferences, we provide a quote for the food sourcing and the styling service. This allows you to host a professional-looking event with a curated food display tailored to your party size."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Party game rentals for your event",
+      "paragraphs": [
+        "We offer a variety of giant yard games and inflatable movie screens to keep your guests entertained. These rentals are perfect for backyard parties, office events, or family reunions. You can pick up your reserved games at the Mt. Moriah Station in Memphis by presenting a government photo ID. If you are a business, we can arrange for delivery of your game rentals directly to your office location.",
+        "Our rental inventory includes large-scale games that are easy to set up in any outdoor space. We provide everything you need to get the games running quickly. Please note that we do not provide chairs or other furniture rentals. All game rentals are subject to availability, so we recommend requesting your items in advance to ensure they are ready for your event date."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I book a service with Porch & Party?",
+      "a": "You can request a quote through our website or by calling or texting our office. We respond within one business day with availability and a total for your requested date. No booking is held until the required deposit is received."
+    },
+    {
+      "q": "What happens if the weather is bad on my event date?",
+      "a": "If rain or a storm affects your outdoor event, we allow you to move your date free of charge within a 30-day window. We want to ensure your setup looks its best, so we are happy to work with you to reschedule."
+    },
+    {
+      "q": "Do you provide food for the grazing tables?",
+      "a": "Our pricing covers the styling and setup of your display. We offer food sourcing as an extra service for an additional fee. To proceed, please confirm your event menu and guest headcount with us. Once you provide these details, we can finalize the arrangements for your grazing table food supply."
+    },
+    {
+      "q": "How do I pay for my decor or rental services?",
+      "a": "We accept payments only through Zelle or Cash App. To secure your date for decor and styling, you must pay a deposit. For rental services, a separate damage deposit is also required when you book. Please complete these payments to confirm your reservation and ensure your services are fully scheduled today."
+    }
+  ],
+  "facts_heading": "Important details for your planning",
+  "facts": [
+    {
+      "claim": "A flat travel fee of $75 applies to any location outside of Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Cancellations made 48 hours or more before the scheduled date are eligible for a full refund of the deposit.",
+      "source_url": "https://porchandparty901.com/rules",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "A $50 refundable damage deposit plus 50% of the rental fee is required to hold party game rentals.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}
