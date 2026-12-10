@@ -79,7 +79,10 @@ const file = (name, mimeType, buffer) => ({ name, mimeType, buffer });
 
 const day = (n) => { const d = new Date(Date.now() + n * 86400000); return d.toISOString().slice(0, 10); };
 // Each device books its own far-away dates, so one device's rental never blocks another's.
-const devDay = (dev, n) => day(40 + DEVICES.findIndex((d) => d.id === dev.id) * 14 + n);
+// A run-specific offset keeps a re-run on the same local database off the dates an earlier run booked.
+const ALL_DEVICE_IDS = ['iphone-safari', 'android-chrome', 'desktop-chrome', 'desktop-firefox'];
+const RUN_OFFSET = Number(arg('day-offset', String(Math.floor(Date.now() / 1000) % 250)));
+const devDay = (dev, n) => day(40 + RUN_OFFSET + ALL_DEVICE_IDS.indexOf(dev.id) * 14 + n);
 
 async function tile(page, value) {
   const label = page.locator(`label:has(input[name=service][value=${value}])`).first();
@@ -145,9 +148,13 @@ async function send(page, { taps = 1 } = {}) {
   posted.catch(() => {});
   if (taps === 2) await btn.dblclick(); else await btn.click();
   const res = await posted;
+  // The browser is done when the answer is on screen: the received page after a 303, the
+  // "not sent yet" summary after a 400 (WebKit and Firefox report the POST before they navigate).
+  const status = res.status();
+  if (status === 303) await page.waitForURL(/\/request\/received\?/, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {});
+  else await page.waitForSelector('#rq-errors, body', { timeout: 60000 }).catch(() => {});
   await page.waitForLoadState('domcontentloaded');
-  await page.waitForFunction(() => document.readyState !== 'loading' && !!document.querySelector('[data-received], #rq-errors, .rq-section, body'), null, { timeout: 60000 }).catch(() => {});
-  return res.status();
+  return status;
 }
 
 const failures = [];

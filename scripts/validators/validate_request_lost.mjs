@@ -271,8 +271,10 @@ for (const [ua, want] of [[IPHONE, 'Safari on iPhone'], ['Mozilla/5.0 (iPhone; C
 // The behaviour is proven in real browsers by validate_request_form_e2e.mjs (back-forward, back-after-send).
 {
   const js = (await (await s.RS.handleRequestPage({ request: new Request('https://porchandparty901.com/request'), env: s.env, params: {} })).text());
-  const ps = (js.match(/addEventListener\('pageshow',function\(\)\{([^}]*\}?[^}]*)\}/) || [])[1] || '';
+  const at = js.indexOf("addEventListener('pageshow'");
+  const ps = at < 0 ? '' : js.slice(at, at + 400);
   must(/sync\(\)/.test(ps) && /disabled=false/.test(ps), `the form script does not re-show the picked questions and turn Send back on after Back (pageshow: "${ps.slice(0, 120)}")`);
+  must(/turnstile\.reset\(\)/.test(ps), 'after Back the form does not ask the robot check for a fresh token (the request is then held back without its email and hold)');
 }
 
 if (fails.length) {
