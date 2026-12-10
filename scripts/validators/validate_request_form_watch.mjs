@@ -37,7 +37,8 @@ const iso = (ms) => new Date(ms).toISOString();
 const H = Date.parse('2026-12-09T15:00:00Z'); // the watch runs at 15:20Z: hours 12, 13, 14Z
 const NOW = H + 20 * 60000;
 const ins = (d, at, name, email, extra = '') => d.raw.exec(`INSERT INTO requests (request_key, source, submitted_at, services, name, email, phone, answers${extra ? ', deleted_at' : ''}) VALUES ('site|${at}|${email}', 'site', '${at}', '["porch"]', '${name}', '${email}', '9015550100', '[]'${extra ? `, '${extra}'` : ''})`);
-const failRow = async (d, e, at, outcome, reasons, email, isTest = 0) => d.raw.exec(`INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash, email_hash, is_test) VALUES ('${sqlT(at)}', '${outcome}', '${JSON.stringify(reasons)}', 'Safari on iPhone', 'h', ${email ? `'${await FF.hashEmail(e, email)}'` : 'NULL'}, ${isTest})`);
+const KEYED = { PNP_ADMIN_SESSION_KEY: 'test-session-key' }; // the site's key: only the site hashes
+const failRow = async (d, _e, at, outcome, reasons, email, isTest = 0, wentAt = null) => d.raw.exec(`INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash, email_hash, is_test, went_through_at) VALUES ('${sqlT(at)}', '${outcome}', '${JSON.stringify(reasons)}', 'Safari on iPhone', 'h', ${email ? `'${await FF.hashEmail(KEYED, email)}'` : 'NULL'}, ${isTest}, ${wentAt ? `'${sqlT(wentAt)}'` : 'NULL'})`);
 
 // ---- 1. formHealth: the D1 read ----------------------------------------------------------------------
 const db = makeDb();
@@ -51,6 +52,8 @@ await failRow(db, env, H - 160 * 60000, 'refused', ['page_missing', 'no_details'
 await failRow(db, env, H - 140 * 60000, 'refused', ['dob', 'id_photo'], 'lost@example.com');
 await failRow(db, env, H - 40 * 60000, 'refused', ['phone'], 'later@example.com');
 await failRow(db, env, H - 35 * 60000, 'refused', ['dob'], 'test@example.com', 1);
+// The site marks the try when Later Person's request is saved (request-submit.mjs -> markWentThrough).
+must(await FF.markWentThrough(env, 'later@example.com', sqlT(H - 25 * 60000)) === 1 && await FF.markWentThrough(env, 'nobody@example.com', sqlT(H)) === 0, 'markWentThrough did not mark exactly the earlier try from the same email');
 const b = await FH.formHealth(env, H - 3 * 3600000 - 120000, H + 120000);
 must(Array.isArray(b.saved_at) && b.saved_at.length === 4, `saved_at should hold all 4 website requests incl. deleted and TEST (got ${JSON.stringify(b.saved_at)})`);
 must(Array.isArray(b.dropped_at) && b.dropped_at.length === 1, `dropped_at should hold the one spam-trap robot (got ${JSON.stringify(b.dropped_at)})`);
@@ -163,7 +166,8 @@ function cfFetch({ cf = cfRows([g303(h14)]), cfDown = false } = {}) {
 }
 const OWNER = 'owner-alerts@example.com'; const VALERIE = 'dayl@example.com';
 function world({ valerie = VALERIE } = {}) {
-  const d = makeDb(); const e = { ...makeEnv(d), CF_ANALYTICS_TOKEN: 'cf', WATCH_ALERT_TO: OWNER };
+  // Only what the pnp-mailer Worker really holds (wrangler secret list): no hash key, no /admin secrets.
+  const d = makeDb(); const e = { DB: d, PNP_MAILER_SECRET: 'm', CF_ANALYTICS_TOKEN: 'cf', WATCH_ALERT_TO: OWNER };
   if (valerie) d.raw.exec(`INSERT OR REPLACE INTO settings (key, value) VALUES ('day_list_email', '${valerie}')`);
   ins(d, sqlT(h14 + 60000), 'Dana Real', 'dana@example.com');
   const mail = [];
@@ -229,6 +233,39 @@ for (const [label, opts, reason] of [
   must(r1.out.stop === 'ALERT_NOT_SENT' && r1.log.includes('NAMED STOP [ALERT_NOT_SENT]'), `an alert that could not be emailed did not end NAMED STOP [ALERT_NOT_SENT] (${r1.log})`);
   const r2 = await w.run({ nowMs: NOW + 5 * 60000 });
   must(r2.out.emailed === 1 && w.mail.length === 1 && w.mail[0].to === OWNER, `an alert that failed to send was marked sent and never retried (${JSON.stringify(r2.out)}, ${w.mail.length})`);
+}
+{
+  // Cloudflare down: the failed tries (database only) still reach both inboxes, plus the stop to the owner.
+  const w = world();
+  await failRow(w.d, w.e, h14 + 90000, 'refused', ['dob'], 'lost@example.com');
+  const r = await w.run({ fetchOpts: { cfDown: true } });
+  const tos = w.mail.map((m) => `${m.to}:${/stopped/.test(m.subject) ? 'stop' : 'alert'}`).sort().join();
+  must(r.out.stop === 'CF_UNREADABLE' && tos === [`${OWNER}:alert`, `${OWNER}:stop`, `${VALERIE}:alert`].sort().join(), `a Cloudflare stop blocked the database-only alerts (${tos})`);
+}
+{
+  // No owner inbox: Valerie still hears about a lost try; the run is a named stop.
+  const w = world();
+  await failRow(w.d, w.e, h14 + 90000, 'refused', ['dob'], 'lost@example.com');
+  const r = await w.run({ envOver: { WATCH_ALERT_TO: '' } });
+  must(r.out.stop === 'MISSING_SECRET' && w.mail.length === 1 && w.mail[0].to === VALERIE, `with no owner inbox, Valerie did not hear (${w.mail.map((m) => m.to).join(',')})`);
+}
+{
+  // A try that went through later is the owner's to know; Valerie is not told about it.
+  const w = world();
+  await failRow(w.d, w.e, h14 + 90000, 'refused', ['phone'], 'later@example.com', 0, h14 + 600000);
+  await w.run();
+  must(w.mail.length === 1 && w.mail[0].to === OWNER && /went through later/.test(w.mail[0].text), `a try that went through later was not sent to the owner only (${w.mail.map((m) => m.to).join(',')})`);
+}
+{
+  // The :00 run's dead-man check: quiet before the first run, one email a day once the watch stops running.
+  const w = world();
+  const sent = []; const send = async (m) => { sent.push(m); };
+  const a0 = await W.watchAlive(w.e, { nowMs: NOW, send });
+  await w.run();
+  const a1 = await W.watchAlive(w.e, { nowMs: NOW + 3600000, send });
+  const a2 = await W.watchAlive(w.e, { nowMs: NOW + 3 * 3600000, send });
+  const a3 = await W.watchAlive(w.e, { nowMs: NOW + 4 * 3600000, send });
+  must(a0.skipped && a1.ok && a2.emailed && a3.already && sent.length === 1 && sent[0].to === OWNER && /WATCH_NOT_RUNNING/.test(sent[0].subject), `the watch going quiet was not emailed to the owner once (${JSON.stringify([a0, a1, a2, a3])}, ${sent.length})`);
 }
 {
   // An outage that runs on: "received" with nothing saved, hour after hour.
@@ -299,6 +336,15 @@ for (const [label, opts, reason] of [
     await Promise.all(waits);
   } finally { globalThis.fetch = realFetch; console.log = realLog; }
   must(w.runRow() && w.runRow().stop === null && sent.length === 2 && sent.every((m) => /not on \/admin yet/.test(m.text)), `the Worker's :20 cron did not run the watch end to end (row ${JSON.stringify(w.runRow())}, emails ${sent.length})`);
+  // The :00 run (runReminders) carries the dead-man check.
+  {
+    const w2 = world(); const sent2 = [];
+    const env2 = { ...w2.e, EMAIL: { send: async (m) => { sent2.push(m); return { messageId: 'TEST' }; } } };
+    w2.d.raw.exec(`INSERT INTO form_watch_runs (run_hour, ran_at, alerts, emailed) VALUES ('${iso(NOW - 5 * 3600000).slice(0, 13)}', ${NOW - 5 * 3600000}, 0, 0)`);
+    const realLog2 = console.log; const realErr2 = console.error; console.log = () => {}; console.error = () => {};
+    let r0; try { r0 = await (await mod('workers/pnp-mailer/src/index.js')).runReminders(env2, new Date(Date.parse('2026-12-09T20:00:00Z'))); } finally { console.log = realLog2; console.error = realErr2; }
+    must(r0 && r0.watch && r0.watch.emailed === true && sent2.some((m) => m.to === OWNER && /WATCH_NOT_RUNNING/.test(m.subject)), `the :00 run does not email the owner when the watch has gone quiet (${JSON.stringify(r0 && r0.watch)})`);
+  }
   must(/event\.cron === WATCH_CRON\)\s*\{[^}]*runRequestWatch[\s\S]{0,200}return;/.test(worker), 'the :20 cron also runs the hourly reminders (it must run the watch only)');
   must(!fs.existsSync(path.join(ROOT, '.github/workflows/request-form-watch.yml')) && !fs.existsSync(path.join(ROOT, 'scripts/ops/request_form_watch.mjs')), 'the old GitHub-scheduled watch is back beside the Worker one');
   must(!/[a-z0-9._-]+@[a-z0-9-]+\.[a-z]{2,}/i.test(fs.readFileSync(path.join(ROOT, 'functions/_lib/request-watch.mjs'), 'utf8')), 'an inbox address is written into request-watch.mjs (it must come from WATCH_ALERT_TO / settings)');

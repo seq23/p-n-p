@@ -78,7 +78,7 @@ export function decide({ hours, cf, health }) {
     const when = `${central(h)}–${central(h + HOUR_MS, { weekday: undefined, month: undefined, day: undefined })} Central`;
     if (bad > 0) alerts.push({ key: `5xx:${hourKey(h)}`, hour: h, text: `**${when}:** the website answered ${bad} request-form send${bad === 1 ? '' : 's'} with an error (5xx). Whoever sent then saw an error page. Check /admin → "Tried to send but didn't go through".` });
     if (skip.people > 0) alerts.push({ key: `skip:${hourKey(h)}`, hour: h, text: `**${when}:** ${skip.people} ${skip.people === 1 ? 'try' : 'tries'} by someone who typed their details did not go through, past the failure log's flood limit, so no detail was kept. Check /admin and the newest requests; a flood of tries this hour is worth a look.` });
-    if (got > matched) alerts.push({ key: `gap:${hourKey(h)}`, hour: h, text: `**${when}:** Cloudflare told ${got} sender${got === 1 ? '' : 's'} "received", but only ${matched} ${matched === 1 ? 'was' : 'were'} saved or caught as a robot. A request may be lost: check /admin and the newest requests.` });
+    if (got > matched) alerts.push({ key: `gap:${hourKey(h)}`, hour: h, text: `**${when}:** the website told ${got} sender${got === 1 ? '' : 's'} "received", but only ${matched} ${matched === 1 ? 'was' : 'were'} saved or caught as a robot. A request may be lost: check /admin and the newest requests.` });
   }
   for (const t of health.tries) {
     const at = Date.parse(t.at);
@@ -87,7 +87,7 @@ export function decide({ hours, cf, health }) {
     census.tries += 1;
     const why = t.reasons.length ? ` Stopped by: ${t.reasons.join(', ')}.` : '';
     const status = t.went_through_later ? 'It went through later from the same email, so nothing is lost, but the form stopped them first.' : 'It is **not on /admin yet**: look in /admin → "Tried to send but didn\'t go through"; if she gave her email, "Check this email" finds it.';
-    alerts.push({ key: `try:${t.id}`, text: `**${central(at)} Central** · ${t.browser}: someone tried to send a request and ${OUTCOME[t.outcome] || t.outcome}.${why} ${status}` });
+    alerts.push({ key: `try:${t.id}`, later: Boolean(t.went_through_later), text: `**${central(at)} Central** · ${t.browser}: someone tried to send a request and ${OUTCOME[t.outcome] || t.outcome}.${why} ${status}` });
   }
   return { alerts, census };
 }
@@ -194,10 +194,14 @@ export async function runRequestWatch(env, { nowMs = Date.now(), fetchFn = fetch
   const { start, end, hours } = windowOf(nowMs);
   const out = { census: null, alerts: 0, emailed: 0, stop: null };
   const owner = String(env.WATCH_ALERT_TO || '').trim();
+  let stop = null; // the first named stop; D1-only alerts still go out after a Cloudflare stop
   try {
-    const missing = ['CF_ANALYTICS_TOKEN', 'WATCH_ALERT_TO'].filter((k) => !String(env[k] || '').trim());
-    if (missing.length) throw new NamedStop('MISSING_SECRET', missing.join(', '));
-    const cf = await readCloudflare(fetchFn, { token: env.CF_ANALYTICS_TOKEN, zone: env.CF_ZONE || 'porchandparty901.com', start, end });
+    let cf = [];
+    try {
+      if (!String(env.CF_ANALYTICS_TOKEN || '').trim()) throw new NamedStop('MISSING_SECRET', 'CF_ANALYTICS_TOKEN');
+      cf = await readCloudflare(fetchFn, { token: env.CF_ANALYTICS_TOKEN, zone: env.CF_ZONE || 'porchandparty901.com', start, end });
+    } catch (e) { if (!(e instanceof NamedStop)) throw e; stop = e; log(e.message); }
+    if (!owner && !stop) { stop = new NamedStop('MISSING_SECRET', 'WATCH_ALERT_TO'); log(stop.message); }
     let health; let rows; let valerie;
     try {
       health = await formHealth(env, start - PAD_MS, end + PAD_MS);
@@ -206,26 +210,30 @@ export async function runRequestWatch(env, { nowMs = Date.now(), fetchFn = fetch
     } catch (e) { throw new NamedStop('D1_UNREADABLE', String((e && e.message) || e).slice(0, 120)); }
     const { alerts, census } = decide({ hours, cf, health });
     out.census = census; out.alerts = alerts.length;
-    log(`OUTPUT ${census.answers} POST /request answers checked, ${central(start)} to ${central(end)} Central (received ${census.received}, saved ${census.saved}, robots ${census.robots}, 5xx ${census.errors5xx}, tries not through ${census.tries}, TEST tries ${census.testTries}); alerts ${alerts.length}`);
+    if (stop) log(`only the database was read (${stop.reason}): ${alerts.length} alert(s) from failed tries`);
+    else log(`OUTPUT ${census.answers} POST /request answers checked, ${central(start)} to ${central(end)} Central (received ${census.received}, saved ${census.saved}, robots ${census.robots}, 5xx ${census.errors5xx}, tries not through ${census.tries}, TEST tries ${census.testTries}); alerts ${alerts.length}`);
     for (const a of alerts) log(`ALERT ${a.key}`);
     const fresh = plan(alerts, rows, nowMs);
     const toSend = fresh.filter((a) => a.email);
     if (toSend.length) {
-      const mail = alertEmail(toSend, nowMs);
-      const to = [...new Set([owner, valerie].filter(Boolean).map((x) => x.toLowerCase()))];
-      for (const addr of to) {
-        try { await send({ to: addr, ...mail }); } catch (e) { throw new NamedStop('ALERT_NOT_SENT', `alert email: ${String((e && e.message) || e).slice(0, 120)}`); }
+      // Valerie gets what she can act on; a try that went through later is the owner's to know only.
+      const forValerie = toSend.filter((a) => !a.later);
+      const sends = [[owner, toSend], [valerie && valerie.toLowerCase() !== owner.toLowerCase() ? valerie : '', forValerie]].filter(([to, list]) => to && list.length);
+      if (!sends.length) throw new NamedStop('ALERT_NOT_SENT', 'no inbox to send to (WATCH_ALERT_TO and day_list_email both empty)');
+      for (const [to, list] of sends) {
+        try { await send({ to, ...alertEmail(list, nowMs) }); } catch (e) { throw new NamedStop('ALERT_NOT_SENT', `alert email: ${String((e && e.message) || e).slice(0, 120)}`); }
       }
       out.emailed = toSend.length;
-      log(`EMAILED ${toSend.length} new alert(s) to ${to.length} inbox(es)${fresh.length > toSend.length ? `; ${fresh.length - toSend.length} folded into an outage already emailed today` : ''}`);
+      log(`EMAILED ${toSend.length} new alert(s) to ${sends.length} inbox(es)${fresh.length > toSend.length ? `; ${fresh.length - toSend.length} folded into an outage already emailed today` : ''}`);
     } else if (alerts.length) log(fresh.length ? `${fresh.length} alert(s) folded into an outage already emailed today` : `all ${alerts.length} alert(s) already emailed`);
     try { await remember(env.DB, fresh.map((a) => a.row), nowMs); } catch (e) { log(`could not record the alerts as sent (they may be emailed again): ${String((e && e.message) || e).slice(0, 120)}`); }
-    await logRun(env, nowMs, out);
-    return out;
+    if (!stop) { await logRun(env, nowMs, out); return out; }
   } catch (e) {
-    const stop = e instanceof NamedStop ? e : new NamedStop('WATCH_CRASHED', String((e && e.message) || e).slice(0, 160));
-    out.stop = stop.reason;
+    stop = e instanceof NamedStop ? e : new NamedStop('WATCH_CRASHED', String((e && e.message) || e).slice(0, 160));
     log(stop.message);
+  }
+  {
+    out.stop = stop.reason;
     // The owner hears about a stop once a Central day per reason (not when the email itself is what broke).
     if (stop.reason !== 'ALERT_NOT_SENT' && owner) {
       const key = `stop:${stop.reason}:${centralDay(nowMs)}`;
@@ -242,4 +250,19 @@ export async function runRequestWatch(env, { nowMs = Date.now(), fetchFn = fetch
     await logRun(env, nowMs, out);
     return out;
   }
+}
+
+// Called by the :00 run (runReminders): a watch that has run before but not in the last 2 hours (its
+// cron stopped, or it crashes before writing its row) is emailed to the owner once a Central day.
+export async function watchAlive(env, { nowMs = Date.now(), send } = {}) {
+  const last = await env.DB.prepare('SELECT MAX(ran_at) AS t FROM form_watch_runs').first();
+  if (!last || last.t == null) return { skipped: 'the watch has not run yet' };
+  if (nowMs - Number(last.t) < 2 * HOUR_MS) return { ok: true };
+  const key = `stop:WATCH_NOT_RUNNING:${centralDay(nowMs)}`;
+  if (await env.DB.prepare('SELECT 1 AS y FROM form_watch_alerts WHERE key = ?1').bind(key).first()) return { stop: 'WATCH_NOT_RUNNING', already: true };
+  const owner = String(env.WATCH_ALERT_TO || '').trim();
+  if (!owner) return { stop: 'WATCH_NOT_RUNNING', emailed: false, why: 'WATCH_ALERT_TO missing' };
+  await send({ to: owner, ...stopEmail(new NamedStop('WATCH_NOT_RUNNING', `no run since ${central(Number(last.t))} Central`), nowMs) });
+  await remember(env.DB, [{ key, kind: 'stop', hour: null, emailed_at: nowMs }], nowMs);
+  return { stop: 'WATCH_NOT_RUNNING', emailed: true };
 }

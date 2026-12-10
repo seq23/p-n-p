@@ -5,7 +5,9 @@
 --   it (an outage running on in the next hour carries the same time, so it is emailed once a day).
 -- form_watch_runs: one row per run (UTC hour), the census and the stop if any: the proof it ran.
 -- Times are milliseconds since 1970 (UTC). Counts and keys only, never what a customer typed.
--- Both are cleared after 30 days by the watch itself. Additive: new tables; no existing row changes.
+-- form_failures.went_through_at: set by the site when a request from the same email is saved at or
+--   after the try (form-failures.mjs markWentThrough); the Worker holds no hash key, so it reads this.
+-- Both new tables are cleared after 30 days by the watch itself. Additive: new tables and one new nullable column; no existing row changes.
 CREATE TABLE IF NOT EXISTS form_watch_alerts (
   key TEXT PRIMARY KEY,
   kind TEXT NOT NULL,
@@ -21,3 +23,4 @@ CREATE TABLE IF NOT EXISTS form_watch_runs (
   emailed INTEGER NOT NULL DEFAULT 0,
   stop TEXT
 );
+ALTER TABLE form_failures ADD COLUMN went_through_at TEXT;

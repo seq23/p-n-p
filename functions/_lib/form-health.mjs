@@ -16,7 +16,7 @@
 //               "went_through_later": bool}]   every OTHER try that did not go through, robots
 //                               (form-failures.mjs isRobotTry) left out,
 //    "skipped": [{"hour": ISO, "robots": n, "people": n}]  tries past the table's caps, counted only}
-import { hashEmail, isRobotTry } from './form-failures.mjs';
+import { isRobotTry } from './form-failures.mjs';
 
 const sql = (ms) => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
 const iso = (s) => `${String(s).replace(' ', 'T')}Z`;
@@ -24,15 +24,11 @@ const iso = (s) => `${String(s).replace(' ', 'T')}Z`;
 export async function formHealth(env, fromMs, toMs) {
   const from = sql(fromMs); const to = sql(toMs);
   const { results: saved = [] } = await env.DB.prepare("SELECT submitted_at FROM requests WHERE source = 'site' AND submitted_at >= ?1 AND submitted_at < ?2 ORDER BY submitted_at").bind(from, to).all();
-  const { results: fails = [] } = await env.DB.prepare('SELECT id, at, outcome, reasons, browser, email_hash, is_test FROM form_failures WHERE at >= ?1 AND at < ?2 ORDER BY at, id').bind(from, to).all();
+  const { results: fails = [] } = await env.DB.prepare('SELECT id, at, outcome, reasons, browser, is_test, went_through_at FROM form_failures WHERE at >= ?1 AND at < ?2 ORDER BY at, id').bind(from, to).all();
   const rows = fails.map((r) => { let reasons = []; try { reasons = JSON.parse(r.reasons || '[]'); } catch { reasons = []; } return { ...r, reasons }; });
   const people = rows.filter((r) => !isRobotTry(r));
-  // Went through later: a stored website request with the same email (by keyed hash), at or after the try.
-  const later = new Map();
-  if (people.some((r) => r.email_hash)) {
-    const { results: reqs = [] } = await env.DB.prepare("SELECT email, submitted_at FROM requests WHERE source = 'site' AND submitted_at >= ?1 AND email IS NOT NULL AND email <> ''").bind(from).all();
-    for (const q of reqs) { const h = await hashEmail(env, q.email); if (h) later.set(h, [...(later.get(h) || []), String(q.submitted_at)]); }
-  }
+  // Went through later: marked by the site when a request from the same email was saved at or after
+  // the try (form-failures.mjs markWentThrough), so this read needs no key.
   // Tries past the form_failures caps (form-failures.mjs countSkip): a number per clock hour.
   const { results: skips = [] } = await env.DB.prepare('SELECT hour, kind, n FROM form_failure_skips WHERE hour >= ?1 AND hour <= ?2 ORDER BY hour').bind(from.slice(0, 13), to.slice(0, 13)).all();
   const skipped = new Map();
@@ -43,6 +39,6 @@ export async function formHealth(env, fromMs, toMs) {
     saved_at: saved.map((r) => iso(r.submitted_at)),
     dropped_at: rows.filter((r) => r.outcome === 'dropped').map((r) => iso(r.at)),
     tries: people.map((r) => ({ id: r.id, at: iso(r.at), outcome: r.outcome, reasons: r.reasons, browser: r.browser, test: Boolean(r.is_test),
-      went_through_later: Boolean(r.email_hash && (later.get(r.email_hash) || []).some((t) => t >= String(r.at))) })),
+      went_through_later: Boolean(r.went_through_at) })),
   };
 }

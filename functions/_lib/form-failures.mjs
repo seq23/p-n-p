@@ -33,6 +33,20 @@ export async function hashEmail(env, email) {
   if (!key || !e.includes('@') || e.length > 254) return null;
   return (await sha256Hex(`${key}|email|${e}`)).slice(0, 32);
 }
+// A request just saved marks every earlier try from the same email (keyed hash) as gone through
+// (form_failures.went_through_at, migration 0033). Done here, on the site that holds the key, so the
+// hourly watch in the mailer Worker (no key) still knows. Never throws: a save is never undone by it.
+export async function markWentThrough(env, email, at) {
+  try {
+    const h = await hashEmail(env, email);
+    if (!h || !env.DB) return 0;
+    const r = await env.DB.prepare('UPDATE form_failures SET went_through_at = ?1 WHERE email_hash = ?2 AND went_through_at IS NULL AND at <= ?1').bind(at, h).run();
+    return (r && r.meta && r.meta.changes) || 0;
+  } catch (e) {
+    console.error(`WENT_THROUGH_NOT_MARKED: ${String((e && e.message) || e).slice(0, 160)}`);
+    return 0;
+  }
+}
 export async function hashIp(env, ip) {
   const key = formKey(env);
   return key ? (await sha256Hex(`${key}|${ip}`)).slice(0, 32) : '';
