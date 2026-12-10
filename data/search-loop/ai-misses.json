@@ -124,6 +124,12 @@
       "week": "2026-W49",
       "misses": 3,
       "rejected": 0
+    },
+    {
+      "at": "2026-12-10T04:23:01.725Z",
+      "status": "could_not_tell",
+      "week": "2026-W49",
+      "reason": "Boss OS did not read AI answers in 2026-W49 (status not_read)"
     }
   ]
 }

@@ -1,0 +1,83 @@
+{
+  "h1": "How to start a party planning business in Memphis",
+  "title_lead": "Starting a local party planning business",
+  "meta_description": "Learn how Porch & Party operates as a professional event setup company in the Memphis area, serving local families and offices with seasonal decor.",
+  "direct_answer": "Porch & Party is a Memphis-area company that manages event logistics and decor for local clients. Starting a business in this field requires defining specific service offerings, such as seasonal porch decorating, party setups, grazing table styling, and game rentals. We handle the design, transportation, and physical setup for every event.",
+  "sections": [
+    {
+      "heading": "Defining your event services",
+      "paragraphs": [
+        "A successful party planning business focuses on clear service categories. At Porch & Party, we specialize in four distinct areas to help Memphis families and offices host events. We offer seasonal porch decorating to enhance curb appeal for holidays. We provide party planning and decor for birthdays, showers, and celebrations. We style grazing tables for food displays. Finally, we offer party game rentals for backyard gatherings. By narrowing your focus, you can master the logistics of each service. You must decide if you will provide the materials or if the client supplies them. We bring every item to the location and perform the full setup ourselves. This ensures the vision matches the final result. Whether it is a hotel room surprise or a lobby display, the goal is to save the host time and effort. You should also determine your service area early. We serve Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando."
+      ],
+      "bullets": [
+        "Seasonal porch decorating",
+        "Party planning and celebration setups",
+        "Grazing table styling",
+        "Giant yard game rentals"
+      ]
+    },
+    {
+      "heading": "Managing logistics and operations",
+      "paragraphs": [
+        "Operations form the backbone of an event business. You need a reliable system for booking, scheduling, and transport. We use a simple request form on our website to gather details. This allows us to check our calendar and provide a quote within one business day. When you start, consider how you will handle equipment storage and delivery. We keep our giant yard games at Mt. Moriah Station for easy pickup. We do not offer delivery for these rentals to homes, though businesses can request delivery. For our other services, we travel to the client's address. We bring all decor items and handle the placement. This requires careful planning of travel time, especially if you serve a wide region. We have a standard travel fee for areas outside our primary zones. Always be clear about your availability and the specific hours you can be on-site, such as our hotel room setup window between 3 and 6 PM."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Handling bookings and client expectations",
+      "paragraphs": [
+        "Clear communication prevents misunderstandings. You must establish firm rules for deposits and cancellations. We require a deposit to hold any date on our calendar. This protects your time and resources. Our policy allows for a full refund of the deposit if the client cancels at least 48 hours in advance. You should also plan for external factors like weather. For outdoor setups, we offer to move the date free of charge within 30 days if rain or storms occur. We do not accept cash or cards, relying on digital payment methods instead. This keeps our accounting organized and secure. When a client requests a quote, we look at the specific date, the location, and the scale of the work. Every project is unique, so avoid one-size-fits-all pricing. Instead, confirm the final quote after reviewing the specific needs of the porch or room."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Growing your local presence",
+      "paragraphs": [
+        "Building a reputation in Memphis requires consistency. Focus on the quality of your setups and the reliability of your service. We do not use open-flame candles in hotel rooms, opting for LED alternatives to ensure safety. We also do not offer Christmas light installation, as we focus on decor packages. By knowing exactly what you do not do, you can better serve your clients. If you are starting out, consider offering bundles to add value. For example, we offer a discount when clients book both fall and Christmas porch packages together. Keep your processes simple for the customer. They should be able to request a quote in a few minutes without needing an account. Once you have a steady flow of bookings, continue to refine your designs. Whether you are styling a grazing table or setting up a birthday surprise, your attention to detail will define your brand."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I request a quote for an event?",
+      "a": "You can request a quote by visiting our online form at porchandparty901.com/request. The process takes about three minutes and requires no account. You may also call or text us. We will reply within one business day with our availability and the total for your requested services."
+    },
+    {
+      "q": "Do you deliver party game rentals to homes?",
+      "a": "We do not deliver party game rentals to residential addresses. These items must be picked up and returned by the customer at Mt. Moriah Station in Memphis. You will need to present a government photo ID at the time of pickup. Businesses may request delivery for an additional fee."
+    },
+    {
+      "q": "What happens if there is bad weather?",
+      "a": "If rain or a storm interferes with your scheduled event, we will move your date free of charge within a 30-day window. We prioritize the safety of our team and the quality of your decor, so we work with you to find a new time that fits your schedule."
+    },
+    {
+      "q": "What payment methods do you accept?",
+      "a": "We accept payment exclusively through Zelle or Cash App. We do not accept cash or credit cards. A deposit is required to hold your date, and no booking is confirmed until that deposit is received. All final quotes are provided after we review your specific event details."
+    }
+  ],
+  "facts_heading": "Important details for your event planning",
+  "facts": [
+    {
+      "claim": "Booking fall and Christmas porch packages together saves 10% on the Christmas package.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "A 50% deposit of the quote is required to hold your date for porch, party, room decor, and grazing tables.",
+      "source_url": "https://porchandparty901.com/rules",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "A flat travel fee of $75 applies to locations outside of Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

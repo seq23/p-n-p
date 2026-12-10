@@ -1,0 +1,87 @@
+{
+  "h1": "Wedding planning and event decor in Memphis",
+  "title_lead": "Wedding planning and event decor in Memphis",
+  "meta_description": "Porch & Party provides event decor, grazing table styling, and celebration setups for weddings and parties in Memphis, Germantown, and surrounding areas.",
+  "direct_answer": "Porch & Party is a Memphis-area company that styles event decor and grazing tables for weddings and celebrations. While we do not act as full-service wedding planners, we provide the decor and setup services to bring your vision to life. We handle the design and installation at your chosen location.",
+  "sections": [
+    {
+      "heading": "How we help with your wedding decor",
+      "paragraphs": [
+        "Planning a wedding involves many moving parts. We focus on the visual elements that make your celebration feel complete. Our team specializes in styled event decor that transforms your space. Whether you are hosting a reception at home or a gathering at a hotel, we bring the items and handle the setup. You choose the date and the address, and we arrive to arrange everything for your guests.",
+        "We also offer grazing table styling to provide a beautiful focal point for your food service. Our team arranges the display to match your event theme. If you need assistance with other celebrations, you can learn more on our birthday party decor page. We are happy to help you create a festive atmosphere for your wedding-related events, such as engagement parties or bridal showers."
+      ],
+      "bullets": [
+        "Customized event decor setup",
+        "Professional grazing table styling",
+        "On-site installation at your venue",
+        "Flexible scheduling for your date"
+      ]
+    },
+    {
+      "heading": "Service areas for your event",
+      "paragraphs": [
+        "We serve a wide range of communities across the Memphis area. Our team travels to Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch without a travel fee. We also provide services in Cordova, Millington, Oakland, Horn Lake, and Hernando for a flat travel fee. This fee is clearly shown on your quote before you book.",
+        "Our goal is to make the setup process smooth for you. Once you share your event details, we confirm the availability for your date. We work efficiently to ensure your decor is ready for your guests to enjoy. By handling the heavy lifting and arrangement, we allow you to focus on the other aspects of your wedding planning."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Booking your event decor",
+      "paragraphs": [
+        "Getting started is simple and takes only a few minutes. You can request a quote online through our website or contact us by phone or text. We review your request and reply within one business day with the details of what is open on your date. We do not require an account to start the process.",
+        "To secure your date, we require a deposit of half the total quote. This ensures our team is reserved for your event. If you need to cancel, doing so at least forty-eight hours in advance allows for a full refund of your deposit. We are committed to providing clear communication from the moment you reach out until your event is fully set up."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Enhancing your celebration with games",
+      "paragraphs": [
+        "Beyond decor and grazing tables, we offer giant yard game rentals to keep your guests entertained. These games are a fun addition to outdoor wedding receptions or casual gatherings. You can pick up your rentals at the Mt. Moriah Station in Memphis. Please bring a government photo ID when you arrive to collect your items.",
+        "We offer a variety of games to suit your party size. Businesses have the option to arrange for delivery for an additional fee. Whether you are planning a small backyard wedding or a larger event, these games provide a simple way to add activity to your day. We are here to help you coordinate the right selection for your specific needs."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you provide full-service wedding planning?",
+      "a": "We do not offer full-service wedding planning. We specialize in event decor, grazing table styling, and celebration setups. We provide the items and perform the physical setup at your venue so you can focus on other aspects of your wedding day."
+    },
+    {
+      "q": "How do I get a quote for my event?",
+      "a": "You can request a quote by visiting our website or by calling or texting our office. Please provide your event date and location. We will reply within one business day to confirm our availability and provide you with a total for your requested services."
+    },
+    {
+      "q": "What happens if it rains on my event day?",
+      "a": "If rain or a storm affects your outdoor event, we allow you to move your date free of charge within thirty days of the original booking. This policy helps ensure your event can still take place with the decor you planned."
+    },
+    {
+      "q": "How are payments handled?",
+      "a": "We accept payments exclusively through Zelle or Cash App. A deposit of half the total quote is required to hold your date. Final quotes are based on your specific date, location, and the amount of styling required for your event."
+    }
+  ],
+  "facts_heading": "Before you plan your event",
+  "facts": [
+    {
+      "claim": "Celebration setups for homes and hotel rooms start at $300, with heavy decor packages reaching $1,000 and up.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party Pricing",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Grazing table styling starts at $250 for a board, $400 for a small table, and $650 for a full table.",
+      "source_url": "https://porchandparty901.com/services/grazing-tables-memphis",
+      "source_name": "Porch & Party Grazing Tables",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "A flat $75 travel fee applies to locations outside of Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party Service Areas",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

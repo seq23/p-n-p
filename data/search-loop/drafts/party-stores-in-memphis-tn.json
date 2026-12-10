@@ -1,0 +1,80 @@
+{
+  "h1": "Party stores and event services in Memphis",
+  "title_lead": "Party planning and decor in Memphis",
+  "meta_description": "Porch & Party offers custom party decor, seasonal porch styling, grazing table setups, and game rentals for Memphis, Germantown, Collierville, and beyond.",
+  "direct_answer": "Porch & Party is a Memphis-area company that provides event decor and styling services. Instead of a traditional party store, we bring the decorations directly to your home, office, or hotel room. We handle the setup for birthdays, seasonal porches, and grazing tables, while offering party game rentals for local pickup.",
+  "sections": [
+    {
+      "heading": "How we help with your celebration",
+      "paragraphs": [
+        "Planning a party in Memphis should be simple. We focus on bringing the decor to you so you can enjoy the event. You pick the date and the address, and our team arrives with every item needed for your specific setup. We handle the placement and styling of all decor pieces, ensuring your space looks ready for guests.",
+        "Our services cover a wide range of needs for families and local offices. We decorate seasonal porches to welcome guests, set up birthday displays in homes or hotel rooms, and style grazing tables for your food spreads. We also offer giant yard games to keep your guests entertained throughout the day or weekend."
+      ],
+      "bullets": [
+        "Seasonal porch decorating for fall and winter",
+        "Custom party and birthday decor setups",
+        "Professional grazing table styling",
+        "Giant yard game and movie screen rentals"
+      ]
+    },
+    {
+      "heading": "Decorating your home or hotel room",
+      "paragraphs": [
+        "We specialize in transforming spaces for birthdays, anniversaries, and surprise parties. Whether you are hosting at home or checking into a hotel, we bring the atmosphere to you. Our team uses items like LED candles and tea lights to create the right mood for your celebration. We can provide simple decor or heavy setups that fill an entire room.",
+        "For hotel celebrations, we coordinate our arrival with your check-in time. This ensures your room is fully decorated before you step through the door. If you need help with our birthday party decor page or our hotel room decor packages, we are here to assist with the details."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Seasonal porch styling for your home",
+      "paragraphs": [
+        "Your front porch is the first thing guests see when they arrive. We offer seasonal packages that bring color and life to your entryway. We design a look specifically for your porch and handle the entire setup process. This service is available for both fall and winter holidays, helping you keep your home festive throughout the year.",
+        "Our team manages the placement of all seasonal items. When the season ends, we can also assist with clearing the space. This allows you to enjoy the holiday season without the work of decorating or cleaning up afterward."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Grazing tables and party game rentals",
+      "paragraphs": [
+        "A grazing table acts as a centerpiece for your food display. We style these tables to match your event theme, creating a practical and visual focal point. While we handle the styling and board setup, we can also assist with food sourcing if you need help organizing your menu. Our goal is to provide a beautiful foundation for your catering.",
+        "For entertainment, we offer a variety of giant yard games. These are perfect for outdoor gatherings and family parties. You can pick up your rentals at Mt. Moriah Station in Memphis. Please remember that we do not deliver these games to private homes, though businesses may request delivery. Check our budget-aware party decor in Memphis page for more ideas on how to organize your event."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "What areas do you serve?",
+      "a": "We provide our professional services to a wide range of locations throughout the region. Our service area includes Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. Please contact us to confirm if your specific address falls within our current local coverage zone."
+    },
+    {
+      "q": "How do I book a service?",
+      "a": "To book a service, please visit our website to request a quote or reach out to our office via phone or text. Once you submit your request, our team will review the details and contact you within one business day to confirm our availability and provide your total service cost."
+    },
+    {
+      "q": "Can I rent party games for my home?",
+      "a": "Yes, you are welcome to rent our giant yard games for your home events. To complete this process, you must personally pick up and return the equipment to our Mt. Moriah Station location. Please remember to bring a valid government photo ID with you when you arrive for your scheduled pickup."
+    },
+    {
+      "q": "What happens if it rains?",
+      "a": "If inclement weather or storms impact your scheduled event, we are happy to help you reschedule. You may move your booking to a different date within a 30-day window at no additional cost. Please contact our office as soon as possible if you need to adjust your event date."
+    }
+  ],
+  "facts_heading": "Before you plan your event",
+  "facts": [
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch have no travel fee, while other areas incur a flat $75 travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Giant yard game rentals are $40 per day or $60 for the weekend, and an inflatable movie screen is $50 per day or $75 for the weekend.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

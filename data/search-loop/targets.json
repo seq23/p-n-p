@@ -6186,6 +6186,114 @@
   ],
   "strengthen": [
     {
+      "query": "hire christmas decorations near me",
+      "page": "/services/christmas-porch-decorating",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "score": 57.5,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "party planner bay area",
+      "page": "/questions/party-planners-san-francisco",
+      "url": "https://porchandparty901.com/questions/party-planners-san-francisco",
+      "score": 57.5,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "christmas decorations for rent",
+      "page": "/questions/rent-christmas-decorations-outdoor",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "score": 40,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday event planners near me",
+      "page": "/questions/event-management-near-me-for-birthday-party",
+      "url": "https://porchandparty901.com/questions/event-management-near-me-for-birthday-party",
+      "score": 40,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "planners near me for birthdays",
+      "page": "/services/birthday-party-planner-memphis",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "score": 40,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "party connection memphis tn",
+      "page": "/questions/party-stores-in-memphis-tn",
+      "url": "https://porchandparty901.com/questions/party-stores-in-memphis-tn",
+      "score": 57.5,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday party planners near me for kids",
+      "page": "/services/birthday-party-planner-memphis",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "score": 40,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday party planners for kids",
+      "page": "/services/birthday-party-planner-memphis",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "score": 40,
+      "from": "distinct-gate",
+      "matched_by": "same 3 intent words plus modifiers",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday party planner template",
+      "page": "/questions/birthday-party-planner-template-free",
+      "url": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
+      "score": 40,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "party planner near me",
+      "page": "/questions/local-party-planners-near-me",
+      "url": "https://porchandparty901.com/questions/local-party-planners-near-me",
+      "score": 45,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday party planner near me",
+      "page": "/services/birthday-party-planner-memphis",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "score": 45,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday party planner in rhode island",
+      "page": "/services/birthday-party-planner-memphis",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "score": 61,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
       "query": "potted christmas tree rental near me",
       "page": "/questions/artificial-christmas-tree-rental-near-me",
       "url": "https://porchandparty901.com/questions/artificial-christmas-tree-rental-near-me",

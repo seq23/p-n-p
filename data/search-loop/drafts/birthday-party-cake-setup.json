@@ -1,0 +1,84 @@
+{
+  "h1": "How to set up a birthday party cake display",
+  "title_lead": "Birthday party cake setup and decor",
+  "meta_description": "Create a beautiful birthday party cake setup with professional styling. Porch & Party handles the decor, setup, and design for your home or hotel celebration.",
+  "direct_answer": "A birthday party cake setup is the focal point of your celebration. Porch & Party is a Memphis-area company that designs and installs custom decor for your party space. You pick the date and the address, and our team brings every item to your location to handle the complete setup for you.",
+  "sections": [
+    {
+      "heading": "Designing your cake display",
+      "paragraphs": [
+        "The cake table serves as the heart of your birthday event. We focus on creating a visually appealing space that highlights your dessert. Our team brings all the decor items to your home or hotel room. We arrange everything to match your theme and color scheme. You do not need to worry about the heavy lifting or the placement of decorations. We ensure the area looks ready for your guests the moment you arrive. Whether you want a simple setup or a room filled with heavy decor, we provide the styling needed to make the cake stand out. Our design process starts with your vision for the party. We then translate that into a physical display that fits your specific venue perfectly. You can learn more about our general approach on our birthday party decor page."
+      ],
+      "bullets": [
+        "Custom design tailored to your space",
+        "Full installation of all decor items",
+        "Professional styling for home or hotel",
+        "Coordination with your party theme",
+        "Complete setup by our local team"
+      ]
+    },
+    {
+      "heading": "Planning your celebration space",
+      "paragraphs": [
+        "When you plan a party, the flow of the room matters. We help you organize the space so the cake display is accessible and beautiful. If you are hosting in a hotel, we work around your check-in time to ensure the room is ready. Our team handles the setup of balloons, backdrops, and table accents. You can focus on your guests while we manage the aesthetic details. We serve many areas across the region, including Memphis, Germantown, Collierville, and beyond. If you need more help with the logistics of your event, visit our birthday party planner page. We make sure every corner of your celebration space looks intentional and festive. Our goal is to provide a stress-free experience for every host."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Adding food and snacks to your event",
+      "paragraphs": [
+        "Beyond the cake, you may want to offer other treats to your guests. We specialize in styling grazing tables that complement your cake setup. These tables provide a beautiful way to display snacks and appetizers. We bring the boards and styling materials to create a cohesive look. While we do not provide the food itself by default, we can arrange for food sourcing if you need it. This allows you to have a fully catered look without the effort of setting it up yourself. You can find more details about how we style these displays on our grazing table styling page. A well-styled food area keeps guests happy and adds to the overall theme of your birthday party."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Making your party memorable",
+      "paragraphs": [
+        "A great party is about more than just the cake. We offer giant yard games that bring extra fun to your outdoor celebrations. These rentals are easy to pick up at our designated station. You can choose from a variety of games to keep guests entertained throughout the day. If you are hosting an evening event, we even have an inflatable movie screen available. These additions turn a standard birthday into an interactive experience. You can see our full list of rental options on our party game rentals page. We provide everything you need to keep the energy high and the celebration lively. Our team is here to support your event planning from start to finish."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I book a setup for my party?",
+      "a": "You can request a quote online through our website or by calling or texting our office. We will reply within one business day to let you know if your date is open and provide you with the total for your specific event."
+    },
+    {
+      "q": "Do you provide the food for the grazing tables?",
+      "a": "Our styling packages do not include food. If you need us to handle the catering, we can source it for an extra cost. Please share your guest count and menu preferences with us. We will then calculate a specific price quote to cover the food for your upcoming event."
+    },
+    {
+      "q": "Can you deliver party game rentals to my home?",
+      "a": "We do not deliver party game rentals to private homes. These items must be picked up and returned by you at Mt. Moriah Station. If you are a business, we can arrange for delivery to your location for an additional fee."
+    },
+    {
+      "q": "What happens if it rains on my party date?",
+      "a": "If poor weather affects your outdoor event, we allow you to reschedule at no extra cost. You may choose a new date within thirty days of your original booking. This policy ensures your setup remains safe and enjoyable, as we want your celebration to be a complete success for everyone."
+    }
+  ],
+  "facts_heading": "Important details for your planning",
+  "facts": [
+    {
+      "claim": "Celebration setups for homes and hotel rooms start at $300, with heavy decor packages starting at $1,000.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party Pricing",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Grazing table styling starts at $250 for a board, $400 for a small table, and $650 for a full table.",
+      "source_url": "https://porchandparty901.com/services/grazing-tables-memphis",
+      "source_name": "Porch & Party Grazing Tables",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Party game rentals require a $50 refundable damage deposit plus 50% of the rental fee to hold the items.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party Rentals",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

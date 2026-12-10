@@ -1,0 +1,84 @@
+{
+  "h1": "Looking for party decor and supplies in Memphis?",
+  "title_lead": "Party supplies and event decor in Memphis",
+  "meta_description": "Porch & Party provides custom event decor, seasonal porch styling, and party game rentals for Memphis-area families and offices. Request your quote today.",
+  "direct_answer": "Porch & Party is a Memphis-area company that offers professional event styling and decor services. We specialize in seasonal porch decorating, birthday and celebration setups, grazing table styling, and party game rentals. We bring all items to your location and handle the setup so you can focus on your guests.",
+  "sections": [
+    {
+      "heading": "How we help you host a celebration",
+      "paragraphs": [
+        "Planning a party in Memphis often involves finding the right decor to match your vision. While some stores sell party supplies, we provide a full-service experience. You pick the date and the address. Our team brings every item needed for your event and completes the entire setup for you. We serve families and offices throughout the region, including Memphis, Germantown, Collierville, and beyond.",
+        "We offer several ways to elevate your gathering. You can explore our birthday party decor page for ideas on home or hotel celebrations. If you need help organizing the details, our birthday party planner in Memphis for kids, adult and hotel-room parties page provides more information. For those watching their spending, our budget-aware party decor in Memphis page highlights options that fit your needs."
+      ],
+      "bullets": [
+        "Custom seasonal porch decorating",
+        "Birthday and celebration setups",
+        "Professional grazing table styling",
+        "Giant yard game rentals"
+      ]
+    },
+    {
+      "heading": "Seasonal porch decorating for your home",
+      "paragraphs": [
+        "Your front porch is the first thing guests see when they arrive at your home. We create seasonal displays that reflect the time of year. Our team handles the design and the physical setup. You do not need to worry about the heavy lifting or the arrangement of items. Whether you are preparing for fall or winter holidays, we bring the decor to your door and ensure it looks polished. We do not install Christmas lights, but we do provide everything else needed to make your entryway festive and welcoming for the season."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Party game rentals and event setups",
+      "paragraphs": [
+        "Adding activities to your event keeps guests entertained. We offer a variety of giant yard games that are perfect for outdoor gatherings. You can pick up these rentals at the Mt. Moriah Station in Memphis. Please bring a government photo ID when you arrive for pickup. If you are a business, we can arrange for delivery to your location. We also provide styled event decor for parties and grazing tables. If you need food for your grazing table, we can quote that separately based on your menu and headcount."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Planning your event with us",
+      "paragraphs": [
+        "We aim to make the booking process simple. You can request a quote online in about three minutes. We do not require an account to get started. Once you submit your request, we reply within one business day to let you know what is open on your date. We serve many areas, including Bartlett, Lakeland, Arlington, Southaven, and Olive Branch. Some locations have a travel fee, which we show on your quote up front. We hold your date once the deposit is received. Please reach out to us to start planning your next Memphis gathering."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you deliver party game rentals to homes?",
+      "a": "We do not offer home delivery for party game rentals. You are required to pick up and return all items at the Mt. Moriah Station in Memphis. If you represent a business, we can arrange delivery for an additional fee. Please plan your transportation accordingly to collect your rental items."
+    },
+    {
+      "q": "How do I request a quote for my party?",
+      "a": "You can request a quote by visiting our website and filling out the online form. It takes about three minutes and does not require an account. You can also call or text us. We will reply within one business day with availability and the total for your event."
+    },
+    {
+      "q": "What payment methods do you accept?",
+      "a": "We exclusively accept payments through Zelle or Cash App. We cannot process credit cards, debit cards, or physical cash payments. To finalize your booking and secure your chosen date, please have your payment ready immediately after you receive your final quote. This ensures your reservation is confirmed without any further delay."
+    },
+    {
+      "q": "What happens if it rains on my event day?",
+      "a": "If rain or storms impact your scheduled event, we allow you to reschedule your booking to a new date within 30 days at no additional cost. We want your setup to be perfect, so please contact us if weather concerns arise to discuss moving your event to a better day."
+    }
+  ],
+  "facts_heading": "Important details for your planning",
+  "facts": [
+    {
+      "claim": "Fall porch packages start at $350 and winter porch packages start at $450.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch have no travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Party game rentals are picked up and returned at Mt. Moriah Station with a government photo ID.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

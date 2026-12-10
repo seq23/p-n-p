@@ -2,49 +2,19 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W50",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-09T00:12:59.119Z",
+  "generated_at": "2026-12-10T04:23:01.725Z",
   "state": "running",
-  "published": 12,
+  "published": 22,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 214,
+  "ai_bot_hits": 250,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
   "held_by_cap": 0,
   "redirected": [
-    {
-      "query": "christmas outdoor decorating services",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-02"
-    },
-    {
-      "query": "christmas porch decorating company",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-02"
-    },
-    {
-      "query": "exterior christmas decorating service",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-02"
-    },
-    {
-      "query": "christmas outdoor decorating company",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "same 3 intent words plus modifiers",
-      "at": "2026-12-02"
-    },
-    {
-      "query": "fall porch decor service",
-      "strengthen": "https://porchandparty901.com/areas/",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-12-02"
-    },
     {
       "query": "christmas prop rentals near me",
       "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
@@ -170,18 +140,90 @@
       "strengthen": "https://porchandparty901.com/questions/artificial-christmas-tree-rental-near-me",
       "matched_by": "high token overlap (0.67 >= 0.6)",
       "at": "2026-12-08"
+    },
+    {
+      "query": "birthday party planner in rhode island",
+      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday party planner near me",
+      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "party planner near me",
+      "strengthen": "https://porchandparty901.com/questions/local-party-planners-near-me",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday party planner template",
+      "strengthen": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday party planners for kids",
+      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "matched_by": "same 3 intent words plus modifiers",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday party planners near me for kids",
+      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "party connection memphis tn",
+      "strengthen": "https://porchandparty901.com/questions/party-stores-in-memphis-tn",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "planners near me for birthdays",
+      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "birthday event planners near me",
+      "strengthen": "https://porchandparty901.com/questions/event-management-near-me-for-birthday-party",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "christmas decorations for rent",
+      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "party planner bay area",
+      "strengthen": "https://porchandparty901.com/questions/party-planners-san-francisco",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
+    },
+    {
+      "query": "hire christmas decorations near me",
+      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-09"
     }
   ],
   "cap": {
     "max_live_pages": 39,
-    "live": 23,
-    "room": 16,
+    "live": 33,
+    "room": 6,
     "why": "up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before"
   },
   "notes": [
-    "BUILD distinct gate: 8 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD gate notes (not blocking): 2 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json",
-    "IndexNow: 10 new page(s) not live yet; submitted when they answer 200"
+    "not read: AI answer misses (Boss OS did not read AI answers in 2026-W49 (status not_read)); could not tell this run",
+    "BUILD distinct gate: 12 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "BUILD gate notes (not blocking): 2 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json"
   ],
   "lanes": {
     "ratio": {
@@ -189,13 +231,13 @@
       "striking": 1
     },
     "can_be_one": {
-      "pages": 15,
+      "pages": 22,
       "measured": 3,
       "top3": 0,
       "hit_rate": 0
     },
     "striking": {
-      "pages": 8,
+      "pages": 11,
       "measured": 8,
       "top3": 0,
       "hit_rate": 0
@@ -210,25 +252,12 @@
     "competition": "ok: 15 top-10 read(s) via brave"
   },
   "ai_misses": {
-    "read": "ok",
+    "read": "not read: Boss OS did not read AI answers in 2026-W49 (status not_read)",
     "week": "2026-W49",
-    "misses": 3,
+    "misses": 0,
     "strengthened": [],
     "new_candidates": [],
-    "skipped": [
-      {
-        "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
-        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
-      },
-      {
-        "id": "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0",
-        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
-      },
-      {
-        "id": "af22753796548c4ce92b6b7ae6b59b01c5c62974",
-        "reason": "a strengthen on this page from 2026-11-27 is still settling (at most one per page per 14 days)"
-      }
-    ],
+    "skipped": [],
     "rejected": [],
     "could_not_tell": 1
   },
@@ -251,5 +280,5 @@
     ],
     "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/48193944436"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/48471492294"
 }

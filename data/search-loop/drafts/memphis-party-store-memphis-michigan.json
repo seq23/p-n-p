@@ -1,0 +1,83 @@
+{
+  "h1": "Party decor and event services in the Memphis area",
+  "title_lead": "Party decor and event services in Memphis",
+  "meta_description": "Porch & Party provides seasonal porch decorating, party planning, grazing table styling, and game rentals for Memphis, Germantown, and surrounding areas.",
+  "direct_answer": "Porch & Party is a Memphis-area company that decorates seasonal porches, sets up party, birthday and hotel-room decor, styles grazing tables and rents party games. We serve Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake and Hernando. We bring all items and handle the setup.",
+  "sections": [
+    {
+      "heading": "Seasonal porch decorating for your home",
+      "paragraphs": [
+        "We transform your entryway for the fall and winter seasons. Our team creates a custom design for your porch, brings all the necessary decor, and handles the full setup process. You can choose from various packages for Halloween or Christmas displays. We do not provide Christmas light installation services. If you book both fall and winter packages together, you receive a discount on the Christmas portion. For winter displays, we include a takedown service in January. You can also request a takedown for fall decor for an additional fee. We work with you to ensure the decor fits your home style perfectly."
+      ],
+      "bullets": [
+        "Custom porch designs",
+        "Fall and Halloween packages",
+        "Winter and Christmas packages",
+        "Professional setup included"
+      ]
+    },
+    {
+      "heading": "Party planning and celebration setups",
+      "paragraphs": [
+        "We help you host memorable events at home or in hotel rooms. Our team specializes in birthday party decor, surprise celebrations, anniversaries, and proposal setups. We bring every item to your chosen address and manage the entire setup. For hotel rooms, we generally arrive between 3 PM and 6 PM to align with your check-in time. We use LED candles and tea lights for ambiance but do not use open-flame candles. You can learn more about our offerings on our birthday party decor page or our hotel room decor page. We focus on creating a festive environment that fits your specific event needs."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Grazing table styling and food presentation",
+      "paragraphs": [
+        "Elevate your event with our professional grazing table styling. We offer various sizes to accommodate your guest count, ranging from individual boards to large tables. While we provide the styling and decor, food sourcing is handled separately based on your menu and headcount. We work closely with you to ensure the presentation matches your event theme. This service is ideal for showers, holiday parties, and office gatherings. Please request a quote to discuss your specific vision and the number of tables required for your guests."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Party game rentals for your event",
+      "paragraphs": [
+        "We offer a variety of giant yard games and an inflatable movie screen for your celebrations. These items are available for daily or weekend rentals. Please note that we do not deliver these rentals to homes; they must be picked up and returned by the customer at the Mt. Moriah Station in Memphis. You will need to present a government photo ID at the time of pickup. Businesses may opt for delivery for an additional fee. We do not rent chairs or other furniture. Ensure you have a plan for transport when you pick up your game bundles."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I book a service with Porch & Party?",
+      "a": "To book a service, please request a quote on our website, call, or text our office. We will respond within one business day to confirm if we are available and provide a price. Please note that we cannot hold your requested date until we have received your required booking deposit payment."
+    },
+    {
+      "q": "What payment methods do you accept?",
+      "a": "We only accept payments made through Zelle or Cash App. We do not take credit cards, debit cards, or physical cash for any of our services or rental items. Please ensure you have one of these digital payment methods ready so we can process your transaction and secure your requested items."
+    },
+    {
+      "q": "What happens if it rains on the day of my event?",
+      "a": "If rain or storms impact your event, we will reschedule your booking to a new date within 30 days at no extra charge. This policy ensures your celebration can still happen even if the weather is poor, giving you peace of mind while you plan your special day with us."
+    },
+    {
+      "q": "Do you provide food for the grazing tables?",
+      "a": "Our grazing table prices include styling and decor services only. If you would like us to source the food for you, we can provide a separate quote for that service. We will determine this additional cost once we have confirmed your preferred menu selections and the total number of your guests."
+    }
+  ],
+  "facts_heading": "Important details for your planning",
+  "facts": [
+    {
+      "claim": "A flat travel fee of $75 applies to locations outside of Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party Service Areas",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Rentals are held with a $50 refundable damage deposit plus 50% of the rental fee.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party Rentals",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Cancellations made 48 hours or more before the event date receive a full refund of the deposit.",
+      "source_url": "https://porchandparty901.com/rules",
+      "source_name": "Porch & Party Booking Rules",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

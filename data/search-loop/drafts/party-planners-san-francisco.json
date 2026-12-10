@@ -1,0 +1,77 @@
+{
+  "h1": "Are you looking for party planners in the Memphis area?",
+  "title_lead": "Party planning and event decor in Memphis",
+  "meta_description": "Porch & Party provides seasonal porch decorating, celebration setups, grazing table styling, and party game rentals for homes and offices in Memphis.",
+  "direct_answer": "Porch & Party is a Memphis-based company that specializes in seasonal porch decorating, event decor for birthdays and showers, grazing table styling, and party game rentals. We handle the setup at your chosen location, ensuring your space is ready for your guests. We serve Memphis, Germantown, Collierville, and surrounding areas.",
+  "sections": [
+    {
+      "heading": "What we do for your celebrations",
+      "paragraphs": [
+        "We help families and offices create memorable spaces for birthdays, showers, and holiday events. Our team manages the setup process so you can focus on your guests. You choose the date and the location, and we bring all the necessary decor items to transform your porch, home, or office lobby. Whether you need a festive seasonal porch or a fully styled room for a surprise party, we bring the vision to life with professional care.",
+        "Our services include seasonal porch decorating, celebration setups for homes and hotel rooms, grazing table styling, and giant yard game rentals. We do not provide party planning services like those found in San Francisco, but we are your local partners for all your decor and setup needs across the Memphis area."
+      ],
+      "bullets": [
+        "Seasonal porch decorating for fall and winter",
+        "Celebration setups for birthdays and anniversaries",
+        "Professional grazing table styling",
+        "Giant yard game rentals for your event"
+      ]
+    },
+    {
+      "heading": "How our setup service works",
+      "paragraphs": [
+        "Our process is designed to be simple for every host. You select the date and provide the address where you want the decor installed. Our team arrives with every item needed to complete the setup. We handle the placement and styling of all decor pieces, ensuring everything is ready for your event. For hotel room setups, we generally arrive between 3 PM and 6 PM to align with typical check-in times. Once the setup is complete, your space is ready for you to enjoy."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Party games for your guests",
+      "paragraphs": [
+        "We offer a variety of giant yard games to keep your guests entertained. These rentals are perfect for backyard parties and office gatherings. You can pick up your reserved games at the Mt. Moriah Station in Memphis. Please bring a government photo ID when you arrive for your scheduled pickup. If you are hosting a business event, we can arrange for the delivery of these games to your location. We do not deliver game rentals to private homes."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Serving the Memphis community",
+      "paragraphs": [
+        "We are proud to serve Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. We want to make your event planning as smooth as possible. If you have questions about our availability or want to discuss your specific needs, please reach out to us. We look forward to helping you create a beautiful space for your next celebration."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you provide party planning services?",
+      "a": "We do not offer full-service party planning. We specialize in decorating porches, setting up rooms for celebrations, styling grazing tables, and renting party games. We provide the decor and the setup, but we do not manage the logistics or coordination of your entire event."
+    },
+    {
+      "q": "Can I have party games delivered to my house?",
+      "a": "We do not deliver party game rentals to private residences. You must pick up these items yourself at the Mt. Moriah Station in Memphis. We only provide delivery services for these rentals when a business requests it. Please plan to collect your items from our designated location during our operating hours."
+    },
+    {
+      "q": "Do you decorate with Christmas lights?",
+      "a": "We do not install Christmas lights for our clients. Instead, our seasonal porch decorating packages focus on other festive elements. We use items like pumpkins, mums, and winter greenery to enhance your home's exterior for the holidays. Please contact us if you would like to book one of these specific packages."
+    },
+    {
+      "q": "How do I book a service?",
+      "a": "You can request a quote online at our website or by calling or texting us. We will reply within one business day to let you know if we are available on your date and to provide a total for your requested services."
+    }
+  ],
+  "facts_heading": "Important details for your event",
+  "facts": [
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch have no travel fee; anywhere further is a flat $75 travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Party game rentals are picked up and returned at Mt. Moriah Station, Memphis Police Department, with a government photo ID.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "h1": "How does party planning and decor work in Memphis?",
+  "title_lead": "Party planning and decor in Memphis",
+  "meta_description": "Porch & Party handles seasonal porch decorating, event setups, grazing tables, and game rentals for Memphis-area homes, offices, and hotels.",
+  "direct_answer": "Porch & Party is a Memphis-area company that manages event logistics for local families and offices. We handle seasonal porch decorating, celebration setups for birthdays and hotel rooms, grazing table styling, and party game rentals. You pick the date and the address, and our team brings every item and completes the full setup.",
+  "sections": [
+    {
+      "heading": "Seasonal porch decorating for your home",
+      "paragraphs": [
+        "A decorated porch welcomes guests and marks the change of seasons. We provide custom designs for fall, Halloween, and winter holidays. Our team brings all the decor to your home and handles the entire setup process. For fall, you receive pumpkins and mums that remain yours after the season. For winter, we create festive displays to brighten your entryway. We do not install Christmas lights, but we focus on greenery, ornaments, and seasonal accents that make your home stand out. If you book both fall and winter packages together, you receive a discount on the Christmas portion of your service. We serve many areas, including Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch. We also reach Cordova, Millington, Oakland, Horn Lake, and Hernando. Please see our birthday party decor page for more indoor celebration options."
+      ],
+      "bullets": [
+        "Custom designs for every porch",
+        "Full setup provided by our team",
+        "Fall packages include pumpkins and mums",
+        "Winter packages include January takedown",
+        "Discounts for combined seasonal bookings"
+      ]
+    },
+    {
+      "heading": "Celebration setups and hotel room decor",
+      "paragraphs": [
+        "We transform homes and hotel rooms for birthdays, anniversaries, proposals, and surprises. Our team arrives with all necessary decorations to fill your space. For hotel room setups, we generally coordinate our arrival with your check-in time to ensure everything is ready when you walk through the door. We use LED candles and tea lights to create an atmosphere without the risk of open flames. Whether you need simple accents or heavy decor that fills an entire room, we tailor the setup to your specific vision. We offer different tiers of service to match the scale of your event. You can learn more about these options on our birthday party planner in Memphis for kids, adult and hotel-room parties page."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Grazing table styling and food presentation",
+      "paragraphs": [
+        "A styled grazing table serves as a centerpiece for any gathering. We provide the boards, tables, and decorative elements to display your food. Our team focuses on the visual arrangement to ensure your spread looks professional and inviting. While we handle the styling and setup, food sourcing is a separate service we offer upon request. We can discuss your menu and headcount to provide a quote for food procurement. This allows you to focus on your guests while we manage the aesthetic details of your food presentation. Our team ensures that every table is arranged to maximize space and accessibility for your party attendees."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Party game rentals and pickup",
+      "paragraphs": [
+        "We offer a variety of giant yard games and inflatable movie screens for your events. These rentals provide entertainment for guests of all ages. You can pick up your reserved games at the Mt. Moriah Station in Memphis. Please bring a government photo ID when you arrive for your scheduled pickup. If you are planning an event for a business, we can arrange delivery for your rental items. For personal events, we ask that you handle the transport of these items yourself. We keep our rental process simple to help you get your games quickly so you can start your celebration on time. For more information on how to manage your event budget, visit our budget-aware party decor in Memphis page."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I book a service with your team?",
+      "a": "You can request a quote online through our website or by calling or texting our office. We respond within one business day to confirm availability and provide a total. Once you approve the quote, we secure your date with a deposit."
+    },
+    {
+      "q": "What happens if the weather is bad?",
+      "a": "If rain or a storm affects your outdoor event, we allow you to move your date free of charge within a thirty-day window. We prioritize your safety and the quality of your decor when deciding if a date change is necessary."
+    },
+    {
+      "q": "Do you offer delivery for game rentals?",
+      "a": "We provide delivery for party game rentals only to businesses. For all other customers, games must be picked up and returned to the Mt. Moriah Station in Memphis. Please remember to bring your government photo ID for the pickup process."
+    },
+    {
+      "q": "What payment methods do you accept?",
+      "a": "We only accept payments through Zelle or Cash App. We cannot process credit cards or take cash for any services. To secure your booking, you must pay a deposit. This payment ensures your chosen date remains reserved on our calendar. Please use these digital platforms to complete your transaction with us."
+    }
+  ],
+  "facts_heading": "Essential details for your event planning",
+  "facts": [
+    {
+      "claim": "Fall porch packages start at $350 for a Stoop setup, $550 for Classic, $750 for Grand, and $1,200 for Showstopper.",
+      "source_url": "https://porchandparty901.com/services/fall-porch-decorating",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Giant yard game rentals are $40 per game per day or $60 for the weekend, with an inflatable movie screen available for $50 per day or $75 per weekend.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch have no travel fee, while locations further away incur a $75 flat travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

@@ -82,7 +82,7 @@
         "before_hash": "ede79ed3b628de2a5dcf3d707a769a04f71f61413f8bf4c38b48c7dbd14b9e3a",
         "after_hash": "33407564af453f158ed8bf36b25d7fd6c3c894cda064178fe5ab8579dce88e94"
       },
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false,
       "modified_at": "2026-11-20",
       "extra_queries": [
@@ -154,7 +154,7 @@
         }
       },
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -230,7 +230,7 @@
         "balloon party decor near me reviews"
       ],
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -303,7 +303,7 @@
         "birthday party ideas near me"
       ],
       "indexnow_at": "2026-11-07",
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -371,7 +371,7 @@
         }
       },
       "indexnow_at": "2026-11-08",
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false,
       "modified_at": "2026-11-20"
     },
@@ -462,11 +462,12 @@
       "extra_queries": [
         "party planning near me",
         "local party planners",
-        "local event planners near me"
+        "local event planners near me",
+        "party planner near me"
       ],
       "indexnow_at": "2026-11-09",
       "modified_at": "2026-11-27",
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -577,7 +578,7 @@
         "local event planners",
         "party planning events companies"
       ],
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -689,7 +690,7 @@
       "extra_queries": [
         "event planner for kids parties"
       ],
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false
     },
     {
@@ -767,7 +768,7 @@
       },
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false
     },
     {
@@ -828,7 +829,7 @@
       ],
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false
     },
     {
@@ -913,7 +914,7 @@
         ],
         "week": "2026-W48"
       },
-      "inspected_at": "2026-12-08",
+      "inspected_at": "2026-12-09",
       "indexed": false
     },
     {
@@ -1098,7 +1099,8 @@
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-09"
     },
     {
       "slug": "birthday-party-coordinator-near-me",
@@ -1150,7 +1152,8 @@
           "after_hash": "d51108afd52c99a67f8bbc42a80741b7e781b3045645fd03ba9f986f97388839"
         }
       ],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-09"
     },
     {
       "slug": "rent-christmas-decorations-outdoor",
@@ -1200,8 +1203,10 @@
         "rent christmas decorations dubai",
         "rent christmas decorations uk",
         "rent christmas decorations nearby",
-        "outdoor christmas decoration rentals near me"
-      ]
+        "outdoor christmas decoration rentals near me",
+        "christmas decorations for rent"
+      ],
+      "indexnow_at": "2026-12-09"
     },
     {
       "slug": "party-planner-school-near-me",
@@ -1249,7 +1254,8 @@
       "checks": {},
       "gate_notes": [
         "b1 title does not put the search first"
-      ]
+      ],
+      "indexnow_at": "2026-12-09"
     },
     {
       "slug": "birthday-party-planner-template-free",
@@ -1297,8 +1303,10 @@
       "linked_from": [],
       "checks": {},
       "extra_queries": [
-        "birthday party planner online free"
-      ]
+        "birthday party planner online free",
+        "birthday party planner template"
+      ],
+      "indexnow_at": "2026-12-09"
     },
     {
       "slug": "artificial-christmas-tree-rental-near-me",
@@ -1349,7 +1357,8 @@
       ],
       "extra_queries": [
         "potted christmas tree rental near me"
-      ]
+      ],
+      "indexnow_at": "2026-12-09"
     },
     {
       "slug": "where-can-i-find-christmas-decor-rentals",
@@ -1395,7 +1404,8 @@
         "https://porchandparty901.com/areas/"
       ],
       "linked_from": [],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-09"
     },
     {
       "slug": "event-management-near-me-for-birthday-party",
@@ -1441,7 +1451,11 @@
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
-      "checks": {}
+      "checks": {},
+      "extra_queries": [
+        "birthday event planners near me"
+      ],
+      "indexnow_at": "2026-12-09"
     },
     {
       "slug": "event-management-near-me-for-baby-shower",
@@ -1494,7 +1508,8 @@
           "after_hash": "4b7ca45a55b67889cc959c271d06d9e7488900dc32c35667f137a8f20fe516ef"
         }
       ],
-      "checks": {}
+      "checks": {},
+      "indexnow_at": "2026-12-09"
     },
     {
       "slug": "party-planning-business-name-ideas",
@@ -1547,7 +1562,471 @@
           "after_hash": "5dcdb1c2b940b4ecd48aa99cfc97626dc32e854b016ecfdff276031548836206"
         }
       ],
+      "checks": {},
+      "indexnow_at": "2026-12-09"
+    },
+    {
+      "slug": "virtual-event-planning-services-for-parties",
+      "query": "virtual event planning services for parties",
+      "lane": "can_be_one",
+      "score": 61,
+      "scores": {
+        "striking": 20,
+        "can_be_one": 61
+      },
+      "reasons": [
+        "easy-win neighbour of \"event planning for parties\" (top 2 with 6 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 6,
+        "question": false,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "event planning for parties",
+          "why": "top 2 with 6 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 5
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/virtual-event-planning-services-for-parties.html",
+      "route": "/questions/virtual-event-planning-services-for-parties",
+      "url": "https://porchandparty901.com/questions/virtual-event-planning-services-for-parties",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "618fea466b9d2c4d0efe99a4e626ccab8b13545185b7caa91fb6a456f59a3fb4",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/rules",
+        "https://porchandparty901.com/rentals/",
+        "https://porchandparty901.com/faq/"
+      ],
+      "linked_from": [],
       "checks": {}
+    },
+    {
+      "slug": "party-stores-in-memphis-tn",
+      "query": "party stores in memphis tn",
+      "lane": "can_be_one",
+      "score": 57.5,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/party-stores-in-memphis-tn.html",
+      "route": "/questions/party-stores-in-memphis-tn",
+      "url": "https://porchandparty901.com/questions/party-stores-in-memphis-tn",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "1df6f3f14e39259cd6cee7d34567f6a41bdcc675a2719286ac89dc18db6bc736",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/areas/",
+        "https://porchandparty901.com/rentals/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "extra_queries": [
+        "party connection memphis tn"
+      ]
+    },
+    {
+      "slug": "wedding-planner-memphis-tn",
+      "query": "wedding planner memphis tn",
+      "lane": "striking",
+      "score": 45,
+      "scores": {
+        "striking": 45,
+        "can_be_one": 27.5
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 27.5 too (taken by the striking lane's turn)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/wedding-planner-memphis-tn.html",
+      "route": "/questions/wedding-planner-memphis-tn",
+      "url": "https://porchandparty901.com/questions/wedding-planner-memphis-tn",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "03df737843cc43c1c27a846b72f1fa9a4c64ac053bdc7ddff552da3886a83997",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/services/grazing-tables-memphis",
+        "https://porchandparty901.com/areas/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "memphis-party-store-memphis-michigan",
+      "query": "memphis party store memphis michigan",
+      "lane": "can_be_one",
+      "score": 57.5,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
+        "no site page answers this 5-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.4,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/memphis-party-store-memphis-michigan.html",
+      "route": "/questions/memphis-party-store-memphis-michigan",
+      "url": "https://porchandparty901.com/questions/memphis-party-store-memphis-michigan",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "e31b66a755f0424021d28e21dd0943c01d4514101d15c1fe3cf4aa0604df04db",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/areas/",
+        "https://porchandparty901.com/rentals/",
+        "https://porchandparty901.com/rules"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "party-city-in-memphis-tn",
+      "query": "party city in memphis tn",
+      "lane": "can_be_one",
+      "score": 57.5,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/party-city-in-memphis-tn.html",
+      "route": "/questions/party-city-in-memphis-tn",
+      "url": "https://porchandparty901.com/questions/party-city-in-memphis-tn",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "de408a56f4e72f5c5306151c66307b22557e330fd1e4c3a4c1e6394f15a50888",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/areas/",
+        "https://porchandparty901.com/rentals/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "kids-party-planner-near-me",
+      "query": "kids party planner near me",
+      "lane": "striking",
+      "score": 40,
+      "scores": {
+        "striking": 40,
+        "can_be_one": 36.3
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 36.3 too (taken by the striking lane's turn)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.75,
+          "of": "birthday party planner near me",
+          "why": "top 1 with 18 impressions"
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/kids-party-planner-near-me.html",
+      "route": "/questions/kids-party-planner-near-me",
+      "url": "https://porchandparty901.com/questions/kids-party-planner-near-me",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "9fe425550f227c324cce4d421cbffb64a6d7056a54c3ced6d8e206ad42e1950b",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/rentals/",
+        "https://porchandparty901.com/areas/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "party-works-memphis-tn",
+      "query": "party works memphis tn",
+      "lane": "can_be_one",
+      "score": 57.5,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner memphis\" (top 1 with 3 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "bing_suggest": true,
+        "local": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner memphis",
+          "why": "top 1 with 3 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/party-works-memphis-tn.html",
+      "route": "/questions/party-works-memphis-tn",
+      "url": "https://porchandparty901.com/questions/party-works-memphis-tn",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "972afb42cd226331a55293520c8ffc3920b79c1c5c8c8a6974edd56150f5e6d1",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/services/fall-porch-decorating",
+        "https://porchandparty901.com/rentals/",
+        "https://porchandparty901.com/areas/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "party-planners-san-francisco",
+      "query": "party planners san francisco",
+      "lane": "can_be_one",
+      "score": 57.5,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/party-planners-san-francisco.html",
+      "route": "/questions/party-planners-san-francisco",
+      "url": "https://porchandparty901.com/questions/party-planners-san-francisco",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "61d79aa30ac5e70cb19c9334df2d70c3287dd0a448a954663ad259346398df40",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/areas/",
+        "https://porchandparty901.com/rentals/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b1 title does not put the search first"
+      ],
+      "extra_queries": [
+        "party planner bay area"
+      ]
+    },
+    {
+      "slug": "party-planning-business-start-up",
+      "query": "party planning business start up",
+      "lane": "striking",
+      "score": 40,
+      "scores": {
+        "striking": 40,
+        "can_be_one": 61
+      },
+      "reasons": [
+        "autocomplete demand (google/bing)",
+        "can-be-#1 score 61 too (taken by the striking lane's turn)"
+      ],
+      "signals": {
+        "words": 5,
+        "question": false,
+        "google_suggest": true,
+        "bing_suggest": true,
+        "neighbour": {
+          "sim": 0.6,
+          "of": "party planning business",
+          "why": "top 1 with 1 impressions"
+        },
+        "unanswered": {
+          "words": 5,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 11
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/party-planning-business-start-up.html",
+      "route": "/questions/party-planning-business-start-up",
+      "url": "https://porchandparty901.com/questions/party-planning-business-start-up",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "b453e8962449afc48dde5d2fc7cb460ebf448a626ef8370cefb755ecb708a8a8",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/rules",
+        "https://porchandparty901.com/areas/"
+      ],
+      "linked_from": [],
+      "checks": {}
+    },
+    {
+      "slug": "birthday-party-cake-setup",
+      "query": "birthday party cake setup",
+      "lane": "can_be_one",
+      "score": 57.5,
+      "scores": {
+        "striking": 25,
+        "can_be_one": 57.5
+      },
+      "reasons": [
+        "easy-win neighbour of \"birthday party planner\" (top 1 with 8 impressions)",
+        "no site page answers this 4-word question, and the site holds its parts at position 1",
+        "people search it (autocomplete or impressions)"
+      ],
+      "signals": {
+        "words": 4,
+        "question": false,
+        "google_suggest": true,
+        "neighbour": {
+          "sim": 0.5,
+          "of": "birthday party planner",
+          "why": "top 1 with 8 impressions"
+        },
+        "unanswered": {
+          "words": 4,
+          "covered": 0.25,
+          "parts_best_position": 1,
+          "parts_rows": 3
+        },
+        "top10": "not read: outside this run's top-10 budget"
+      },
+      "rel": "questions/birthday-party-cake-setup.html",
+      "route": "/questions/birthday-party-cake-setup",
+      "url": "https://porchandparty901.com/questions/birthday-party-cake-setup",
+      "published_at": "2026-12-09",
+      "status": "live",
+      "hash": "8666818965100daef4ecd1ae901af9c39676e1563632e22b1cf737342bcb1ffe",
+      "model": "free-route",
+      "facts": [
+        "https://porchandparty901.com/pricing",
+        "https://porchandparty901.com/services/grazing-tables-memphis",
+        "https://porchandparty901.com/rentals/"
+      ],
+      "linked_from": [],
+      "checks": {},
+      "gate_notes": [
+        "b2 meta description is 162 chars (aim 120-160)"
+      ]
     }
   ],
   "dropped": [
@@ -3189,6 +3668,126 @@
       "matched_by": "high token overlap (0.67 >= 0.6)",
       "matched_text": "artificial christmas tree rental near me",
       "stage": "search"
+    },
+    {
+      "query": "birthday party planner in rhode island",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "route": "/services/birthday-party-planner-memphis",
+      "kind": "page",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "matched_text": "Birthday Party Planner in Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "birthday party planner near me",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "route": "/services/birthday-party-planner-memphis",
+      "kind": "page",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "matched_text": "Birthday Party Planner in Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "party planner near me",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/questions/local-party-planners-near-me",
+      "route": "/questions/local-party-planners-near-me",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "matched_text": "local party planners near me",
+      "stage": "search"
+    },
+    {
+      "query": "birthday party planner template",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
+      "route": "/questions/birthday-party-planner-template-free",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "matched_text": "birthday party planner template free",
+      "stage": "search"
+    },
+    {
+      "query": "birthday party planners for kids",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "route": "/services/birthday-party-planner-memphis",
+      "kind": "page",
+      "matched_by": "same 3 intent words plus modifiers",
+      "matched_text": "Birthday party planner in Memphis for kids, adult and hotel-room parties",
+      "stage": "search"
+    },
+    {
+      "query": "birthday party planners near me for kids",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "route": "/services/birthday-party-planner-memphis",
+      "kind": "page",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "Birthday Party Planner in Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "party connection memphis tn",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/questions/party-stores-in-memphis-tn",
+      "route": "/questions/party-stores-in-memphis-tn",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "Party stores and event services in Memphis",
+      "stage": "draft"
+    },
+    {
+      "query": "planners near me for birthdays",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "route": "/services/birthday-party-planner-memphis",
+      "kind": "page",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "matched_text": "Birthday Party Planner in Memphis | Porch & Party",
+      "stage": "draft"
+    },
+    {
+      "query": "birthday event planners near me",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/questions/event-management-near-me-for-birthday-party",
+      "route": "/questions/event-management-near-me-for-birthday-party",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "event management near me for birthday party",
+      "stage": "search"
+    },
+    {
+      "query": "christmas decorations for rent",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
+      "route": "/questions/rent-christmas-decorations-outdoor",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "matched_text": "rent christmas decorations outdoor",
+      "stage": "search"
+    },
+    {
+      "query": "party planner bay area",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/questions/party-planners-san-francisco",
+      "route": "/questions/party-planners-san-francisco",
+      "kind": "engine",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "Are you looking for party planners in the Memphis area?",
+      "stage": "draft"
+    },
+    {
+      "query": "hire christmas decorations near me",
+      "at": "2026-12-09",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "route": "/services/christmas-porch-decorating",
+      "kind": "page",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "matched_text": "Christmas Porch Decorating Memphis | Porch & Party",
+      "stage": "draft"
     }
   ]
 }
