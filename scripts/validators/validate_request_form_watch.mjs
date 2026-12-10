@@ -192,6 +192,15 @@ function world({ valerie = VALERIE } = {}) {
   const runRow = (nowMs = NOW) => d.raw.prepare('SELECT * FROM form_watch_runs WHERE run_hour = ?').get(iso(nowMs).slice(0, 13));
   return { d, e, mail, run, runRow };
 }
+// The 30-day delete runs every hour in the watch too (the privacy page's promise holds with no
+// form traffic and no /admin visit).
+{
+  const w = world();
+  w.d.raw.exec(`INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash, name, phone, email) VALUES ('${sqlT(NOW - 31 * 86400000)}', 'refused', '["dob"]', 'x', 'h', 'Olda Gone', '901', 'old@example.com'), ('${sqlT(NOW - 29 * 86400000)}', 'refused', '["dob"]', 'x', 'h', 'Still Here', '901', 'kept@example.com')`);
+  await w.run();
+  const left = w.d.raw.prepare('SELECT name FROM form_failures ORDER BY at').all().map((x) => x.name).join();
+  must(left === 'Still Here', `the hourly watch did not delete a 31-day-old failed try (or deleted a 29-day-old one): left ${left}`);
+}
 {
   const w = world();
   const r = await w.run();

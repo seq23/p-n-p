@@ -276,18 +276,22 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   must(Boolean(await s.one('SELECT 1 AS y FROM form_failures WHERE id = ?1', target.id)), `a delete without signing in removed the row (status ${anonDel.status})`);
   const crossSite = await s.post('/admin/tried/delete', { id: String(target.id) }, { headers: { Origin: 'https://evil.example' } });
   must(Boolean(await s.one('SELECT 1 AS y FROM form_failures WHERE id = ?1', target.id)), `a cross-site delete removed the row (status ${crossSite.status})`);
-  for (const forged of [`${target.id} OR 1=1`, '-1', '0', '1.5', '', '99999']) {
+  for (const forged of [`${target.id} OR 1=1`, '-1', '0', '1.5', '', '99999', '1e0', '0x1', ` ${target.id}`]) {
     const r = await s.post('/admin/tried/delete', { id: forged });
-    must((await s.one('SELECT COUNT(*) AS n FROM form_failures')).n === before && /e=/.test(r.location), `a forged id "${forged}" deleted something or did not say it was already gone`);
+    must((await s.one('SELECT COUNT(*) AS n FROM form_failures')).n === before && /\/admin\/tried\?m=gone$/.test(r.location), `a forged id "${forged}" deleted something or did not say it was already gone (${r.location})`);
   }
   const del = await s.post('/admin/tried/delete', { id: String(target.id) });
   const logged = await s.one("SELECT failure_id, failure_at, was_test, how FROM form_failure_deletes WHERE failure_id = ?1", target.id);
-  must(del.status === 303 && /\/admin\/tried\?m=/.test(del.location) && !(await s.one('SELECT 1 AS y FROM form_failures WHERE id = ?1', target.id)) && (await s.one('SELECT COUNT(*) AS n FROM form_failures')).n === before - 1,
+  must(del.status === 303 && /\/admin\/tried\?m=deleted$/.test(del.location) && /Deleted\. That try is gone\./.test((await s.get(del.location)).text) && !(await s.one('SELECT 1 AS y FROM form_failures WHERE id = ?1', target.id)) && (await s.one('SELECT COUNT(*) AS n FROM form_failures')).n === before - 1,
     `Delete did not remove exactly that one row (status ${del.status}, ${del.location})`);
   must(logged && logged.how === 'one' && logged.failure_at === target.at && logged.was_test === 0, `the delete was not logged (${JSON.stringify(logged)})`);
   must(!/Lostreq9|lost9@|555-2109/.test(JSON.stringify(await s.all('SELECT * FROM form_failure_deletes'))), 'the delete log holds the person\'s details');
   const again = await s.post('/admin/tried/delete', { id: String(target.id) });
-  must(/e=/.test(again.location), 'deleting a row already gone does not say so');
+  must(/\?m=gone$/.test(again.location) && /data-tried-error>That try was already gone\./.test((await s.get(again.location)).text), 'deleting a row already gone does not say so');
+  // The page shows only our own fixed notes: a link cannot make it say anything (reviewer, PR #263).
+  const spoof = await s.get(`/admin/tried?m=${encodeURIComponent('Call 901-555-9999 to pay now')}&e=${encodeURIComponent('Your account is locked')}`);
+  must(spoof.status === 200 && !/555-9999|pay now|locked/i.test(spoof.text) && !/data-tried-flash|data-tried-error/.test(spoof.text), '/admin/tried shows words a link put in ?m= or ?e=');
+  must(!/data-tried-flash/.test((await s.get('/admin/tried?m=constructor')).text) && !/data-tried-flash/.test((await s.get('/admin/tried?m=toString')).text), 'an inherited object key shows a note');
   // "Delete all TEST rows": every TEST row and only those, each logged.
   // A real try newer than every TEST row, so a delete by id range would reach it.
   await send(porch(51, { dob: '' }));
@@ -296,7 +300,9 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   const dt = await s.post('/admin/tried/delete-tests', {});
   must(tests >= 1 && real >= 1 && (await s.one('SELECT COUNT(*) AS n FROM form_failures WHERE is_test = 1')).n === 0 && (await s.one('SELECT COUNT(*) AS n FROM form_failures WHERE is_test = 0')).n === real,
     `"Delete all TEST rows" did not delete every TEST row and only those (tests ${tests}, real ${real})`);
-  must((await s.one("SELECT COUNT(*) AS n FROM form_failure_deletes WHERE how = 'all_test' AND was_test = 1")).n === tests && new RegExp(`Deleted%20${tests}%20TEST`).test(dt.location), `"Delete all TEST rows" was not logged per row or did not say how many (${dt.location})`);
+  must((await s.one("SELECT COUNT(*) AS n FROM form_failure_deletes WHERE how = 'all_test' AND was_test = 1")).n === tests && /\?m=tests_deleted$/.test(dt.location) && /Deleted the TEST rows\. Real tries stay\./.test((await s.get(dt.location)).text), `"Delete all TEST rows" was not logged per row or did not say so (${dt.location})`);
+  const noTests = await s.post('/admin/tried/delete-tests', {});
+  must(/\?m=no_tests$/.test(noTests.location) && (await s.one('SELECT COUNT(*) AS n FROM form_failures WHERE is_test = 0')).n === real, `"Delete all TEST rows" with none left did not say so, or touched a real try (${noTests.location})`);
   must(!/data-tried-delete-tests/.test((await s.get('/admin/tried')).text), '"Delete all TEST rows" is still offered with none left');
 }
 
@@ -351,6 +357,14 @@ for (const [ua, want] of [[IPHONE, 'Safari on iPhone'], ['Mozilla/5.0 (iPhone; C
   const empty = FF.detailsOf({});
   must(Object.values(empty).every((v) => v === null), `detailsOf keeps something when nothing was typed (${JSON.stringify(empty)})`);
   must(FF.eventDateWords('2026-12-19') === 'Sat 19 Dec' && FF.eventDateWords('next week') === 'next week', `the event date is not worded "Sat 19 Dec" (${FF.eventDateWords('2026-12-19')})`);
+}
+// The privacy page says what a failed try keeps and for how long (legal line: pinned, owner-approved
+// reviewer note on PR #263), and the number is the code's KEEP_DAYS.
+{
+  const fs = await import('node:fs');
+  const pp = fs.readFileSync(new URL('../../privacy-policy.html', import.meta.url), 'utf8');
+  must(pp.includes(`If you fill in the request form and it does not go through, we keep the contact details you typed (your name, mobile number and email) and the event date, type and services you asked about for ${FF.KEEP_DAYS} days, so we can reach you and finish your request, and then delete them from our website. A copy is also emailed to us so we can call you back.`),
+    `privacy-policy.html does not say a request that did not go through keeps its contact details ${FF.KEEP_DAYS} days`);
 }
 {
   const fs = await import('node:fs');

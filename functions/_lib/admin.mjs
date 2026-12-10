@@ -929,7 +929,8 @@ async function triedRoute(env, request, url, method, segs) {
       console.error(`FORM_FAILURES_UNREAD: ${String((e && e.message) || e).slice(0, 160)}`);
       return page('<section class="card" data-tried-unread><p>Could not check for website tries that did not go through. Reload the page in a minute.</p></section>');
     }
-    return page(FF.triedPage(rows, { flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
+    // Only our own fixed notes, chosen by a code (reviewer, PR #263): a link can never put words here.
+    return page(FF.triedPage(rows, FF.triedNote(url.searchParams.get('m'))));
   }
   if (segs.length === 1 && method === 'POST') {
     const form = await request.formData();
@@ -938,11 +939,11 @@ async function triedRoute(env, request, url, method, segs) {
   if (segs[1] === 'delete' && segs.length === 2 && method === 'POST') {
     const form = await request.formData();
     const done = await FF.deleteOne(env.DB, String(form.get('id') || ''));
-    return redirect(`/admin/tried?${done ? `m=${encodeURIComponent('Deleted. That try is gone.')}` : `e=${encodeURIComponent('That try was already gone.')}`}`);
+    return redirect(`/admin/tried?m=${done ? 'deleted' : 'gone'}`);
   }
   if (segs[1] === 'delete-tests' && segs.length === 2 && method === 'POST') {
     const n = await FF.deleteTests(env.DB);
-    return redirect(`/admin/tried?m=${encodeURIComponent(n ? `Deleted ${n} TEST row${n === 1 ? '' : 's'}. Real tries stay.` : 'There were no TEST rows to delete.')}`);
+    return redirect(`/admin/tried?m=${n ? 'tests_deleted' : 'no_tests'}`);
   }
   return new Response('Not found', { status: 404 });
 }
