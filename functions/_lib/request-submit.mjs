@@ -119,8 +119,13 @@ async function shell(env, url) {
 const FORM_BLOCK = /<!--request-form-->[\s\S]*?<!--\/request-form-->/;
 const withBlock = (html, block) => html.replace(FORM_BLOCK, () => block);
 
+// A form shown again with errors is stamped MIN_SECONDS early (e2e 9 Dec 2026): the person has
+// already filled it in, so ticking the one box they missed and tapping Send at once is not "too
+// fast" (it was refused a second time with a vague "check your answers").
+export const refusedStampAt = (now = Date.now()) => now - MIN_SECONDS * 1000;
 async function formPage(env, url, { values = {}, errors = {}, status = 200, referral = '' } = {}) {
-  const html = withBlock(await shell(env, url), F.renderForm({ offers, table: PRICE_TABLE, values, errors, ts: await signTs(env), sitekey: env.TURNSTILE_SITEKEY || '', referral, today: F.chicagoToday() }));
+  const stampAt = Object.keys(errors).length ? refusedStampAt() : Date.now();
+  const html = withBlock(await shell(env, url), F.renderForm({ offers, table: PRICE_TABLE, values, errors, ts: await signTs(env, stampAt), sitekey: env.TURNSTILE_SITEKEY || '', referral, today: F.chicagoToday() }));
   return new Response(html, { status, headers: HEADERS });
 }
 

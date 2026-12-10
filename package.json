@@ -139,6 +139,7 @@
     "validate:request-form": "node scripts/validators/validate_request_form.mjs",
     "validate:request-spam": "node --no-warnings scripts/validators/validate_request_spam.mjs",
     "validate:request-lost": "node --no-warnings scripts/validators/validate_request_lost.mjs",
+    "validate:request-form-e2e": "node scripts/validators/validate_request_form_e2e.mjs",
     "validate:request-form-pictures": "node --no-warnings scripts/validators/validate_request_form_pictures.mjs",
     "validate:no-placeholder-images": "node scripts/validators/validate_no_placeholder_images.mjs",
     "build:form-pictures": "python3 scripts/generators/build_form_pictures.py",

@@ -252,6 +252,29 @@ for (const [ua, want] of [[IPHONE, 'Safari on iPhone'], ['Mozilla/5.0 (iPhone; C
   must(FF.browserFamily(ua) === want, `browserFamily gave "${FF.browserFamily(ua)}" for ${want}`);
 }
 
+// ---- 8. A quick fix on the refused page goes through (e2e 9 Dec 2026) ------------------------------
+// The refused page carries a new stamp. A person who only has to tick one box does it at once; that
+// second send must not be refused as "too fast" (it was: "Please check your answers and send again").
+{
+  const typed = porch(80);
+  const first = await send(typed, { file: null, ip: '203.0.113.80' });
+  const stamp = (first.text.match(/name="ts" value="([^"]+)"/) || [])[1] || '';
+  must(first.status === 400 && stamp, `a try with no ID photo was not refused with a fresh stamp (status ${first.status})`);
+  const again = await send(typed, { ts: stamp, ip: '203.0.113.80' });
+  must(again.status === 303, `the same person fixing the one missing answer right away on the refused page was refused again (status ${again.status}: ${(again.text.match(/<p class="rq-error"[^>]*>([^<]*)/) || [])[1] || ''})`);
+  const fresh = await (await s.RS.handleRequestPage({ request: new Request('https://porchandparty901.com/request'), env: s.env, params: {} })).text();
+  const fstamp = (fresh.match(/name="ts" value="([^"]+)"/) || [])[1] || '';
+  must(await s.RS.checkTs(s.env, fstamp) === 'fast', 'a NEW form page sent at once is no longer refused as too fast (the robot timing check is gone)');
+}
+// Back/Forward: the browser restores ticked answers after the form script ran (or restores the page
+// with Send still off), so the script re-shows the picked questions and turns Send back on at pageshow.
+// The behaviour is proven in real browsers by validate_request_form_e2e.mjs (back-forward, back-after-send).
+{
+  const js = (await (await s.RS.handleRequestPage({ request: new Request('https://porchandparty901.com/request'), env: s.env, params: {} })).text());
+  const ps = (js.match(/addEventListener\('pageshow',function\(\)\{([^}]*\}?[^}]*)\}/) || [])[1] || '';
+  must(/sync\(\)/.test(ps) && /disabled=false/.test(ps), `the form script does not re-show the picked questions and turn Send back on after Back (pageshow: "${ps.slice(0, 120)}")`);
+}
+
 if (fails.length) {
   console.error(`VALIDATION FAIL: lost requests (${fails.length} of ${checks} checks)`);
   for (const f of fails) console.error(`- ${f}`);

@@ -478,4 +478,7 @@ if(b){b.disabled=true;b.textContent='Sending…';}});
 function tok(){var t=f.querySelector('input[name="cf-turnstile-response"]');return !!(t&&t.value);}
 function biz(){var c=f.querySelector('input[name=audience][value=corporate]');var on=!!(c&&c.checked);[].slice.call(f.querySelectorAll('[data-lobby-q]')).forEach(function(d){d.hidden=!on;if(!on)[].slice.call(d.querySelectorAll('input')).forEach(function(i){i.checked=false;});});}
 [].slice.call(f.querySelectorAll('input[name=audience]')).forEach(function(i){i.addEventListener('change',biz);});biz();
-lens();sync();var es=document.getElementById('rq-errors');if(es){try{es.scrollIntoView({block:'start'});}catch(x){es.scrollIntoView();}try{es.focus({preventScroll:true});}catch(x){es.focus();}}})();`;
+lens();sync();
+/* Back/Forward (e2e 9 Dec 2026): the browser puts ticked answers back after this script ran, or brings the page back with Send still off; show the picked questions again and turn Send back on. */
+var sendText=(f.querySelector('.rq-submit')||{}).textContent;window.addEventListener('pageshow',function(){biz();lens();sync();proj();var b=f.querySelector('.rq-submit');if(b&&b.disabled){b.disabled=false;b.textContent=sendText;}f.removeAttribute('data-waited');});
+var es=document.getElementById('rq-errors');if(es){try{es.scrollIntoView({block:'start'});}catch(x){es.scrollIntoView();}try{es.focus({preventScroll:true});}catch(x){es.focus();}}})();`;
