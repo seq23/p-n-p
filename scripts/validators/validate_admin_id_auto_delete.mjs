@@ -236,7 +236,7 @@ const sentMail = [];
 const run = await W.runReminders({ ...env, EMAIL: { send: async (m) => { sentMail.push(m); return { messageId: 'x' }; } } }, new Date(Date.UTC(2026, 9, 21, 3, 0)));
 must(run.ids && run.ids.ok === true && Number.isInteger(run.ids.deleted), `the mailer hourly run does not run the ID delete (${JSON.stringify(run.ids)})`);
 const toml = fs.readFileSync(path.join(ROOT, 'workers/pnp-mailer/wrangler.toml'), 'utf8').replace(/#.*$/gm, '');
-must(/\[\[r2_buckets\]\]\s*binding = "IDS"\s*bucket_name = "pnp-ids"/.test(toml) && /crons = \["0 \* \* \* \*"\]/.test(toml), 'the mailer lacks the IDS (pnp-ids) binding or its hourly cron');
+must(/\[\[r2_buckets\]\]\s*binding = "IDS"\s*bucket_name = "pnp-ids"/.test(toml) && /crons = \["0 \* \* \* \*"[,\]]/.test(toml), 'the mailer lacks the IDS (pnp-ids) binding or its hourly cron');
 const MIG = fs.readFileSync(path.join(ROOT, 'migrations/0022_id_auto_delete.sql'), 'utf8').replace(/--.*$/gm, '');
 must(/ADD COLUMN id_ready_since TEXT;/.test(MIG) && /ADD COLUMN id_keep_until TEXT;/.test(MIG) && /ADD COLUMN id_keep_forever INTEGER NOT NULL DEFAULT 0;/.test(MIG) && /ADD COLUMN id_deleted_auto INTEGER NOT NULL DEFAULT 0;/.test(MIG)
   && (MIG.match(/ALTER TABLE requests ADD COLUMN/g) || []).length === 4 && !/\b(UPDATE|DELETE|DROP|INSERT|CREATE)\b/i.test(MIG), 'migration 0022 is not additive only (four requests columns)');

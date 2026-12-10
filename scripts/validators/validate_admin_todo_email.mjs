@@ -47,7 +47,7 @@ must(T.isTodoHour(new Date('2026-11-03T13:00:00Z')), 'Tue 13:00 UTC in standard 
 must(!T.isTodoHour(new Date('2026-11-03T12:00:00Z')), 'Tue 12:00 UTC in standard time (6 AM Memphis) is the to-do hour');
 must(['2026-10-18', '2026-10-19', '2026-10-21', '2026-10-24'].every((d) => T.isTodoHour(new Date(`${d}T12:00:00Z`))), 'the to-do hour is not every day');
 const toml = fs.readFileSync(new URL('../../workers/pnp-mailer/wrangler.toml', import.meta.url), 'utf8');
-must(/crons = \["0 \* \* \* \*"\]/.test(toml) && /daily to-do email[\s\S]{0,120}7 AM America\/Chicago:\s*\n#\s*12:00 UTC \(CDT\) or 13:00 UTC \(CST\)/.test(toml), 'wrangler.toml does not keep the hourly cron with the 7 AM UTC mapping documented');
+must(/crons = \["0 \* \* \* \*"[,\]]/.test(toml) && /daily to-do email[\s\S]{0,120}7 AM America\/Chicago:\s*\n#\s*12:00 UTC \(CDT\) or 13:00 UTC \(CST\)/.test(toml), 'wrangler.toml does not keep the hourly cron with the 7 AM UTC mapping documented');
 
 // ---- a busy Tuesday, 20 Oct 2026 ---------------------------------------------------------------
 const s = await session();

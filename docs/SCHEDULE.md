@@ -10,10 +10,21 @@ schedule); see the notes below for what moved.
 | Daily Authority Cycle | `authority-daily.yml` | every day 10:00 CT | `0 10 * * *` |
 | Entity Backlink Watch | `entity-backlink-watch.yml` | Wed 10:23 CT | `23 10 * * 3` |
 | Inventory Poll | `inventory-poll.yml` | `*/5 * * * *` (UTC; repeating, no fixed hour) | `*/5 * * * *` |
-| Request form watch | `request-form-watch.yml` | every hour at :20 CT | `20 * * * *` |
 | Post-deploy live check | `live-check.yml` | every day 08:10 CT | `10 8 * * *` |
 | Monthly Authority Audit | `monthly-audit.yml` | day 2 of every month 10:00 CT | `0 10 2 * *` |
 | Bounded Self-Healing | `self-heal.yml` | Wed 10:00 CT | `0 10 * * 3` |
+
+## Cloudflare Worker crons (pnp-mailer, `workers/pnp-mailer/wrangler.toml`, UTC)
+
+| Job | Code | When | Cron |
+|---|---|---|---|
+| Reminders, holds, ID clock, 7 AM to-do, 10 AM daily | `workers/pnp-mailer/src/index.js` `runReminders` | every hour on the hour | `0 * * * *` |
+| Request form watch | `functions/_lib/request-watch.mjs` `runRequestWatch` | every hour at :20 | `20 * * * *` |
+
+The request form watch moved here from GitHub Actions on 10 Dec 2026: GitHub's hourly schedule skipped
+hours on this account (0 scheduled runs 03:20-06:00 UTC on 10 Dec), and a watch that does not fire on
+time is no watch. It emails the owner's alert inbox (Worker secret `WATCH_ALERT_TO`) and Valerie's
+day-list inbox the same hour; proof of each run is a `form_watch_runs` row (migration 0033).
 
 ## Moved on 1 Nov 2026
 - Monthly Authority Audit: the 1st → the 2nd, 10:00 CT (monthly jobs no longer pile onto the 1st).

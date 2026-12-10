@@ -15,6 +15,10 @@
 //   every hour   the ID clock and the 90-day delete (functions/_lib/id-auto.mjs): website-form IDs
 //                delete themselves 90 days after they are ready (R2 binding IDS); Google-form
 //                IDs (Drive) never. Runs before the 7 AM email so its last box is current.
+// A second cron, at :20 past every hour (WATCH_CRON), runs only the request-form watch
+// (functions/_lib/request-watch.mjs): Cloudflare's count of "received" answers vs the saved
+// requests, emailed the same hour when a request may be lost. :20 so the last whole hour has
+// reached Cloudflare's analytics.
 import { sendEmailReminders, chicagoHour } from '../../../functions/_lib/reminders.mjs';
 import { expireHolds } from '../../../functions/_lib/holds.mjs';
 import { sendThankYous, sendHoldReminders } from '../../../functions/_lib/customer-messages.mjs';
@@ -22,6 +26,8 @@ import { sendTodoEmail, isTodoHour } from '../../../functions/_lib/todo-email.mj
 import { receiveOutreach } from '../../../functions/_lib/outreach-inbound.mjs';
 import { autoDeleteIds } from '../../../functions/_lib/id-auto.mjs';
 import { mailerCallerOk } from '../../../functions/_lib/mailer-auth.mjs';
+import { runRequestWatch, WATCH_CRON } from '../../../functions/_lib/request-watch.mjs';
+import { formHealth } from '../../../functions/_lib/form-health.mjs';
 
 const FROM = { email: 'hello@porchandparty901.com', name: 'Porch & Party' };
 
@@ -65,6 +71,10 @@ const worker = {
   // Inbound sequoia@ mail (Email Routing rule -> this Worker): functions/_lib/outreach-inbound.mjs.
   async email(message, env) { await receiveOutreach(message, env); },
   async scheduled(event, env, ctx) {
+    if (event.cron === WATCH_CRON) {
+      ctx.waitUntil(runRequestWatch(env, { nowMs: event.scheduledTime, send: (m) => sendOne(env, m), formHealth }).then((r) => console.log(`request watch: ${JSON.stringify(r)}`)));
+      return;
+    }
     ctx.waitUntil(runReminders(env, new Date(event.scheduledTime)).then((r) => console.log(`reminders: ${JSON.stringify(r)}`)));
   },
   async fetch(request, env) {
