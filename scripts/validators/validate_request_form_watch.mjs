@@ -107,6 +107,14 @@ must(!leaked.length, `formHealth shows what a customer typed or a hash/key: ${le
   for (let i = 0; i < 11; i += 1) await FF.recordFailure(s.env, new Request('https://porchandparty901.com/request'), { outcome: 'refused', reasons: ['dob'], ip: '203.0.113.9', person: true });
   const people = (await s.all("SELECT n FROM form_failure_skips WHERE kind = 'person'"))[0];
   must(people && people.n === 1, `the 11th refused try by a person was not counted as a person past the cap (${JSON.stringify(people)})`);
+  // The 300-a-day cap: with 300 rows today, a try from a NEW connection is still counted.
+  {
+    const d2 = makeDb(); const e2 = makeEnv(d2); const t0 = Date.now();
+    for (let i = 0; i < FF.CAP.perDay; i += 1) d2.raw.exec(`INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash, email_hash, is_test) VALUES ('${sqlT(t0 - 7200000 - i * 1000)}', 'refused', '["dob"]', 'x', 'ip${i}', NULL, 0)`);
+    const stored = await FF.recordFailure(e2, new Request('https://porchandparty901.com/request'), { outcome: 'refused', reasons: ['dob'], ip: '192.0.2.200', person: true, now: t0 });
+    const k2 = d2.raw.prepare('SELECT kind, n FROM form_failure_skips').all();
+    must(stored === false && k2.length === 1 && k2[0].kind === 'person' && k2[0].n === 1, `a person's try past the 300-a-day cap was not counted (${JSON.stringify(k2)})`);
+  }
   const hourMs = Date.parse(`${skip[0].hour.replace(' ', 'T')}:00:00Z`);
   const fh = await FH.formHealth(s.env, hourMs - 120000, hourMs + 3600000 + 120000);
   const sk = (fh.skipped || [])[0] || {};
