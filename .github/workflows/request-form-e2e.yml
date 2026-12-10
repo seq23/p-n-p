@@ -48,6 +48,9 @@ jobs:
           npx playwright install --with-deps chromium webkit firefox
       - name: Start the site locally (local D1 + R2, Turnstile TEST keys)
         run: |
+          # The AI binding is remote-only (it needs a Cloudflare login); the form path never calls it.
+          sed -i '/^\[ai\]$/,/^binding = "AI"$/d' wrangler.toml
+          grep -q '^\[ai\]' wrangler.toml && { echo "NAMED STOP [AI_BINDING_LEFT]"; exit 1; }
           node scripts/assemble_pages_output.js
           npx wrangler d1 migrations apply pnp-admin --local
           nohup npx wrangler pages dev --port 8789 --ip 127.0.0.1 \
