@@ -269,7 +269,8 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   must(anon.status !== 200 || !/data-tried-row/.test(anon.text), 'the email check answers without signing in');
 
   // ---- Delete: that one row only, logged; never signed out, never a forged id ----
-  const target = await s.one("SELECT id, at FROM form_failures WHERE name = 'Dana Lostreq9'");
+  const target = await s.one("SELECT id, at FROM form_failures WHERE name = 'Dana Lostreq9'") || { id: -1, at: '' };
+  must(target.id > 0, 'the try to delete was not stored with its name');
   const before = (await s.one('SELECT COUNT(*) AS n FROM form_failures')).n;
   const anonDel = await s.post('/admin/tried/delete', { id: String(target.id) }, { auth: false });
   must(Boolean(await s.one('SELECT 1 AS y FROM form_failures WHERE id = ?1', target.id)), `a delete without signing in removed the row (status ${anonDel.status})`);
@@ -288,6 +289,8 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   const again = await s.post('/admin/tried/delete', { id: String(target.id) });
   must(/e=/.test(again.location), 'deleting a row already gone does not say so');
   // "Delete all TEST rows": every TEST row and only those, each logged.
+  // A real try newer than every TEST row, so a delete by id range would reach it.
+  await send(porch(51, { dob: '' }));
   const tests = (await s.one('SELECT COUNT(*) AS n FROM form_failures WHERE is_test = 1')).n;
   const real = (await s.one('SELECT COUNT(*) AS n FROM form_failures WHERE is_test = 0')).n;
   const dt = await s.post('/admin/tried/delete-tests', {});
