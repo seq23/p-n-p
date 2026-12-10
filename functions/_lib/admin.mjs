@@ -917,6 +917,36 @@ export async function handleAdmin(context) {
   return res;
 }
 
+// /admin/tried (owner, 10 Dec 2026): the tries that did not go through, each with the person's
+// details, the email check, a Delete per row and "Delete all TEST rows" (form-failures.mjs).
+// Signed-in, same-origin POSTs only (guard.mjs). A delete removes that row only and is logged.
+const TRIED_TITLE = "Didn't go through";
+async function triedRoute(env, request, url, method, segs) {
+  const page = (body) => htmlResponse(V.layout(TRIED_TITLE, body, { back: { href: '/admin/', label: 'Back to the main page' }, where: 'Not sent' }));
+  if (segs.length === 1 && method === 'GET') {
+    let rows;
+    try { rows = await FF.loadFailures(env); } catch (e) {
+      console.error(`FORM_FAILURES_UNREAD: ${String((e && e.message) || e).slice(0, 160)}`);
+      return page('<section class="card" data-tried-unread><p>Could not check for website tries that did not go through. Reload the page in a minute.</p></section>');
+    }
+    return page(FF.triedPage(rows, { flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
+  }
+  if (segs.length === 1 && method === 'POST') {
+    const form = await request.formData();
+    return page(await FF.lookupPage(env, String(form.get('email') || '')));
+  }
+  if (segs[1] === 'delete' && segs.length === 2 && method === 'POST') {
+    const form = await request.formData();
+    const done = await FF.deleteOne(env.DB, String(form.get('id') || ''));
+    return redirect(`/admin/tried?${done ? `m=${encodeURIComponent('Deleted. That try is gone.')}` : `e=${encodeURIComponent('That try was already gone.')}`}`);
+  }
+  if (segs[1] === 'delete-tests' && segs.length === 2 && method === 'POST') {
+    const n = await FF.deleteTests(env.DB);
+    return redirect(`/admin/tried?m=${encodeURIComponent(n ? `Deleted ${n} TEST row${n === 1 ? '' : 's'}. Real tries stay.` : 'There were no TEST rows to delete.')}`);
+  }
+  return new Response('Not found', { status: 404 });
+}
+
 async function routeAdmin(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -956,10 +986,7 @@ async function routeAdmin(context) {
     return redirect(`/admin/?m=${encodeURIComponent(undo ? 'Job done undone.' : 'Job done ✓')}${key ? `#c-${b64urlText(key)}` : ''}`);
   }
   if (segs[0] === 'holds' && method === 'POST' && ['extend', 'keep', 'release'].includes(segs[1])) return holdAction(env, request, segs[1]);
-  if (segs[0] === 'tried' && segs.length === 1 && method === 'POST') {
-    const form = await request.formData();
-    return htmlResponse(V.layout('Website tries', await FF.lookupPage(env, String(form.get('email') || '')), { back: { href: '/admin/', label: 'Back to the main page' } }));
-  }
+  if (segs[0] === 'tried') return triedRoute(env, request, url, method, segs);
   if (segs[0] === 'msg' && segs[1] === 'email' && method === 'POST') return emailMessage(env, request);
   if (segs[0] === 'msg' && segs[1] === 'tapped' && method === 'POST') return tappedMessage(env, request);
   if (segs[0] === 'requests' && segs[1] === 'opened' && method === 'POST') {

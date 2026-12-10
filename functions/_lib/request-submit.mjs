@@ -13,7 +13,8 @@
 // with her notice and the draft invoice, but no email to the typed address and no hold (HELD_BACK).
 // A forged token is the only refusal; past IP_HARD_HOUR from one address the form asks them to call.
 // Every try that does not go through (refused, paused, our own error, a trapped bot) leaves a
-// form_failures row for /admin, never an answer (form-failures.mjs, 9 Dec 2026).
+// form_failures row for /admin/tried with the name, phone, email and event to call them back, kept
+// 30 days (form-failures.mjs, 9 and 10 Dec 2026).
 import offers from '../../data/offers/services.json';
 import games from '../../data/rentals/games.json';
 import { useInventory } from './inventory.mjs';
@@ -231,14 +232,14 @@ const notSent = () => new Response('<!doctype html><meta charset="utf-8"><meta n
 
 async function submit(context) {
   const { request, env } = context;
-  const stage = { stored: false, email: '', name: '', step: 'read', key: '' };
+  const stage = { stored: false, fields: {}, step: 'read', key: '' };
   try {
     return await submitInner(context, stage);
   } catch (e) {
     console.error(`REQUEST_NOT_SAVED: ${String((e && e.message) || e).slice(0, 200)}`);
     // The row names the step it broke at (never the error text, which could hold an answer), so a
     // crash can be found without logs (Pages Functions logs are not kept).
-    if (!stage.stored) await recordFailure(env, request, { outcome: 'error', reasons: ['server_error', `step_${stage.step}`], email: stage.email, name: stage.name, person: stage.person, ip: request.headers.get('CF-Connecting-IP') || 'local' });
+    if (!stage.stored) await recordFailure(env, request, { outcome: 'error', reasons: ['server_error', `step_${stage.step}`], fields: stage.fields, person: stage.person, ip: request.headers.get('CF-Connecting-IP') || 'local' });
     // Stored, then a later step failed: the request is on /admin, so the customer is told it came in,
     // and the card says something after saving went wrong.
     if (stage.stored) await logEvent(env.DB, stage.key, 'Something went wrong on our side right after this request was saved. Check its bookings, hold and invoice draft.', 'website form').catch(() => {});
@@ -254,16 +255,16 @@ async function submitInner(context, stage) {
   const later = (p) => { const q = p.catch(() => {}); if (typeof context.waitUntil === 'function') context.waitUntil(q); else pending.push(q); };
   if (!env.DB || !env.IDS) return new Response('The request form is resting for a moment. Please call or text 901-355-1518.', { status: 503, headers: { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } });
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
-  // Every try that does not go through leaves a trace for /admin (form-failures.mjs): field names
-  // and check keys only, never an answer.
-  const failed = (outcome, reasons) => recordFailure(env, request, { outcome, reasons, email: stage.email, name: stage.name, ip, person: stage.person });
+  // Every try that does not go through leaves a row for /admin/tried and the hourly watch
+  // (form-failures.mjs): what stopped it, and the name, phone, email and event to call them back.
+  const failed = (outcome, reasons) => recordFailure(env, request, { outcome, reasons, fields: stage.fields, ip, person: stage.person });
   let form;
   try { form = await request.formData(); } catch {
     await failed('refused', ['unreadable']);
     return formPage(env, url, { errors: { service: 'That did not come through. Please try again.' }, status: 400 });
   }
   const fields = fieldsOf(form);
-  stage.email = String(fields.email || ''); stage.name = String(fields.name || '');
+  stage.fields = fields;
   // Honeypot: a person never sees the box (F.HONEYPOT, renamed and shielded from autofill, 9 Dec
   // 2026). Filled with nothing a person typed (no name, phone or ID photo): a bot. It is answered
   // like a success and stores no request, but the try is recorded. Filled AND a person's details:
