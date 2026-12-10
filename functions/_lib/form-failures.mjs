@@ -12,7 +12,8 @@
 //
 // Recording never blocks or changes the customer's answer: any failure here is logged by name
 // (FORM_FAILURE_NOT_RECORDED) and the form carries on. A flood cannot fill the table: at most
-// CAP.perIpHour rows per hashed IP per hour and CAP.perDay rows per 24 hours.
+// CAP.perIpHour rows per hashed IP per hour and CAP.perDay rows per 24 hours; a try past a cap
+// only adds 1 to its hour's counter in form_failure_skips (robot or person, migration 0032).
 import offers from '../../data/offers/services.json';
 import { PRICE_TABLE } from './prices.mjs';
 import { questions } from './request-form.mjs';
@@ -31,6 +32,20 @@ export async function hashEmail(env, email) {
   const e = String(email || '').trim().toLowerCase();
   if (!key || !e.includes('@') || e.length > 254) return null;
   return (await sha256Hex(`${key}|email|${e}`)).slice(0, 32);
+}
+// A request just saved marks every earlier try from the same email (keyed hash) as gone through
+// (form_failures.went_through_at, migration 0033). Done here, on the site that holds the key, so the
+// hourly watch in the mailer Worker (no key) still knows. Never throws: a save is never undone by it.
+export async function markWentThrough(env, email, at) {
+  try {
+    const h = await hashEmail(env, email);
+    if (!h || !env.DB) return 0;
+    const r = await env.DB.prepare('UPDATE form_failures SET went_through_at = ?1 WHERE email_hash = ?2 AND went_through_at IS NULL AND at <= ?1').bind(at, h).run();
+    return (r && r.meta && r.meta.changes) || 0;
+  } catch (e) {
+    console.error(`WENT_THROUGH_NOT_MARKED: ${String((e && e.message) || e).slice(0, 160)}`);
+    return 0;
+  }
 }
 export async function hashIp(env, ip) {
   const key = formKey(env);
@@ -58,8 +73,15 @@ export function browserFamily(ua) {
 const cleanReasons = (reasons) => [...new Set((reasons || []).map(String).filter((r) => /^[a-z][a-z0-9_]{0,39}$/.test(r)))].slice(0, 20);
 const count = async (db, sql, ...args) => { const row = await db.prepare(sql).bind(...args).first(); return row ? Number(row.n) : 0; };
 
+export const skipHour = (now) => sqlTime(now).slice(0, 13);
+async function countSkip(db, kind, now) {
+  await db.prepare('INSERT INTO form_failure_skips (hour, kind, n) VALUES (?1, ?2, 1) ON CONFLICT(hour, kind) DO UPDATE SET n = n + 1').bind(skipHour(now), kind).run();
+}
+
 export async function purgeOld(db, now = Date.now()) {
   await db.prepare('DELETE FROM form_failures WHERE at < ?1').bind(sqlTime(now - KEEP_DAYS * DAY_MS)).run();
+  // The skip counters go with them; a database without migration 0032 yet never breaks the form.
+  await db.prepare('DELETE FROM form_failure_skips WHERE hour < ?1').bind(skipHour(now - KEEP_DAYS * DAY_MS)).run().catch(() => {});
 }
 
 /**
@@ -75,8 +97,11 @@ export async function recordFailure(env, request, { outcome, reasons, email = ''
     if (!env.DB) return false;
     await purgeOld(env.DB, now);
     const ipHash = await hashIp(env, ip);
-    if (await count(env.DB, 'SELECT COUNT(*) AS n FROM form_failures WHERE ip_hash = ?1 AND at >= ?2', ipHash, sqlTime(now - 3600000)) >= CAP.perIpHour) return false;
-    if (await count(env.DB, 'SELECT COUNT(*) AS n FROM form_failures WHERE at >= ?1', sqlTime(now - DAY_MS)) >= CAP.perDay) return false;
+    const capped = await count(env.DB, 'SELECT COUNT(*) AS n FROM form_failures WHERE ip_hash = ?1 AND at >= ?2', ipHash, sqlTime(now - 3600000)) >= CAP.perIpHour
+      || await count(env.DB, 'SELECT COUNT(*) AS n FROM form_failures WHERE at >= ?1', sqlTime(now - DAY_MS)) >= CAP.perDay;
+    // Past a cap the try is still counted (one number per hour and kind, nothing else), so the
+    // hourly watch can match every "received" a robot got and still sees a person it missed.
+    if (capped) { await countSkip(env.DB, outcome === 'dropped' || person === false ? 'robot' : 'person', now); return false; }
     const ua = request && request.headers ? request.headers.get('User-Agent') : '';
     await env.DB.prepare('INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash, email_hash, is_test) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
       .bind(sqlTime(now), outcome, JSON.stringify(cleanReasons(reasons)), browserFamily(ua), ipHash, await hashEmail(env, email), /\bTEST\b/.test(String(name)) ? 1 : 0).run();

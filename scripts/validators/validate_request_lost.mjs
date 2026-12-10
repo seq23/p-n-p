@@ -230,6 +230,13 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   const lr = await s.one('SELECT request_key FROM requests WHERE email = ?1', 'lost1@example.com');
   const home2 = await s.get('/admin/');
   must(later.status === 303 && lr && home2.text.includes(`data-tried-later>Went through later: Dana L.`) && home2.text.includes(`#c-${s.rk(lr.request_key)}`), 'a try whose email later went through does not say so with a link to the card');
+  // The save marks the earlier try as gone through, so the hourly watch (mailer Worker, no hash key) knows.
+  {
+    const marked = await s.one("SELECT COUNT(*) AS n FROM form_failures WHERE email_hash IS NOT NULL AND went_through_at IS NOT NULL");
+    const FHL = await import(new URL('../../functions/_lib/form-health.mjs', import.meta.url));
+    const fh = await FHL.formHealth({ DB: s.env.DB }, Date.now() - 2 * 86400000, Date.now() + 60000);
+    must(marked && marked.n >= 1 && fh.tries.some((t) => t.went_through_later), `saving a request did not mark the earlier try from the same email as gone through for the keyless watch (${marked && marked.n})`);
+  }
   // The email check: she types the email the customer told her.
   const look = await s.post('/admin/tried', { email: ' LOST9@example.com ' });
   must(look.status === 200 && /data-tried-row/.test(look.text) && /lost9@example\.com/i.test(look.text) && /Phone|Mobile number/.test(look.text), `the email check does not find the try for that email (status ${look.status})`);
@@ -272,9 +279,12 @@ for (const [ua, want] of [[IPHONE, 'Safari on iPhone'], ['Mozilla/5.0 (iPhone; C
 {
   const js = (await (await s.RS.handleRequestPage({ request: new Request('https://porchandparty901.com/request'), env: s.env, params: {} })).text());
   const at = js.indexOf("addEventListener('pageshow'");
-  const ps = at < 0 ? '' : js.slice(at, at + 400);
+  const ps = at < 0 ? '' : js.slice(at, at + 800);
   must(/sync\(\)/.test(ps) && /disabled=false/.test(ps), `the form script does not re-show the picked questions and turn Send back on after Back (pageshow: "${ps.slice(0, 120)}")`);
   must(/turnstile\.reset\(\)/.test(ps), 'after Back the form does not ask the robot check for a fresh token (the request is then held back without its email and hold)');
+  // Only after Back/Forward (reviewer, PR #260): on a first load a slow phone's robot check that has
+  // not answered in 2.5 s must not be restarted.
+  must(/if\(\(e\.persisted\|\|nav\.type==='back_forward'\)&&f\.querySelector\('\.cf-turnstile'\)\)setTimeout\(function\(\)\{if\(!tok\(\)&&window\.turnstile\)\{try\{window\.turnstile\.reset\(\)/.test(ps), 'the robot check is reset on a first page load too, not only after Back/Forward');
 }
 
 if (fails.length) {

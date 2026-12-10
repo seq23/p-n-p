@@ -17,8 +17,11 @@ allowed_sender_addresses = ["hello@porchandparty901.com"]
 # 15:00 UTC in daylight time (CDT, UTC-5), 16:00 UTC in standard time (CST, UTC-6). Valerie's
 # daily to-do email (Mondays with "Your week") goes in the run that is 7 AM America/Chicago:
 # 12:00 UTC (CDT) or 13:00 UTC (CST), so daylight saving needs no change here either.
+# The second cron, :20 past every hour, runs only the request-form watch (functions/_lib/request-watch.mjs).
+# Its Worker secrets (scripts/ops/set_watch_secrets.mjs, from the vault): CF_ANALYTICS_TOKEN (zone analytics
+# read) and WATCH_ALERT_TO (the owner's alert inbox, never written in this public repo).
 [triggers]
-crons = ["0 * * * *"]
+crons = ["0 * * * *", "20 * * * *"]
 
 # The admin console's database: reminders read tomorrow's bookings and record email_reminded_at.
 [[d1_databases]]

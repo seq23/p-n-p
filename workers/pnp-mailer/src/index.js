@@ -15,6 +15,10 @@
 //   every hour   the ID clock and the 90-day delete (functions/_lib/id-auto.mjs): website-form IDs
 //                delete themselves 90 days after they are ready (R2 binding IDS); Google-form
 //                IDs (Drive) never. Runs before the 7 AM email so its last box is current.
+// A second cron, at :20 past every hour (WATCH_CRON), runs only the request-form watch
+// (functions/_lib/request-watch.mjs): Cloudflare's count of "received" answers vs the saved
+// requests, emailed the same hour when a request may be lost. :20 so the last whole hour has
+// reached Cloudflare's analytics.
 import { sendEmailReminders, chicagoHour } from '../../../functions/_lib/reminders.mjs';
 import { expireHolds } from '../../../functions/_lib/holds.mjs';
 import { sendThankYous, sendHoldReminders } from '../../../functions/_lib/customer-messages.mjs';
@@ -22,6 +26,8 @@ import { sendTodoEmail, isTodoHour } from '../../../functions/_lib/todo-email.mj
 import { receiveOutreach } from '../../../functions/_lib/outreach-inbound.mjs';
 import { autoDeleteIds } from '../../../functions/_lib/id-auto.mjs';
 import { mailerCallerOk } from '../../../functions/_lib/mailer-auth.mjs';
+import { runRequestWatch, watchAlive, WATCH_CRON } from '../../../functions/_lib/request-watch.mjs';
+import { formHealth } from '../../../functions/_lib/form-health.mjs';
 
 const FROM = { email: 'hello@porchandparty901.com', name: 'Porch & Party' };
 
@@ -43,6 +49,8 @@ const mailEnv = (env) => ({ ...env, MAILER: { fetch: (url, init) => worker.fetch
 export async function runReminders(env, now = new Date()) {
   const hourly = { expiredHolds: await expireHolds(env.DB, now.getTime()), holdReminders: await sendHoldReminders(mailEnv(env), now.getTime()) };
   try { hourly.ids = await autoDeleteIds(env, { now: now.getTime() }); } catch (e) { hourly.ids = { ok: false, error: String(e && e.message ? e.message : e) }; }
+  // The request-form watch runs at :20; this :00 run emails the owner if it has gone quiet (once a day).
+  try { hourly.watch = await watchAlive(env, { nowMs: now.getTime(), send: (m) => sendOne(env, m) }); } catch (e) { hourly.watch = { ok: false, error: String(e && e.message ? e.message : e) }; }
   if (isTodoHour(now)) hourly.todo = await sendTodoEmail(env, { now, send: (m) => sendOne(env, m) });
   if (chicagoHour(now) !== 10) return { ...hourly, daily: `not 10 AM in Memphis (hour ${chicagoHour(now)})` };
   const reminders = await sendEmailReminders(env.DB, (m) => sendOne(env, m), now, FROM.email);
@@ -65,6 +73,10 @@ const worker = {
   // Inbound sequoia@ mail (Email Routing rule -> this Worker): functions/_lib/outreach-inbound.mjs.
   async email(message, env) { await receiveOutreach(message, env); },
   async scheduled(event, env, ctx) {
+    if (event.cron === WATCH_CRON) {
+      ctx.waitUntil(runRequestWatch(env, { nowMs: event.scheduledTime, send: (m) => sendOne(env, m), formHealth }).then((r) => console.log(`request watch: ${JSON.stringify(r)}`)));
+      return;
+    }
     ctx.waitUntil(runReminders(env, new Date(event.scheduledTime)).then((r) => console.log(`reminders: ${JSON.stringify(r)}`)));
   },
   async fetch(request, env) {

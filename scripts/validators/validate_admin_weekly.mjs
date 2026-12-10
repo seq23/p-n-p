@@ -102,7 +102,7 @@ must(!(await (await session()).one("SELECT value FROM settings WHERE key = 'week
 // The cron is registered hourly and documented with the UTC hours.
 const fs = await import('node:fs');
 const toml = fs.readFileSync(new URL('../../workers/pnp-mailer/wrangler.toml', import.meta.url), 'utf8');
-must(/crons = \["0 \* \* \* \*"\]/.test(toml) && /"Your week"\) goes in the run that is 7 AM America\/Chicago:\s*\n#\s*12:00 UTC \(CDT\) or 13:00 UTC \(CST\)/.test(toml), 'wrangler.toml does not keep the hourly cron with the Monday 7 AM UTC hours documented');
+must(/crons = \["0 \* \* \* \*"[,\]]/.test(toml) && /"Your week"\) goes in the run that is 7 AM America\/Chicago:\s*\n#\s*12:00 UTC \(CDT\) or 13:00 UTC \(CST\)/.test(toml), 'wrangler.toml does not keep the hourly cron with the Monday 7 AM UTC hours documented');
 
 if (checks < 30) errors.push(`Rule 0: only ${checks} checks ran`);
 if (errors.length) { console.error(`VALIDATION FAIL: weekly summary (${errors.length} of ${checks})`); for (const e of errors) console.error(`- ${e}`); process.exit(1); }

@@ -31,7 +31,7 @@ import { sendMessage } from './messages.mjs';
 import { sendNewRequestEmail } from './owner-new-request.mjs';
 import { makeAutoDraft } from './auto-draft.mjs';
 import { syncSafely } from './admin-money.mjs';
-import { formKey, recordFailure } from './form-failures.mjs';
+import { formKey, recordFailure, markWentThrough } from './form-failures.mjs';
 
 const HEADERS = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Content-Type-Options': 'nosniff' };
 const MIN_SECONDS = 3;
@@ -373,6 +373,7 @@ async function submitInner(context, stage) {
       JSON.stringify([...answers, ...extra]), idObject, image.type, image.bytes.length, F.RULES_VERSION, ip, clean.takedown_plan || null, code, referredBy, receipt,
       robot === 'ok' ? 'turnstile' : 'no-js', C.normName(clean.name), C.digitsOf(clean.phone), sourceTag, clean.corporate ? 1 : 0, inspoObjects.length ? JSON.stringify(inspoObjects) : null).run();
   stage.stored = true; stage.key = key; stage.step = 'after_save';
+  await markWentThrough(env, clean.email, submitted);
   await logEvent(env.DB, key, `Agreed to the Rules & Responsibilities (version ${F.RULES_VERSION}) and the Terms & Conditions, as "${clean.name}"`, 'website form');
   // The site-wide cap counts this request, now stored. A held-back request says why on its card at
   // once (the count above reads that note), and gets no confirmation email, hold, rental bookings or
