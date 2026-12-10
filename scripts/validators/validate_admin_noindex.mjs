@@ -155,6 +155,16 @@ for (const [f, re] of Object.entries(FEED_ROUTES)) {
   if (!re.test(src) || !/from '\.\.\/_lib\/owner-feed\.mjs'/.test(src) || src.split('\n').length !== 2) errors.push(`${f} must be the one-line call into owner-feed.mjs`);
 }
 if (!/'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'/.test(read(path.join('functions', '_lib', 'owner-feed.mjs'))) || !/return deny\(401, 'unauthorized'\)/.test(read(path.join('functions', '_lib', 'owner-feed.mjs')))) errors.push('owner-feed.mjs must answer no-store + noindex and 401 without the token');
+// The hourly request-form watch (9 Dec 2026): token-guarded (Bearer FORM_HEALTH_TOKEN, 401 otherwise),
+// read-only counts, no-store + noindex; validate:request-form-watch holds its behaviour.
+const HEALTH_ROUTES = { [path.join('functions', 'api', 'form-health.js')]: /export const onRequest = \(context\) => handleFormHealth\(context\);/ };
+for (const [f, re] of Object.entries(HEALTH_ROUTES)) {
+  if (!fs.existsSync(path.join(ROOT, f))) { errors.push(`${f} is missing (the form-health route)`); continue; }
+  const src = read(f).split('\n').filter((l) => l.trim() && !l.trim().startsWith('//')).join('\n');
+  if (!re.test(src) || !/from '\.\.\/_lib\/form-health\.mjs'/.test(src) || src.split('\n').length !== 2) errors.push(`${f} must be the one-line call into form-health.mjs`);
+}
+{ const h = read(path.join('functions', '_lib', 'form-health.mjs'));
+  if (!/'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'/.test(h) || !/return deny\(401, 'unauthorized'\)/.test(h)) errors.push('form-health.mjs must answer no-store + noindex and 401 without the token'); }
 const outside = routeFiles.filter((f) => !guardedDirs.some((d) => f.startsWith(d + path.sep)));
 // The holiday office outreach API for Boss OS (30 Oct 2026): token-guarded (Bearer PNP_OUTREACH_TOKEN,
 // 401 otherwise), no-store + noindex; validate:corporate-outreach holds its behaviour.
@@ -171,7 +181,7 @@ for (const [f, re] of Object.entries(OUTREACH_ROUTES)) {
 }
 { const o = read(path.join('functions', '_lib', 'outreach.mjs'));
   if (!/'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'/.test(o) || !/reason: 'Unauthorized\.' \}, 401\)/.test(o) || !/tokenMatches\(token\[1\], env\.PNP_OUTREACH_TOKEN\)/.test(o)) errors.push('outreach.mjs must answer no-store + noindex and 401 without PNP_OUTREACH_TOKEN'); }
-for (const f of outside) if (![...icsFiles, ...syncFiles, ...Object.keys(FORM_ROUTES), ...Object.keys(PHOTO_ROUTES), ...Object.keys(FEED_ROUTES), ...Object.keys(OUTREACH_ROUTES), path.join('functions', '_middleware.js')].includes(f)) errors.push(`${f} is a route outside the guard that is neither the ICS feed, the sync hook, the owner feed, the outreach API, a request-form route nor the duplicate-host 301 middleware`);
+for (const f of outside) if (![...icsFiles, ...syncFiles, ...Object.keys(FORM_ROUTES), ...Object.keys(PHOTO_ROUTES), ...Object.keys(FEED_ROUTES), ...Object.keys(HEALTH_ROUTES), ...Object.keys(OUTREACH_ROUTES), path.join('functions', '_middleware.js')].includes(f)) errors.push(`${f} is a route outside the guard that is neither the ICS feed, the sync hook, the owner feed, the form-health watch, the outreach API, a request-form route nor the duplicate-host 301 middleware`);
 
 if (errors.length) {
   console.error('VALIDATION FAIL: admin console noindex / guard');

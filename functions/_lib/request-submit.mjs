@@ -238,7 +238,7 @@ async function submit(context) {
     console.error(`REQUEST_NOT_SAVED: ${String((e && e.message) || e).slice(0, 200)}`);
     // The row names the step it broke at (never the error text, which could hold an answer), so a
     // crash can be found without logs (Pages Functions logs are not kept).
-    if (!stage.stored) await recordFailure(env, request, { outcome: 'error', reasons: ['server_error', `step_${stage.step}`], email: stage.email, name: stage.name, ip: request.headers.get('CF-Connecting-IP') || 'local' });
+    if (!stage.stored) await recordFailure(env, request, { outcome: 'error', reasons: ['server_error', `step_${stage.step}`], email: stage.email, name: stage.name, person: stage.person, ip: request.headers.get('CF-Connecting-IP') || 'local' });
     // Stored, then a later step failed: the request is on /admin, so the customer is told it came in,
     // and the card says something after saving went wrong.
     if (stage.stored) await logEvent(env.DB, stage.key, 'Something went wrong on our side right after this request was saved. Check its bookings, hold and invoice draft.', 'website form').catch(() => {});
@@ -256,7 +256,7 @@ async function submitInner(context, stage) {
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   // Every try that does not go through leaves a trace for /admin (form-failures.mjs): field names
   // and check keys only, never an answer.
-  const failed = (outcome, reasons) => recordFailure(env, request, { outcome, reasons, email: stage.email, name: stage.name, ip });
+  const failed = (outcome, reasons) => recordFailure(env, request, { outcome, reasons, email: stage.email, name: stage.name, ip, person: stage.person });
   let form;
   try { form = await request.formData(); } catch {
     await failed('refused', ['unreadable']);
@@ -272,6 +272,7 @@ async function submitInner(context, stage) {
   const idFile = form.get('id_photo');
   const trapped = Boolean(String(fields[F.HONEYPOT] || '').trim());
   const person = Boolean(String(fields.name || '').trim() || String(fields.phone || '').trim() || (idFile && typeof idFile === 'object' && idFile.size > 0));
+  stage.person = person;
   if (trapped && !person) {
     await failed('dropped', ['honeypot']);
     return Response.redirect(new URL('/request/received?k=thanks', url).toString(), 303);
