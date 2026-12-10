@@ -167,8 +167,13 @@ async function expectSaved(page, status, email, { heldBack = false } = {}) {
   const box = page.locator('[data-received]');
   must(await box.count() === 1, 'the received page does not show the saved request (generic thank-you only)');
   must(/Thank you, TEST!/.test(await box.innerText()), 'the received page does not greet the TEST name');
+  // On a phone the thank-you box is on screen when the page opens (not the form's intro above it).
+  const seen = await page.locator('#rq-received h2').evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight / 2; });
+  must(seen, 'the thank-you heading is not in the top half of the screen when the received page opens (the visitor sees the form intro again)');
   const copy = await page.locator('[data-received] [data-copy]').innerText();
-  must(heldBack ? /Valerie will text you/.test(copy) : /sent a copy to your email/.test(copy), `the received page says "${copy}"`);
+  // 'either' (production only): live Turnstile gives an automated browser no token, so the TEST
+  // request is kept for Valerie without the confirmation email; both are the real received page.
+  must(heldBack === 'either' ? /Valerie will text you|sent a copy to your email/.test(copy) : heldBack ? /Valerie will text you/.test(copy) : /sent a copy to your email/.test(copy), `the received page says "${copy}"`);
   if (db) {
     const rows = savedFor(email);
     must(rows.length === 1, `${rows.length} saved rows for this send, expected exactly 1`);
@@ -398,8 +403,9 @@ if (PROD && SUBMIT_ONE) {
     await page.locator('input[name=grazing_food]').first().check({ force: true });
     await page.fill('input[name=event_date]', day(60)); await page.fill('textarea[name=notes]', 'TEST automated form check, please ignore. This request is removed right after.');
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
-    await expectSaved(page, await send(page), who.email);
-    receipt = new URL(page.url()).searchParams.get('k');
+    const status = await send(page);
+    receipt = new URL(page.url()).searchParams.get('k') || '';
+    await expectSaved(page, status, who.email, { heldBack: 'either' });
   } catch (e) { verdict = 'FAIL'; why = String(e && e.message || e).split('\n')[0]; }
   await page.screenshot({ path: path.join(SHOTS, `${dev.id}--live-test-request.png`) }).catch(() => {});
   results.push({ dev: dev.id, id: 'live-test-request', title: 'ONE live TEST request, full success path', verdict, why, receipt });

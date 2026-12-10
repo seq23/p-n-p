@@ -364,13 +364,14 @@ dash = await s.get('/admin/');
 const ready = dash.text.slice(dash.text.indexOf('data-ids-ready'), dash.text.indexOf('</section>', dash.text.indexOf('data-ids-ready')));
 must(ready.includes('Casey Path2') && !ready.includes('Casey Path1') && !ready.includes('Casey Path4'), 'IDs ready to delete does not list exactly the paid-in-full requests');
 // ONE code path deletes an ID (owner decision, 20 Oct 2026: IDs delete themselves 90 days after
-// they are ready): only id-auto.mjs deleteIdNow calls IDS.delete; the button (admin.mjs deleteId)
+// they are ready): only id-auto.mjs deleteIdNow (and sweepOrphanPhotos, below) calls IDS.delete; the button (admin.mjs deleteId)
 // and the pnp-mailer cron (autoDeleteIds) both go through it, and nothing else in the mailer does.
 const mailerSrc = fs.readFileSync(path.join(ROOT, 'workers/pnp-mailer/src/index.js'), 'utf8');
 const iaSrc = (libSrc.find(([f]) => f === 'id-auto.mjs') || [, ''])[1];
 const adminSrc = (libSrc.find(([f]) => f === 'admin.mjs') || [, ''])[1];
-must(libSrc.filter(([, t]) => /IDS\.delete\(/.test(t)).map(([f]) => f).join() === 'id-auto.mjs' && (iaSrc.match(/IDS\.delete\(/g) || []).length === 1
-  && /export async function deleteIdNow[\s\S]{0,200}IDS\.delete\(/.test(iaSrc) && /autoDeleteIds[\s\S]*deleteIdNow\(env, r\.key/.test(iaSrc)
+// The one other delete (9 Dec 2026): sweepOrphanPhotos, for photos NO request names (a failed save).
+must(libSrc.filter(([, t]) => /IDS\.delete\(/.test(t)).map(([f]) => f).join() === 'id-auto.mjs' && (iaSrc.match(/IDS\.delete\(/g) || []).length === 2
+  && /export async function deleteIdNow[\s\S]{0,200}IDS\.delete\(/.test(iaSrc) && /export async function sweepOrphanPhotos[\s\S]{0,2200}if \(!dryRun\) for \(const k of orphans\) await env\.IDS\.delete\(k\)/.test(iaSrc) && /autoDeleteIds[\s\S]*deleteIdNow\(env, r\.key/.test(iaSrc)
   && /async function deleteId\(env, request\)[\s\S]{0,900}IA\.deleteIdNow\(/.test(adminSrc)
   && !/IDS\.delete/.test(mailerSrc) && /autoDeleteIds\(env/.test(mailerSrc), 'an ID can be deleted by something other than the one deleteIdNow path (the button and the hourly cron)');
 
@@ -465,6 +466,8 @@ const rec = await s.one('SELECT receipt_id FROM requests WHERE request_key = ?1'
 const recPage = await (await RS.handleReceived({ request: new Request(`https://porchandparty901.com/request/received?k=${rec.receipt_id}`), env })).text();
 must(recPage.includes('Thank you, Casey!') && recPage.includes('Due now to confirm') && recPage.includes('How to pay') && recPage.includes('What happens next'), 'the received page lacks the thanks, the total or the next steps');
 must(!recPage.includes('path5@example.com') && !recPage.includes('555-01') && /noindex/.test(recPage), 'the received page shows private details or is indexable');
+// A phone opens ON the thank-you box, not on the form's intro above it (9 Dec 2026 production proof).
+must(/id="rq-received"/.test(recPage) && !/Tell us what you're planning/.test(recPage) && /<div class="page-intro"><h1>[^<]+<\/h1><\/div>/.test(recPage), 'the received page still opens on the form\'s intro instead of a one-line heading above the thank-you box');
 
 // ---- 6. Referral ---------------------------------------------------------------------
 const code = made.party.referral_code;
