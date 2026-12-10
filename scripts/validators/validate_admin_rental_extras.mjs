@@ -127,10 +127,18 @@ for (const [f, min] of [['rentals/index.html', 3], ['faq/index.html', 2], ['rule
   const t = read(f).replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   must(t.split(BDL).length - 1 >= min, `${f} lacks the business delivery line`);
 }
-// Every "business" on the form page is the LocalBusiness schema, its #business @id, or an unrelated
-// /questions/<slug> footer href (visible link text is still checked); nothing else may mention business.
-const formWords = (html) => html.replace(/"LocalBusiness"/g, '').replace(/\/#business\b/g, '').replace(/BUSINESS_ID/g, '').replace(/href="\/questions\/[^"]*"/g, '');
-const formFile = read('request.html');
+// The rule is about the FORM, so the word check reads the form block only (<!--request-form--> ..
+// <!--/request-form-->). The rest of request.html carries the daily search loop's question links
+// (titles and slugs change every day, some say "business"), which turned the Daily Authority Cycle
+// red on 9 Dec 2026 (run 48206222539). The exact business-delivery field names, line and tick label
+// are still refused anywhere on the page below. Inside the form every "business" is the LocalBusiness
+// schema, its #business @id or BUSINESS_ID; nothing else may mention business.
+const formWords = (html) => html.replace(/"LocalBusiness"/g, '').replace(/\/#business\b/g, '').replace(/BUSINESS_ID/g, '');
+const pageFile = read('request.html');
+const fStart = pageFile.indexOf('<!--request-form-->'); const fEnd = pageFile.indexOf('<!--/request-form-->');
+must(fStart >= 0 && fEnd > fStart, 'request.html has no <!--request-form--> block to check');
+const formFile = fStart >= 0 && fEnd > fStart ? pageFile.slice(fStart, fEnd) : pageFile;
+must(!/business_delivery|business_name|delivery_address/i.test(pageFile) && !pageFile.includes(BD.businessDeliveryLine(SERVICES)) && !/This is for a business/i.test(pageFile), 'request.html carries a business delivery field, line or tick label outside the form');
 // The form the server renders (a GET, and a re-shown form after an error, even one posted with
 // business_delivery=yes: no tick, no field, nothing sticky).
 const formServed = F.renderForm({ offers: SERVICES, table, today });

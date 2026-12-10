@@ -23,12 +23,18 @@
 // secret is a NAMED STOP (emailed); an email that cannot go out is NAMED STOP [ALERT_NOT_SENT], and
 // its alerts are not marked sent, so the next run tries again. Every run writes one form_watch_runs
 // row (census, alerts, emailed, stop) and logs: OUTPUT <n> POST /request answers checked ...
-// Private: times, counts, check keys and the browser family only; never a name, email or phone.
+// Who to call back (owner, 10 Dec 2026: "it should have the actual details of the person in the
+// email for me to quickly view"): a person's try carries the name, a tap-to-call phone, the email,
+// the event and what they asked for, as typed (form_failures, migration 0034), and the time in
+// Central. A TEST try (the word TEST in capitals in the name) goes to the owner's inbox only, marked
+// TEST in the subject and the line, never to Valerie.
 
 export const HOURS = 3;
 export const PAD_MS = 2 * 60000;
 export const KEEP_DAYS = 30;
 export const WATCH_CRON = '20 * * * *';
+import { whyWords, eventDateWords } from './form-failures.mjs';
+
 const HOUR_MS = 3600000;
 const DAY_MS = 24 * HOUR_MS;
 const ADMIN = 'https://porchandparty901.com/admin';
@@ -76,18 +82,20 @@ export function decide({ hours, cf, health }) {
     census.robots += skip.robots;
     const matched = savedMs.filter(span).length + droppedMs.filter(span).length + skip.robots;
     const when = `${central(h)}–${central(h + HOUR_MS, { weekday: undefined, month: undefined, day: undefined })} Central`;
-    if (bad > 0) alerts.push({ key: `5xx:${hourKey(h)}`, hour: h, text: `**${when}:** the website answered ${bad} request-form send${bad === 1 ? '' : 's'} with an error (5xx). Whoever sent then saw an error page. Check /admin → "Tried to send but didn't go through".` });
+    if (bad > 0) alerts.push({ key: `5xx:${hourKey(h)}`, hour: h, text: `**${when}:** the website answered ${bad} request-form send${bad === 1 ? '' : 's'} with an error (5xx). Whoever sent then saw an error page. Check /admin/tried.` });
     if (skip.people > 0) alerts.push({ key: `skip:${hourKey(h)}`, hour: h, text: `**${when}:** ${skip.people} ${skip.people === 1 ? 'try' : 'tries'} by someone who typed their details did not go through, past the failure log's flood limit, so no detail was kept. Check /admin and the newest requests; a flood of tries this hour is worth a look.` });
     if (got > matched) alerts.push({ key: `gap:${hourKey(h)}`, hour: h, text: `**${when}:** the website told ${got} sender${got === 1 ? '' : 's'} "received", but only ${matched} ${matched === 1 ? 'was' : 'were'} saved or caught as a robot. A request may be lost: check /admin and the newest requests.` });
   }
   for (const t of health.tries) {
     const at = Date.parse(t.at);
     if (!(at >= start && at < end)) continue;
-    if (t.test) { census.testTries += 1; continue; }
-    census.tries += 1;
-    const why = t.reasons.length ? ` Stopped by: ${t.reasons.join(', ')}.` : '';
-    const status = t.went_through_later ? 'It went through later from the same email, so nothing is lost, but the form stopped them first.' : 'It is **not on /admin yet**: look in /admin → "Tried to send but didn\'t go through"; if she gave her email, "Check this email" finds it.';
-    alerts.push({ key: `try:${t.id}`, later: Boolean(t.went_through_later), text: `**${central(at)} Central** · ${t.browser}: someone tried to send a request and ${OUTCOME[t.outcome] || t.outcome}.${why} ${status}` });
+    if (t.test) census.testTries += 1; else census.tries += 1;
+    const p = t.person || {};
+    const who = p.name ? `**${p.name}**` : 'Someone (no name typed)';
+    const why = t.reasons.length ? ` What stopped it: ${whyWords(t.reasons)}` : '';
+    const status = t.went_through_later ? 'It went through later from the same email, so nothing is lost, but the form stopped them first.' : 'It is **not on the main page**: every try is on /admin/tried.';
+    alerts.push({ key: `try:${t.id}`, later: Boolean(t.went_through_later), test: Boolean(t.test), person: p,
+      text: `${t.test ? 'TEST: ' : ''}**${central(at)} Central** · ${who} tried to send a request and ${OUTCOME[t.outcome] || t.outcome}.${why} ${status}` });
   }
   return { alerts, census };
 }
@@ -122,17 +130,32 @@ export async function readCloudflare(fetchFn, { token, zone, start, end }) {
 // ---- the email ------------------------------------------------------------------------------------
 const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const plain = (s) => String(s).replace(/\*\*/g, '');
-const rich = (s) => escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\/admin/, `<a href="${ADMIN}">/admin</a>`);
+const rich = (s) => escHtml(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\/admin(\/tried)?/, (m) => `<a href="${ADMIN}${m.slice(6)}">${m}</a>`);
+// The person's contact lines under a try: a tap-to-call phone, the email, the event and the ask.
+const telOf = (v) => String(v || '').replace(/[^\d+]/g, '');
+function personBits(p) {
+  if (!p) return [];
+  return [
+    p.phone ? ['Phone', p.phone, telOf(p.phone) ? `tel:${telOf(p.phone)}` : ''] : null,
+    p.email ? ['Email', p.email, /^[^\s@"<>]+@[^\s@"<>]+$/.test(p.email) ? `mailto:${p.email}` : ''] : null,
+    p.asked ? ['Asked for', p.asked, ''] : null,
+    p.event_type ? ['Event', p.event_type, ''] : null,
+    p.event_date ? ['Event date', eventDateWords(p.event_date), ''] : null,
+  ].filter(Boolean);
+}
+const personText = (p) => personBits(p).map(([k, v]) => `${k}: ${v}`).join(' · ');
+const personHtml = (p) => personBits(p).map(([k, v, href]) => `${escHtml(k)}: ${href ? `<a href="${escHtml(href)}">${escHtml(v)}</a>` : escHtml(v)}`).join('<br>');
 
 export function alertEmail(alerts, nowMs) {
   const n = alerts.length;
-  const subject = `Request form: someone may not have gotten through (${central(nowMs, { weekday: undefined })} Central)`;
+  const allTest = n > 0 && alerts.every((a) => a.test);
+  const subject = `${allTest ? 'TEST: ' : ''}Request form: someone may not have gotten through (${central(nowMs, { weekday: undefined })} Central)`;
   const intro = `The website's hourly check of the request form found ${n === 1 ? 'one thing' : `${n} things`} to look at:`;
-  const after = `If someone was missed, reach out to them. Open /admin: the newest requests and "Tried to send but didn't go through". This check runs every hour; each problem is emailed once, and one that keeps going is emailed again at most once a day.`;
+  const after = `If someone was missed, reach out to them. Open /admin/tried: every try with the details they typed, newest first. This check runs every hour; each problem is emailed once, and one that keeps going is emailed again at most once a day.`;
   return {
     subject,
-    text: `${intro}\n\n${alerts.map((a) => `- ${plain(a.text)}`).join('\n')}\n\n${after.replace('/admin', ADMIN)}\n`,
-    html: `<p>${escHtml(intro)}</p><ul>${alerts.map((a) => `<li>${rich(a.text)}</li>`).join('')}</ul><p>${rich(after)}</p>`,
+    text: `${intro}\n\n${alerts.map((a) => `- ${plain(a.text)}${personText(a.person) ? `\n  ${personText(a.person)}` : ''}`).join('\n')}\n\n${after.replace('/admin', ADMIN)}\n`,
+    html: `<p>${escHtml(intro)}</p><ul>${alerts.map((a) => `<li>${rich(a.text)}${personHtml(a.person) ? `<br>${personHtml(a.person)}` : ''}</li>`).join('')}</ul><p>${rich(after)}</p>`,
   };
 }
 
@@ -216,8 +239,9 @@ export async function runRequestWatch(env, { nowMs = Date.now(), fetchFn = fetch
     const fresh = plan(alerts, rows, nowMs);
     const toSend = fresh.filter((a) => a.email);
     if (toSend.length) {
-      // Valerie gets what she can act on; a try that went through later is the owner's to know only.
-      const forValerie = toSend.filter((a) => !a.later);
+      // Valerie gets what she can act on; a try that went through later, and every TEST try, is the
+      // owner's to know only.
+      const forValerie = toSend.filter((a) => !a.later && !a.test);
       const sends = [[owner, toSend], [valerie && valerie.toLowerCase() !== owner.toLowerCase() ? valerie : '', forValerie]].filter(([to, list]) => to && list.length);
       if (!sends.length) throw new NamedStop('ALERT_NOT_SENT', 'no inbox to send to (WATCH_ALERT_TO and day_list_email both empty)');
       for (const [to, list] of sends) {

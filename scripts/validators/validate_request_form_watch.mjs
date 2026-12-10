@@ -4,12 +4,16 @@
  * with that form"). Over a fresh local database (never production), fake Cloudflare answers and a
  * fake email sender, fails when:
  *  1. formHealth leaves out a saved (or deleted, or TEST) request; counts a robot as a person; misses
- *     "went through later"; shows anything a customer typed; or answers zeros when D1 cannot be read;
+ *     "went through later"; leaves out the details a person typed into a try (name, phone, email,
+ *     event, ask: owner, 10 Dec 2026), or shows a hash, a request key or a saved request's name; or
+ *     answers zeros when D1 cannot be read;
  *  2. a try with no name, phone or ID photo is not marked no_details, or a person's try is; a robot
  *     flood past the failure table's cap (the real POST /request route) is not counted, or a capped
  *     person is counted as a robot, or the flood reads as a lost request;
  *  3. the watch misses a person's try, a 5xx, a capped person or a "received" with no saved row;
- *     alerts on a robot, a TEST try, or a request saved a minute after the hour (clock skew);
+ *     alerts on a robot or a request saved a minute after the hour (clock skew); a try's alert lacks
+ *     the time in Central, the person's name, a tap-to-call phone and email; a TEST try reaches
+ *     Valerie or is not marked TEST;
  *  4. Cloudflare or the database unreadable, sampled, or a secret missing ends in anything but a
  *     NAMED STOP emailed to the owner once a Central day; an alert is not emailed to the owner and
  *     Valerie, is emailed twice, an outage running on is emailed every hour, an email that could not
@@ -38,7 +42,11 @@ const H = Date.parse('2026-12-09T15:00:00Z'); // the watch runs at 15:20Z: hours
 const NOW = H + 20 * 60000;
 const ins = (d, at, name, email, extra = '') => d.raw.exec(`INSERT INTO requests (request_key, source, submitted_at, services, name, email, phone, answers${extra ? ', deleted_at' : ''}) VALUES ('site|${at}|${email}', 'site', '${at}', '["porch"]', '${name}', '${email}', '9015550100', '[]'${extra ? `, '${extra}'` : ''})`);
 const KEYED = { PNP_ADMIN_SESSION_KEY: 'test-session-key' }; // the site's key: only the site hashes
-const failRow = async (d, _e, at, outcome, reasons, email, isTest = 0, wentAt = null) => d.raw.exec(`INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash, email_hash, is_test, went_through_at) VALUES ('${sqlT(at)}', '${outcome}', '${JSON.stringify(reasons)}', 'Safari on iPhone', 'h', ${email ? `'${await FF.hashEmail(KEYED, email)}'` : 'NULL'}, ${isTest}, ${wentAt ? `'${sqlT(wentAt)}'` : 'NULL'})`);
+// A person's try keeps what they typed to be reached (migration 0034); a robot's has nothing.
+const failRow = async (d, _e, at, outcome, reasons, email, isTest = 0, wentAt = null) => {
+  const who = email ? { name: `${isTest ? 'TEST ' : ''}Pat ${email.split('@')[0]}`, phone: '(901) 555-0142' } : null;
+  d.raw.exec(`INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash, email_hash, is_test, went_through_at, name, phone, email, event_date, event_type, asked) VALUES ('${sqlT(at)}', '${outcome}', '${JSON.stringify(reasons)}', 'Safari on iPhone', 'h', ${email ? `'${await FF.hashEmail(KEYED, email)}'` : 'NULL'}, ${isTest}, ${wentAt ? `'${sqlT(wentAt)}'` : 'NULL'}, ${who ? `'${who.name}', '${who.phone}', '${email}', '2026-12-19', 'Fall / Halloween', 'Porch'` : 'NULL, NULL, NULL, NULL, NULL, NULL'})`);
+};
 
 // ---- 1. formHealth: the D1 read ----------------------------------------------------------------------
 const db = makeDb();
@@ -65,8 +73,10 @@ const later = tries.find((t) => t.reasons.join() === 'phone');
 must(lost && lost.went_through_later === false && later && later.went_through_later === true, `went_through_later is wrong (lost ${lost && lost.went_through_later}, later ${later && later.went_through_later})`);
 must(tries.filter((t) => t.test).length === 1, 'the TEST try is not flagged test');
 const flat = JSON.stringify(b);
-const leaked = ['Dana', 'dana@', 'lost@', 'later@', '9015550100', 'site|', 'TEST watch', await FF.hashEmail(env, 'lost@example.com')].filter((x) => flat.includes(x));
-must(!leaked.length, `formHealth shows what a customer typed or a hash/key: ${leaked.join(', ')}`);
+const leaked = ['Dana', 'dana@', 'site|', 'TEST watch', await FF.hashEmail(env, 'lost@example.com')].filter((x) => flat.includes(x));
+must(!leaked.length, `formHealth shows a saved request's name, a hash or a request key: ${leaked.join(', ')}`);
+must(lost && lost.person && lost.person.name === 'Pat lost' && lost.person.phone === '(901) 555-0142' && lost.person.email === 'lost@example.com' && lost.person.event_date === '2026-12-19' && lost.person.asked === 'Porch' && lost.person.event_type === 'Fall / Halloween',
+  `formHealth leaves out the details the person typed (${JSON.stringify(lost && lost.person)})`);
 {
   let threw = false;
   try { await FH.formHealth({ ...env, DB: { prepare: () => { throw new Error('TEST D1 outage'); } } }, H - 3600000, H); } catch { threw = true; }
@@ -139,10 +149,12 @@ must(keys(W.decide({ hours, cf: [{ hour: h12, status: 303, count: 1 }], health: 
 must(keys(W.decide({ hours, cf: [{ hour: h14, status: 303, count: 1 }], health: health({ saved_at: [iso(H + 50000)] }) })) === '', 'a request saved 50 seconds after the hour (clock skew) raised a gap alert');
 must(keys(W.decide({ hours, cf: [{ hour: h14, status: 303, count: 2 }], health: health({ saved_at: [iso(h14 + 60000)] }) })) === `gap:${iso(h14).slice(0, 13)}`, 'two "received" with one saved row raised no gap alert');
 must(keys(W.decide({ hours, cf: [{ hour: h12, status: 502, count: 1 }, { hour: h12, status: 400, count: 3 }], health: health() })) === `5xx:${iso(h12).slice(0, 13)}`, 'a 5xx on POST /request raised no alert (or a 400 did)');
-const tri = (id, at, o = {}) => ({ id, at: iso(at), outcome: 'refused', reasons: ['dob'], browser: 'Safari on iPhone', test: false, went_through_later: false, ...o });
+const tri = (id, at, o = {}) => ({ id, at: iso(at), outcome: 'refused', reasons: ['dob'], browser: 'Safari on iPhone', test: false, went_through_later: false, person: { name: 'Pat Q', phone: '901-555-0142' }, ...o });
 const rd = W.decide({ hours, cf: [], health: health({ tries: [tri(7, h14 + 60000), tri(8, h14 + 120000, { test: true }), tri(9, h12 - 60000)] }) });
-must(keys(rd) === 'try:7', `the try alerts are wrong: want try:7 only (a TEST try and one before the window are not alerts), got ${keys(rd)}`);
-must(/not on \/admin yet/.test(rd.alerts[0].text) && /dob/.test(rd.alerts[0].text) && /Central/.test(rd.alerts[0].text), `the try alert does not say it is not on /admin, what stopped it and when (${rd.alerts[0].text})`);
+must(keys(rd) === 'try:7,try:8', `the try alerts are wrong: want try:7 and the TEST try:8 (one before the window is not an alert), got ${keys(rd)}`);
+const a7 = rd.alerts.find((a) => a.key === 'try:7'); const a8 = rd.alerts.find((a) => a.key === 'try:8');
+must(/not on the main page/.test(a7.text) && /Date of birth/.test(a7.text) && /Wed, Dec 9, 8:01 AM Central/.test(a7.text) && /Pat Q/.test(a7.text) && !a7.test, `the try alert does not say it is not on the main page, what stopped it in words, who and when in Central (${a7.text})`);
+must(a8.test && /^TEST: /.test(a8.text), `a TEST try's alert is not marked TEST (${a8.text})`);
 must(/went through later/.test(W.decide({ hours, cf: [], health: health({ tries: [tri(10, h14, { went_through_later: true })] }) }).alerts[0].text), 'a try that went through later does not say so');
 must(rd.census.testTries === 1 && rd.census.tries === 1, 'the census does not count tries and TEST tries');
 // The #260 reviewer's case: 14 robot "received" in an hour, 10 rows kept, 4 counted past the cap.
@@ -217,14 +229,24 @@ for (const [label, opts, reason] of [
   await failRow(w.d, w.e, h14 + 90000, 'refused', ['dob', 'id_photo'], 'lost@example.com');
   const r1 = await w.run();
   must(r1.out.emailed === 1 && w.mail.length === 2 && w.mail.map((m) => m.to).sort().join() === [VALERIE, OWNER].sort().join(), `a lost try was not emailed once to the owner and Valerie (${w.mail.map((m) => m.to).join(',')})`);
-  must(w.mail.every((m) => /not on \/admin yet/.test(m.text) && /porchandparty901\.com\/admin/.test(m.html) && /Tried to send/.test(m.text)), 'the alert email does not say the request is not on /admin and where to look');
-  const body = w.mail.map((m) => `${m.subject} ${m.text} ${m.html}`).join(' ');
-  must(!/Dana|dana@|lost@|9015550100/.test(body), 'an alert email holds what a customer typed');
+  must(w.mail.every((m) => /not on the main page/.test(m.text) && /href="https:\/\/porchandparty901\.com\/admin\/tried"/.test(m.html) && /porchandparty901\.com\/admin\/tried/.test(m.text)), 'the alert email does not say the request is not on the main page and link /admin/tried');
+  // Who to call back, in the email itself (owner, 10 Dec 2026).
+  must(w.mail.every((m) => /Pat lost/.test(m.text) && /\(901\) 555-0142/.test(m.text) && /lost@example\.com/.test(m.text) && /href="tel:9015550142"/.test(m.html) && /href="mailto:lost@example\.com"/.test(m.html) && /Sat 19 Dec/.test(m.text) && /Porch/.test(m.text)),
+    `the alert email does not show the person's name, tap-to-call phone, email and event (${w.mail[0] && w.mail[0].text})`);
+  must(!/Dana|dana@/.test(w.mail.map((m) => `${m.subject} ${m.text} ${m.html}`).join(' ')), 'an alert email holds a saved request that is not the try');
   await w.run({ nowMs: NOW + 5 * 60000 });
   must(w.mail.length === 2, `the same alert was emailed twice (${w.mail.length})`);
   await failRow(w.d, w.e, h14 + 99000, 'refused', ['phone'], 'other@example.com');
   const r3 = await w.run({ nowMs: NOW + 10 * 60000 });
-  must(r3.out.emailed === 1 && w.mail.length === 4 && /phone/.test(w.mail[3].text) && !/id_photo/.test(w.mail[3].text), 'a new alert was not emailed alone (or repeated the old one)');
+  must(r3.out.emailed === 1 && w.mail.length === 4 && /Mobile number/.test(w.mail[3].text) && !/Photo ID/.test(w.mail[3].text), 'a new alert was not emailed alone (or repeated the old one)');
+}
+// A TEST try (the forms-test proof) goes to the owner's inbox only, TEST in the subject and line.
+{
+  const w = world();
+  await failRow(w.d, w.e, h14 + 90000, 'refused', ['dob'], 'proof@example.com', 1);
+  const r = await w.run();
+  must(r.out.emailed === 1 && w.mail.length === 1 && w.mail[0].to === OWNER && /^TEST: /.test(w.mail[0].subject) && /TEST: /.test(w.mail[0].text) && /TEST Pat proof/.test(w.mail[0].text),
+    `a TEST try was not emailed to the owner only, marked TEST (${w.mail.map((m) => `${m.to}: ${m.subject}`).join(' | ')})`);
 }
 {
   const w = world({ valerie: '' });
@@ -335,7 +357,7 @@ for (const [label, opts, reason] of [
     await MW.scheduled({ cron: W.WATCH_CRON, scheduledTime: NOW }, wenv, { waitUntil: (p) => waits.push(p) });
     await Promise.all(waits);
   } finally { globalThis.fetch = realFetch; console.log = realLog; }
-  must(w.runRow() && w.runRow().stop === null && sent.length === 2 && sent.every((m) => /not on \/admin yet/.test(m.text)), `the Worker's :20 cron did not run the watch end to end (row ${JSON.stringify(w.runRow())}, emails ${sent.length})`);
+  must(w.runRow() && w.runRow().stop === null && sent.length === 2 && sent.every((m) => /not on the main page/.test(m.text) && /Pat lost/.test(m.text)), `the Worker's :20 cron did not run the watch end to end (row ${JSON.stringify(w.runRow())}, emails ${sent.length})`);
   // The :00 run (runReminders) carries the dead-man check.
   {
     const w2 = world(); const sent2 = [];

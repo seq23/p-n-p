@@ -512,13 +512,20 @@ another tab/retry queue, the cron hook).
   not go through (a field to fix, the page stamp, the robot check, too many from one IP, our own
   save error, a trapped bot) leaves one `form_failures` row (migration 0031,
   `functions/_lib/form-failures.mjs`): time, field names or check keys, browser family, keyed hashes
-  of the IP and email; never an answer. Capped at 10 per IP per hour and 300 per 24 hours; rows
-  older than 30 days are deleted on the next form try or /admin main-page load. /admin shows them
-  as "Tried to send but didn't go through", says "Went through later: <name>" when the same email
-  sent a request after, and "Check this email" (POST `/admin/tried`) finds the tries for an email
-  Valerie types (shown back to her, never stored). A form that did not go through shows "Your
-  request has not been sent yet" at the top, scrolled to, with 901-355-1518. Guard:
-  `npm run validate:request-lost`.
+  of the IP and email, and since 10 Dec 2026 (migration 0034, owner: "it should have the actual
+  details of the person") what is needed to call them back, as typed: name, phone, email, event date,
+  event type and what they asked for (`detailsOf`); never the date of birth, address, notes or a
+  photo. Capped at 10 per IP per hour and 300 per 24 hours; rows older than 30 days are deleted on the
+  next form try or /admin load. The main page shows one line, "Tried to send but didn't go through:
+  N · M not on the main page · See them →", linking to **/admin/tried**: each try with the person's
+  name, Call / Text / Email buttons, the event, what stopped it, "Went through later: <name>" when the
+  same email sent a request after, and its own Delete (an inline "Yes, delete it"); "Delete all N
+  TEST rows" (only rows whose name had TEST in capitals); and "Check this email" (POST
+  `/admin/tried`). A delete removes that row only and writes one `form_failure_deletes` row (which
+  row, when, one or all_test; no details). The hourly watch email (`request-watch.mjs`) shows the same
+  details with the time in Central; a TEST try is emailed to the owner only, marked TEST. A form that
+  did not go through shows "Your request has not been sent yet" at the top, scrolled to, with
+  901-355-1518. Guards: `npm run validate:request-lost`, `npm run validate:request-form-watch`.
 - **Rentals are a booking**: live availability (`/api/request/availability`, counts only) greys
   booked games; the exact total, due-now (damage deposit + 50%) and at-pickup amounts are shown;
   submitting holds the games 24 hours (`holds`, Settings `hold_hours`, `hold_auto_expire`), puts

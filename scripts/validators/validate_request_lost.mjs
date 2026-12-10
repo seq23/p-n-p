@@ -7,8 +7,9 @@
  *  1. the hidden spam-trap box can be filled by autofill (old name "website", no new-password /
  *     password-manager ignore marks);
  *  2. a refused try (a field to fix, the page stamp, the robot check, too many from one
- *     connection, our own error, a spam-trap hit) leaves no form_failures row, or the row holds any
- *     answer (name, phone, email, date of birth, address, notes) or a plain IP;
+ *     connection, our own error, a spam-trap hit) leaves no form_failures row; the row lacks what is
+ *     needed to call the person back (name, phone, email, event date and type, what they asked for:
+ *     owner, 10 Dec 2026), or holds any other answer (date of birth, address, notes) or a plain IP;
  *  3. a spam-trap hit WITH a person's details is silently dropped (it must be kept for Valerie,
  *     without the confirmation email or a hold), or one with a field to fix gets a fake thank-you;
  *  4. the "not sent" summary is not at the top of the form, not scrolled to, or has no number;
@@ -16,8 +17,12 @@
  *     /admin page breaks when it cannot read the table;
  *  6. a flood fills the table past its caps, a row older than 30 days survives or is shown, or
  *     a branch preview with no key stores a hash;
- *  7. /admin does not show the try ("Tried to send but didn't go through"), shows an answer,
- *     does not say when the same email went through later, or the email check does not find it.
+ *  7. the main page is not one line with the count and a link to /admin/tried, or shows a
+ *     person's details; /admin/tried does not list each try with the details, a call link and its
+ *     own inline Delete, does not say when the same email went through later, or the email check
+ *     does not find it; a Delete removes anything but that one row, is not logged, needs no sign-in,
+ *     or acts on a forged id; "Delete all TEST rows" touches a real try;
+ *  9. the newest schema_version row is not the newest migration (a migration that forgot its row).
  */
 import { session } from './lib/admin_scenario.mjs';
 import { mod, makeDb, makeEnv } from './lib/admin_harness.mjs';
@@ -77,8 +82,11 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   must(row && row.browser === 'Safari on iPhone', `the browser family is wrong (${row && row.browser})`);
   must(row && /^[0-9a-f]{32}$/.test(row.email_hash || '') && row.email_hash === await FF.hashEmail(s.env, typed.email), 'the typed email is not kept as its keyed hash');
   must(row && /^[0-9a-f]{32}$/.test(row.ip_hash) && !row.ip_hash.includes('198.51.100'), 'the IP is not kept as a hash');
-  const leaked = leaks(row, [typed.name, typed.phone, typed.email, '1984-07-19', typed.porch_address, typed.notes, 'Dana', '198.51.100']);
-  must(!leaked.length, `a failure row holds what the customer typed: ${leaked.join(', ')}`);
+  // What is needed to call her back is kept as typed; nothing else she typed is.
+  must(row && row.name === typed.name && row.phone === typed.phone && row.email === typed.email && row.event_date === typed.event_date && row.asked === 'Porch' && row.event_type === 'Fall / Halloween',
+    `the failure row does not keep the name, phone, email, event date and type and what was asked for (${JSON.stringify(row && { name: row.name, phone: row.phone, email: row.email, event_date: row.event_date, event_type: row.event_type, asked: row.asked })})`);
+  const leaked = leaks(row, ['1984-07-19', typed.porch_address, 'Magnolia', typed.notes, 'Instagram', '198.51.100']);
+  must(!leaked.length, `a failure row holds more than the call-back details: ${leaked.join(', ')}`);
   must(row && row.is_test === 0, 'a real try was marked TEST');
   // The summary: first thing in the form block, says it was not sent, the call/text number, and
   // the page scrolls to it and focuses it.
@@ -208,28 +216,38 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
   must(nk && nk.email_hash === null && nk.ip_hash === '' && reasons(nk).includes('page_missing'), `with no key a hash was stored or the try was lost (${JSON.stringify(nk)})`);
 }
 
-// ---- 7. /admin ---------------------------------------------------------------------------------------
+// ---- 7. /admin: one line on the main page, the details on /admin/tried ------------------------------
 {
   // A TEST try is marked TEST.
   await send(porch(50, { name: 'TEST Lostreq Proof', dob: '' }));
   must((await lastRow()).is_test === 1, 'a TEST try was not marked TEST');
   // A row past 30 days that no form try has deleted yet: the main page deletes it and never shows it.
-  await s.db.prepare("INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash) VALUES (?1, 'refused', '[\"dob\"]', 'Old browser', 'old2')").bind(new Date(Date.now() - 31 * 86400000).toISOString().slice(0, 19).replace('T', ' ')).run();
+  await s.db.prepare("INSERT INTO form_failures (at, outcome, reasons, browser, ip_hash, name) VALUES (?1, 'refused', '[\"dob\"]', 'Old browser', 'old2', 'Olda Gone')").bind(new Date(Date.now() - 31 * 86400000).toISOString().slice(0, 19).replace('T', ' ')).run();
   const home = await s.get('/admin/');
-  const box = (home.text.match(/<section class="card triedcard" data-tried>[\s\S]*?<\/section>/) || [''])[0];
-  must(/Tried to send but didn&#39;t go through|Tried to send but didn't go through/.test(box), 'the main page has no "Tried to send but didn\'t go through" box');
-  must(/data-tried-row data-outcome="refused"/.test(box) && /Date of birth/.test(box) && /Safari on iPhone/.test(box), 'the box does not show a refused try with what stopped it and the browser');
-  const robotRow = (box.match(/<li class="tried-row" data-tried-row data-outcome="dropped">[\s\S]*?<\/li>/) || [''])[0];
-  must(/no request was saved/.test(robotRow) && /data-tried-robot/.test(robotRow) && !/data-tried-lost/.test(robotRow), 'the box does not show the dropped try as a likely robot, apart from people');
-  must(/data-tried-lost/.test(box) && /data-tried-test>TEST/.test(box), 'the box does not mark tries not on the page yet, or the TEST try');
-  must(!/Old browser/.test(box) && !(await s.one("SELECT 1 AS y FROM form_failures WHERE ip_hash = 'old2'")), 'a row older than 30 days is shown on /admin or kept after it loads');
-  const shown = leaks(box, ['lost1@example.com', 'Dana Lostreq1', '1984-07-19', '(901) 555-2101', 'Magnolia']);
-  must(!shown.length, `the box shows what a customer typed: ${shown.join(', ')}`);
+  const line = (home.text.match(/<a class="card triedline[^"]*" href="\/admin\/tried"[\s\S]*?<\/a>/) || [''])[0];
+  const total = (await s.one('SELECT COUNT(*) AS n FROM form_failures')).n;
+  must(line && new RegExp(`Tried to send but didn(&#39;|')t go through: ${total}\\b`).test(line) && /data-tried-lost-count>\d+ not on the main page/.test(line), `the main page has no one-line count of tries with a link to /admin/tried (${line.slice(0, 200)})`);
+  must(!/data-tried-row/.test(home.text) && !leaks(home.text, ['Dana Lostreq1', 'lost1@example.com', '(901) 555-2101']).length, 'the main page still lists the tries or shows a person\'s details');
+  must(/class="card triedline lost"/.test(line), 'the main-page line is not marked when a person\'s try is not on the main page');
+  must(!/Olda Gone/.test(home.text) && !(await s.one("SELECT 1 AS y FROM form_failures WHERE ip_hash = 'old2'")), 'a row older than 30 days is kept after /admin loads');
+  const page = await s.get('/admin/tried');
+  const rowOf = (html, name) => (html.match(new RegExp(`<li class="tried-row"[^>]*>(?:(?!</li>)[\\s\\S])*${name}[\\s\\S]*?</li>`)) || [''])[0];
+  const dana = rowOf(page.text, 'Dana Lostreq1');
+  must(page.status === 200 && dana && /Date of birth/.test(dana) && /Safari on iPhone/.test(dana) && /data-tried-lost/.test(dana), `/admin/tried does not show a refused try with who, what stopped it and the browser (status ${page.status})`);
+  must(/href="tel:9015552101"/.test(dana) && /href="mailto:lost1@example\.com"/.test(dana) && /Porch/.test(dana) && /Fall \/ Halloween/.test(dana), 'a try on /admin/tried has no call link, email link or the event they asked for');
+  must(!leaks(page.text, ['1984-07-19', 'Magnolia', 'Plum and gold']).length, '/admin/tried shows more than the call-back details');
+  must(/<details class="tried-del"><summary data-tried-delete>Delete<\/summary><form method="post" action="\/admin\/tried\/delete"/.test(dana) && !/confirm\(/.test(page.text), 'a try has no inline Delete (or uses a browser dialog)');
+  const robotRow = (page.text.match(/<li class="tried-row"[^>]*data-outcome="dropped">[\s\S]*?<\/li>/) || [''])[0];
+  must(/no request was saved/.test(robotRow) && /data-tried-robot/.test(robotRow) && !/data-tried-lost/.test(robotRow), 'the page does not show the dropped try as a likely robot, apart from people');
+  must(/data-tried-test>TEST/.test(page.text) && /data-tried-delete-tests/.test(page.text), 'the page does not mark the TEST try or offer "Delete all TEST rows"');
+  must(page.text.indexOf('data-tried-lookup') > page.text.lastIndexOf('data-tried-row'), 'the email check is not below the tries');
+  const anonPage = await s.get('/admin/tried', { auth: false });
+  must(!/data-tried-row/.test(anonPage.text), '/admin/tried shows tries without signing in');
   // The same email later goes through: the try says so, with a link to her card.
   const later = await send(porch(1));
   const lr = await s.one('SELECT request_key FROM requests WHERE email = ?1', 'lost1@example.com');
-  const home2 = await s.get('/admin/');
-  must(later.status === 303 && lr && home2.text.includes(`data-tried-later>Went through later: Dana L.`) && home2.text.includes(`#c-${s.rk(lr.request_key)}`), 'a try whose email later went through does not say so with a link to the card');
+  const page2 = await s.get('/admin/tried');
+  must(later.status === 303 && lr && page2.text.includes('data-tried-later>Went through later: Dana L.') && page2.text.includes(`#c-${s.rk(lr.request_key)}`), 'a try whose email later went through does not say so with a link to the card');
   // The save marks the earlier try as gone through, so the hourly watch (mailer Worker, no hash key) knows.
   {
     const marked = await s.one("SELECT COUNT(*) AS n FROM form_failures WHERE email_hash IS NOT NULL AND went_through_at IS NOT NULL");
@@ -237,19 +255,57 @@ must(!/name|mail|phone|tel|url|web|addr|company|org|city|zip/i.test(F.HONEYPOT),
     const fh = await FHL.formHealth({ DB: s.env.DB }, Date.now() - 2 * 86400000, Date.now() + 60000);
     must(marked && marked.n >= 1 && fh.tries.some((t) => t.went_through_later), `saving a request did not mark the earlier try from the same email as gone through for the keyless watch (${marked && marked.n})`);
   }
+  // That request put away later: the try still says it went through, never "not on the main page".
+  await s.db.prepare("UPDATE requests SET deleted_at = '2026-12-10 00:00:00' WHERE email = 'lost1@example.com'").run();
+  const page3 = await s.get('/admin/tried');
+  must(!/data-tried-lost/.test(rowOf(page3.text, 'Dana Lostreq1')) && /Went through later \(that request/.test(rowOf(page3.text, 'Dana Lostreq1')), 'a try that went through, whose request was then deleted, reads "not on the main page"');
+  await s.db.prepare("UPDATE requests SET deleted_at = NULL WHERE email = 'lost1@example.com'").run();
   // The email check: she types the email the customer told her.
   const look = await s.post('/admin/tried', { email: ' LOST9@example.com ' });
-  must(look.status === 200 && /data-tried-row/.test(look.text) && /lost9@example\.com/i.test(look.text) && /Phone|Mobile number/.test(look.text), `the email check does not find the try for that email (status ${look.status})`);
+  must(look.status === 200 && /data-tried-row/.test(look.text) && /lost9@example\.com/i.test(look.text) && /Phone|Mobile number/.test(look.text) && /data-tried-delete/.test(look.text), `the email check does not find the try for that email, with its Delete (status ${look.status})`);
   const none = await s.post('/admin/tried', { email: 'nobody@example.com' });
   must(none.status === 200 && /data-tried-none/.test(none.text) && /data-tried-norequest/.test(none.text), 'the email check does not say when an email has no tries and no request');
   const anon = await s.post('/admin/tried', { email: 'lost9@example.com' }, { auth: false });
   must(anon.status !== 200 || !/data-tried-row/.test(anon.text), 'the email check answers without signing in');
+
+  // ---- Delete: that one row only, logged; never signed out, never a forged id ----
+  const target = await s.one("SELECT id, at FROM form_failures WHERE name = 'Dana Lostreq9'") || { id: -1, at: '' };
+  must(target.id > 0, 'the try to delete was not stored with its name');
+  const before = (await s.one('SELECT COUNT(*) AS n FROM form_failures')).n;
+  const anonDel = await s.post('/admin/tried/delete', { id: String(target.id) }, { auth: false });
+  must(Boolean(await s.one('SELECT 1 AS y FROM form_failures WHERE id = ?1', target.id)), `a delete without signing in removed the row (status ${anonDel.status})`);
+  const crossSite = await s.post('/admin/tried/delete', { id: String(target.id) }, { headers: { Origin: 'https://evil.example' } });
+  must(Boolean(await s.one('SELECT 1 AS y FROM form_failures WHERE id = ?1', target.id)), `a cross-site delete removed the row (status ${crossSite.status})`);
+  for (const forged of [`${target.id} OR 1=1`, '-1', '0', '1.5', '', '99999']) {
+    const r = await s.post('/admin/tried/delete', { id: forged });
+    must((await s.one('SELECT COUNT(*) AS n FROM form_failures')).n === before && /e=/.test(r.location), `a forged id "${forged}" deleted something or did not say it was already gone`);
+  }
+  const del = await s.post('/admin/tried/delete', { id: String(target.id) });
+  const logged = await s.one("SELECT failure_id, failure_at, was_test, how FROM form_failure_deletes WHERE failure_id = ?1", target.id);
+  must(del.status === 303 && /\/admin\/tried\?m=/.test(del.location) && !(await s.one('SELECT 1 AS y FROM form_failures WHERE id = ?1', target.id)) && (await s.one('SELECT COUNT(*) AS n FROM form_failures')).n === before - 1,
+    `Delete did not remove exactly that one row (status ${del.status}, ${del.location})`);
+  must(logged && logged.how === 'one' && logged.failure_at === target.at && logged.was_test === 0, `the delete was not logged (${JSON.stringify(logged)})`);
+  must(!/Lostreq9|lost9@|555-2109/.test(JSON.stringify(await s.all('SELECT * FROM form_failure_deletes'))), 'the delete log holds the person\'s details');
+  const again = await s.post('/admin/tried/delete', { id: String(target.id) });
+  must(/e=/.test(again.location), 'deleting a row already gone does not say so');
+  // "Delete all TEST rows": every TEST row and only those, each logged.
+  // A real try newer than every TEST row, so a delete by id range would reach it.
+  await send(porch(51, { dob: '' }));
+  const tests = (await s.one('SELECT COUNT(*) AS n FROM form_failures WHERE is_test = 1')).n;
+  const real = (await s.one('SELECT COUNT(*) AS n FROM form_failures WHERE is_test = 0')).n;
+  const dt = await s.post('/admin/tried/delete-tests', {});
+  must(tests >= 1 && real >= 1 && (await s.one('SELECT COUNT(*) AS n FROM form_failures WHERE is_test = 1')).n === 0 && (await s.one('SELECT COUNT(*) AS n FROM form_failures WHERE is_test = 0')).n === real,
+    `"Delete all TEST rows" did not delete every TEST row and only those (tests ${tests}, real ${real})`);
+  must((await s.one("SELECT COUNT(*) AS n FROM form_failure_deletes WHERE how = 'all_test' AND was_test = 1")).n === tests && new RegExp(`Deleted%20${tests}%20TEST`).test(dt.location), `"Delete all TEST rows" was not logged per row or did not say how many (${dt.location})`);
+  must(!/data-tried-delete-tests/.test((await s.get('/admin/tried')).text), '"Delete all TEST rows" is still offered with none left');
 }
 
-// Only robots in the box: it stays closed (nothing for Valerie to do); a person's try opens it.
+// The line on the main page: robots only -> not marked; a person not on the page -> marked.
 {
   const robots = [{ id: 1, at: new Date().toISOString().slice(0, 19).replace('T', ' '), outcome: 'dropped', reasons: ['honeypot'], browser: 'Chrome', email_hash: null, is_test: 0 }];
-  must(/<details>/.test(FF.triedBox(robots)) && /<details open>/.test(FF.triedBox([...robots, { ...robots[0], id: 2, outcome: 'refused', reasons: ['dob'] }])), 'the box opens for robots only, or stays closed for a person not on the page yet');
+  must(/class="card triedline"/.test(FF.triedBox(robots)) && /class="card triedline lost"/.test(FF.triedBox([...robots, { ...robots[0], id: 2, outcome: 'refused', reasons: ['dob'] }])), 'the line is marked for robots only, or not marked for a person not on the page yet');
+  must(FF.triedBox([]) === '', 'the line shows with no tries');
+  must(/data-tried-empty/.test(FF.triedPage([])) && !/data-tried-row/.test(FF.triedPage([])), '/admin/tried with no tries does not say so plainly');
 }
 
 // ---- Browser family ----------------------------------------------------------------------------
@@ -286,10 +342,32 @@ for (const [ua, want] of [[IPHONE, 'Safari on iPhone'], ['Mozilla/5.0 (iPhone; C
   // not answered in 2.5 s must not be restarted.
   must(/if\(\(e\.persisted\|\|nav\.type==='back_forward'\)&&f\.querySelector\('\.cf-turnstile'\)\)setTimeout\(function\(\)\{if\(!tok\(\)&&window\.turnstile\)\{try\{window\.turnstile\.reset\(\)/.test(ps), 'the robot check is reset on a first page load too, not only after Back/Forward');
 }
+// ---- 9. What a try keeps, at its edges; and the schema_version pin ----------------------------------
+{
+  const d = FF.detailsOf({ service: 'multi', multi: ['party', 'rentals'], games: ['cornhole', 'not-a-game'], party_event: 'Birthday', rental_date: '2026-12-19', name: `  TEST\u0000Pat ${'x'.repeat(200)}`, phone: '', email: ' pat@example.com ' });
+  must(d.asked && /^Party & decor \+ Game rentals \(Cornhole[^,)]*\)$/.test(d.asked) && !/not-a-game/.test(d.asked), `detailsOf does not name the ticked services from our own list only (${d.asked})`);
+  must(d.event_type === 'Birthday' && d.event_date === '2026-12-19', `detailsOf does not keep the event type and the rental date (${JSON.stringify(d)})`);
+  must(d.name.length === 80 && !/\u0000/.test(d.name) && d.phone === null && d.email === 'pat@example.com', `detailsOf does not cap, clean and trim what was typed, or keeps '' instead of nothing (${JSON.stringify(d)})`);
+  const empty = FF.detailsOf({});
+  must(Object.values(empty).every((v) => v === null), `detailsOf keeps something when nothing was typed (${JSON.stringify(empty)})`);
+  must(FF.eventDateWords('2026-12-19') === 'Sat 19 Dec' && FF.eventDateWords('next week') === 'next week', `the event date is not worded "Sat 19 Dec" (${FF.eventDateWords('2026-12-19')})`);
+}
+{
+  const fs = await import('node:fs');
+  const files = fs.readdirSync(new URL('../../migrations/', import.meta.url)).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort();
+  const newest = files[files.length - 1].replace(/\.sql$/, '');
+  const fresh = makeDb();
+  const row = fresh.raw.prepare('SELECT migration FROM schema_version ORDER BY migration DESC LIMIT 1').get();
+  must(row && row.migration === newest, `the newest schema_version row (${row && row.migration}) is not the newest migration (${newest}): a migration forgot its INSERT OR IGNORE INTO schema_version line`);
+  for (const f of files.filter((x) => Number(x.slice(0, 4)) >= 34)) {
+    const sql = fs.readFileSync(new URL(`../../migrations/${f}`, import.meta.url), 'utf8');
+    must(sql.includes(`INSERT OR IGNORE INTO schema_version (migration) VALUES ('${f.replace(/\.sql$/, '')}');`), `${f} does not record itself in schema_version`);
+  }
+}
 
 if (fails.length) {
   console.error(`VALIDATION FAIL: lost requests (${fails.length} of ${checks} checks)`);
   for (const f of fails) console.error(`- ${f}`);
   process.exit(1);
 }
-console.log(`validate_request_lost: OK (${checks} checks: trap box autofill-proof; every refused, paused, broken and trapped try leaves a row with field names only; a person in the trap is kept; summary on top with the number; outages never break the form or /admin; caps, 30-day delete, no-key; /admin box, later match and email check)`);
+console.log(`validate_request_lost: OK (${checks} checks: trap box autofill-proof; every refused, paused, broken and trapped try leaves a row with what stopped it and the call-back details only; a person in the trap is kept; summary on top with the number; outages never break the form or /admin; caps, 30-day delete, no-key; main-page line, /admin/tried details, later match, email check, logged one-row and TEST deletes; schema_version pin)`);
