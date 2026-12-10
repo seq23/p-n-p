@@ -2,20 +2,20 @@
   "schema_version": "1.0",
   "status": "LEDGER_ONLY_NO_REDIRECTS",
   "decision_input_for": "Fold thin pages into their hub where URL Inspection reports \"Crawled - currently not indexed\", once index_coverage.json holds 7 days of data.",
-  "gsc_window": "2026-11-09..2026-12-06",
-  "coverage_collected_at": "2026-12-09T01:37:33.671438+00:00",
-  "url_count": 69,
+  "gsc_window": "2026-11-10..2026-12-07",
+  "coverage_collected_at": "2026-12-10T06:03:53.190540+00:00",
+  "url_count": 79,
   "roles": {
-    "candidate": 36,
+    "candidate": 46,
     "section_index": 5,
     "root": 6,
     "hub": 22
   },
   "candidates_with_impressions": 1,
   "candidates_by_hub": {
-    "/services/celebration-setups-memphis": 12,
-    "/services/birthday-party-planner-memphis": 9,
-    "/services/birthday-party-decor-memphis": 6,
+    "/services/celebration-setups-memphis": 16,
+    "/services/birthday-party-planner-memphis": 14,
+    "/services/birthday-party-decor-memphis": 7,
     "/services/hotel-room-decor-memphis": 5,
     "/services/christmas-porch-decorating": 4
   },
@@ -81,7 +81,7 @@
       "role": "candidate",
       "impressions_28d": 0,
       "clicks_28d": 0,
-      "word_count": 764,
+      "word_count": 752,
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": "/services/celebration-setups-memphis",
       "fold_rule": "/./"
@@ -134,7 +134,7 @@
       "url": "https://porchandparty901.com/",
       "file": "index.html",
       "role": "root",
-      "impressions_28d": 193,
+      "impressions_28d": 179,
       "clicks_28d": 11,
       "word_count": 1995,
       "coverage_state": "Submitted and indexed",
@@ -181,6 +181,17 @@
       "impressions_28d": 0,
       "clicks_28d": 0,
       "word_count": 1142,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/birthday-party-decor-memphis",
+      "fold_rule": "/birthday|balloon/"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/birthday-party-cake-setup",
+      "file": "questions/birthday-party-cake-setup.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 937,
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": "/services/birthday-party-decor-memphis",
       "fold_rule": "/birthday|balloon/"
@@ -334,10 +345,21 @@
       "role": "section_index",
       "impressions_28d": 0,
       "clicks_28d": 0,
-      "word_count": 1827,
+      "word_count": 2424,
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": null,
       "fold_rule": null
+    },
+    {
+      "url": "https://porchandparty901.com/questions/kids-party-planner-near-me",
+      "file": "questions/kids-party-planner-near-me.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 913,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/birthday-party-planner-memphis",
+      "fold_rule": "/planner|planning|event-management/"
     },
     {
       "url": "https://porchandparty901.com/questions/local-event-planning-companies",
@@ -362,6 +384,28 @@
       "fold_rule": "/planner|planning|event-management/"
     },
     {
+      "url": "https://porchandparty901.com/questions/memphis-party-store-memphis-michigan",
+      "file": "questions/memphis-party-store-memphis-michigan.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 839,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/celebration-setups-memphis",
+      "fold_rule": "/./"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/party-city-in-memphis-tn",
+      "file": "questions/party-city-in-memphis-tn.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 835,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/celebration-setups-memphis",
+      "fold_rule": "/./"
+    },
+    {
       "url": "https://porchandparty901.com/questions/party-decor-services",
       "file": "questions/party-decor-services.html",
       "role": "candidate",
@@ -379,6 +423,17 @@
       "impressions_28d": 0,
       "clicks_28d": 0,
       "word_count": 806,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/birthday-party-planner-memphis",
+      "fold_rule": "/planner|planning|event-management/"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/party-planners-san-francisco",
+      "file": "questions/party-planners-san-francisco.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 739,
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": "/services/birthday-party-planner-memphis",
       "fold_rule": "/planner|planning|event-management/"
@@ -406,6 +461,17 @@
       "fold_rule": "/planner|planning|event-management/"
     },
     {
+      "url": "https://porchandparty901.com/questions/party-planning-business-start-up",
+      "file": "questions/party-planning-business-start-up.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 1005,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/birthday-party-planner-memphis",
+      "fold_rule": "/planner|planning|event-management/"
+    },
+    {
       "url": "https://porchandparty901.com/questions/party-rental-games-near-me",
       "file": "questions/party-rental-games-near-me.html",
       "role": "candidate",
@@ -423,6 +489,28 @@
       "impressions_28d": 0,
       "clicks_28d": 0,
       "word_count": 1104,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/celebration-setups-memphis",
+      "fold_rule": "/./"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/party-stores-in-memphis-tn",
+      "file": "questions/party-stores-in-memphis-tn.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 871,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/celebration-setups-memphis",
+      "fold_rule": "/./"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/party-works-memphis-tn",
+      "file": "questions/party-works-memphis-tn.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 927,
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": "/services/celebration-setups-memphis",
       "fold_rule": "/./"
@@ -448,6 +536,28 @@
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": "/services/christmas-porch-decorating",
       "fold_rule": "/christmas|holiday/"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/virtual-event-planning-services-for-parties",
+      "file": "questions/virtual-event-planning-services-for-parties.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 968,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/birthday-party-planner-memphis",
+      "fold_rule": "/planner|planning|event-management/"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/wedding-planner-memphis-tn",
+      "file": "questions/wedding-planner-memphis-tn.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 878,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/birthday-party-planner-memphis",
+      "fold_rule": "/planner|planning|event-management/"
     },
     {
       "url": "https://porchandparty901.com/questions/where-can-i-find-christmas-decor-rentals",
