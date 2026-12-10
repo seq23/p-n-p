@@ -260,6 +260,16 @@ export function triedBox(rows, now = Date.now()) {
   return `${TRIED_CSS}<a class="card triedline${recentLost ? ' lost' : ''}" href="/admin/tried" data-tried data-tried-link><span>Tried to send but didn't go through: ${rows.length}${lost.length ? ` · <span class="tried-lost" data-tried-lost-count>${lost.length} not on the main page</span>` : ''}</span><span class="go">See them &rarr;</span></a>`;
 }
 
+// The notes /admin/tried can show after a delete: fixed words picked by a code in ?m=, so a link
+// can never make the page say anything else (reviewer, PR #263). Unknown code: no note.
+const TRIED_NOTES = {
+  deleted: { flash: 'Deleted. That try is gone.' },
+  gone: { error: 'That try was already gone.' },
+  tests_deleted: { flash: 'Deleted the TEST rows. Real tries stay.' },
+  no_tests: { flash: 'There were no TEST rows to delete.' },
+};
+export const triedNote = (code) => (Object.prototype.hasOwnProperty.call(TRIED_NOTES, String(code)) ? TRIED_NOTES[String(code)] : {});
+
 // GET /admin/tried: every try of the last KEEP_DAYS days with its details, a Delete on each,
 // "Delete all N TEST rows" on top, then the tries, then the email check.
 export function triedPage(rows, { flash = '', error = '' } = {}) {
@@ -291,8 +301,9 @@ export async function lookupPage(env, email, now = Date.now()) {
 // POST /admin/tried/delete: that one row only (the id is a whole number; nothing else matches),
 // logged in form_failure_deletes without its details. -> true when a row was deleted.
 export async function deleteOne(db, id, now = Date.now()) {
+  if (!/^\d{1,15}$/.test(String(id))) return false;
   const n = Number(id);
-  if (!Number.isSafeInteger(n) || n <= 0) return false;
+  if (n <= 0) return false;
   const row = await db.prepare('SELECT id, at, is_test FROM form_failures WHERE id = ?1').bind(n).first();
   if (!row) return false;
   const [del] = await db.batch([
