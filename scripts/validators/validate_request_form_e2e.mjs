@@ -91,7 +91,7 @@ async function tile(page, value) {
 async function radio(page, name, value) {
   const inp = page.locator(`input[name="${name}"][value="${value}"]`).first();
   const label = page.locator(`label:has(input[name="${name}"][value="${value}"])`).first();
-  if (await label.count()) await label.click(); else await inp.check({ force: true });
+  if (await label.count()) await label.click(); else await inp.check();
 }
 async function contact(page, who) {
   await page.fill('input[name=name]', who.name);
@@ -114,7 +114,7 @@ async function porch(page, { pick = true } = {}) {
 }
 async function grazingAnswers(page, dev) {
   await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-  await page.locator('input[name=grazing_food]').first().check({ force: true }); await eventBits(page, dev);
+  await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
 }
 async function eventBits(page, dev, { location = 'TEST venue' } = {}) {
   await page.fill('input[name=event_date]', devDay(dev, 3));
@@ -212,7 +212,7 @@ const CASES = [
   } },
   { id: 'grazing', title: 'Grazing table', run: async (page, dev, who) => {
     await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Graduation'); await radio(page, 'grazing_guests', '15–40');
-    await page.locator('input[name=grazing_food]').first().check({ force: true }); await eventBits(page, dev);
+    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     await expectSaved(page, await send(page), who.email);
   } },
@@ -249,7 +249,7 @@ const CASES = [
     const friend = one("SELECT referral_code FROM requests WHERE referral_code IS NOT NULL AND name LIKE 'TEST%' ORDER BY submitted_at DESC LIMIT 1");
     must(friend && friend.referral_code, 'no earlier TEST request to refer from');
     await open(page, `/request?ref=${friend.referral_code}`); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check({ force: true }); await eventBits(page, dev);
+    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     const row = await expectSaved(page, await send(page), who.email);
     must(row.referred_by === friend.referral_code, `referred_by is ${row.referred_by}`);
@@ -258,7 +258,7 @@ const CASES = [
     await open(page); await porch(page); await page.fill('input[name=event_date]', devDay(dev, 5));
     await contact(page, who); await idPhoto(page, file('IMG_0001.HEIC', 'image/heic', HEIC)); await agree(page); await settle(page);
     await expectRefused(page, await send(page), who.email, 'id_photo');
-    await idPhoto(page); await page.locator('input[name=agree]').check({ force: true }); await settle(page);
+    await idPhoto(page); await page.locator('input[name=agree]').check(); await settle(page);
     await expectSaved(page, await send(page), who.email);
   } },
   { id: 'big-photo-fast-send', title: '12 MB photo, Send tapped while it is still getting ready', run: async (page, dev, who) => {
@@ -297,12 +297,12 @@ const CASES = [
     await expectRefused(page, await send(page), who.email, 'agree');
     // A person who only has to tick the box does it at once, on the page that just loaded.
     await page.evaluate(() => { window.__e2eLoaded = Date.now() - 60000; });
-    await idPhoto(page); await page.locator('input[name=agree]').check({ force: true }); await settle(page);
+    await idPhoto(page); await page.locator('input[name=agree]').check(); await settle(page);
     await expectSaved(page, await send(page), who.email);
   } },
   { id: 'back-after-send', title: 'Back from the confirmation, then send again', run: async (page, dev, who) => {
     await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check({ force: true }); await eventBits(page, dev);
+    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     await expectSaved(page, await send(page), who.email);
     await page.goBack({ waitUntil: 'domcontentloaded' });
@@ -317,12 +317,12 @@ const CASES = [
     await page.evaluate((v) => { document.querySelector('input[name=ts]').value = v; }, `${t}.${sig}`);
     await expectRefused(page, await send(page), who.email, 'agree');
     must(/open a long time/.test(await page.locator('#err-agree').innerText()), 'the old-page message is missing');
-    await idPhoto(page); await page.locator('input[name=agree]').check({ force: true }); await settle(page);
+    await idPhoto(page); await page.locator('input[name=agree]').check(); await settle(page);
     await expectSaved(page, await send(page), who.email);
   } },
   { id: 'double-tap', title: 'Double tap on Send', run: async (page, dev, who) => {
     await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check({ force: true }); await eventBits(page, dev);
+    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     await expectSaved(page, await send(page, { taps: 2 }), who.email);
   } },
@@ -336,7 +336,7 @@ const CASES = [
   } },
   { id: 'autofill-trap', title: 'Autofill fills the hidden trap box: kept, not dropped', run: async (page, dev, who) => {
     await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check({ force: true }); await eventBits(page, dev);
+    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
     await contact(page, who); await page.evaluate(() => { document.querySelector('input[name=rq_hush_9]').value = 'Xk29!autofilled'; });
     await idPhoto(page); await agree(page); await settle(page);
     await expectSaved(page, await send(page), who.email, { heldBack: true });
@@ -400,7 +400,7 @@ if (PROD && SUBMIT_ONE) {
   let verdict = 'pass'; let why = ''; let receipt = '';
   try {
     await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check({ force: true });
+    await page.locator('input[name=grazing_food]').first().check();
     await page.fill('input[name=event_date]', day(60)); await page.fill('textarea[name=notes]', 'TEST automated form check, please ignore. This request is removed right after.');
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     const status = await send(page);
