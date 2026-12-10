@@ -5,15 +5,17 @@
 //   - Cloudflare's own count of POST /request answers by status (zone GraphQL analytics), and
 //   - the site's database counts (GET /api/form-health, functions/_lib/form-health.mjs).
 // It raises an alert (a GitHub issue, which GitHub emails her) when, in any of those hours:
-//   1. a person's try did not go through (a form_failures row that is not a robot and not TEST);
+//   1. a person's try did not go through (a form_failures row that is not a robot and not TEST, or
+//      a person's try counted past that table's flood limit, form_failure_skips);
 //   2. Cloudflare saw a 5xx answer to POST /request;
 //   3. Cloudflare answered "received" (303) more times than the database saved requests plus
-//      spam-trap robots (each hour padded 2 minutes each side for clock skew).
+//      spam-trap robots, rows or counted past the flood limit (each hour padded 2 minutes each
+//      side for clock skew), so a robot flood never reads as a lost request.
 // The window overlaps three hours so a skipped or late GitHub run loses nothing; every alert
 // carries a key (try:<id>, 5xx:<hour>, gap:<hour>) and a key already in a watch issue is never
 // raised twice.
 // Rule 0: it never passes silently. A source it cannot read, a sampled Cloudflare count, or a
-// missing secret is a NAMED STOP (exit 2) and is filed as an issue too (once a day per reason);
+// missing secret is a NAMED STOP (exit 2) and is filed as an issue too (once a Central day per reason);
 // an alert it cannot file is NAMED STOP [ALERT_NOT_FILED] (exit 3). New alerts filed = exit 1.
 // Census line every run: OUTPUT <n> POST /request answers checked ...
 // Private: the issue holds times, counts, field names and the browser family only (public repo).
@@ -64,9 +66,12 @@ export function decide({ hours, cf, health }) {
     const all = n(() => true); const got = n((r) => r.status === 303); const bad = n((r) => r.status >= 500);
     census.answers += all; census.received += got; census.errors5xx += bad;
     const span = (t) => t >= h - PAD_MS && t < h + HOUR_MS + PAD_MS;
-    const matched = savedMs.filter(span).length + droppedMs.filter(span).length;
+    // Robots past the failure table's caps were still answered "received": their hourly count matches them.
+    const skip = (health.skipped || []).find((k) => Date.parse(k.hour) === h) || { robots: 0, people: 0 };
+    const matched = savedMs.filter(span).length + droppedMs.filter(span).length + skip.robots;
     const when = `${central(h)}–${central(h + HOUR_MS, { weekday: undefined, month: undefined, day: undefined })} Central`;
     if (bad > 0) alerts.push({ key: `5xx:${hourKey(h)}`, text: `**${when}:** the website answered ${bad} request-form send${bad === 1 ? '' : 's'} with an error (5xx). Whoever sent then saw an error page. Check /admin → "Tried to send but didn't go through".` });
+    if (skip.people > 0) alerts.push({ key: `skip:${hourKey(h)}`, text: `**${when}:** ${skip.people} ${skip.people === 1 ? 'try' : 'tries'} by someone who typed their details did not go through, past the failure log's flood limit, so no detail was kept. Check /admin and the newest requests; a flood of tries this hour is worth a look.` });
     if (got > matched) alerts.push({ key: `gap:${hourKey(h)}`, text: `**${when}:** Cloudflare told ${got} sender${got === 1 ? '' : 's'} "received", but only ${matched} ${matched === 1 ? 'was' : 'were'} saved or caught as a robot. A request may be lost: check /admin and the newest requests.` });
   }
   for (const t of health.tries) {
@@ -118,7 +123,10 @@ export async function readHealth(fetchFn, { site, token, start, end }) {
 // ---- alerts: GitHub issues ---------------------------------------------------------------------------
 export async function fileAlerts(fetchFn, { token, repo, alerts, since, heading }) {
   const api = (path, init = {}) => getJson(fetchFn, `https://api.github.com/repos/${repo}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } }, 'ALERT_NOT_FILED', `GitHub ${init.method || 'GET'} ${path.split('?')[0]}`);
-  const issues = (await api(`/issues?state=all&per_page=100&since=${new Date(since).toISOString()}`)).filter((i) => !i.pull_request && String(i.title).startsWith(TITLE));
+  // Every OPEN watch issue (however long it has been quiet), plus any touched since `since`.
+  const byNo = new Map();
+  for (const i of [...await api('/issues?state=open&per_page=100'), ...await api(`/issues?state=all&per_page=100&since=${new Date(since).toISOString()}`)]) byNo.set(i.number, i);
+  const issues = [...byNo.values()].filter((i) => !i.pull_request && String(i.title).startsWith(TITLE));
   const seen = new Set();
   for (const i of issues) {
     for (const m of String(i.body || '').matchAll(KEY_RE)) seen.add(m[1]);
@@ -139,7 +147,8 @@ export async function run({ env = process.env, fetchFn = fetch, nowMs = Date.now
   const gh = { token: env.GITHUB_TOKEN, repo: env.GITHUB_REPOSITORY, since: start - HOUR_MS };
   const stopIssue = async (stop) => {
     if (dryRun || !gh.token || !gh.repo) return;
-    try { await fileAlerts(fetchFn, { ...gh, alerts: [{ key: `stop:${stop.reason}:${new Date(nowMs).toISOString().slice(0, 10)}`, text: `The watch could not check the form: ${stop.message}. Until this is fixed, nothing is watching for lost requests.` }], heading: '**The hourly request-form watch stopped.**' }); } catch { /* the red run is the signal */ }
+    const day = new Date(nowMs).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+    try { await fileAlerts(fetchFn, { ...gh, since: nowMs - 26 * HOUR_MS, alerts: [{ key: `stop:${stop.reason}:${day}`, text: `The watch could not check the form: ${stop.message}. Until this is fixed, nothing is watching for lost requests.` }], heading: '**The hourly request-form watch stopped.**' }); } catch { /* the red run is the signal */ }
   };
   try {
     const missing = ['FORM_HEALTH_TOKEN', 'CF_API_TOKEN', ...(dryRun ? [] : ['GITHUB_TOKEN', 'GITHUB_REPOSITORY'])].filter((k) => !env[k]);

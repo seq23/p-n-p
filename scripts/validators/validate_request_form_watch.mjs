@@ -133,17 +133,20 @@ function fakeFetch({ cf = cfRows(okGroups), healthBody = health({ saved_at: [iso
     if (u.includes('/api/form-health')) return j(healthBody, healthStatus);
     if (u.startsWith('https://api.github.com/')) {
       if (ghDown) return j({ message: 'down' }, 502);
-      if (/\/issues\?state=all/.test(u)) return j(issues.map((i) => ({ ...i, comments: i.comments.length })));
+      // Like GitHub: state=open lists every open issue; since= lists only issues updated since then.
+      const since = /since=([^&]+)/.exec(u);
+      if (/\/issues\?state=(all|open)/.test(u)) return j(issues.filter((i) => (/state=open/.test(u) ? i.state === 'open' : true) && (!since || i.updated >= Date.parse(decodeURIComponent(since[1])))).map((i) => ({ ...i, comments: i.comments.length })));
       const m = /\/issues\/(\d+)\/comments/.exec(u);
       if (m && (init.method || 'GET') === 'GET') return j(issues[Number(m[1]) - 1].comments.map((body) => ({ body })));
-      if (m) { issues[Number(m[1]) - 1].comments.push(JSON.parse(init.body).body); return j({ html_url: 'c' }); }
-      if (/\/issues$/.test(u)) { const b2 = JSON.parse(init.body); issues.push({ number: issues.length + 1, title: b2.title, body: b2.body, state: 'open', comments: [] }); return j({ html_url: 'i' }); }
+      if (m) { issues[Number(m[1]) - 1].comments.push(JSON.parse(init.body).body); issues[Number(m[1]) - 1].updated = fake.now; return j({ html_url: 'c' }); }
+      if (/\/issues$/.test(u)) { const b2 = JSON.parse(init.body); issues.push({ number: issues.length + 1, title: b2.title, body: b2.body, state: 'open', comments: [], updated: fake.now }); return j({ html_url: 'i' }); }
     }
     return j({}, 404);
   };
 }
 const goodEnv = { FORM_HEALTH_TOKEN: TOKEN, CF_API_TOKEN: 'cf', GITHUB_TOKEN: 'gh', GITHUB_REPOSITORY: 'o/r' };
-const runOnce = async (opts, e = goodEnv) => { const lines = []; const code = await W.run({ env: e, fetchFn: fakeFetch(opts), nowMs: NOW, log: (l) => lines.push(l) }); return { code, out: lines.join('\n') }; };
+const fake = { now: NOW };
+const runOnce = async (opts, e = goodEnv, nowMs = NOW) => { fake.now = nowMs; const lines = []; const code = await W.run({ env: e, fetchFn: fakeFetch(opts), nowMs, log: (l) => lines.push(l) }); return { code, out: lines.join('\n') }; };
 {
   const r = await runOnce({});
   must(r.code === 0 && /^OUTPUT 1 POST \/request answers checked/m.test(r.out) && /alerts 1/.test(r.out) === false, `a clean window did not end 0 with its OUTPUT census (code ${r.code}: ${r.out})`);
@@ -162,6 +165,16 @@ for (const [label, opts, reason, e] of [
   const r = await runOnce(opts, e);
   must(r.code === 2 && r.out.includes(`NAMED STOP [${reason}]`) && !/^OUTPUT/m.test(r.out), `${label}: want exit 2 NAMED STOP [${reason}], got ${r.code}: ${r.out}`);
   must(issues.length >= before && issues.some((i) => [i.body, ...i.comments].some((t) => t.includes(`stop:${reason}:`))), `${label}: the named stop was not filed as an issue`);
+}
+// A long outage: the open "watch stopped" issue goes quiet, yet the same Central day never opens another.
+issues.length = 0;
+{
+  await runOnce({ cfDown: true });
+  const first = issues.length; const comments = issues.map((i) => i.comments.length).join();
+  await runOnce({ cfDown: true }, goodEnv, NOW + 6 * 3600000);
+  must(first === 1 && issues.length === 1 && issues.map((i) => i.comments.length).join() === comments, `a 6-hour outage filed the same stop again (issues ${issues.length}, comments ${issues.map((i) => i.comments.length)})`);
+  await runOnce({ cfDown: true }, goodEnv, NOW + 24 * 3600000);
+  must(issues.length === 1 && issues[0].comments.length === 1, 'the next Central day of the same outage was not added to the open issue');
 }
 issues.length = 0;
 {

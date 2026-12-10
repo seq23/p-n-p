@@ -272,9 +272,12 @@ for (const [ua, want] of [[IPHONE, 'Safari on iPhone'], ['Mozilla/5.0 (iPhone; C
 {
   const js = (await (await s.RS.handleRequestPage({ request: new Request('https://porchandparty901.com/request'), env: s.env, params: {} })).text());
   const at = js.indexOf("addEventListener('pageshow'");
-  const ps = at < 0 ? '' : js.slice(at, at + 400);
+  const ps = at < 0 ? '' : js.slice(at, at + 800);
   must(/sync\(\)/.test(ps) && /disabled=false/.test(ps), `the form script does not re-show the picked questions and turn Send back on after Back (pageshow: "${ps.slice(0, 120)}")`);
   must(/turnstile\.reset\(\)/.test(ps), 'after Back the form does not ask the robot check for a fresh token (the request is then held back without its email and hold)');
+  // Only after Back/Forward (reviewer, PR #260): on a first load a slow phone's robot check that has
+  // not answered in 2.5 s must not be restarted.
+  must(/if\(\(e\.persisted\|\|nav\.type==='back_forward'\)&&f\.querySelector\('\.cf-turnstile'\)\)setTimeout\(function\(\)\{if\(!tok\(\)&&window\.turnstile\)\{try\{window\.turnstile\.reset\(\)/.test(ps), 'the robot check is reset on a first page load too, not only after Back/Forward');
 }
 
 if (fails.length) {
