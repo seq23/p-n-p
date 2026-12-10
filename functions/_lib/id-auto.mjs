@@ -113,16 +113,56 @@ export async function deleteIdNow(env, key, row, { auto = false, who = '', now =
   await logEvent(env.DB, key, what, who || (auto ? AUTO_WHO : ''));
 }
 
-// The hourly cron (workers/pnp-mailer): clock every ready ID, then delete the ones whose day came.
+// Orphan photos (owner, 9 Dec 2026): the website form and /admin store a photo BEFORE the row that
+// points at it, so a save that fails after the upload leaves an ID (or inspiration) photo that no
+// request names. Every hourly run deletes each such photo once it is over ORPHAN_AGE_MS old (an
+// upload still being saved is never touched). Only the two photo folders are read (ids/, inspo/;
+// outreach mail in the same bucket is never listed). A photo is kept while ANY request row names it,
+// deleted cards included. Safety stops, nothing deleted: no list on the binding, the requests read
+// failing or empty, or more than half of the photos looking orphaned (a broken read, not orphans).
+export const ORPHAN_AGE_MS = 3600000;
+export const ORPHAN_PREFIXES = ['ids/', 'inspo/'];
+const asList = (json) => { try { const v = JSON.parse(json || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+export async function sweepOrphanPhotos(env, { now = Date.now(), dryRun = false } = {}) {
+  if (!env.IDS || typeof env.IDS.list !== 'function') return { ok: false, skipped: 'no IDS list: nothing swept' };
+  const { results: rows = [] } = await env.DB.prepare('SELECT id_object, extra_ids, inspo_objects FROM requests').all();
+  if (!rows.length) return { ok: false, skipped: 'no requests read: nothing swept' };
+  const named = new Set();
+  for (const r of rows) {
+    if (r.id_object) named.add(String(r.id_object));
+    for (const x of asList(r.extra_ids)) if (x && x.o) named.add(String(x.o));
+    for (const k of asList(r.inspo_objects)) if (k) named.add(String(k));
+  }
+  let listed = 0; const orphans = [];
+  for (const prefix of ORPHAN_PREFIXES) {
+    let cursor;
+    do {
+      const page = await env.IDS.list({ prefix, cursor, limit: 1000 });
+      for (const o of page.objects || []) {
+        listed += 1;
+        const at = o.uploaded instanceof Date ? o.uploaded.getTime() : Date.parse(o.uploaded);
+        if (!named.has(o.key) && Number.isFinite(at) && now - at > ORPHAN_AGE_MS) orphans.push(o.key);
+      }
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+  }
+  if (orphans.length > 10 && orphans.length * 2 > listed) return { ok: false, skipped: `ORPHAN_SWEEP_REFUSED: ${orphans.length} of ${listed} photos look orphaned (a broken read?): nothing swept`, listed, orphans: orphans.length };
+  if (!dryRun) for (const k of orphans) await env.IDS.delete(k);
+  return { ok: true, listed, orphans: orphans.length, deleted: dryRun ? 0 : orphans.length };
+}
+
+// The hourly cron (workers/pnp-mailer): clock every ready ID, then delete the ones whose day came,
+// then sweep orphan photos.
 export async function autoDeleteIds(env, { now = Date.now(), dryRun = false } = {}) {
   if (!env.IDS) return { ok: false, skipped: 'no IDS binding: nothing deleted' };
   const today = chicagoDate(new Date(now));
   const set = await readyIds(env.DB);
   const clock = dryRun ? { started: 0, cleared: 0 } : await syncClock(env.DB, set, { now, clear: true });
   const due = set.ready.filter((r) => canAutoDelete(r) && r.idObject && !r.idDeletedAt && r.idReadySince && deleteDay(r, today) && deleteDay(r, today) <= today);
-  if (dryRun) return { ok: true, dryRun: true, ready: set.ready.length, wouldDelete: due.length };
+  const sweep = async (dry) => { try { return await sweepOrphanPhotos(env, { now, dryRun: dry }); } catch (e) { return { ok: false, error: `ORPHAN_SWEEP_FAILED: ${String((e && e.message) || e).slice(0, 160)}` }; } };
+  if (dryRun) return { ok: true, dryRun: true, ready: set.ready.length, wouldDelete: due.length, orphans: await sweep(true) };
   for (const r of due) await deleteIdNow(env, r.key, { source: r.source, id_object: r.idObject }, { auto: true, now });
-  return { ok: true, ready: set.ready.length, clockStarted: clock.started, clockCleared: clock.cleared, deleted: due.length };
+  return { ok: true, ready: set.ready.length, clockStarted: clock.started, clockCleared: clock.cleared, deleted: due.length, orphans: await sweep(false) };
 }
 
 // "Keep this ID longer": 30 or 90 more days from the day it would delete itself (or today, if

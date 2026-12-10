@@ -119,8 +119,13 @@ async function shell(env, url) {
 const FORM_BLOCK = /<!--request-form-->[\s\S]*?<!--\/request-form-->/;
 const withBlock = (html, block) => html.replace(FORM_BLOCK, () => block);
 
+// A form shown again with errors is stamped MIN_SECONDS early (e2e 9 Dec 2026): the person has
+// already filled it in, so ticking the one box they missed and tapping Send at once is not "too
+// fast" (it was refused a second time with a vague "check your answers").
+export const refusedStampAt = (now = Date.now()) => now - MIN_SECONDS * 1000;
 async function formPage(env, url, { values = {}, errors = {}, status = 200, referral = '' } = {}) {
-  const html = withBlock(await shell(env, url), F.renderForm({ offers, table: PRICE_TABLE, values, errors, ts: await signTs(env), sitekey: env.TURNSTILE_SITEKEY || '', referral, today: F.chicagoToday() }));
+  const stampAt = Object.keys(errors).length ? refusedStampAt() : Date.now();
+  const html = withBlock(await shell(env, url), F.renderForm({ offers, table: PRICE_TABLE, values, errors, ts: await signTs(env, stampAt), sitekey: env.TURNSTILE_SITEKEY || '', referral, today: F.chicagoToday() }));
   return new Response(html, { status, headers: HEADERS });
 }
 
@@ -233,7 +238,7 @@ async function submit(context) {
     console.error(`REQUEST_NOT_SAVED: ${String((e && e.message) || e).slice(0, 200)}`);
     // The row names the step it broke at (never the error text, which could hold an answer), so a
     // crash can be found without logs (Pages Functions logs are not kept).
-    if (!stage.stored) await recordFailure(env, request, { outcome: 'error', reasons: ['server_error', `step_${stage.step}`], email: stage.email, name: stage.name, ip: request.headers.get('CF-Connecting-IP') || 'local' });
+    if (!stage.stored) await recordFailure(env, request, { outcome: 'error', reasons: ['server_error', `step_${stage.step}`], email: stage.email, name: stage.name, person: stage.person, ip: request.headers.get('CF-Connecting-IP') || 'local' });
     // Stored, then a later step failed: the request is on /admin, so the customer is told it came in,
     // and the card says something after saving went wrong.
     if (stage.stored) await logEvent(env.DB, stage.key, 'Something went wrong on our side right after this request was saved. Check its bookings, hold and invoice draft.', 'website form').catch(() => {});
@@ -251,7 +256,7 @@ async function submitInner(context, stage) {
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   // Every try that does not go through leaves a trace for /admin (form-failures.mjs): field names
   // and check keys only, never an answer.
-  const failed = (outcome, reasons) => recordFailure(env, request, { outcome, reasons, email: stage.email, name: stage.name, ip });
+  const failed = (outcome, reasons) => recordFailure(env, request, { outcome, reasons, email: stage.email, name: stage.name, ip, person: stage.person });
   let form;
   try { form = await request.formData(); } catch {
     await failed('refused', ['unreadable']);
@@ -267,6 +272,7 @@ async function submitInner(context, stage) {
   const idFile = form.get('id_photo');
   const trapped = Boolean(String(fields[F.HONEYPOT] || '').trim());
   const person = Boolean(String(fields.name || '').trim() || String(fields.phone || '').trim() || (idFile && typeof idFile === 'object' && idFile.size > 0));
+  stage.person = person;
   if (trapped && !person) {
     await failed('dropped', ['honeypot']);
     return Response.redirect(new URL('/request/received?k=thanks', url).toString(), 303);
@@ -434,6 +440,10 @@ function quoteTable(q) {
 }
 
 // /request/received?k=<receipt>: first name and what happens next. Nothing private on it.
+// The form's intro ("Tell us what you're planning.", the call line, dates and price links) is
+// replaced by a one-line "Request received" heading, so a phone opens ON the thank-you box: on the
+// 9 Dec 2026 production proof the box sat below the fold under the form's intro, which reads as
+// "it did not send". Plain HTML: it holds with JavaScript off and in every browser.
 export async function handleReceived({ request, env }) {
   const url = new URL(request.url);
   const k = url.searchParams.get('k') || '';
@@ -441,7 +451,7 @@ export async function handleReceived({ request, env }) {
   const settings = env.DB ? await getSettings(env.DB) : {};
   let body;
   if (!row) {
-    body = '<section class="rq-section"><h2>Thank you!</h2><p>Your request came through. We usually reply within a day. Questions? Call or text <a href="tel:+19013551518">901-355-1518</a>.</p></section>';
+    body = '<section class="rq-section" id="rq-received"><h2>Thank you!</h2><p>Your request came through. We usually reply within a day. Questions? Call or text <a href="tel:+19013551518">901-355-1518</a>.</p></section>';
   } else {
     const services = JSON.parse(row.services || '[]');
     const first = String(row.name || '').trim().split(/\s+/)[0] || 'there';
@@ -462,10 +472,11 @@ export async function handleReceived({ request, env }) {
     }
     if (services.some((s) => s !== 'rentals')) parts.push('<h3>What happens next</h3><ol><li>We text you a quote, usually within a day.</li><li>Your date is held once the 50% deposit is paid by Zelle or Cash App.</li><li>The rest is due when we arrive to set up.</li></ol>');
     parts.push('<p>Questions? Text <a href="sms:+19013551518">901-355-1518</a>.</p>');
-    body = `<section class="rq-section" data-received>${parts.join('')}</section>`;
+    body = `<section class="rq-section" id="rq-received" data-received>${parts.join('')}</section>`;
   }
   const html = withBlock(await shell(env, url), `<!--request-form--><div class="rq-wrap">${body}</div><style>.rq-wrap{max-width:680px;margin:0 auto}.rq-section{background:#fff;border:1px solid #e8dfd4;border-radius:16px;padding:18px 16px;margin:16px 0}.rq-idnote{background:#faf7f2;border-left:4px solid #b85f40;padding:10px 12px;border-radius:8px}.rq-total table{width:100%;border-collapse:collapse}.rq-total td{padding:4px 0}.rq-total td+td{text-align:right}.rq-help{color:#5f5148}</style><!--/request-form-->`)
-    .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, nofollow">');
+    .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex, nofollow">')
+    .replace(/<div class="page-intro">[\s\S]*?<\/div>/, '<div class="page-intro"><h1>Request received</h1></div>');
   return new Response(html, { headers: { ...HEADERS, 'X-Robots-Tag': 'noindex, nofollow' } });
 }
 

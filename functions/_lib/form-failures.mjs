@@ -65,10 +65,13 @@ export async function purgeOld(db, now = Date.now()) {
 /**
  * One row for a try that did not go through -> true when stored. outcome: 'refused' | 'dropped' |
  * 'paused' | 'error'. name is read only to mark a TEST row (the word TEST in capitals); it is never
- * stored. Never throws.
+ * stored. person: false when no name, phone or ID photo was typed (the check key no_details is
+ * added, so the hourly watch never raises a robot as a lost customer); undefined = not known yet.
+ * Never throws.
  */
-export async function recordFailure(env, request, { outcome, reasons, email = '', name = '', ip = '', now = Date.now() }) {
+export async function recordFailure(env, request, { outcome, reasons, email = '', name = '', ip = '', person, now = Date.now() }) {
   try {
+    if (person === false && outcome !== 'dropped') reasons = [...(reasons || []), 'no_details'];
     if (!env.DB) return false;
     await purgeOld(env.DB, now);
     const ipHash = await hashIp(env, ip);
@@ -94,6 +97,7 @@ const CHECK_WORDS = {
   page_old: 'the page had been open more than 2 days',
   unreadable: 'the form did not arrive in one piece',
   too_many: 'more than 20 tries from one connection in an hour',
+  no_details: 'no name, phone or ID photo was typed',
   server_error: 'our website had a problem saving it',
   step_read: 'while reading the form',
   step_limits: 'while checking the spam limits',
@@ -149,16 +153,18 @@ export async function loadFailures(env, now = Date.now()) {
 }
 
 const cardLink = (key) => `/admin/#c-${b64urlText(key)}`;
-// A trapped try with no name, phone or ID photo (outcome dropped) is a robot, told apart from a
-// person (a person in the trap is kept as a request, or refused with the fields to fix).
-const isRobot = (r) => r.outcome === 'dropped';
+// A try with no name, phone or ID photo is a robot (or an empty Send), told apart from a person:
+// the spam trap with nothing typed (outcome dropped), or any other stop with nothing typed
+// (no_details). The ONE definition: /admin and the hourly watch (form-health.mjs) both use it.
+export const isRobotTry = (r) => r.outcome === 'dropped' || (Array.isArray(r.reasons) && r.reasons.includes('no_details'));
+const isRobot = isRobotTry;
 function rowHtml(r, { email = '' } = {}) {
   const match = isRobot(r) && !r.later && !r.earlier ? '<span class="muted" data-tried-robot>Likely a spam robot. Nothing to do.</span>'
     : r.later ? `<a href="${esc(cardLink(r.later.request_key))}" data-tried-later>Went through later: ${esc(firstAndInitial(r.later.name))}</a>`
     : r.earlier ? `<span class="muted" data-tried-earlier>Same email as an earlier request: <a href="${esc(cardLink(r.earlier.request_key))}">${esc(firstAndInitial(r.earlier.name))}</a></span>`
       : '<strong class="tried-lost" data-tried-lost>Not on this page yet</strong>';
   return `<li class="tried-row" data-tried-row data-outcome="${esc(r.outcome)}">${r.is_test ? '<span class="tried-test" data-tried-test>TEST</span> ' : ''}<b>${esc(memphisWords(r.at))}</b> · ${esc(r.browser)}${email ? ` · ${esc(email)}` : ''}
-    <br>${isRobot(r) ? 'The hidden spam trap was filled in.' : esc(whyWords(r.reasons))} ${esc(OUTCOME_WORDS[r.outcome] || '')}<br>${match}</li>`;
+    <br>${r.outcome === 'dropped' ? 'The hidden spam trap was filled in.' : esc(whyWords(r.reasons))} ${esc(OUTCOME_WORDS[r.outcome] || '')}<br>${match}</li>`;
 }
 const TRIED_CSS = '<style>.triedcard{padding:10px}.triedcard summary{cursor:pointer;font-weight:700;padding:4px 2px;min-height:44px;display:flex;align-items:center}.tried-list{list-style:none;padding:0;margin:8px 0}.tried-row{border-top:1px solid var(--line,#e5e0da);padding:10px 0;line-height:1.45}.tried-row:first-child{border-top:0}.tried-lost{color:#a8442b}.tried-test{background:#eee;border-radius:6px;padding:0 6px;font-weight:700}.tried-form{display:grid;gap:6px;margin:8px 0 0}.tried-form input{font-size:16px;padding:10px;border:1px solid #c9b8a8;border-radius:10px}.tried-form .btn{min-height:44px}</style>';
 const lookupForm = () => `<form class="tried-form" method="post" action="/admin/tried" data-tried-lookup><label for="tried-email">A customer says she sent a request? Type her email to check:</label><input id="tried-email" type="email" name="email" autocomplete="off" required><button class="btn" type="submit">Check this email</button></form>`;

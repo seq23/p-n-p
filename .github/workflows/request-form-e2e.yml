@@ -1,0 +1,78 @@
+# The request form end to end in real browsers (owner, 9 Dec 2026: "i want no more failrues with
+# that form"). scripts/validators/validate_request_form_e2e.mjs: every service path (porch, party
+# with inspiration photos, grazing, rentals with the hold and the already-booked refusal, several
+# services, business, friend link), HEIC and 12 MB photos, an empty send, Back/Forward, a page open
+# 3 days, a double tap, slow 3G, the autofilled trap box and JavaScript off, on WebKit (iPhone 13
+# profile), Chromium (Pixel 7), desktop Chromium and desktop Firefox, headed under xvfb.
+# It runs the real Pages Functions under `wrangler pages dev` with a LOCAL D1 and R2 and
+# Cloudflare's always-pass Turnstile TEST keys: nothing reaches production, no email is sent.
+name: request-form-e2e
+on:
+  pull_request:
+    paths:
+      - "functions/**"
+      - "request.html"
+      - "migrations/**"
+      - "data/offers/**"
+      - "data/rentals/**"
+      - "wrangler.toml"
+      - "scripts/validators/validate_request_form_e2e.mjs"
+      - ".github/workflows/request-form-e2e.yml"
+  push:
+    branches: [main]
+    paths:
+      - "functions/**"
+      - "request.html"
+      - "migrations/**"
+      - "data/offers/**"
+      - "data/rentals/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: request-form-e2e-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - name: Install Playwright browsers and wrangler
+        run: |
+          npm i --no-save --no-package-lock playwright@1.65.2 wrangler@4
+          npx playwright install --with-deps chromium webkit firefox
+      - name: Start the site locally (local D1 + R2, Turnstile TEST keys)
+        run: |
+          # The AI binding is remote-only (it needs a Cloudflare login); the form path never calls it.
+          sed -i '/^\[ai\]$/,/^binding = "AI"$/d' wrangler.toml
+          grep -q '^\[ai\]' wrangler.toml && { echo "NAMED STOP [AI_BINDING_LEFT]"; exit 1; }
+          node scripts/assemble_pages_output.js
+          npx wrangler d1 migrations apply pnp-admin --local
+          nohup npx wrangler pages dev --port 8789 --ip 127.0.0.1 \
+            --binding PNP_ADMIN_SESSION_KEY=local-dev-session-key PNP_SHEET_FIXTURE=1 \
+            TURNSTILE_SITEKEY=1x00000000000000000000AA TURNSTILE_SECRET=1x0000000000000000000000000000000AA \
+            > wrangler-dev.log 2>&1 &
+          for i in $(seq 1 90); do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8789/request)" = "200" ]; then echo "site up after ${i}s"; exit 0; fi
+            sleep 1
+          done
+          echo "NAMED STOP [LOCAL_SITE_DOWN]: wrangler pages dev did not answer /request"; tail -40 wrangler-dev.log; exit 1
+      - name: Request form matrix (4 devices x every path)
+        run: |
+          DB=$(ls .wrangler/state/v3/d1/miniflare-D1DatabaseObject/*.sqlite | grep -v metadata | head -1)
+          xvfb-run -a node scripts/validators/validate_request_form_e2e.mjs --headed --db "$DB" --shots request-form-e2e
+      - name: Server log on failure
+        if: failure()
+        run: tail -60 wrangler-dev.log || true
+      - name: Upload screenshots and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: request-form-e2e
+          path: request-form-e2e
+          if-no-files-found: warn
