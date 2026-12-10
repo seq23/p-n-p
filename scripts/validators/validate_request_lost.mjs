@@ -363,7 +363,7 @@ for (const [ua, want] of [[IPHONE, 'Safari on iPhone'], ['Mozilla/5.0 (iPhone; C
 {
   const fs = await import('node:fs');
   const pp = fs.readFileSync(new URL('../../privacy-policy.html', import.meta.url), 'utf8');
-  must(pp.includes(`If you fill in the request form and it does not go through, we keep the contact details you typed (your name, mobile number and email) and the event date, type and services you asked about for ${FF.KEEP_DAYS} days, so we can reach you and finish your request, and then delete them.`),
+  must(pp.includes(`If you fill in the request form and it does not go through, we keep the contact details you typed (your name, mobile number and email) and the event date, type and services you asked about for ${FF.KEEP_DAYS} days, so we can reach you and finish your request, and then delete them from our website. A copy is also emailed to us so we can call you back.`),
     `privacy-policy.html does not say a request that did not go through keeps its contact details ${FF.KEEP_DAYS} days`);
 }
 {
