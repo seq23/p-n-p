@@ -53,10 +53,13 @@ test("photos: real and untouched only, never one a group has seen, never shared 
   const listed = readPhotos([photo(1), photo(2, "touched up with AI"), "- /p/clip.mp4 | 2026-11-01 | clip | Studio clip | a Studio clip: carries Studio's Made-with-AI note | x"].join("\n"));
   assert.deepEqual(listed.map((p) => p.file), ["/p/photo1.jpg"]);
   const list = { groups: [g(1), g(2), g(3)] };
-  const p = plan({ list, posts: [post(1, "2026-10-01", { photo: "/p/photo2.jpg" })], photos: PHOTOS, today: TODAY, config });
+  // Six later posts elsewhere push photo2 out of the "last 6 posts" window: only the group's own history can keep it out.
+  const later = [7, 8, 10, 11, 12, 13].map((n) => post(n, "2026-10-20", { photo: "/p/photo9.jpg" }));
+  const p = plan({ list, posts: [post(1, "2026-09-01", { photo: "/p/photo2.jpg" }), ...later], photos: PHOTOS, today: TODAY, config });
   const all = p.slots.flatMap((s) => s.photos.map((x) => x.file));
   assert.equal(new Set(all).size, all.length, "no photo offered to two slots");
-  assert.ok(!p.slots.find((s) => s.group_name === "Group 1").photos.some((x) => x.file === "/p/photo2.jpg"));
+  const solo = plan({ list: { groups: [g(1)] }, posts: [post(1, "2026-09-01", { photo: "/p/photo2.jpg" }), ...later], photos: PHOTOS, today: TODAY, config });
+  assert.deepEqual(solo.slots[0].photos.map((x) => x.file), ["/p/photo1.jpg", "/p/photo3.jpg", "/p/photo4.jpg"], "photo2 was already seen in Group 1");
   assert.equal(plan({ list, posts: [], photos: [], today: TODAY, config }).stop, "NO_REAL_PHOTO");
 });
 

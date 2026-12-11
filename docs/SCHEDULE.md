@@ -26,6 +26,12 @@ hours on this account (0 scheduled runs 03:20-06:00 UTC on 10 Dec), and a watch 
 time is no watch. It emails the owner's alert inbox (Worker secret `WATCH_ALERT_TO`) and Valerie's
 day-list inbox the same hour; proof of each run is a `form_watch_runs` row (migration 0033).
 
+## Mac jobs (launchd on her Mac, Central)
+
+| Job | Code | When |
+|---|---|---|
+| Facebook group posts | `scripts/fb-groups/` (launchd `com.seq.pnp-fb-groups`, README there) | Fridays 10:30 CT |
+
 ## Moved on 1 Nov 2026
 - Monthly Authority Audit: the 1st → the 2nd, 10:00 CT (monthly jobs no longer pile onto the 1st).
 - The mailer Worker's hourly reminders cron (`workers/pnp-mailer/wrangler.toml`, `0 * * * *` UTC) is
