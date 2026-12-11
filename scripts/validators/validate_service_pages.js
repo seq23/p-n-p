@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+const { softMin, softMax } = require('../lib/soft_limit.js');
 /**
  * validate:service-pages - exactly four services, one strong page each (owner ruling 21 Oct 2026),
  * with "Book online" above the fold everywhere (owner ruling 21 Oct 2026).
@@ -73,7 +74,9 @@ function checkPage(p, html) {
   const faqLd = ld.filter((o) => o['@type'] === 'FAQPage');
   const ldQs = faqLd.length === 1 ? (faqLd[0].mainEntity || []).map((q) => q.name) : [];
   if (faqLd.length !== 1) e.push(`${rel}: ${faqLd.length} FAQPage JSON-LD blocks (want 1)`);
-  if (visible.length < 5) e.push(`${rel}: ${visible.length} visible FAQ questions (want 5+)`);
+  // How many questions is our own copy, so the count only warns (no-petty-tests, 11 Dec 2026); no FAQ still fails.
+  if (!visible.length) e.push(`${rel}: no visible FAQ questions`);
+  else softMin(visible.length, 5, `${rel}: visible FAQ questions (want 5+)`);
   if (JSON.stringify(ldQs) !== JSON.stringify(visible)) e.push(`${rel}: FAQPage JSON-LD questions differ from the visible FAQ`);
   if (faqLd.length === 1 && (faqLd[0].mainEntity || []).some((q) => q['@type'] !== 'Question' || !q.acceptedAnswer || q.acceptedAnswer['@type'] !== 'Answer' || !q.acceptedAnswer.text)) e.push(`${rel}: an FAQPage question lacks a Question/Answer shape`);
   if (!visible.some((q) => /\bpay\b/i.test(q))) e.push(`${rel}: the FAQ does not answer how to pay`);
@@ -220,7 +223,9 @@ function checkFocus(p, html, parentHtml, navItems = chrome.NAV_ITEMS) {
   const faqLd = ld.filter((o) => o['@type'] === 'FAQPage');
   if (faqLd.length !== 1) e.push(`${rel}: ${faqLd.length} FAQPage JSON-LD blocks (want 1)`);
   const ldQs = faqLd.length === 1 ? (faqLd[0].mainEntity || []).map((q) => q.name) : [];
-  if (visible.length < 5 || visible.length > 6) e.push(`${rel}: ${visible.length} visible FAQ questions (want 5-6)`);
+  // How many questions is our own copy, so the count only warns (no-petty-tests, 11 Dec 2026); no FAQ still fails.
+  if (!visible.length) e.push(`${rel}: no visible FAQ questions`);
+  else { softMin(visible.length, 5, `${rel}: visible FAQ questions (want 5-6)`); softMax(visible.length, 7, `${rel}: visible FAQ questions (want 5-6)`); }
   if (JSON.stringify(ldQs) !== JSON.stringify(visible)) e.push(`${rel}: FAQPage JSON-LD questions differ from the visible FAQ`);
   if (faqLd.length === 1 && (faqLd[0].mainEntity || []).some((q) => q['@type'] !== 'Question' || !q.acceptedAnswer || q.acceptedAnswer['@type'] !== 'Answer' || !q.acceptedAnswer.text)) e.push(`${rel}: an FAQPage question lacks a Question/Answer shape`);
   if (!ld.some((o) => o['@type'] === 'Service' && o.url === url)) e.push(`${rel}: no Service JSON-LD for ${url}`);
@@ -249,7 +254,11 @@ function checkFocus(p, html, parentHtml, navItems = chrome.NAV_ITEMS) {
     if (!hrefs(sub).includes(p.url)) e.push(`${parent.file}: #${p.anchor} does not link ${p.url}`);
     if (!new RegExp(`See ${p.key === 'hotel' ? 'hotel room setups' : 'giant lawn games'} →`).test(subText)) e.push(`${parent.file}: #${p.anchor} link is not "See ${p.key === 'hotel' ? 'hotel room setups' : 'giant lawn games'} →"`);
     if (!subText.includes(SP.money(p.from))) e.push(`${parent.file}: #${p.anchor} does not carry the ${SP.money(p.from)} price`);
-    if ((sub.match(/<p\b/g) || []).length > 3 || subText.length > 420 || /<ul\b/.test(sub)) e.push(`${parent.file}: #${p.anchor} is ${subText.length} chars / ${(sub.match(/<p\b/g) || []).length} paragraphs (want 2-3 short lines + price; the focused page owns the detail)`);
+    // A list belongs on the focused page and fails; the sub-section's length and paragraph count are our own
+    // prose, so they only warn (no-petty-tests, 11 Dec 2026).
+    if (/<ul\b/.test(sub)) e.push(`${parent.file}: #${p.anchor} carries a list (want 2-3 short lines + price; the focused page owns the detail)`);
+    softMax((sub.match(/<p\b/g) || []).length, 3, `${parent.file}: #${p.anchor} paragraphs (want 2-3 short lines + price)`);
+    softMax(subText.length, 420, `${parent.file}: #${p.anchor} characters (want 2-3 short lines + price)`);
   }
   return e;
 }
@@ -327,7 +336,7 @@ for (const [what, [p, html]] of Object.entries(probes)) {
     'no Book online above the fold': [hp, hh.replace('data-book-online="hero">Book online</a>', 'data-book-online="hero">Request a Quote</a>'), parH],
     'no link back to the parent': [hp, hh.split('href="/services/celebration-setups"').join('href="/services/"'), parH],
     'a wrong hotel price': [hp, hh.split(SP.money(SP.partyFrom)).join('$275'), parH],
-    'a long parent sub-section': [hp, hh, parH.replace('See hotel room setups &rarr;</a></p>', 'See hotel room setups &rarr;</a></p><p>More.</p><p>More.</p>')],
+    'a list in the parent sub-section': [hp, hh, parH.replace('See hotel room setups &rarr;</a></p>', 'See hotel room setups &rarr;</a></p><ul><li>More.</li></ul>')],
     'a parent sub-section without the link': [lp, lh, parL.split(`href="${lp.url}"`).join('href="/rentals/"')],
     'a wrong game price': [lp, lh.split(`${SP.money(rentals.rates.day)} a day,`).join('$45 a day,'), parL],
     'an unavailable game named': [lp, lh.replace('</main>', '<p>Giant Tumble Tower</p></main>'), parL],

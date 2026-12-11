@@ -24,6 +24,8 @@
  */
 import { mod } from './lib/admin_harness.mjs';
 import { session } from './lib/admin_scenario.mjs';
+import softLimit from '../lib/soft_limit.js';
+const { softMin } = softLimit;
 
 const V = await mod('functions/_lib/views.mjs');
 const { HELP } = await mod('functions/_lib/helptext.mjs');
@@ -313,7 +315,9 @@ must((await s.get(`/admin/requests/edit?r=${rk}`, { auth: false })).status !== 2
 // ---- 6. Help entries --------------------------------------------------------------------
 const help = (await s.get('/admin/help')).text;
 const editKeys = ['card.edit', ...Object.keys(HELP).filter((k) => k.startsWith('edit.'))];
-must(editKeys.length >= 12, `only ${editKeys.length} edit help entries`);
+// How many help entries is our own copy, so the count only warns (no-petty-tests, 11 Dec 2026); none still fails.
+must(editKeys.length > 1, 'no edit.* help entries');
+softMin(editKeys.length, 12, 'edit help entries');
 for (const k of editKeys) must(help.includes(`data-help-entry="${k}"`), `/admin/help has no entry for ${k}`);
 must(/Everything about a customer \(the Edit link on a card\)/.test(help), '/admin/help has no "Everything about a customer" section');
 

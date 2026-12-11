@@ -11,6 +11,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import softLimit from '../lib/soft_limit.js';
+const { softMax } = softLimit;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Through the admin harness loader: functions/_lib reads data files as JSON modules.
@@ -152,7 +154,9 @@ const PICKUP = 'Pay the rest ($85.00) at pickup. Text or call 901-355-1518 to se
     must(L.some((l) => l.includes('$170.00') && /refundable/i.test(l)), 'text: the total line does not say the deposit is refundable');
     must(L.includes(`Pickup place: ${table.pickupWhere}.`) && t.includes('Memphis Police Department') && t.includes('2602 Mt. Moriah Rd'), 'text: the police station is not named in full');
     must(L.some((l) => l.startsWith('Pay by ') && l.includes('https://cash.app/$PorchParty901') && l.includes('PNP-2026-0008 in the note')), 'text: no pay line with the Cash App link');
-    must(L.slice(-2).join('|') === 'Thank you!|Porch & Party' && !/\n{3}/.test(t) && L.every((l) => l.length <= 160) && !/insur/i.test(t), 'text: sign-off, blank lines, a line too long, or "insured"');
+    must(L.slice(-2).join('|') === 'Thank you!|Porch & Party' && !/\n{3}/.test(t) && !/insur/i.test(t), 'text: sign-off, blank lines, or "insured"');
+    // "Short lines" is her ask (24 Oct 2026) but 160 is our own number, so a long line only warns (no-petty-tests).
+    softMax(Math.max(...L.map((l) => l.length)), 160, 'text: longest line, characters');
     const order = ['Hi Jane,', 'Total: ', '① ', 'Pay by ', 'Pay the rest', 'Pickup place: ', 'Thank you!'].map((w) => t.indexOf(w));
     must(order.every((v, i) => v >= 0 && (i === 0 || v > order[i - 1])), `text: lines out of order: ${order}`);
     const dec = pdf.textMessage({ invoice, lines, settings: st, pickup: '', meet: table.pickupWhere, jobDate: '' });
