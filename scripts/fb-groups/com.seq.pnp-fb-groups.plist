@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Hours here are CENTRAL. install.sh moves them to the Mac's zone (boss-os scripts/ops/plist-central.mjs). -->
+<!-- Porch & Party 901 Facebook group posts: Fridays 10:30 Central, LIGHT window (her Chrome, daytime). -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.seq.pnp-fb-groups</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/sequoiataylor/bin/mac-window</string><string>run</string><string>LIGHT</string><string>com.seq.pnp-fb-groups</string><string>--</string>
+		<string>/bin/bash</string>
+		<string>-lc</string>
+		<string>~/.boss-os/pnp-groups/launch.sh</string>
+	</array>
+	<key>StandardOutPath</key>
+	<string>/Users/sequoiataylor/Library/Logs/pnp-fb-groups/launchd.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/sequoiataylor/Library/Logs/pnp-fb-groups/launchd.err</string>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Weekday</key>
+		<integer>5</integer>
+		<key>Hour</key>
+		<integer>10</integer>
+		<key>Minute</key>
+		<integer>30</integer>
+	</dict>
+	<key>RunAtLoad</key>
+	<false/>
+</dict>
+</plist>

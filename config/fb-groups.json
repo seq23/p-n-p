@@ -1,0 +1,16 @@
+{
+  "_why": "Porch & Party 901 Facebook group posts (scripts/fb-groups). Her ruling 11 Dec 2026: fully automatic, at a human pace, only in groups that allow business posts. mode stays dry until the coordinator has read a dry run; going live is this one line.",
+  "mode": "dry",
+  "max_posts_per_week": 3,
+  "min_days_between_posts_in_group": 28,
+  "survey_every_days": 30,
+  "pace_minutes": [6, 14],
+  "browser_retries": 3,
+  "browser_retry_hours": 3,
+  "angles": [
+    { "id": "parents", "buyer": "parents", "idea": "a birthday, baby shower or surprise room at home or in a hotel: we set it up before guests arrive and take it all down after, so the parent hosts instead of decorating" },
+    { "id": "offices", "buyer": "offices", "idea": "an office party, lobby or team celebration: set up before the workday and taken down after, nothing for staff to store or clean" },
+    { "id": "churches", "buyer": "churches", "idea": "a church anniversary, fellowship dinner, women's or men's day, or youth night: decor and yard games set up and taken down for the volunteers" },
+    { "id": "realtors", "buyer": "realtors", "idea": "a closing gift for buyers or a listing's porch for an open house: a styled porch the realtor can hand over or photograph" }
+  ]
+}
