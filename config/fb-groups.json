@@ -1,6 +1,6 @@
 {
   "_why": "Porch & Party 901 Facebook group posts (scripts/fb-groups). Her ruling 11 Dec 2026: fully automatic, at a human pace, only in groups that allow business posts. mode stays dry until the coordinator has read a dry run; going live is this one line.",
-  "mode": "dry",
+  "mode": "live",
   "max_posts_per_week": 3,
   "min_days_between_posts_in_group": 28,
   "survey_every_days": 30,
