@@ -2,22 +2,23 @@
   "schema_version": "1.0",
   "status": "LEDGER_ONLY_NO_REDIRECTS",
   "decision_input_for": "Fold thin pages into their hub where URL Inspection reports \"Crawled - currently not indexed\", once index_coverage.json holds 7 days of data.",
-  "gsc_window": "2026-11-10..2026-12-07",
-  "coverage_collected_at": "2026-12-10T06:03:53.190540+00:00",
-  "url_count": 79,
+  "gsc_window": "2026-11-11..2026-12-08",
+  "coverage_collected_at": "2026-12-11T07:55:18.668227+00:00",
+  "url_count": 85,
   "roles": {
-    "candidate": 46,
+    "candidate": 52,
     "section_index": 5,
     "root": 6,
     "hub": 22
   },
   "candidates_with_impressions": 1,
   "candidates_by_hub": {
-    "/services/celebration-setups-memphis": 16,
-    "/services/birthday-party-planner-memphis": 14,
-    "/services/birthday-party-decor-memphis": 7,
+    "/services/celebration-setups-memphis": 17,
+    "/services/birthday-party-planner-memphis": 15,
+    "/services/birthday-party-decor-memphis": 8,
     "/services/hotel-room-decor-memphis": 5,
-    "/services/christmas-porch-decorating": 4
+    "/services/christmas-porch-decorating": 5,
+    "/services/fall-porch-decorating": 2
   },
   "rows": [
     {
@@ -134,7 +135,7 @@
       "url": "https://porchandparty901.com/",
       "file": "index.html",
       "role": "root",
-      "impressions_28d": 179,
+      "impressions_28d": 180,
       "clicks_28d": 11,
       "word_count": 1995,
       "coverage_state": "Submitted and indexed",
@@ -158,7 +159,7 @@
       "role": "root",
       "impressions_28d": 0,
       "clicks_28d": 0,
-      "word_count": 613,
+      "word_count": 681,
       "coverage_state": "Crawled - currently not indexed",
       "fold_into_if_crawled_not_indexed": null,
       "fold_rule": null
@@ -241,6 +242,17 @@
       "fold_rule": "/planner|planning|event-management/"
     },
     {
+      "url": "https://porchandparty901.com/questions/birthday-party-required-things",
+      "file": "questions/birthday-party-required-things.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 918,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/birthday-party-decor-memphis",
+      "fold_rule": "/birthday|balloon/"
+    },
+    {
       "url": "https://porchandparty901.com/questions/can-you-use-rose-petals-and-candles-in-a-hotel",
       "file": "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
       "role": "candidate",
@@ -296,6 +308,39 @@
       "fold_rule": "/planner|planning|event-management/"
     },
     {
+      "url": "https://porchandparty901.com/questions/fall-decoration-ideas-for-front-porch",
+      "file": "questions/fall-decoration-ideas-for-front-porch.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 943,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/fall-porch-decorating",
+      "fold_rule": "/fall|halloween|autumn|thanksgiving|pumpkin/"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/fall-porch-decor-ideas",
+      "file": "questions/fall-porch-decor-ideas.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 997,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/fall-porch-decorating",
+      "fold_rule": "/fall|halloween|autumn|thanksgiving|pumpkin/"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/free-christmas-vacation-rentals",
+      "file": "questions/free-christmas-vacation-rentals.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 846,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/christmas-porch-decorating",
+      "fold_rule": "/christmas|holiday/"
+    },
+    {
       "url": "https://porchandparty901.com/questions/giant-yard-game-rentals",
       "file": "questions/giant-yard-game-rentals.html",
       "role": "candidate",
@@ -345,7 +390,7 @@
       "role": "section_index",
       "impressions_28d": 0,
       "clicks_28d": 0,
-      "word_count": 2424,
+      "word_count": 2786,
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": null,
       "fold_rule": null
@@ -472,6 +517,17 @@
       "fold_rule": "/planner|planning|event-management/"
     },
     {
+      "url": "https://porchandparty901.com/questions/party-planning-events-near-me",
+      "file": "questions/party-planning-events-near-me.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 913,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/birthday-party-planner-memphis",
+      "fold_rule": "/planner|planning|event-management/"
+    },
+    {
       "url": "https://porchandparty901.com/questions/party-rental-games-near-me",
       "file": "questions/party-rental-games-near-me.html",
       "role": "candidate",
@@ -489,6 +545,17 @@
       "impressions_28d": 0,
       "clicks_28d": 0,
       "word_count": 1104,
+      "coverage_state": "URL is unknown to Google",
+      "fold_into_if_crawled_not_indexed": "/services/celebration-setups-memphis",
+      "fold_rule": "/./"
+    },
+    {
+      "url": "https://porchandparty901.com/questions/party-store-memphis-tn",
+      "file": "questions/party-store-memphis-tn.html",
+      "role": "candidate",
+      "impressions_28d": 0,
+      "clicks_28d": 0,
+      "word_count": 915,
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": "/services/celebration-setups-memphis",
       "fold_rule": "/./"
@@ -631,7 +698,7 @@
       "role": "hub",
       "impressions_28d": 0,
       "clicks_28d": 0,
-      "word_count": 684,
+      "word_count": 693,
       "coverage_state": "URL is unknown to Google",
       "fold_into_if_crawled_not_indexed": null,
       "fold_rule": null
