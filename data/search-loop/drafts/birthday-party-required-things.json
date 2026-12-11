@@ -1,0 +1,86 @@
+{
+  "h1": "What do you need for a birthday party in Memphis?",
+  "title_lead": "Essential birthday party planning in Memphis",
+  "meta_description": "Planning a birthday party in Memphis? Discover the essential decor, grazing tables, and game rentals to make your celebration a success with Porch & Party.",
+  "direct_answer": "A birthday party requires a clear plan for decor, food, and entertainment. Porch & Party is a Memphis-area company that handles these details for you. We provide custom celebration setups for homes and hotel rooms, style grazing tables, and offer giant yard game rentals to keep your guests engaged and entertained.",
+  "sections": [
+    {
+      "heading": "Setting the scene for your celebration",
+      "paragraphs": [
+        "Every great birthday starts with an inviting atmosphere. Whether you are hosting at home or in a hotel room, the visual impact of your decor sets the tone for the entire event. Our team specializes in transforming spaces into festive environments that match your vision. We bring all the necessary items to your chosen address, handle the complete setup, and ensure everything is ready for your arrival.",
+        "For hotel room celebrations, we focus on creating a surprise experience. We use LED candles and tea lights to add warmth without the risks associated with open flames. Our team generally arrives between 3 PM and 6 PM to coordinate with standard check-in times. If you need help with the cleanup, we offer an optional takedown service to make your departure as smooth as your arrival."
+      ],
+      "bullets": [
+        "Custom room and home decor setups",
+        "LED candle arrangements for safety",
+        "Coordinated setup during check-in hours",
+        "Optional hotel room takedown service"
+      ]
+    },
+    {
+      "heading": "Planning your party food and activities",
+      "paragraphs": [
+        "Food is a central part of any gathering. Our grazing table styling service provides a beautiful, organized way to serve your guests. We create boards and tables that serve as both a centerpiece and a functional dining station. While we handle the aesthetic design and layout, we can also assist with food sourcing if you need help coordinating the menu and headcount for your specific group size.",
+        "Entertainment keeps the energy high throughout your event. We offer a variety of giant yard games that are perfect for outdoor or large indoor spaces. From classic lawn games to an inflatable movie screen, these rentals provide hours of fun for kids and adults alike. You can pick up your selected games at the Mt. Moriah Station to bring the excitement directly to your party location."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "How our service works for your event",
+      "paragraphs": [
+        "We make planning simple by handling the logistics of your decor and rentals. You choose the date and the address, and our team arrives with every item needed to execute your plan. We serve a wide area including Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. Our goal is to take the stress out of your preparation so you can focus on enjoying the day.",
+        "To get started, you can visit our birthday party decor page or our birthday party planner in Memphis page for inspiration. If you are planning a special surprise, our birthday hotel room decorations for her in Memphis page offers specific ideas for those setups. Once you have a vision, you can reach out to us to discuss your needs and receive a formal quote for your event."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Booking your party essentials",
+      "paragraphs": [
+        "When you are ready to secure your date, the process is quick and straightforward. You can request a quote online or contact us via phone or text. We respond within one business day to let you know what is available. We do not hold any dates until a deposit is received, so we recommend reaching out as soon as your plans are firm. We are here to help you create a memorable birthday experience in the Memphis area."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I request a quote for my party?",
+      "a": "You can request a quote online at our website or by calling or texting our office. We respond within one business day with availability and a total for your requested services. Please note that no dates are held until the required deposit is processed."
+    },
+    {
+      "q": "Can I have party game rentals delivered to my home?",
+      "a": "We do not deliver party game rentals to private homes. These items must be picked up and returned at the Mt. Moriah Station with a government photo ID. Businesses are the only exception and may have rentals delivered for an additional fee."
+    },
+    {
+      "q": "What happens if there is bad weather?",
+      "a": "If rain or a storm affects your scheduled event, we allow you to move your date free of charge within 30 days. We want to ensure your setup is successful and safe, so we work with you to find a new time that fits your calendar."
+    },
+    {
+      "q": "What payment methods do you accept?",
+      "a": "We accept payments exclusively through Zelle or Cash App. We do not accept credit cards, debit cards, or cash. Please ensure you have these digital payment methods ready when you are prepared to secure your booking with the required deposit."
+    }
+  ],
+  "facts_heading": "Before you finalize your party plan",
+  "facts": [
+    {
+      "claim": "Celebration setups for homes and hotel rooms start at $300, and grazing table styling starts at $250 for a board.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party Pricing",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch have no travel fee, while other areas incur a $75 travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party Service Areas",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Party game rentals are held with a $50 refundable damage deposit plus 50% of the rental fee.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party Rentals",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

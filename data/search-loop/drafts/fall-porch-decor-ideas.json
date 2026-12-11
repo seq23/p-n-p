@@ -1,0 +1,88 @@
+{
+  "h1": "How to create beautiful fall porch decor in Memphis",
+  "title_lead": "Fall porch decor ideas for your home",
+  "meta_description": "Transform your entryway this season with professional fall porch decorating. We bring the pumpkins, mums, and design to your Memphis-area home.",
+  "direct_answer": "Fall porch decor is the art of styling your entryway with seasonal elements like pumpkins, mums, and autumn foliage to welcome guests. Porch & Party is a Memphis-area company that handles the entire process. You pick the date and address, and our team brings every item and completes the full setup for you.",
+  "sections": [
+    {
+      "heading": "How to style your autumn entryway",
+      "paragraphs": [
+        "Creating a festive fall look starts with choosing a theme that complements your home. You might prefer a classic harvest aesthetic with traditional orange pumpkins and deep-toned mums. Others enjoy a modern approach with white pumpkins, dried grasses, and neutral textures. The goal is to make your porch feel warm and inviting for neighbors and visitors alike.",
+        "Our team specializes in designing custom displays that fit your specific porch layout. We bring all the necessary decor directly to your door. You do not need to worry about hauling heavy pumpkins or finding the right floral arrangements. We handle the placement of every item to ensure your entrance looks polished and seasonal. Whether you have a small stoop or a large front porch, we create a design that highlights your home's best features."
+      ],
+      "bullets": [
+        "Select a color palette that matches your home exterior",
+        "Mix different sizes of pumpkins for visual interest",
+        "Add potted mums for a pop of seasonal color",
+        "Incorporate natural elements like hay bales or corn stalks",
+        "Ensure your walkway remains clear for safety"
+      ]
+    },
+    {
+      "heading": "Professional decorating services for your home",
+      "paragraphs": [
+        "Planning a seasonal update can be time-consuming. Porch & Party simplifies this by managing the entire project from start to finish. We serve homeowners across Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. You simply choose your preferred date and location, and our team arrives with all the supplies to transform your space.",
+        "We offer several tiers of service to match your vision. Our packages range from simple, elegant arrangements to grand displays that make a significant impact. Because we bring everything to you, your only task is to enjoy the new look of your home. If you want the decor cleared away once the season ends, we can also handle the takedown process for you. This service allows you to enjoy the beauty of the season without any of the physical labor."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Coordinating seasonal decor and party planning",
+      "paragraphs": [
+        "Many families combine their porch decorating with other celebrations. If you are hosting a birthday or a holiday gathering, we can help with more than just your entryway. We offer services for birthday party decor in Memphis for home and hotel celebrations, as well as baby shower decor in Memphis. You can coordinate your exterior look with your indoor party theme to create a cohesive experience for your guests.",
+        "For larger events, we also provide grazing table styling. These tables serve as a beautiful centerpiece for any party. If you are planning a neighborhood get-together, you might also consider our giant yard game rentals. These games are available for pickup at Mt. Moriah Station. By combining these services, you can manage your entire event planning through one local team. We focus on clear communication and reliable setup to ensure your event runs smoothly from start to finish."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Getting started with your custom design",
+      "paragraphs": [
+        "Starting your project is a simple process. You can request a quote online at our website, which takes about three minutes and requires no account. Alternatively, you can call or text us directly. We reply within one business day with information about our availability and a total for your requested services. Every final quote depends on the date, the city, and the amount of styling involved.",
+        "Please note that we do not put up Christmas lights, but we are happy to help with all other aspects of your seasonal porch display. We recommend booking your fall and Christmas porches together to take advantage of our package savings. Once you approve your quote and submit your deposit, your date is secured. We look forward to helping you create a welcoming space for every season."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "What areas do you serve for porch decorating?",
+      "a": "We provide porch decorating services across Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. Most of these locations do not require a travel fee. For areas further away, we include a flat fee in your quote to cover the additional travel time involved."
+    },
+    {
+      "q": "Do I need to be home when you set up the decor?",
+      "a": "You do not need to be home. You simply pick the date and the address when requesting your service. Our team arrives at the scheduled time, brings all the items, and completes the full setup for you so your porch is ready to enjoy."
+    },
+    {
+      "q": "How do I book my porch decorating service?",
+      "a": "You can request a quote online at our website or by calling or texting us. We will reply within one business day to confirm availability and provide a total. Nothing is held until the deposit is received, so we recommend booking early."
+    },
+    {
+      "q": "Can you help with indoor party decor as well?",
+      "a": "Yes, we offer birthday and baby shower decor, grazing table styling, and party game rentals. You can learn more about these options on our birthday party decor page or our grazing table styling page to coordinate your indoor and outdoor needs."
+    }
+  ],
+  "facts_heading": "Before you plan your seasonal setup",
+  "facts": [
+    {
+      "claim": "Fall and Halloween porch packages range from a Stoop package at $350 to a Showstopper package at $1,200.",
+      "source_url": "https://porchandparty901.com/services/fall-porch-decorating",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Booking fall and Christmas porch packages together saves 10% on the Christmas package.",
+      "source_url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch have no travel fee for our services.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

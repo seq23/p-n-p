@@ -1,0 +1,88 @@
+{
+  "h1": "How to plan your next event with professional decor",
+  "title_lead": "Plan your next event with local decor help",
+  "meta_description": "Porch & Party provides custom seasonal porch decorating, celebration setups, grazing table styling, and party game rentals for your Memphis-area event.",
+  "direct_answer": "Porch & Party is a Memphis-area company that specializes in transforming spaces for your celebrations. We handle seasonal porch decorating, party and birthday setups, hotel room decor, and grazing table styling. We also offer giant yard game rentals. You pick the date and location, and our team brings every item and completes the setup.",
+  "sections": [
+    {
+      "heading": "How our team helps you celebrate",
+      "paragraphs": [
+        "Planning a gathering should be fun, not stressful. Our team works with you to turn your vision into a reality for birthdays, showers, and holiday parties. We bring all the necessary decor to your home or venue and handle the entire setup process. Whether you need a festive porch for the season or a room filled with balloons and banners, we manage the details so you can focus on your guests.",
+        "We serve a wide range of communities across the region. Our team travels to Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. We want to make your event look polished and professional without you needing to lift a finger during the setup phase."
+      ],
+      "bullets": [
+        "Custom seasonal porch designs",
+        "Birthday and surprise party setups",
+        "Hotel room decor for special occasions",
+        "Grazing table styling for food displays",
+        "Giant yard game rentals"
+      ]
+    },
+    {
+      "heading": "Seasonal porch decorating for your home",
+      "paragraphs": [
+        "Your front porch is the first thing guests see when they arrive. We create custom displays for both the fall and winter seasons to ensure your home looks welcoming. For fall, we bring pumpkins and mums to create a festive atmosphere. For winter, we focus on holiday themes to brighten your entryway. We handle the design and the physical labor of placing every item exactly where it belongs.",
+        "If you want to keep your porch looking fresh throughout the year, we offer packages that cover the transition between seasons. We do not install Christmas lights, but we do provide all other decor elements to make your stoop stand out. Our team ensures your porch reflects the spirit of the season with high-quality items and careful arrangement."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Party setups and grazing tables",
+      "paragraphs": [
+        "We transform living rooms, dining areas, and hotel suites into celebration spaces. From simple balloon arrangements to heavy decor that fills an entire room, we tailor the setup to your specific needs. If you are planning a surprise or a milestone event, we arrive at the scheduled time to ensure everything is ready before your guests walk through the door.",
+        "A grazing table acts as a beautiful centerpiece for any gathering. We style boards and tables to hold your food, creating an inviting display for your friends and family. While we focus on the visual styling and layout, we can also assist with food sourcing if you need help coordinating the menu and headcount for your event."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Party game rentals for your backyard",
+      "paragraphs": [
+        "Add an interactive element to your event with our collection of giant yard games. These games are perfect for outdoor parties and holiday gatherings. You can pick up your selected games at Mt. Moriah Station in Memphis. Please bring a government photo ID when you arrive to collect your rentals. If you are hosting a corporate or office event, we can deliver these games directly to your business location.",
+        "We offer a variety of games to keep your guests entertained throughout the day or weekend. You can also rent an inflatable movie screen to host a backyard cinema night. All rentals are held with a deposit to ensure they remain in great shape for the next neighbor to enjoy."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you plan the full party or only the decor?",
+      "a": "We focus on the visual transformation of your space. Our team handles the design, delivery, and setup of all decor items, grazing tables, and party games. We do not manage the logistics of catering, venue booking, or event coordination, but we make sure your chosen location looks perfect for your guests."
+    },
+    {
+      "q": "Can you set up a hotel room the night before check-in?",
+      "a": "We generally need to be at the hotel room between three and six in the afternoon on the day of your event. This timing typically aligns with standard hotel check-in procedures. We work within these hours to ensure your room is fully decorated and ready for your arrival or surprise reveal."
+    },
+    {
+      "q": "Is food included with a grazing table?",
+      "a": "Food is not included by default with our grazing table styling services. We focus on the aesthetic arrangement and the boards or tables themselves. However, we do offer food sourcing for an additional fee. We provide a separate quote for this once we confirm your specific menu and the number of guests."
+    },
+    {
+      "q": "What happens if it storms on the event day?",
+      "a": "We want to ensure your event goes smoothly regardless of the weather. If rain or a storm occurs on your scheduled date, we can move your booking to a new date within thirty days at no additional charge. This policy helps keep your decor safe and your event stress-free."
+    }
+  ],
+  "facts_heading": "Important details for your planning",
+  "facts": [
+    {
+      "claim": "Booking fall and Christmas porches together saves ten percent on the Christmas package.",
+      "source_url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "A business can have party game rentals delivered for a fee, but residential delivery is not available.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Cancellations made forty-eight hours or more before the event date result in a full refund of the deposit.",
+      "source_url": "https://porchandparty901.com/rules",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

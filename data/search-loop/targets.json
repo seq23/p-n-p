@@ -6186,6 +6186,42 @@
   ],
   "strengthen": [
     {
+      "query": "city christmas decoration rentals",
+      "page": "/services/christmas-porch-decorating",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "score": 57.5,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-11"
+    },
+    {
+      "query": "christmas decoration rental and installation",
+      "page": "/services/christmas-porch-decorating",
+      "url": "https://porchandparty901.com/services/christmas-porch-decorating",
+      "score": 57.5,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.75 >= 0.6)",
+      "at": "2026-12-11"
+    },
+    {
+      "query": "party supplies memphis tn",
+      "page": "/questions/party-store-memphis-tn",
+      "url": "https://porchandparty901.com/questions/party-store-memphis-tn",
+      "score": 57.5,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-11"
+    },
+    {
+      "query": "birthday party setup ideas",
+      "page": "/questions/birthday-party-cake-setup",
+      "url": "https://porchandparty901.com/questions/birthday-party-cake-setup",
+      "score": 57.5,
+      "from": "distinct-gate",
+      "matched_by": "high token overlap (0.67 >= 0.6)",
+      "at": "2026-12-11"
+    },
+    {
       "query": "hire christmas decorations near me",
       "page": "/services/christmas-porch-decorating",
       "url": "https://porchandparty901.com/services/christmas-porch-decorating",

@@ -67,7 +67,9 @@
       "reason": "up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before"
     }
   ],
-  "held": {},
+  "held": {
+    "2026-12-11": 4
+  },
   "impressions": {
     "last_28": 196,
     "prev_28": 103
