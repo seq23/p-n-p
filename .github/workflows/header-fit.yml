@@ -18,7 +18,8 @@ permissions:
   contents: read
 jobs:
   header-fit:
-    runs-on: ubuntu-latest
+    # Pinned to the image proven green (run 48662267058, 10 Dec 2026); bump it in its own PR.
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

@@ -162,7 +162,12 @@ function must(c, what) { if (!c) throw new Error(what); }
 const savedFor = (email) => (db ? q("SELECT * FROM requests WHERE lower(email) = lower(?) AND deleted_at IS NULL", email) : null);
 
 async function expectSaved(page, status, email, { heldBack = false } = {}) {
-  must(status === 303, `POST /request answered ${status}, expected 303`);
+  if (status !== 303) {
+    // Say WHY it was refused (the page's own error text and the recorded reasons), so a flake is never just "400".
+    const shown = (await page.locator('#rq-errors, .rq-bad').allInnerTexts().catch(() => [])).join(' | ').replace(/\s+/g, ' ').slice(0, 300);
+    const rec = db ? q("SELECT outcome, reasons FROM form_failures WHERE lower(COALESCE(email, '')) = lower(?) ORDER BY at DESC LIMIT 1", email) : null;
+    must(false, `POST /request answered ${status}, expected 303; page says: ${shown || '(nothing)'}; recorded: ${JSON.stringify(rec)}`);
+  }
   must(/\/request\/received\?k=[a-f0-9]{32}$/.test(page.url()), `landed on ${new URL(page.url()).pathname}${new URL(page.url()).search}, not the real received page`);
   const box = page.locator('[data-received]');
   must(await box.count() === 1, 'the received page does not show the saved request (generic thank-you only)');

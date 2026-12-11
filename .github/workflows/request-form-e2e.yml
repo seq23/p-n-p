@@ -26,6 +26,9 @@ on:
       - "migrations/**"
       - "data/offers/**"
       - "data/rentals/**"
+      - "wrangler.toml"
+      - "scripts/validators/validate_request_form_e2e.mjs"
+      - ".github/workflows/request-form-e2e.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -34,7 +37,9 @@ concurrency:
   cancel-in-progress: true
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Pinned to the image this check is proven green on (run 48662814716, 10 Dec 2026), so a
+    # GitHub move of ubuntu-latest never turns main red unseen; bump it in its own PR.
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
