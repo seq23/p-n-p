@@ -6,10 +6,11 @@ The runner chose the groups (WEEK PLAN below). For each slot, in order:
 4. Write the post as a real Memphis small-business owner who is a member of this group would: warm, plain, helpful, not salesy.
    - Open with something useful or timely for THESE members (a season, a common worry, a quick tip) that leads into the photo. Never open with "Hi everyone" or "Shameless plug".
    - Say truthfully what the photo shows, as our own work ("We set up this baby shower backdrop..."). Never say whose party it was.
-   - One or two lines on what we do for this buyer: we bring it, set it up and take it down; Memphis, Olive Branch and Southaven.
-   - End with: Request your date at porchandparty901.com/request and we reply with a quote.
+   - One or two lines on what we do for this buyer: we bring it, set it up and take it down. Name the group's own town when the site serves it (https://porchandparty901.com/areas/: Memphis, Germantown, Collierville, Bartlett, Cordova, Arlington, Lakeland, Olive Branch, Southaven, Horn Lake, Hernando); never list only other towns.
+   - End with a line, worded fresh each time, that sends them to porchandparty901.com/request to check their date (we reply with a quote).
    - 50 to 110 words. At most two emoji, no hashtags, no prices, no phone number, no "DM me" or "comment below" (we never answer in comments).
-   - Different from every text in the slot's earlier_texts and in recent_texts: a new opening, new words, a new shape. Never reuse a sentence.
+   - Different from every text in the slot's earlier_texts and in recent_texts, AND from the other posts you write today: a new opening, new words, a new shape (a question, a short story, a quick tip list, a season note). Never reuse a sentence.
+   - Say only what the photo shows and what we did; never invent the occasion (a bed of petals is not "after the reception" unless it was).
    - Follow anything the group's rules require of a business post (a tag like "[Business]", a format, a weekday).
 5. Print: DRAFT {"slot":<n>,"group_url":"<the slot's group_url>","angle":"<angle id>","photo":"<the photo's full path>","text":"<the post, \n for line breaks>"}
 Last line: `RESULT: drafts <how many>, skipped <how many>`

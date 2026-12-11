@@ -13,7 +13,7 @@ posts and within each group's rules, never past a CAPTCHA or checkpoint.
 | Post log | `~/.boss-os/pnp-groups/posts.jsonl` (date, group, angle, photo, text, link, page or profile) |
 | Drafts | `~/.boss-os/pnp-groups/drafts/<date>.md` (what was written, what the checks refused) |
 | Run log | `~/Library/Logs/pnp-fb-groups/<date>.log` |
-| Photos | the real-work list the Marketplace job keeps (`~/.boss-os/pnp-listings/real-work/list.txt`), untouched photos only |
+| Photos | the real-work list the Marketplace job keeps (`~/.boss-os/pnp-listings/real-work/list.txt`), photos only, none the list marks touched up with AI, no clips |
 | Her Chrome | the Google account it must show is in `~/.boss-os/pnp-groups/account` (kept off this public repo) |
 
 Steps: survey (monthly, reads only) → plan (code) → write (reads only) → check (code) → post (live only, one

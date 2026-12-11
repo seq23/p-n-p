@@ -47,9 +47,14 @@ test("a group with a promo weekday is posted in only on that day", () => {
   const list = { groups: [g(1, { promo_weekday: "friday" })] };
   assert.equal(plan({ list, posts: [], photos: PHOTOS, today: "2026-12-11", config }).slots.length, 1);
   assert.equal(plan({ list, posts: [], photos: PHOTOS, today: "2026-12-10", config }).stop, "NO_GROUP_DUE");
+  const first = { groups: [g(1, { promo_weekday: "friday", promo_nth: 1 })] };
+  assert.equal(plan({ list: first, posts: [], photos: PHOTOS, today: "2026-12-04", config }).slots.length, 1, "4 Dec is the first Friday");
+  assert.equal(plan({ list: first, posts: [], photos: PHOTOS, today: "2026-12-11", config }).stop, "NO_GROUP_DUE", "11 Dec is the second Friday");
+  assert.equal(plan({ list: first, posts: [], photos: PHOTOS, today: "2027-01-08", config }).stop, "NO_GROUP_DUE", "8 Jan is the second Friday");
+  assert.equal(plan({ list: first, posts: [], photos: PHOTOS, today: "2027-01-01", config }).slots.length, 1, "1 Jan is the first Friday");
 });
 
-test("photos: real and untouched only, never one a group has seen, never shared inside a week", () => {
+test("photos: real job photos only (none marked touched up with AI, no clips), never one a group has seen, never shared inside a week", () => {
   const listed = readPhotos([photo(1), photo(2, "touched up with AI"), "- /p/clip.mp4 | 2026-11-01 | clip | Studio clip | a Studio clip: carries Studio's Made-with-AI note | x"].join("\n"));
   assert.deepEqual(listed.map((p) => p.file), ["/p/photo1.jpg"]);
   const list = { groups: [g(1), g(2), g(3)] };
@@ -109,14 +114,14 @@ test("drafts: the safety checks refuse what must never go up", () => {
 test("survey: only explicit answers count; last post dates survive a re-survey", () => {
   const before = { surveyed: "2026-11-01", groups: [{ ...g(1), last_post: "2026-11-20" }] };
   const text = [
-    `GROUP {"url":"https://m.facebook.com/groups/G1/?ref=x","name":"Group 1","local":true,"business_posts":"yes","promo_weekday":"Friday","min_days":30,"audience":"parents","rules":"business posts Fridays"}`,
+    `GROUP {"url":"https://m.facebook.com/groups/G1/?ref=x","name":"Group 1","local":true,"business_posts":"yes","promo_weekday":"Friday","promo_nth":1,"min_days":30,"audience":"parents","rules":"business posts Fridays"}`,
     `GROUP {"url":"https://www.facebook.com/groups/g5/","name":"Group 5","local":true,"business_posts":"maybe"}`,
     `GROUP {"url":"https://example.com/x","name":"bad"}`,
     "GROUP {not json",
   ].join("\n");
   const { list, bad } = ingestSurvey(before, text, TODAY);
   assert.equal(list.groups.length, 2); assert.equal(bad.length, 2);
-  assert.equal(list.groups[0].last_post, "2026-11-20"); assert.equal(list.groups[0].promo_weekday, "friday");
+  assert.equal(list.groups[0].last_post, "2026-11-20"); assert.equal(list.groups[0].promo_weekday, "friday"); assert.equal(list.groups[0].promo_nth, 1);
   assert.equal(list.groups[1].business_posts, "unclear");
   assert.equal(needsSurvey(null, TODAY, config), true);
   assert.equal(needsSurvey({ surveyed: "2026-11-12", groups: [] }, TODAY, config), false, "29 days old");

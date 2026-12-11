@@ -77,6 +77,8 @@ export function ingestSurvey(list, text, today) {
       // Only an explicit yes from the model's read of the rules makes a group postable.
       business_posts: ["yes", "no", "unclear"].includes(g.business_posts) ? g.business_posts : "unclear",
       promo_weekday: WEEKDAYS.includes(weekday) ? weekday : null,
+      // "the FIRST Friday of each month" = promo_weekday friday + promo_nth 1 (a group in the first survey said exactly this).
+      promo_nth: WEEKDAYS.includes(weekday) && [1, 2, 3, 4, 5].includes(g.promo_nth) ? g.promo_nth : null,
       min_days: Number.isFinite(g.min_days) && g.min_days > 0 ? Math.round(g.min_days) : null,
       audience: String(g.audience || "mixed").slice(0, 40),
       rules: String(g.rules || "").slice(0, 300),
@@ -89,7 +91,8 @@ export function ingestSurvey(list, text, today) {
 
 // ── Photos: real work only (the list ~/bin/pnp-real-work.mjs writes for the Marketplace job) ────────
 // Line shape: "- <path> | <date> | <photo|clip> | <source> | <ai note> | <caption>". Clips and anything
-// marked as touched up with AI are left out: a group post shows our real, untouched work.
+// marked as touched up with AI are left out. (Her 24 Nov 2026 photo check found most real-job photos
+// touched up, including some this list does not mark; the writer never claims a photo is unedited.)
 export function readPhotos(text) {
   const out = [];
   for (const line of String(text || "").split("\n")) {
@@ -125,6 +128,7 @@ export function plan({ list, posts, photos, today, config }) {
     const gap = Math.max(config.min_days_between_posts_in_group, g.min_days || 0);
     if (last && daysBetween(last, today) < gap) { counts.cooling++; continue; }
     if (g.promo_weekday && g.promo_weekday !== weekdayOf(today)) { counts.other_day++; continue; }
+    if (g.promo_nth && Math.ceil(Number(today.slice(8, 10)) / 7) !== g.promo_nth) { counts.other_day++; continue; }
     due.push({ g, last });
   }
   counts.due = due.length;
