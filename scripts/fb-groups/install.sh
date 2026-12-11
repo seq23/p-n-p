@@ -17,4 +17,4 @@ launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$DST"
 launchctl list | awk -v l="$LABEL" '$3 == l {f=1} END {exit !f}' || { echo "NAMED STOP [NOT_LOADED] $LABEL" >&2; exit 2; }
 [ -s "$STATE/account" ] || echo "NOTE: write the Google account her Chrome must show to $STATE/account (never in this repo)"
-echo "Installed $LABEL: Fridays 10:30 Central."
+echo "Installed $LABEL: Fridays 10:50 Central."

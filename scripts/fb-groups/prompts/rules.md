@@ -16,4 +16,4 @@ You work in the owner's own Chrome through the Claude in Chrome tools, in NEW ta
 - Close every tab you opened before you end.
 
 ## How you answer
-The runner reads only lines that start with a tag, one per line, JSON on one line after the tag. Your LAST line is exactly one `RESULT: ...` or one `STOP [CODE] <plain-English reason>`. Codes: BROWSER, WRONG_ACCOUNT, SIGNIN, CHECKPOINT (above), OTHER (anything else).
+The runner reads only your FINAL message: put every tagged line there (GROUP, DRAFT, SKIP, POSTED), one per line, JSON on one line after the tag, even if you printed some earlier. Lines in earlier messages never reach it. No other status line or emoji line after it. Your LAST line is exactly one `RESULT: ...` or one `STOP [CODE] <plain-English reason>`. Codes: BROWSER, WRONG_ACCOUNT, SIGNIN, CHECKPOINT (above), OTHER (anything else).

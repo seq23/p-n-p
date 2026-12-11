@@ -30,7 +30,7 @@ day-list inbox the same hour; proof of each run is a `form_watch_runs` row (migr
 
 | Job | Code | When |
 |---|---|---|
-| Facebook group posts | `scripts/fb-groups/` (launchd `com.seq.pnp-fb-groups`, README there) | Fridays 10:30 CT |
+| Facebook group posts | `scripts/fb-groups/` (launchd `com.seq.pnp-fb-groups`, README there) | Fridays 10:50 CT |
 
 ## Moved on 1 Nov 2026
 - Monthly Authority Audit: the 1st → the 2nd, 10:00 CT (monthly jobs no longer pile onto the 1st).

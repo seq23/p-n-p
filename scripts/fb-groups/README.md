@@ -6,7 +6,7 @@ posts and within each group's rules, never past a CAPTCHA or checkpoint.
 
 | What | Where |
 |---|---|
-| Schedule | launchd `com.seq.pnp-fb-groups`, Fridays 10:30 Central, LIGHT window (`mac-window`) |
+| Schedule | launchd `com.seq.pnp-fb-groups`, Fridays 10:50 Central, LIGHT window (`mac-window`) |
 | Runs | `launch.sh` (copied to `~/.boss-os/pnp-groups/`) exports this folder from origin/main, then `run.sh` |
 | Settings | `config/fb-groups.json`: `mode` (dry or live), at most 3 posts in any 7 days, 28 days per group, retries |
 | Group list | `~/.boss-os/pnp-groups/groups.json` (her groups, their rules as read, business posts yes/no/unclear) |

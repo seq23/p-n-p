@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Hours here are CENTRAL. install.sh moves them to the Mac's zone (boss-os scripts/ops/plist-central.mjs). -->
-<!-- Porch & Party 901 Facebook group posts: Fridays 10:30 Central, LIGHT window (her Chrome, daytime). -->
+<!-- Porch & Party 901 Facebook group posts: Fridays 10:50 Central, LIGHT window (her Chrome, daytime). -->
 <plist version="1.0">
 <dict>
 	<key>Label</key>
@@ -24,7 +24,7 @@
 		<key>Hour</key>
 		<integer>10</integer>
 		<key>Minute</key>
-		<integer>30</integer>
+		<integer>50</integer>
 	</dict>
 	<key>RunAtLoad</key>
 	<false/>
