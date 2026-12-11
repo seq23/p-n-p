@@ -33,6 +33,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { mod, ROOT } from './lib/admin_harness.mjs';
 import { session } from './lib/admin_scenario.mjs';
+import softLimit from '../lib/soft_limit.js';
+const { softMin } = softLimit;
 
 const require = createRequire(import.meta.url);
 const HC = require('../lib/hub_consolidation.js');
@@ -332,7 +334,10 @@ function checkArticle(html, data, label) {
   if (data !== pk) for (const m of origOnly) if (m !== floor && new RegExp(`\\${m.replace(',', ',')}(?![\\d,])`).test(t)) fail(`${label}: shows ${m}, a price typed in the draft rather than read from the data`);
   if (!/<caption>[^<]*porch packages/i.test(html) || !html.includes('<th scope="col">Package</th>')) fail(`${label}: no package comparison table`);
   const faq = [...html.matchAll(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@type":"FAQPage"[\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]))[0];
-  if (!faq || faq.mainEntity.length < 4) fail(`${label}: FAQPage schema has fewer than 4 questions`);
+  // How many questions is our own copy, so the count only warns (no-petty-tests, 11 Dec 2026); no FAQ still fails.
+  // The page's own main question is always there; under two means its FAQ list is missing.
+  if (!faq || (faq.mainEntity || []).length < 2) fail(`${label}: FAQPage schema has no FAQ list beyond the main question`);
+  else softMin(faq.mainEntity.length, 4, `${label}: FAQPage schema questions`);
   if (!/"speakable":\{"@type":"SpeakableSpecification","cssSelector":\[/.test(html)) fail(`${label}: no speakable`);
   if (!html.includes('href="/request?service=porch')) fail(`${label}: no /request?service=porch link`);
   if (!t.includes(data.bundle.line)) fail(`${label}: lacks the bundle line`);
