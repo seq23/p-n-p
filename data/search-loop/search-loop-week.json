@@ -2,31 +2,19 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W50",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-11T06:42:52.845Z",
+  "generated_at": "2026-12-12T06:39:42.340Z",
   "state": "running",
-  "published": 28,
+  "published": 27,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 289,
+  "ai_bot_hits": 312,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 4,
+  "held_by_cap": 14,
   "redirected": [
-    {
-      "query": "porch decorating service near me",
-      "strengthen": "https://porchandparty901.com/services/porch-decorating",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-05"
-    },
-    {
-      "query": "fall porch decor service near me",
-      "strengthen": "https://porchandparty901.com/services/fall-porch-decorating",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-05"
-    },
     {
       "query": "christmas decoration rentals near me",
       "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
@@ -234,9 +222,7 @@
   },
   "notes": [
     "not read: AI answer misses (Boss OS did not read AI answers in 2026-W49 (status not_read)); could not tell this run",
-    "BUILD held by the cap: 39 live engine page(s), cap 39 (up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before); 4 more page(s) today would have gone over it, those searches stay queued",
-    "BUILD distinct gate: 4 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "BUILD gate notes (not blocking): 1 published page(s) are outside a length or style aim; each is listed under gate_notes in pages.json"
+    "BUILD held by the cap: 39 live engine page(s), cap 39 (up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued"
   ],
   "lanes": {
     "ratio": {
@@ -272,7 +258,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 2
+    "could_not_tell": 3
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -293,5 +279,5 @@
     ],
     "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/48730444672"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/48942721313"
 }
