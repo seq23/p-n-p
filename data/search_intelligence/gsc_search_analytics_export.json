@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-11",
-  "end_date": "2026-12-08",
-  "collected_at": "2026-12-11T07:53:46.928666+00:00",
+  "start_date": "2026-11-12",
+  "end_date": "2026-12-09",
+  "collected_at": "2026-12-12T07:59:02.633166+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -334,9 +334,9 @@
         "party rentals near me"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 42
+      "position": 29
     },
     {
       "keys": [
@@ -397,9 +397,9 @@
         "spa party near me"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 8.5
+      "position": 8
     },
     {
       "keys": [
@@ -417,18 +417,18 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 11,
-      "impressions": 180,
-      "ctr": 0.06111111111111111,
-      "position": 5.55
+      "impressions": 177,
+      "ctr": 0.062146892655367235,
+      "position": 5.728813559322034
     },
     {
       "keys": [
         "https://porchandparty901.com/request"
       ],
       "clicks": 0,
-      "impressions": 10,
+      "impressions": 9,
       "ctr": 0,
-      "position": 3.7
+      "position": 3.2222222222222223
     }
   ],
   "by_query_page": [
@@ -808,9 +808,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 42
+      "position": 29
     },
     {
       "keys": [
@@ -878,9 +878,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 8.5
+      "position": 8
     },
     {
       "keys": [
