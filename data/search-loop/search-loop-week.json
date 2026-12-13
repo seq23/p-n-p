@@ -2,7 +2,7 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W50",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-12T06:39:42.340Z",
+  "generated_at": "2026-12-13T05:19:03.010Z",
   "state": "running",
   "published": 27,
   "indexed": 0,
@@ -13,7 +13,7 @@
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 14,
+  "held_by_cap": 24,
   "redirected": [
     {
       "query": "christmas decoration rentals near me",
@@ -258,7 +258,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 3
+    "could_not_tell": 4
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -279,5 +279,5 @@
     ],
     "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/48942721313"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/49070983282"
 }
