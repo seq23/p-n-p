@@ -224,6 +224,17 @@
       "blocking": true,
       "tier": "blocking (hard-fail)",
       "restored": "added 18 Nov 2026"
+    },
+    {
+      "id": "form-matrix-ci",
+      "command": "npm run validate:form-matrix-ci",
+      "detects": "A request-form-e2e workflow that misses bot commits on main (missing workflow_run or a committing workflow omitted from workflow_run.workflows), drops a form/build path from pull_request, push or the changed gate diff, makes the changed gate fail-closed on unreadable Actions API or git state, drops one of the 4 browser device profiles or headed xvfb execution, or omits the trigger from docs/SCHEDULE.md. Proves itself on fixtures first every run.",
+      "profiles": [
+        "release"
+      ],
+      "blocking": true,
+      "tier": "blocking (hard-fail)",
+      "restored": "added 13 Dec 2026"
     }
   ]
 }

@@ -30,6 +30,8 @@ const allowedRootFiles = new Set([
   // no repository and this site was skipped on every audit run.
   'REPO_IDENTITY.md',
   'REPO_VALIDATION_MATRIX.md',
+  // Operational runbook for AI and human operators; never published (.md excluded by assemble_pages_output.js).
+  'RUNBOOK.md',
   '_headers',
   '_redirects',
   'apple-touch-icon.png',
