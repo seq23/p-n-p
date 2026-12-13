@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-12",
-  "end_date": "2026-12-09",
-  "collected_at": "2026-12-12T07:59:02.633166+00:00",
+  "start_date": "2026-11-13",
+  "end_date": "2026-12-10",
+  "collected_at": "2026-12-13T06:11:41.228464+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -385,30 +385,12 @@
     },
     {
       "keys": [
-        "rentals for birthday parties"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 12
-    },
-    {
-      "keys": [
         "spa party near me"
       ],
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
       "position": 8
-    },
-    {
-      "keys": [
-        "the porch"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 7
     }
   ],
   "by_page": [
@@ -417,18 +399,18 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 11,
-      "impressions": 177,
-      "ctr": 0.062146892655367235,
-      "position": 5.728813559322034
+      "impressions": 172,
+      "ctr": 0.06395348837209303,
+      "position": 5.755813953488372
     },
     {
       "keys": [
         "https://porchandparty901.com/request"
       ],
       "clicks": 0,
-      "impressions": 9,
+      "impressions": 8,
       "ctr": 0,
-      "position": 3.2222222222222223
+      "position": 3.375
     }
   ],
   "by_query_page": [
@@ -864,16 +846,6 @@
     },
     {
       "keys": [
-        "rentals for birthday parties",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 12
-    },
-    {
-      "keys": [
         "spa party near me",
         "https://porchandparty901.com/"
       ],
@@ -881,22 +853,12 @@
       "impressions": 1,
       "ctr": 0,
       "position": 8
-    },
-    {
-      "keys": [
-        "the porch",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 7
     }
   ],
   "counts": {
-    "by_query": 44,
+    "by_query": 42,
     "by_page": 2,
-    "by_query_page": 46
+    "by_query_page": 44
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
