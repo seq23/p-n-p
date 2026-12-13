@@ -12,7 +12,7 @@ const EXCLUDE = new Set([
   'artifacts', 'validation', 'data', 'prompts', 'content-bank',
   'content-recipes', '.wrangler', '.astro', 'coverage',
   'package.json', 'package-lock.json', 'AGENTS.md', 'README.md',
-  'ARTIFACT_MANIFEST.md', 'REPO_VALIDATION_MATRIX.md',
+  'ARTIFACT_MANIFEST.md', 'REPO_VALIDATION_MATRIX.md', 'RUNBOOK.md',
   // The /admin console's server code and config (docs/admin-console.md). Pages
   // reads functions/ and wrangler.toml from the repo root at build time; a copy
   // in the output would publish their source as static files.
