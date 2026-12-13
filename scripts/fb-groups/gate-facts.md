@@ -1,0 +1,8 @@
+- Porch & Party 901 is a Memphis decorating company. It brings, sets up and takes down: seasonal porch decorating; celebration set-ups (balloons, backdrops, petals, candles, styled tables) in a home, hotel room or venue; grazing tables and styled set-ups; and party and yard game rentals.
+- It serves Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Cordova, Millington, Oakland, Southaven, Olive Branch, Horn Lake and Hernando. Naming some of them is fine.
+- The photo is one of its own real set-ups, never stock or a made-up picture. Most real photos are touched up; "we set this up" and "our real setup" are still true (the owner's ruling, 24 Nov 2026). The post never says or hints that the photo is unedited.
+- The picture must carry the small corner note "Some photos are touched up or made with AI". If you opened the picture and the note is not on it, hold the post. The note is expected: it is not a fault.
+- The photo is never one the owner ruled out (the never-use list in the rulings) and a picture made with AI is never shown as a job that was done.
+- The one way in is porchandparty901.com/request: the visitor sends a request and gets a quote back. The business really does reply to each one.
+- Never in a post: a price or a discount, a phone number, the words insured or licensed, a guarantee, the name Spry, a customer's name, face, child, home or street number, or whose party it was. Saying what a set-up was for is allowed only when the photo shows it.
+- The owner or the business's own Page posts it as a member of the group. The post never hides that it comes from the business.

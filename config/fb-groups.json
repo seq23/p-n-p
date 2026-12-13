@@ -1,7 +1,8 @@
 {
-  "_why": "Porch & Party 901 Facebook group posts (scripts/fb-groups). Her ruling 11 Dec 2026: fully automatic, at a human pace, only in groups that allow business posts. mode stays dry until the coordinator has read a dry run; going live is this one line.",
+  "_why": "Porch & Party 901 Facebook group posts (scripts/fb-groups). Her ruling 11 Dec 2026: fully automatic, at a human pace, only in groups that allow business posts. mode is live since 11 Dec 2026. Every post passes four reads first (expert, quality, buyer, legal, in that order, on its exact text and photo); one that does not pass is held with its reason, never posted. dry writes and gates the posts and posts nothing. The expert read judges each post against the live Porch & Party playbook and rulings. Camille owns the schedule while Noelle is off; planning passes to Noelle the day she is switched on.",
   "mode": "live",
-  "max_posts_per_week": 3,
+  "photo_note": "Some photos are touched up or made with AI",
+  "max_posts_per_week": 2,
   "min_days_between_posts_in_group": 28,
   "survey_every_days": 30,
   "pace_minutes": [6, 14],

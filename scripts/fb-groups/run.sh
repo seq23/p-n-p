@@ -9,9 +9,12 @@
 #                                            in, its rules, whether it allows business posts.
 #   2. plan    (code)                        which groups are due: at most max_posts_per_week in any 7 days,
 #                                            min days per group, a real-work photo nobody has seen there.
-#   3. write   (model, Chrome, reads only)  one different post per planned group, angle by its audience.
+#   3. write   (model, Chrome, reads only)  one different post per planned group, angle by its audience, inside the
+#                                            Porch & Party playbook read from the live brain that day.
 #   4. check   (code)                        never the same text twice, the /request link, no phone, no price.
-#   5. post    (model, Chrome)               live mode only: one post per model run, minutes apart.
+#   5. gate    (four model reads, no Chrome) expert, quality, buyer, legal on the exact text and photo, in that
+#                                            order (~/bin/pov-gates.mjs send-gates). Not a pass = held, with why.
+#   6. post    (model, Chrome)               live mode only: one post per model run, minutes apart.
 # Every run prints an OUTPUT line or a NAMED STOP. Browser closed, wrong Chrome, Facebook sign-in or
 # checkpoint: she is emailed (Camille) and the step is tried again up to 3 more times, 3 hours apart.
 set -u
@@ -126,23 +129,34 @@ if [ $rc -ne 0 ]; then
   echo "$planned"; [ $rc -eq 4 ] && { say "groups: OUTPUT 0 group posts ($mode run; nothing due this week)"; exit 0; }
   failed PLAN_FAILED "$planned"
 fi
-node -e 'const p=require(process.argv[1]); const c=require(process.argv[2]); console.log("WEEK PLAN (code chose these; write only for them):\n" + JSON.stringify({slots: p.slots, recent_texts: p.recent_texts, angles: c.angles}, null, 2))' "$PNP_GROUPS_STATE/plan.json" "$PNP_GROUPS_CONFIG" > "$WORK/plan.ctx"
+# the live playbook, read today: the writer works from it and the expert read judges by it. Unreadable = no post.
+rm -f "$WORK/brain.md"
+if [ -n "${PNP_GROUPS_BRAIN_CMD:-}" ]; then "$PNP_GROUPS_BRAIN_CMD" > "$WORK/brain.md" 2>> "$LOG"
+else (cd "$HOME/GitHub/boss-os" && node scripts/vault/vault.mjs run -- node -e 'import("./scripts/ops/lib/duty-kit.mjs").then(async (k) => { const b = await (await k.bossApi()).get("/brains/porch-and-party"); process.stdout.write(String(b.body_md || "")); }).catch((e) => { console.error(String(e.message).slice(0, 200)); process.exit(1); })') > "$WORK/brain.md" 2>> "$LOG"; fi || : > "$WORK/brain.md"
+book=$(G ingest-playbook "$WORK/brain.md"); rc=$?; rm -f "$WORK/brain.md"; echo "$book" | tee -a "$LOG"
+[ $rc -eq 0 ] || failed PLAYBOOK_UNREADABLE "the live Porch & Party playbook could not be read, so no post can be judged; nothing written or posted"
+{ echo "THE PLAYBOOK AND HER RULINGS (from the live brain today; a later date beats an earlier one). Write inside them:"; G playbook; echo; } > "$WORK/plan.ctx"
+node -e 'const p=require(process.argv[1]); const c=require(process.argv[2]); console.log("WEEK PLAN (code chose these; write only for them):\n" + JSON.stringify({slots: p.slots, recent_texts: p.recent_texts, angles: c.angles}, null, 2))' "$PNP_GROUPS_STATE/plan.json" "$PNP_GROUPS_CONFIG" >> "$WORK/plan.ctx"
 # 3. write, 4. check
 phase write "$WORK/plan.ctx" || failed WRITE_NOT_DONE "$LAST"
-G check-drafts "$PHASE_OUT" | tee -a "$LOG" || failed NO_DRAFT_PASSED "every draft was skipped or refused (see $PNP_GROUPS_STATE/drafts/$today.md)"
+checked=$(G check-drafts "$PHASE_OUT"); rc=$?; echo "$checked" | tee -a "$LOG"
+[ $rc -eq 0 ] || failed NO_DRAFT_PASSED "every draft was skipped or refused (see $PNP_GROUPS_STATE/drafts/$today.md)"
+# 5. gate: expert, quality, buyer, legal on each exact draft; what does not pass is held with its reason
+gated=$(G gate-drafts); rc=$?; echo "$gated" | tee -a "$LOG"
+[ $rc -eq 0 ] || failed NO_POST_PASSED_THE_GATES "every post was held, nothing was posted (reasons in $PNP_GROUPS_STATE/drafts/$today.md)"
 if [ "$mode" != live ]; then
   n=$(node -e 'console.log(require(process.argv[1]).ok.length)' "$PNP_GROUPS_STATE/drafts/$today.json")
   say "groups: OUTPUT 0 group posts, $n drafts written (DRY RUN, nothing posted): $PNP_GROUPS_STATE/drafts/$today.md"
   exit 0
 fi
-# 5. post, one model run per post, minutes apart
+# 6. post, one model run per post, minutes apart
 posted=0
 for slot in $(node -e 'for (const d of require(process.argv[1]).ok) console.log(d.slot)' "$PNP_GROUPS_STATE/drafts/$today.json"); do
   if [ "${acted:-0}" = 1 ]; then
     pause=${PNP_GROUPS_PACE_SECONDS:-$(( (PACE_MIN + RANDOM % (PACE_MAX - PACE_MIN + 1)) * 60 ))}
     log "pause $pause s before the next post (human pace)"; sleep "$pause"
   fi
-  node -e 'const d=require(process.argv[1]).ok.find((x) => x.slot === Number(process.argv[2])); console.log("THE ONE POST FOR THIS RUN:\n" + JSON.stringify(d, null, 2))' "$PNP_GROUPS_STATE/drafts/$today.json" "$slot" > "$WORK/post-$slot.ctx"
+  if ! G post-ctx "$slot" > "$WORK/post-$slot.ctx"; then cat "$WORK/post-$slot.ctx" | tee -a "$LOG"; continue; fi
   acted=1
   if ! phase post "$WORK/post-$slot.ctx"; then
     [ $posted -gt 0 ] && say "groups: OUTPUT $posted group posts (then stopped)"
@@ -157,5 +171,5 @@ for slot in $(node -e 'for (const d of require(process.argv[1]).ok) console.log(
   fi
   posted=$((posted + 1))
 done
-if [ $posted -eq 0 ]; then say "NAMED STOP [NOTHING_POSTED] every planned post was skipped by the poster (see $LOG)"; exit 3; fi
+if [ $posted -eq 0 ]; then say "NAMED STOP [NOTHING_POSTED] every planned post was held or skipped (see $LOG)"; exit 3; fi
 say "groups: OUTPUT $posted group posts (live)"
