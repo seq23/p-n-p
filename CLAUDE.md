@@ -45,6 +45,7 @@ Every address, how it sends and receives, the DNS records and what to check when
 
 ## Working here
 
+- Read [DESIGN.md](docs/DESIGN.md) before changing the public site's pages or components.
 - Regenerate pages in order: generator → normalize → clarity → related-nav →
   icons → porch:install → chrome → sitemap → refreeze (see `docs/OPERATIONS.md`), then `npm run validate:release`.
 - Never hand-edit generated pages. Fix the generator, template or data file; the
