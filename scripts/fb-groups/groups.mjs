@@ -18,6 +18,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -209,11 +210,75 @@ export function checkDrafts({ planned, text, posts }) {
   return { ok, rejected, skipped };
 }
 
+// ── The send gates: expert, quality, buyer, legal, in that order, on each draft before anything is posted ──
+// Her ruling 11 Dec 2026: posts go out on their own, but only after the gates pass; a failed gate holds the post with
+// its reason. The gates are the ones every business shares (~/bin/pov-gates.mjs send-gates); this only says what the
+// post is. Anything but a PASS for this exact text, photo and group holds it: a gate that errors, times out, says
+// nothing or is not installed is a hold, never a pass.
+const GATES_CMD = () => process.env.PNP_GROUPS_GATES || path.join(os.homedir(), "bin/pov-gates.mjs");
+export function gatePost(d, { planned, config, facts, playbook }) {
+  const s = planned.slots.find((x) => x.slot === d.slot) || {};
+  const angle = config.angles.find((a) => a.id === d.angle) || {};
+  return {
+    channel: "Facebook group post", business: "Porch & Party 901, Memphis", dest: d.group_url, dest_name: d.group_name,
+    rules: s.rules || "", text: d.text, photo: d.noted, facts, playbook,
+    expert: "the growth lead who owns this business's playbook and plans its group posts (sparingly, never annoying), and who also moderates busy Memphis neighbourhood Facebook groups",
+    expert_card: "growth",
+    buyer: `one of the ${angle.buyer || d.angle} in the Facebook group "${d.group_name}" in the Memphis area, scrolling the feed, tired of ads`,
+  };
+}
+/** The parts of the live brain the gates judge by: Voice, Settled decisions, Growth. null when any of them is missing. */
+export function playbookFrom(md) {
+  const parts = String(md || "").split(/^(?=## )/m);
+  const pick = ["Voice", "Settled decisions", "Growth"].map((h) => parts.find((p) => p.split("\n")[0].trim() === `## ${h}`)?.trim());
+  return pick.every((p) => p && p.split("\n").length > 1) ? pick.join("\n\n") : null;
+}
+/** A copy of the photo with the small corner note on it, or throws. The original is never changed. */
+export function notedPhoto(photo, note, dir, today) {
+  if (!note) throw new Error("config has no photo_note");
+  const out = path.join(dir, "noted", `${today}-${path.basename(photo).replace(/[^\w.-]+/g, "-")}`);
+  fs.mkdirSync(path.dirname(out), { recursive: true }); fs.rmSync(out, { force: true });
+  const own = process.env.PNP_GROUPS_NOTE_CMD;
+  const r = own ? spawnSync(own, [photo, out, note], { encoding: "utf8", timeout: 60000 })
+    : spawnSync("osascript", ["-l", "JavaScript", path.join(HERE, "photo-note.js"), photo, out, note], { encoding: "utf8", timeout: 60000 });
+  if (r.status !== 0 || !fs.existsSync(out) || fs.statSync(out).size === 0) throw new Error(String(r.stderr || r.error?.message || `exit ${r.status}`).trim().slice(0, 160));
+  return out;
+}
+export function runGates(args, post, dir, cmd = GATES_CMD()) {
+  const file = path.join(dir, "gate-post.json");
+  fs.writeFileSync(file, JSON.stringify(post));
+  const r = spawnSync(process.execPath, [cmd, ...args, "--file", file], { encoding: "utf8", timeout: 45 * 60 * 1000 });
+  fs.rmSync(file, { force: true });
+  return r;
+}
+export function gateDraft(post, dir, cmd) {
+  const out = path.join(dir, "gate-record.json");
+  fs.rmSync(out, { force: true });
+  const r = runGates(["send-gates", "--out", out], post, dir, cmd);
+  let rec = null;
+  try { rec = JSON.parse(fs.readFileSync(out, "utf8")); } catch { /* no record: held below */ }
+  fs.rmSync(out, { force: true });
+  if (!rec) return { verdict: "UNKNOWN", why: `the gates gave no answer (${r.error ? r.error.code : `exit ${r.status}`})`, gates: [] };
+  return r.status !== 0 && rec.verdict === "PASS" ? { ...rec, verdict: "UNKNOWN", why: `the gates ended with exit ${r.status}` } : rec;
+}
+/** null when this draft's own record passed every gate for exactly what is about to be posted, else the reason. */
+export function heldWhy(draft, post, dir, cmd) {
+  if (!draft.gate) return "the gates have not run on this post";
+  const record = path.join(dir, "gate-record.json");
+  fs.writeFileSync(record, JSON.stringify(draft.gate));
+  const r = runGates(["send-gates-check", "--record", record], post, dir, cmd);
+  fs.rmSync(record, { force: true });
+  if (r.status === 0) return null;
+  return String(r.stdout || "").trim().split("\n").pop().replace(/^SEND GATES: HELD — /, "") || `the gates gave no answer (exit ${r.status})`;
+}
+
+const gateLines = (d) => (d.gate?.gates || []).map((g) => `Gate ${g.gate}: ${g.verdict}. ${g.why}`);
 export function draftsMarkdown({ today, mode, checked }) {
   const lines = [`# Facebook group posts, ${today} (${mode === "dry" ? "DRY RUN: nothing was posted" : "live"})`, ""];
   for (const d of checked.ok) {
-    lines.push(`## Slot ${d.slot}: ${d.group_name}`, `Group: ${d.group_url}`, `Angle: ${d.angle}`, `Photo: ${d.photo}`, "", ...d.text.split("\n").map((l) => `> ${l}`), "");
+    lines.push(`## Slot ${d.slot}: ${d.group_name}`, `Group: ${d.group_url}`, `Angle: ${d.angle}`, `Photo: ${d.photo}`, ...gateLines(d), "", ...d.text.split("\n").map((l) => `> ${l}`), "");
   }
+  for (const h of checked.held || []) lines.push(`## HELD, not posted: slot ${h.slot}, ${h.group_name}`, `Held by: ${h.gate.why}`, ...gateLines(h), "", ...h.text.split("\n").map((l) => `> ${l}`), "");
   for (const s of checked.skipped) lines.push(`- Slot ${s.slot} skipped by the writer: ${s.why}`);
   for (const r of checked.rejected) lines.push(`- Slot ${r.slot} refused by the checks: ${r.why}`);
   return lines.join("\n") + "\n";
@@ -238,6 +303,7 @@ export function recordPost({ planned, checkedOk, text, slot, today }) {
     entry: {
       date: today, group_url: d.group_url, group_name: d.group_name, angle: d.angle, photo: d.photo,
       text: d.text, link, as: p.as === "page" ? "page" : "profile", status: p.status === "pending" ? "pending" : "live",
+      gates: d.gate ? { at: d.gate.at, hash: d.gate.hash, passed: d.gate.gates.filter((g) => g.verdict === "pass").map((g) => g.gate) } : null,
     },
   };
 }
@@ -285,6 +351,51 @@ function main(argv) {
     if (checked.ok.length === 0) { console.log(`NAMED STOP [NO_DRAFT_PASSED] ${checked.rejected.length} refused, ${checked.skipped.length} skipped`); return 3; }
     return 0;
   }
+  const facts = () => fs.readFileSync(path.join(HERE, "gate-facts.md"), "utf8").trim();
+  // Today's read of the live brain, or nothing: yesterday's copy is never used.
+  const bookFile = path.join(state, "playbook.json");
+  const playbook = () => { try { const b = JSON.parse(read(bookFile)); return b.today === today ? b.text : null; } catch { return null; } };
+  if (cmd === "ingest-playbook") {
+    const text = playbookFrom(read(a));
+    fs.rmSync(bookFile, { force: true });
+    if (!text) { console.log("NAMED STOP [PLAYBOOK_UNREADABLE] the live Porch & Party brain gave no Voice, Settled decisions and Growth sections"); return 3; }
+    fs.writeFileSync(bookFile, JSON.stringify({ today, text }) + "\n", { mode: 0o600 });
+    console.log(`playbook: OUTPUT ${text.length} characters read from the live brain`);
+    return 0;
+  }
+  if (cmd === "playbook") { const t = playbook(); if (!t) return 3; console.log(t); return 0; }
+  if (cmd === "gate-drafts") {
+    const planned = JSON.parse(read(planFile)); const checked = JSON.parse(read(draftsFile));
+    const ok = []; const held = checked.held || []; let unknown = 0;
+    const book = playbook();
+    for (const d of checked.ok) {
+      let gate;
+      if (!book) gate = { verdict: "UNKNOWN", why: "today's playbook could not be read", gates: [] };
+      else {
+        try { d.noted = notedPhoto(d.photo, config.photo_note, state, today); } catch (e) { gate = { verdict: "UNKNOWN", why: `the photo note could not be put on the picture (${e.message})`, gates: [] }; }
+        gate ||= gateDraft(gatePost(d, { planned, config, facts: facts(), playbook: book }), state);
+      }
+      (gate.verdict === "PASS" ? ok : held).push({ ...d, gate });
+      if (gate.verdict !== "PASS" && gate.verdict !== "HELD") unknown++;
+      if (gate.verdict !== "PASS") console.log(`NOTE [POST_HELD] slot ${d.slot} ${d.group_name}: ${gate.why}`);
+    }
+    const next = { ...checked, ok, held };
+    fs.writeFileSync(draftsFile, JSON.stringify(next, null, 2) + "\n");
+    fs.writeFileSync(draftsFile.replace(/\.json$/, ".md"), draftsMarkdown({ today, mode: planned.mode, checked: next }));
+    if (ok.length === 0) { console.log(`NAMED STOP [ALL_POSTS_HELD] ${held.length} held by the gates (${unknown} of them with no readable answer)`); return 3; }
+    console.log(`gates: OUTPUT ${ok.length} posts passed expert, quality, buyer and legal, ${held.length} held`);
+    return 0;
+  }
+  if (cmd === "post-ctx") {
+    // The poster gets the very object that was checked here, so nothing can change between the check and the post.
+    const planned = JSON.parse(read(planFile)); const d = JSON.parse(read(draftsFile)).ok.find((x) => x.slot === Number(a));
+    const why = d ? heldWhy(d, gatePost(d, { planned, config, facts: facts(), playbook: playbook() }), state) : "no checked draft for this slot";
+    if (why) { console.log(`NOTE [POST_HELD] slot ${a}: ${why}`); return 6; }
+    // The poster attaches the copy that carries the note, never the bare photo.
+    const { gate, noted, ...post } = d;
+    console.log("THE ONE POST FOR THIS RUN:\n" + JSON.stringify({ ...post, photo: noted }, null, 2));
+    return 0;
+  }
   if (cmd === "record-post") {
     const planned = JSON.parse(read(planFile));
     const { ok } = JSON.parse(read(draftsFile));
@@ -302,7 +413,7 @@ function main(argv) {
     console.log(`posted: slot ${b} ${r.entry.group_name} ${r.entry.link || "(no link read)"} ${r.entry.status}`);
     return 0;
   }
-  console.log("usage: groups.mjs needs-survey|mode|ingest-survey <out>|plan|check-drafts <out>|record-post <out> <slot>");
+  console.log("usage: groups.mjs needs-survey|mode|ingest-survey <out>|plan|check-drafts <out>|ingest-playbook <brain.md>|playbook|gate-drafts|post-ctx <slot>|record-post <out> <slot>");
   return 64;
 }
 

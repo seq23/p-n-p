@@ -7,10 +7,10 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { plan, checkDrafts, ingestSurvey, needsSurvey, readPhotos, recordPost, similarity, SAME_TEXT, loadConfig } from "./groups.mjs";
+import { plan, checkDrafts, ingestSurvey, needsSurvey, readPhotos, recordPost, similarity, SAME_TEXT, loadConfig, notedPhoto } from "./groups.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const config = { ...loadConfig(path.join(HERE, "../../config/fb-groups.json")), mode: "dry" };
+const config = { ...loadConfig(path.join(HERE, "../../config/fb-groups.json")), mode: "dry", max_posts_per_week: 3 };
 const TODAY = "2026-12-11"; // a Friday
 const g = (n, extra = {}) => ({ url: `https://www.facebook.com/groups/g${n}/`, name: `Group ${n}`, local: true, business_posts: "yes", promo_weekday: null, min_days: null, audience: "parents", rules: "", ...extra });
 const photo = (n, ai = "not marked as AI-edited") => `- /p/photo${n}.jpg | 2026-11-${String(10 + n).padStart(2, "0")} | photo | P&P Studio photo set (checked copy) | ${ai} | set-up ${n}`;
@@ -153,6 +153,7 @@ fs.writeFileSync(dir + "/" + phase, String(Number(fs.existsSync(dir + "/" + phas
 if (step === "silent") process.exit(1);
 if (step && step.startsWith("STOP")) { say(step); process.exit(0); }
 if (phase === "survey") { say('GROUP {"url":"https://www.facebook.com/groups/moms901/","name":"Memphis Moms","local":true,"business_posts":"yes","audience":"parents"}'); say('GROUP {"url":"https://www.facebook.com/groups/church/","name":"Cordova Church Folks","local":true,"business_posts":"yes","audience":"church"}'); say("RESULT: surveyed 2"); }
+if (phase === "write" && step === "refused") { say('DRAFT {"slot":1,"text":"no link"}'); say("RESULT: drafts 1"); process.exit(0); }
 if (phase === "write") {
   const plan = JSON.parse(prompt.slice(prompt.indexOf("{", prompt.lastIndexOf("WEEK PLAN ("))));
   const texts = ${JSON.stringify([TEXT_A, TEXT_B])};
@@ -160,21 +161,50 @@ if (phase === "write") {
   say("RESULT: drafts " + plan.slots.length);
 }
 if (phase === "post") {
+  fs.appendFileSync(dir + "/postprompts", prompt + "\\u0000");
   const d = JSON.parse(prompt.slice(prompt.indexOf("{", prompt.lastIndexOf("THE ONE POST"))));
   if (step === "unconfirmed") { say("RESULT: posted 1"); process.exit(0); }
   say("POSTED " + JSON.stringify({ slot: d.slot, group_url: d.group_url, link: d.group_url + "posts/1", as: "page", status: "live" })); say("RESULT: posted 1");
 }
 `;
 
-function runJob({ script = {}, mode = "dry", account = "her-account@example.com", photos = PHOTOS.map((p) => `- ${p.file} | 2026-11-01 | photo | owner | see notes | x`).join("\n"), state } = {}) {
+// Stands in for ~/bin/pov-gates.mjs with its real contract: send-gates writes a record and exits 0/1/75; the check passes
+// only the exact post the record was made for. GATES_SCRIPT says what each call to send-gates does (default: pass).
+const FAKE_GATES = `
+const fs = require("fs"); const [cmd, ...a] = process.argv.slice(2); const opt = (k) => a[a.indexOf(k) + 1];
+const post = JSON.parse(fs.readFileSync(opt("--file"), "utf8")); const hash = JSON.stringify([post.text, post.photo, post.dest]);
+if (cmd === "send-gates-check") {
+  const rec = JSON.parse(fs.readFileSync(opt("--record"), "utf8"));
+  if (rec.verdict === "PASS" && rec.hash === hash) process.exit(0);
+  console.log("SEND GATES: HELD — the text, photo or place changed after the gates passed"); process.exit(1);
+}
+const log = process.env.FAKE_DIR + "/gated"; const n = fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\\n").length : 0;
+fs.appendFileSync(log, JSON.stringify(post) + "\\n");
+const step = JSON.parse(process.env.GATES_SCRIPT || "[]")[n];
+if (step === "crash") { console.error("boom"); process.exit(1); }
+const out = (r) => fs.writeFileSync(opt("--out"), JSON.stringify({ hash, at: "2026-12-11T17:00:00Z", ...r }));
+if (step === "hold") { out({ verdict: "HELD", why: "legal: it guarantees a result", gates: [{ gate: "legal", verdict: "hold", why: "it guarantees a result" }] }); process.exit(1); }
+if (step === "unknown") { out({ verdict: "UNKNOWN", why: "buyer: the model did not answer", gates: [] }); process.exit(75); }
+out({ verdict: "PASS", why: "all", gates: ["expert", "quality", "buyer", "legal"].map((gate) => ({ gate, verdict: "pass", why: "fine" })) });
+if (step === "pass-then-fail") process.exit(1);
+`;
+
+const BRAIN = "# brain\n## Voice\nneighbourly\n## Open questions\nPRIVATE-LINE\n## Settled decisions\nGROUP-POSTS-SPARINGLY\n## Growth\nfacebook-groups: 1 or 2 a week\n";
+
+function runJob({ brain = BRAIN, note = "ok", gates, script = {}, mode = "dry", account = "her-account@example.com", photos = PHOTOS.map((p) => `- ${p.file} | 2026-11-01 | photo | owner | see notes | x`).join("\n"), state } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fbg-"));
   state ||= path.join(dir, "state");
   fs.writeFileSync(path.join(dir, "ai-run"), FAKE, { mode: 0o755 });
   fs.writeFileSync(path.join(dir, "notify"), `#!/bin/bash\necho "$1" >> "${dir}/emails"\n`, { mode: 0o755 });
   fs.writeFileSync(path.join(dir, "fixjob"), `#!/bin/bash\necho "$1" >> "${dir}/fixjobs"\n`, { mode: 0o755 });
   fs.writeFileSync(path.join(dir, "photos.txt"), `REAL WORK\n${photos}\n`);
+  fs.writeFileSync(path.join(dir, "gates.cjs"), FAKE_GATES);
+  fs.writeFileSync(path.join(dir, "config.json"), JSON.stringify({ ...config, mode: "live" }));
+  fs.writeFileSync(path.join(dir, "brain.md"), brain || "");
+  fs.writeFileSync(path.join(dir, "brain"), `#!/bin/bash\n${brain === null ? "exit 1" : `cat "${dir}/brain.md"`}\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(dir, "note"), `#!/bin/bash\n${note === "ok" ? `echo "$3" > "$2"` : "echo no picture >&2; exit 1"}\n`, { mode: 0o755 });
   const env = {
-    ...process.env, FAKE_DIR: dir, FAKE_SCRIPT: JSON.stringify(script), PNP_GROUPS_STATE: state, PNP_GROUPS_LOGDIR: path.join(dir, "logs"),
+    ...process.env, PNP_GROUPS_CONFIG: path.join(dir, "config.json"), PNP_GROUPS_BRAIN_CMD: path.join(dir, "brain"), PNP_GROUPS_NOTE_CMD: path.join(dir, "note"), PNP_GROUPS_GATES: gates === "missing" ? path.join(dir, "not-installed.mjs") : path.join(dir, "gates.cjs"), GATES_SCRIPT: JSON.stringify(Array.isArray(gates) ? gates : []), FAKE_DIR: dir, FAKE_SCRIPT: JSON.stringify(script), PNP_GROUPS_STATE: state, PNP_GROUPS_LOGDIR: path.join(dir, "logs"),
     PNP_GROUPS_TODAY: TODAY, PNP_GROUPS_AI_RUN: path.join(dir, "ai-run"), PNP_GROUPS_NOTIFY_CMD: path.join(dir, "notify"),
     PNP_GROUPS_FIXJOB_CMD: path.join(dir, "fixjob"), PNP_GROUPS_PHOTOS: path.join(dir, "photos.txt"), PNP_GROUPS_MODE: mode,
     PNP_GROUPS_RETRY_SECONDS: "0", PNP_GROUPS_RETRY_SHORT: "0", PNP_GROUPS_PACE_SECONDS: "0", PNP_GROUPS_NO_OPEN: "1", PNP_GROUPS_ACCOUNT: account,
@@ -182,7 +212,7 @@ function runJob({ script = {}, mode = "dry", account = "her-account@example.com"
   const r = spawnSync("bash", [path.join(HERE, "run.sh")], { env, encoding: "utf8" });
   const read = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch { return ""; } };
   const posts = (() => { try { return fs.readFileSync(path.join(state, "posts.jsonl"), "utf8").trim().split("\n").filter(Boolean); } catch { return []; } })();
-  return { code: r.status, out: r.stdout + r.stderr, emails: read("emails").trim().split("\n").filter(Boolean), fixjobs: read("fixjobs"), phases: read("phases").trim().split("\n").filter(Boolean), posts, state };
+  return { code: r.status, out: r.stdout + r.stderr, emails: read("emails").trim().split("\n").filter(Boolean), fixjobs: read("fixjobs"), gated: read("gated").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)), postPrompts: read("postprompts").split("\u0000").filter(Boolean), phases: read("phases").trim().split("\n").filter(Boolean), posts, state };
 }
 
 test("runner, dry: surveys, writes two different posts, posts nothing", () => {
@@ -232,4 +262,93 @@ test("runner, live: a post it cannot confirm stops the run before any further po
   assert.equal(r.code, 3); assert.match(r.out, /NAMED STOP \[POST_UNSURE\]/);
   assert.equal(r.phases.filter((p) => p === "post").length, 1, "the second post is never tried blind");
   assert.equal(r.posts.length, 0);
+});
+
+// ── The send gates: no post goes out that expert, quality, buyer and legal did not pass, exactly as written ──
+const drafts = (r) => JSON.parse(fs.readFileSync(path.join(r.state, "drafts", `${TODAY}.json`), "utf8"));
+const postsTried = (r) => r.phases.filter((p) => p === "post").length;
+
+test("gates: every draft is read before it is posted, with its group's rules, its photo and who it is for", () => {
+  const r = runJob({ mode: "live" });
+  assert.equal(r.gated.length, 2); assert.equal(r.posts.length, 2);
+  for (const [i, g] of r.gated.entries()) {
+    const posted = JSON.parse(r.posts[i]);
+    assert.equal(g.text, posted.text); assert.equal(g.dest, posted.group_url);
+    assert.match(g.playbook, /GROUP-POSTS-SPARINGLY/); assert.match(g.playbook, /1 or 2 a week/); assert.doesNotMatch(g.playbook, /PRIVATE-LINE/, "only the sections it is judged by");
+    assert.ok(g.buyer && g.expert && g.expert_card && g.facts.length > 100);
+    assert.deepEqual(posted.gates.passed, ["expert", "quality", "buyer", "legal"], "the post log says which reads it passed");
+  }
+});
+
+test("gates: a held post never reaches the poster, keeps its reason, and the other one still goes out", () => {
+  const r = runJob({ mode: "live", gates: ["hold"] });
+  assert.equal(r.code, 0, r.out); assert.equal(r.posts.length, 1); assert.equal(postsTried(r), 1);
+  assert.equal(drafts(r).held.length, 1); assert.match(drafts(r).held[0].gate.why, /guarantees/);
+  assert.notEqual(JSON.parse(r.posts[0]).text, drafts(r).held[0].text);
+  assert.match(fs.readFileSync(path.join(r.state, "drafts", `${TODAY}.md`), "utf8"), /HELD, not posted/);
+});
+
+for (const gates of [["hold", "hold"], ["unknown", "unknown"], ["crash", "crash"], ["pass-then-fail", "pass-then-fail"], "missing"]) {
+  test(`gates: ${JSON.stringify(gates)} means nothing is posted, a named stop and one repair job`, () => {
+    const r = runJob({ mode: "live", gates });
+    assert.equal(r.code, 3, r.out); assert.match(r.out, /NAMED STOP \[NO_POST_PASSED_THE_GATES\]/); assert.doesNotMatch(r.out, /OUTPUT \d+ group posts/);
+    assert.equal(postsTried(r), 0); assert.equal(r.posts.length, 0);
+    assert.match(r.fixjobs, /NO_POST_PASSED_THE_GATES/); assert.equal(drafts(r).held.length, 2);
+  });
+}
+
+test("gates: text edited after it passed is not handed to the poster; unedited it is", () => {
+  const r = runJob(); // dry: both drafts gated and passed
+  const run = (edit) => {
+    const f = path.join(r.state, "drafts", `${TODAY}.json`); const d = drafts(r);
+    if (edit) { edit(d.ok[0]); fs.writeFileSync(f, JSON.stringify(d)); }
+    return spawnSync(process.execPath, [path.join(HERE, "groups.mjs"), "post-ctx", String(d.ok[0].slot)], { encoding: "utf8",
+      env: { ...process.env, PNP_GROUPS_STATE: r.state, PNP_GROUPS_TODAY: TODAY, PNP_GROUPS_GATES: path.join(r.state, "../gates.cjs") } });
+  };
+  const same = run(); assert.equal(same.status, 0, same.stdout); assert.match(same.stdout, /THE ONE POST FOR THIS RUN/);
+  const edited = run((d) => { d.text += " Guaranteed."; }); assert.equal(edited.status, 6); assert.doesNotMatch(edited.stdout, /THE ONE POST/); assert.match(edited.stdout, /changed after/);
+  const bare = run((d) => { delete d.gate; }); assert.equal(bare.status, 6); assert.match(bare.stdout, /have not run/);
+});
+
+test("runner: when the checks refuse every draft the run stops by name", () => {
+  const r = runJob({ script: { write: ["refused"] } });
+  assert.equal(r.code, 3); assert.match(r.out, /NAMED STOP \[NO_DRAFT_PASSED\]/); assert.equal(r.gated.length, 0); assert.match(r.fixjobs, /NO_DRAFT_PASSED/);
+});
+
+test("playbook: the live brain unreadable, empty or missing a section means nothing is written or posted", () => {
+  for (const brain of [null, "", "# brain\n## Voice\nx\n## Growth\ny\n", "# brain\n## Voice\nx\n## Settled decisions\n## Growth\ny\n"]) {
+    const r = runJob({ mode: "live", brain });
+    assert.equal(r.code, 3, r.out); assert.match(r.out, /PLAYBOOK_UNREADABLE/); assert.match(r.fixjobs, /PLAYBOOK_UNREADABLE/);
+    assert.equal(postsTried(r), 0); assert.equal(r.gated.length, 0); assert.ok(!r.phases.includes("write"));
+  }
+});
+
+test("playbook: yesterday's copy never judges today's post", () => {
+  const r = runJob(); const f = path.join(r.state, "playbook.json");
+  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), today: "2026-12-10" }));
+  const again = spawnSync(process.execPath, [path.join(HERE, "groups.mjs"), "gate-drafts"], { encoding: "utf8",
+    env: { ...process.env, PNP_GROUPS_STATE: r.state, PNP_GROUPS_TODAY: TODAY, PNP_GROUPS_GATES: path.join(r.state, "../gates.cjs"), PNP_GROUPS_NOTE_CMD: path.join(r.state, "../note") } });
+  assert.equal(again.status, 3, again.stdout); assert.match(again.stdout, /playbook could not be read/);
+});
+
+test("photo note: the copy that carries her note is what is read and what is posted; the post log keeps the original", () => {
+  const r = runJob({ mode: "live" });
+  for (const g of r.gated) assert.equal(fs.readFileSync(g.photo, "utf8").trim(), "Some photos are touched up or made with AI");
+  for (const p of r.postPrompts) assert.match(p, /"photo": "[^"]*\/noted\//);
+  for (const p of r.posts) assert.match(JSON.parse(p).photo, /^\/p\/photo\d\.jpg$/, "the plan still knows which photo a group has seen");
+});
+
+test("photo note: a picture that cannot be marked is held, never posted bare", () => {
+  const r = runJob({ mode: "live", note: "fails" });
+  assert.equal(r.code, 3); assert.equal(postsTried(r), 0); assert.equal(r.gated.length, 0); assert.match(r.out, /photo note could not be put on/);
+});
+
+test("photo note: the real note is drawn on a copy, and the original is unchanged", { skip: process.platform !== "darwin" && "macOS only (the job runs on her Mac)" }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "note-")); const src = path.join(dir, "p.jpg");
+  fs.copyFileSync(path.join(HERE, "../../assets/img/celebrations/birthday-entry-celebration.jpg"), src); const before = fs.readFileSync(src);
+  const out = notedPhoto(src, config.photo_note, dir, TODAY);
+  assert.deepEqual(fs.readFileSync(src), before); assert.ok(fs.statSync(out).size > 1000); assert.notDeepEqual(fs.readFileSync(out), before);
+  const draw = (note) => fs.readFileSync(notedPhoto(src, note, dir, TODAY));
+  assert.notDeepEqual(draw("HNHN"), draw("NHNH"), "the words themselves are on the picture, not just a box the same size");
+  fs.writeFileSync(src, "not a picture"); assert.throws(() => notedPhoto(src, config.photo_note, dir, TODAY));
 });
