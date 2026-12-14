@@ -2,37 +2,19 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W50",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-13T05:19:03.010Z",
+  "generated_at": "2026-12-14T04:29:56.008Z",
   "state": "running",
-  "published": 27,
+  "published": 26,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 312,
+  "ai_bot_hits": 281,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 24,
+  "held_by_cap": 34,
   "redirected": [
-    {
-      "query": "christmas decoration rentals near me",
-      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-06"
-    },
-    {
-      "query": "christmas themed rentals near me",
-      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-06"
-    },
-    {
-      "query": "porch decorating near me",
-      "strengthen": "https://porchandparty901.com/services/porch-decorating",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-06"
-    },
     {
       "query": "christmas tree rental near me",
       "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
@@ -258,7 +240,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 4
+    "could_not_tell": 5
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -279,5 +261,5 @@
     ],
     "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/49070983282"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/49212671920"
 }
