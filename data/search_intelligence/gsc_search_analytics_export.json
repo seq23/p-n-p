@@ -8,21 +8,12 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-13",
-  "end_date": "2026-12-10",
-  "collected_at": "2026-12-13T06:11:41.228464+00:00",
+  "start_date": "2026-11-14",
+  "end_date": "2026-12-11",
+  "collected_at": "2026-12-14T06:00:30.041645+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
-    {
-      "keys": [
-        "baby shower"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 7
-    },
     {
       "keys": [
         "baby shower planner"
@@ -399,9 +390,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 11,
-      "impressions": 172,
-      "ctr": 0.06395348837209303,
-      "position": 5.755813953488372
+      "impressions": 170,
+      "ctr": 0.06470588235294118,
+      "position": 5.447058823529412
     },
     {
       "keys": [
@@ -414,16 +405,6 @@
     }
   ],
   "by_query_page": [
-    {
-      "keys": [
-        "baby shower",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 7
-    },
     {
       "keys": [
         "baby shower planner",
@@ -856,9 +837,9 @@
     }
   ],
   "counts": {
-    "by_query": 42,
+    "by_query": 41,
     "by_page": 2,
-    "by_query_page": 44
+    "by_query_page": 43
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }

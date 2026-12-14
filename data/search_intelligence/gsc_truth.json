@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "contract": "PNP_SEARCH_INTELLIGENCE_CONTRACT",
   "stage": "provider_truth",
-  "generated_at": "2026-12-13T06:11:41.228Z",
+  "generated_at": "2026-12-14T06:00:30.041Z",
   "own_site_google_performance_authority": "google_search_console",
   "provider_state": "OK",
   "provider_states": [
@@ -11,7 +11,7 @@
       "provider_id": "google_search_console",
       "state": "OK",
       "reason": "REAL_EXPORT_INGESTED",
-      "evidence": "data/search_intelligence/gsc_search_analytics_export.json collected_at=2026-12-13T06:11:41.228464+00:00 rows={\"by_query\":42,\"by_page\":2,\"by_query_page\":44}"
+      "evidence": "data/search_intelligence/gsc_search_analytics_export.json collected_at=2026-12-14T06:00:30.041645+00:00 rows={\"by_query\":41,\"by_page\":2,\"by_query_page\":43}"
     }
   ],
   "overall_status": "OK",
@@ -19,27 +19,27 @@
   "export_path": "data/search_intelligence/gsc_search_analytics_export.json",
   "export_problem": null,
   "export_window": {
-    "start_date": "2026-11-13",
-    "end_date": "2026-12-10"
+    "start_date": "2026-11-14",
+    "end_date": "2026-12-11"
   },
-  "export_collected_at": "2026-12-13T06:11:41.228464+00:00",
+  "export_collected_at": "2026-12-14T06:00:30.041645+00:00",
   "export_counts": {
-    "by_query": 42,
+    "by_query": 41,
     "by_page": 2,
-    "by_query_page": 44
+    "by_query_page": 43
   },
-  "requested_for_date": "2026-12-13",
-  "target_count": 44,
-  "targets_with_gsc_rows": 42,
-  "total_impressions": 180,
+  "requested_for_date": "2026-12-14",
+  "target_count": 43,
+  "targets_with_gsc_rows": 41,
+  "total_impressions": 178,
   "total_clicks": 11,
   "site_totals": {
     "basis": "by_page rows of the Search Console export (complete; by_query omits anonymised queries)",
     "clicks": 11,
-    "impressions": 180,
+    "impressions": 178,
     "pages_with_impressions": 2,
-    "queries_with_impressions": 42,
-    "query_row_impressions": 103,
+    "queries_with_impressions": 41,
+    "query_row_impressions": 102,
     "query_row_clicks": 0,
     "top_queries": [
       {
@@ -104,8 +104,8 @@
       }
     ]
   },
-  "target_impressions": 103,
-  "target_clicks": 209,
+  "target_impressions": 102,
+  "target_clicks": 198,
   "unavailable_note": null,
   "truth_boundary": "Google Search Console is the only authority for own-site Google impressions, clicks, CTR, average position, and indexation in this repo.",
   "per_target": [
@@ -125,9 +125,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -199,9 +199,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -222,9 +222,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -313,9 +313,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -353,9 +353,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -404,9 +404,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -427,9 +427,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -450,9 +450,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -473,9 +473,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -530,9 +530,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -657,29 +657,6 @@
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
     },
     {
-      "target_id": "pnp_sq_acf6a4ccee9a",
-      "query": "baby shower",
-      "expected_owned_url": "https://porchandparty901.com/",
-      "truth_source": "google_search_console",
-      "truth_state": "GSC_ROW_PRESENT",
-      "query_metrics": {
-        "gsc_query": "baby shower",
-        "clicks": 0,
-        "impressions": 1,
-        "ctr": 0,
-        "gsc_average_position": 7
-      },
-      "page_metrics": {
-        "url": "https://porchandparty901.com/",
-        "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
-      },
-      "own_site_performance_basis": "google_search_console",
-      "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
-    },
-    {
       "target_id": "pnp_sq_b4a1ba603498",
       "query": "party rental places near me",
       "expected_owned_url": "https://porchandparty901.com/",
@@ -695,9 +672,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -718,9 +695,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -741,9 +718,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -764,9 +741,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -804,9 +781,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -906,9 +883,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -929,9 +906,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
@@ -952,9 +929,9 @@
       "page_metrics": {
         "url": "https://porchandparty901.com/",
         "clicks": 11,
-        "impressions": 172,
-        "ctr": 0.06395348837209303,
-        "gsc_average_position": 5.755813953488372
+        "impressions": 170,
+        "ctr": 0.06470588235294118,
+        "gsc_average_position": 5.447058823529412
       },
       "own_site_performance_basis": "google_search_console",
       "truth_boundary": "Real Google Search Console metrics for the verified property. gsc_average_position is Google averaged position, not a single observed SERP rank."
