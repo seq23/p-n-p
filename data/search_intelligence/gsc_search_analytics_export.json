@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-14",
-  "end_date": "2026-12-11",
-  "collected_at": "2026-12-14T06:00:30.041645+00:00",
+  "start_date": "2026-11-15",
+  "end_date": "2026-12-12",
+  "collected_at": "2026-12-15T12:24:58.787485+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -103,15 +103,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 3
-    },
-    {
-      "keys": [
-        "christmas rentals near me"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
     },
     {
       "keys": [
@@ -253,7 +244,7 @@
         "party planner memphis"
       ],
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 2,
       "ctr": 0,
       "position": 1
     },
@@ -298,9 +289,9 @@
         "party planning"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 3.5
+      "position": 2
     },
     {
       "keys": [
@@ -313,21 +304,21 @@
     },
     {
       "keys": [
-        "party rental places near me"
+        "party rental"
       ],
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
-      "position": 19
+      "position": 7
     },
     {
       "keys": [
         "party rentals near me"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 29
+      "position": 16
     },
     {
       "keys": [
@@ -389,10 +380,10 @@
       "keys": [
         "https://porchandparty901.com/"
       ],
-      "clicks": 11,
-      "impressions": 170,
-      "ctr": 0.06470588235294118,
-      "position": 5.447058823529412
+      "clicks": 12,
+      "impressions": 168,
+      "ctr": 0.07142857142857142,
+      "position": 5.190476190476191
     },
     {
       "keys": [
@@ -401,7 +392,7 @@
       "clicks": 0,
       "impressions": 8,
       "ctr": 0,
-      "position": 3.375
+      "position": 1.875
     }
   ],
   "by_query_page": [
@@ -504,16 +495,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 3
-    },
-    {
-      "keys": [
-        "christmas rentals near me",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
     },
     {
       "keys": [
@@ -681,7 +662,7 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 2,
       "ctr": 0,
       "position": 1
     },
@@ -731,9 +712,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 3.5
+      "position": 2
     },
     {
       "keys": [
@@ -747,23 +728,23 @@
     },
     {
       "keys": [
-        "party rental places near me",
+        "party rental",
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
-      "position": 19
+      "position": 7
     },
     {
       "keys": [
-        "party rental places near me",
+        "party rental",
         "https://porchandparty901.com/request"
       ],
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
-      "position": 19
+      "position": 7
     },
     {
       "keys": [
@@ -771,9 +752,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 29
+      "position": 16
     },
     {
       "keys": [
@@ -837,9 +818,9 @@
     }
   ],
   "counts": {
-    "by_query": 41,
+    "by_query": 40,
     "by_page": 2,
-    "by_query_page": 43
+    "by_query_page": 42
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
