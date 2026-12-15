@@ -1,0 +1,84 @@
+{
+  "h1": "Planning a spa party in the Memphis area",
+  "title_lead": "Spa party ideas and event decor",
+  "meta_description": "Porch & Party helps you style your home or hotel room for a relaxing spa party. We bring the decor and set it up for your special event in Memphis.",
+  "direct_answer": "Porch & Party is a Memphis-area company that styles celebration decor for homes and hotel rooms. While we do not provide spa services, treatments, or beauty staff, we specialize in creating the perfect atmosphere for your spa-themed birthday or girls' night. We bring all the decor and handle the full setup.",
+  "sections": [
+    {
+      "heading": "How to style your home for a spa party",
+      "paragraphs": [
+        "A spa party at home is a great way to celebrate birthdays or anniversaries with friends. You provide the robes, face masks, and relaxation activities, and we provide the visual transformation. Our team specializes in turning living rooms or bedrooms into calm, beautiful spaces. We bring all the items needed to create a cohesive look that fits your theme. Whether you want a soft, minimalist aesthetic or a vibrant setup with balloons and signage, we handle the heavy lifting. You simply pick the date and the address, and our team arrives to arrange every piece of decor exactly where it belongs.",
+        "We serve Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, Olive Branch, Cordova, Millington, Oakland, Horn Lake, and Hernando. Our goal is to make your event planning stress-free so you can focus on the relaxation part of your day. We do not provide spa equipment, but we are experts at styling the environment to make your guests feel pampered the moment they walk through the door."
+      ],
+      "bullets": [
+        "Custom decor design for your specific space",
+        "Full setup of all items at your chosen address",
+        "Professional styling for birthdays and celebrations",
+        "Flexible options for home or hotel room settings"
+      ]
+    },
+    {
+      "heading": "Using a hotel room for your celebration",
+      "paragraphs": [
+        "Hosting a spa night in a hotel room is a popular choice for a getaway. We work with you to ensure the room is ready for your arrival. Our team generally needs access to the space between 3 PM and 6 PM, which aligns with most standard check-in times. We use LED candles and tea lights to create a warm, safe glow without the need for open flames. This setup is perfect for a relaxing evening of treatments and conversation. We can provide simple decor or go all out with heavy room-filling arrangements depending on your vision. Once we are finished, the space is ready for you to enjoy your spa evening immediately."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Adding fun with giant yard games",
+      "paragraphs": [
+        "If your spa party moves outdoors to a backyard or patio, we offer giant yard game rentals to keep the energy high. These games are perfect for groups who want a mix of relaxation and friendly competition. You can pick up your rentals at the Mt. Moriah Station in Memphis by presenting a government photo ID. If you are hosting your event at a business, we can arrange for delivery. We offer a variety of games and an inflatable movie screen to complete your outdoor setup. Please note that we do not deliver game rentals to private homes, so be sure to plan your pickup accordingly."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "How to book your event date",
+      "paragraphs": [
+        "Getting started is simple and takes about three minutes. You can request a quote online at our website or call or text us directly. We reply within one business day to let you know what is open on your requested date. Because every event is unique, we confirm your final quote after a quick look at your space. We require a deposit to hold your date on our calendar. If you need to cancel, just let us know at least 48 hours in advance to receive your deposit back. We are here to help you coordinate the details so your party goes exactly as planned."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "Do you provide spa treatments or massage services?",
+      "a": "We do not offer spa treatments, beauty services, or staff members. Our company specializes in decor, which means we focus on styling your chosen space. We work to create a beautiful and relaxing atmosphere for your party, but we do not provide any personal care services or professional spa staff."
+    },
+    {
+      "q": "Can you deliver party games to my house?",
+      "a": "We do not deliver game rentals to private residences. You may pick up your items at the Mt. Moriah Station in Memphis. Alternatively, we can provide delivery services if your event is hosted at a business location. Please arrange your pickup or business delivery accordingly to ensure a smooth process."
+    },
+    {
+      "q": "How do I get a price for my party decor?",
+      "a": "To receive a price for your party decor, please request a quote through our website, or contact us by phone or text. Once you provide your date, location, and specific decor needs, we will review the details and send you a formal quote within one business day of your request."
+    },
+    {
+      "q": "What happens if it rains during my outdoor party?",
+      "a": "If your outdoor event faces bad weather, we offer a flexible solution. You can reschedule your setup to another available day within a 30-day window at no additional cost. Please contact us as soon as you realize the weather will not cooperate so we can secure your new date."
+    }
+  ],
+  "facts_heading": "Before you plan your party",
+  "facts": [
+    {
+      "claim": "Celebration setups for homes and hotel rooms start at $300.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Giant yard game rentals are $40 a game a day or $60 for the weekend.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch have no travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}

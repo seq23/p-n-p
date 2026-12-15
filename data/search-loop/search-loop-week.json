@@ -1,104 +1,20 @@
 {
   "schema": "search-loop-week-v1",
-  "week": "2026-W50",
+  "week": "2026-W51",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-14T04:29:56.008Z",
+  "generated_at": "2026-12-15T10:55:10.869Z",
   "state": "running",
-  "published": 26,
+  "published": 20,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 281,
+  "ai_bot_hits": 294,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 34,
+  "held_by_cap": 40,
   "redirected": [
-    {
-      "query": "christmas tree rental near me",
-      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-07"
-    },
-    {
-      "query": "christmas party decor rentals near me",
-      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
-      "matched_by": "same wording",
-      "at": "2026-12-07"
-    },
-    {
-      "query": "birthday party ideas near me",
-      "strengthen": "https://porchandparty901.com/questions/birthday-party-organisers-near-me",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-12-07"
-    },
-    {
-      "query": "christmas cabin rentals near me",
-      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-07"
-    },
-    {
-      "query": "christmas decor hire near me",
-      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-07"
-    },
-    {
-      "query": "christmas vacation rentals near me",
-      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-07"
-    },
-    {
-      "query": "rent christmas decorations dubai",
-      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-08"
-    },
-    {
-      "query": "rent christmas decorations uk",
-      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-08"
-    },
-    {
-      "query": "rent christmas decorations nearby",
-      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-08"
-    },
-    {
-      "query": "christmas decor rentals virginia",
-      "strengthen": "https://porchandparty901.com/questions/christmas-decor-rentals-near-me",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-08"
-    },
-    {
-      "query": "birthday party planner online free",
-      "strengthen": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-08"
-    },
-    {
-      "query": "outdoor christmas decoration rentals near me",
-      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-12-08"
-    },
-    {
-      "query": "christmas tree rental service near me",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-08"
-    },
-    {
-      "query": "potted christmas tree rental near me",
-      "strengthen": "https://porchandparty901.com/questions/artificial-christmas-tree-rental-near-me",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-12-08"
-    },
     {
       "query": "birthday party planner in rhode island",
       "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
@@ -194,17 +110,39 @@
       "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
       "matched_by": "high token overlap (0.60 >= 0.6)",
       "at": "2026-12-11"
+    },
+    {
+      "query": "first birthday party planner near me",
+      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-15"
+    },
+    {
+      "query": "fall porch package near me",
+      "strengthen": "https://porchandparty901.com/services/fall-porch-decorating",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-15"
+    },
+    {
+      "query": "grazing table for engagement party",
+      "strengthen": "https://porchandparty901.com/questions/grazing-table-for-birthday-party",
+      "matched_by": "high token overlap (0.60 >= 0.6)",
+      "at": "2026-12-15"
     }
   ],
   "cap": {
-    "max_live_pages": 39,
-    "live": 39,
+    "max_live_pages": 43,
+    "live": 43,
     "room": 0,
-    "why": "up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before"
+    "why": "up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before"
   },
   "notes": [
     "not read: AI answer misses (Boss OS did not read AI answers in 2026-W49 (status not_read)); could not tell this run",
-    "BUILD held by the cap: 39 live engine page(s), cap 39 (up from 35 to 39: Google impressions 196 in the last 28 days beat 103 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued"
+    "FIND api.bing.com: not read: unavailable after 3 failures (last http 204)",
+    "cap: up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before",
+    "BUILD held by the cap: 43 live engine page(s), cap 43 (up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before); 6 more page(s) today would have gone over it, those searches stay queued",
+    "BUILD distinct gate: 3 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
+    "IndexNow: 4 new page(s) not live yet; submitted when they answer 200"
   ],
   "lanes": {
     "ratio": {
@@ -212,13 +150,13 @@
       "striking": 1
     },
     "can_be_one": {
-      "pages": 26,
+      "pages": 29,
       "measured": 3,
       "top3": 0,
       "hit_rate": 0
     },
     "striking": {
-      "pages": 13,
+      "pages": 14,
       "measured": 8,
       "top3": 0,
       "hit_rate": 0
@@ -240,12 +178,12 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 5
+    "could_not_tell": 6
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
     "candidates": 0,
-    "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — gemini_free:gemini-3.8-flash: request refused (HTTP 400) (skipped this run) (gemini_free:gemini-3.6-flash:http_429, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty, all::backoff 5s, openrouter_free:nemotron-3-ultra-550b-a55b:free:empty, openrouter_free:nemotron-3.5-super-vl:free:empty); nothing was generated and no paid model was tried); no comparison priority this run",
+    "confirmed": 0,
     "queued": []
   },
   "seeds": {
@@ -261,5 +199,5 @@
     ],
     "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/49212671920"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/49523635581"
 }

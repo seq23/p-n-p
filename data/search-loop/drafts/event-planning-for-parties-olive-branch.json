@@ -1,0 +1,86 @@
+{
+  "h1": "Event planning and party decor services in Olive Branch",
+  "title_lead": "Event planning and party decor in Olive Branch",
+  "meta_description": "Porch & Party provides event planning, party decor, grazing table styling, and seasonal porch decorating for families and offices in Olive Branch, MS.",
+  "direct_answer": "Porch & Party is a local service provider that handles event planning and decor for residents and businesses in Olive Branch. We bring all necessary items to your chosen address, set up your space, and handle the layout. Whether for a birthday, shower, or office party, we create a custom look.",
+  "sections": [
+    {
+      "heading": "How our party planning services work",
+      "paragraphs": [
+        "Planning an event in Olive Branch is simple when you have a team to handle the heavy lifting. You pick the date and the address, and our team brings every item and does the setup. We focus on transforming your space into a celebration area that fits your specific needs. Whether you are hosting a small birthday gathering at home or a large holiday event at your office, we provide the decor and the labor to get it ready for your guests.",
+        "Our team specializes in creating visual impact through styled event decor and grazing tables. We do not just drop off items; we arrange them to ensure your room or porch looks exactly as planned. We serve the entire Memphis area, including Olive Branch, and we are ready to help you coordinate your next gathering."
+      ],
+      "bullets": [
+        "Custom party and birthday decor setups",
+        "Professional grazing table styling",
+        "Seasonal porch decorating for holidays",
+        "Giant yard game rentals for your event"
+      ]
+    },
+    {
+      "heading": "Seasonal porch decorating for your home",
+      "paragraphs": [
+        "Your porch is the first thing guests see when they arrive at your home. We offer seasonal packages that bring festive colors and textures to your front door. Our team designs a layout that fits your home's style and handles the entire installation process. You do not need to worry about moving heavy pumpkins, mums, or holiday decor. We bring everything to your doorstep and arrange it to create a welcoming entrance for every season.",
+        "We offer specific packages for fall and winter holidays. Our team ensures that your porch looks polished and ready for the season, whether you want a simple look or a grand display. We take care of the setup so you can enjoy your home without the stress of decorating."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Grazing tables and styled event decor",
+      "paragraphs": [
+        "Food is often the centerpiece of any party. We provide grazing table styling to make your food display look as good as it tastes. Our team sets up the boards or tables to create a beautiful focal point for your guests. While we handle the styling and the decor, we can also assist with food sourcing if you need help organizing the menu. We work with you to ensure the table layout accommodates your guest count and the space available.",
+        "For events that need a specific theme, we offer styled decor packages. This includes everything from simple setups to heavy decor that fills an entire room. We work in homes, offices, and hotel rooms to create the atmosphere you want for your celebration."
+      ],
+      "bullets": []
+    },
+    {
+      "heading": "Party game rentals for your guests",
+      "paragraphs": [
+        "If you are looking for entertainment, we offer a variety of giant yard games. These games are perfect for keeping guests of all ages active during your party. You can choose from a wide selection of games to suit your event space. Please note that these items are available for pickup at Mt. Moriah Station in Memphis. We require a government photo ID for all pickups. If you are hosting a business event, we can arrange for delivery to your office location for an additional fee."
+      ],
+      "bullets": []
+    }
+  ],
+  "faq": [
+    {
+      "q": "How do I request a quote for my event?",
+      "a": "You can request a quote online at our website or by calling or texting our office. We reply within one business day to let you know what is open on your date and provide a total for the services you need."
+    },
+    {
+      "q": "Do you charge a travel fee for Olive Branch?",
+      "a": "We do not charge a travel fee for events held in Olive Branch. Our company serves many locations throughout the Memphis region, and we provide these services without adding any extra travel costs to your final quote. We want to ensure our pricing remains simple and clear for all our customers."
+    },
+    {
+      "q": "What happens if the weather is bad for my outdoor party?",
+      "a": "If rain or a storm disrupts your outdoor party, we can reschedule your event for a new date within thirty days. There is no extra cost for this change. This policy helps us ensure that your celebration goes smoothly and remains enjoyable regardless of the weather conditions on your original day."
+    },
+    {
+      "q": "How do I confirm my booking?",
+      "a": "To confirm your booking, please pay the required deposit after you receive your quote. We cannot hold any dates until we receive this payment. You may complete your transaction using Zelle or Cash App. Once we receive the funds, your date will be officially reserved on our event calendar schedule."
+    }
+  ],
+  "facts_heading": "Important details for your planning",
+  "facts": [
+    {
+      "claim": "Olive Branch is included in our service area with no travel fee.",
+      "source_url": "https://porchandparty901.com/areas/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Celebration setups for homes and hotel rooms start at $300.",
+      "source_url": "https://porchandparty901.com/pricing",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    },
+    {
+      "claim": "Giant yard game rentals are $40 a game a day or $60 for the weekend.",
+      "source_url": "https://porchandparty901.com/rentals/",
+      "source_name": "Porch & Party",
+      "verified": true,
+      "checked_status": 200
+    }
+  ]
+}
