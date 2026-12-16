@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "contract": "PNP_SEARCH_INTELLIGENCE_CONTRACT",
   "stage": "provider_truth",
-  "generated_at": "2026-12-16T07:36:28.152Z",
+  "generated_at": "2026-12-16T22:51:16.390Z",
   "own_site_google_performance_authority": "google_search_console",
   "provider_state": "OK",
   "provider_states": [
@@ -11,7 +11,7 @@
       "provider_id": "google_search_console",
       "state": "OK",
       "reason": "REAL_EXPORT_INGESTED",
-      "evidence": "data/search_intelligence/gsc_search_analytics_export.json collected_at=2026-12-16T07:36:28.152520+00:00 rows={\"by_query\":41,\"by_page\":2,\"by_query_page\":43}"
+      "evidence": "data/search_intelligence/gsc_search_analytics_export.json collected_at=2026-12-16T22:51:16.390666+00:00 rows={\"by_query\":41,\"by_page\":2,\"by_query_page\":43}"
     }
   ],
   "overall_status": "OK",
@@ -22,7 +22,7 @@
     "start_date": "2026-11-16",
     "end_date": "2026-12-13"
   },
-  "export_collected_at": "2026-12-16T07:36:28.152520+00:00",
+  "export_collected_at": "2026-12-16T22:51:16.390666+00:00",
   "export_counts": {
     "by_query": 41,
     "by_page": 2,

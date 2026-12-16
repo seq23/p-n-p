@@ -3,7 +3,7 @@
   "status": "LEDGER_ONLY_NO_REDIRECTS",
   "decision_input_for": "Fold thin pages into their hub where URL Inspection reports \"Crawled - currently not indexed\", once index_coverage.json holds 7 days of data.",
   "gsc_window": "2026-11-16..2026-12-13",
-  "coverage_collected_at": "2026-12-16T07:37:45.495384+00:00",
+  "coverage_collected_at": "2026-12-16T22:52:32.847642+00:00",
   "url_count": 89,
   "roles": {
     "candidate": 56,
