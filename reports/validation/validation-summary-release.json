@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "profile": "release",
-  "generated_at": "2026-12-10T06:03:07.290Z",
-  "total": 20,
+  "generated_at": "2026-12-16T22:51:33.253Z",
+  "total": 21,
   "failed": 0,
   "results": [
     {
@@ -10,7 +10,7 @@
       "command": "npm run validate:about-page",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 146,
+      "duration_ms": 127,
       "repair_command": null,
       "output_tail": null
     },
@@ -19,7 +19,7 @@
       "command": "npm run validate:content-pattern",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 233,
+      "duration_ms": 200,
       "repair_command": null,
       "output_tail": null
     },
@@ -28,7 +28,7 @@
       "command": "npm run validate:all",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 590,
+      "duration_ms": 523,
       "repair_command": null,
       "output_tail": null
     },
@@ -37,7 +37,7 @@
       "command": "npm run validate:internal-links",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 178,
+      "duration_ms": 176,
       "repair_command": null,
       "output_tail": null
     },
@@ -46,7 +46,7 @@
       "command": "npm run validate:kpi-truth",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 129,
+      "duration_ms": 110,
       "repair_command": null,
       "output_tail": null
     },
@@ -55,7 +55,7 @@
       "command": "npm run validate:query-atlas",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 135,
+      "duration_ms": 114,
       "repair_command": "npm run atlas:build",
       "output_tail": null
     },
@@ -64,7 +64,7 @@
       "command": "npm run validate:travel-claims",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 152,
+      "duration_ms": 137,
       "repair_command": null,
       "output_tail": null
     },
@@ -73,7 +73,7 @@
       "command": "npm run validate:tree-hygiene",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 136,
+      "duration_ms": 118,
       "repair_command": null,
       "output_tail": null
     },
@@ -82,7 +82,7 @@
       "command": "npm run validate:admin-deposit-paid",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 530,
+      "duration_ms": 439,
       "repair_command": null,
       "output_tail": null
     },
@@ -91,7 +91,7 @@
       "command": "npm run validate:corporate-outreach",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 1402,
+      "duration_ms": 1316,
       "repair_command": null,
       "output_tail": null
     },
@@ -100,7 +100,7 @@
       "command": "npm run validate:mailer-auth",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 194,
+      "duration_ms": 172,
       "repair_command": null,
       "output_tail": null
     },
@@ -109,7 +109,7 @@
       "command": "npm run validate:llm-surfaces",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 145,
+      "duration_ms": 124,
       "repair_command": null,
       "output_tail": null
     },
@@ -118,7 +118,7 @@
       "command": "npm run validate:clarity-scope",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 259,
+      "duration_ms": 218,
       "repair_command": null,
       "output_tail": null
     },
@@ -127,7 +127,7 @@
       "command": "npm run validate:page-dates",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 147,
+      "duration_ms": 125,
       "repair_command": null,
       "output_tail": null
     },
@@ -136,7 +136,7 @@
       "command": "npm run validate:sitemap-lastmod",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 167,
+      "duration_ms": 145,
       "repair_command": null,
       "output_tail": null
     },
@@ -145,7 +145,7 @@
       "command": "npm run validate:area-pages",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 141,
+      "duration_ms": 128,
       "repair_command": null,
       "output_tail": null
     },
@@ -154,7 +154,7 @@
       "command": "npm run validate:faq-page",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 135,
+      "duration_ms": 115,
       "repair_command": null,
       "output_tail": null
     },
@@ -163,7 +163,7 @@
       "command": "npm run validate:place-pages",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 150,
+      "duration_ms": 126,
       "repair_command": null,
       "output_tail": null
     },
@@ -172,7 +172,7 @@
       "command": "npm run validate:link-reachability",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 160,
+      "duration_ms": 136,
       "repair_command": null,
       "output_tail": null
     },
@@ -181,7 +181,16 @@
       "command": "npm run validate:workflow-push",
       "status": "PASS",
       "exit_code": 0,
-      "duration_ms": 136,
+      "duration_ms": 115,
+      "repair_command": null,
+      "output_tail": null
+    },
+    {
+      "id": "form-matrix-ci",
+      "command": "npm run validate:form-matrix-ci",
+      "status": "PASS",
+      "exit_code": 0,
+      "duration_ms": 732,
       "repair_command": null,
       "output_tail": null
     }
