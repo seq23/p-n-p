@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-15",
-  "end_date": "2026-12-12",
-  "collected_at": "2026-12-15T12:24:58.787485+00:00",
+  "start_date": "2026-11-16",
+  "end_date": "2026-12-13",
+  "collected_at": "2026-12-16T07:36:28.152520+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -31,6 +31,15 @@
       "impressions": 7,
       "ctr": 0,
       "position": 8
+    },
+    {
+      "keys": [
+        "bachelorette party ideas"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 5
     },
     {
       "keys": [
@@ -381,9 +390,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 12,
-      "impressions": 168,
-      "ctr": 0.07142857142857142,
-      "position": 5.190476190476191
+      "impressions": 169,
+      "ctr": 0.07100591715976332,
+      "position": 5.1420118343195265
     },
     {
       "keys": [
@@ -415,6 +424,16 @@
       "impressions": 7,
       "ctr": 0,
       "position": 8
+    },
+    {
+      "keys": [
+        "bachelorette party ideas",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 5
     },
     {
       "keys": [
@@ -818,9 +837,9 @@
     }
   ],
   "counts": {
-    "by_query": 40,
+    "by_query": 41,
     "by_page": 2,
-    "by_query_page": 42
+    "by_query_page": 43
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
