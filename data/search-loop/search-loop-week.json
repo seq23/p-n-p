@@ -2,91 +2,19 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W51",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-15T10:55:10.869Z",
+  "generated_at": "2026-12-16T06:43:05.778Z",
   "state": "running",
-  "published": 20,
+  "published": 10,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 294,
+  "ai_bot_hits": 278,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 40,
+  "held_by_cap": 50,
   "redirected": [
-    {
-      "query": "birthday party planner in rhode island",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "birthday party planner near me",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "party planner near me",
-      "strengthen": "https://porchandparty901.com/questions/local-party-planners-near-me",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "birthday party planner template",
-      "strengthen": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "birthday party planners for kids",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "matched_by": "same 3 intent words plus modifiers",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "birthday party planners near me for kids",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "party connection memphis tn",
-      "strengthen": "https://porchandparty901.com/questions/party-stores-in-memphis-tn",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "planners near me for birthdays",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "birthday event planners near me",
-      "strengthen": "https://porchandparty901.com/questions/event-management-near-me-for-birthday-party",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "christmas decorations for rent",
-      "strengthen": "https://porchandparty901.com/questions/rent-christmas-decorations-outdoor",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "party planner bay area",
-      "strengthen": "https://porchandparty901.com/questions/party-planners-san-francisco",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-09"
-    },
-    {
-      "query": "hire christmas decorations near me",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-09"
-    },
     {
       "query": "birthday party setup ideas",
       "strengthen": "https://porchandparty901.com/questions/birthday-party-cake-setup",
@@ -138,11 +66,7 @@
   },
   "notes": [
     "not read: AI answer misses (Boss OS did not read AI answers in 2026-W49 (status not_read)); could not tell this run",
-    "FIND api.bing.com: not read: unavailable after 3 failures (last http 204)",
-    "cap: up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before",
-    "BUILD held by the cap: 43 live engine page(s), cap 43 (up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before); 6 more page(s) today would have gone over it, those searches stay queued",
-    "BUILD distinct gate: 3 search(es) had the same intent as an existing page and became strengthen briefs, not new pages (pages.json \"redirected\")",
-    "IndexNow: 4 new page(s) not live yet; submitted when they answer 200"
+    "BUILD held by the cap: 43 live engine page(s), cap 43 (up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued"
   ],
   "lanes": {
     "ratio": {
@@ -199,5 +123,5 @@
     ],
     "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/49523635581"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/49737256584"
 }
