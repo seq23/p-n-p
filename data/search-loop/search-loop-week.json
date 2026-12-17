@@ -2,18 +2,18 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W51",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-16T21:51:47.803Z",
+  "generated_at": "2026-12-17T18:33:02.910Z",
   "state": "running",
   "published": 10,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 278,
+  "ai_bot_hits": 308,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 60,
+  "held_by_cap": 70,
   "redirected": [
     {
       "query": "birthday party setup ideas",
@@ -102,7 +102,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 7
+    "could_not_tell": 8
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -123,5 +123,5 @@
     ],
     "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/49913837810"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/50127306162"
 }
