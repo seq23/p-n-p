@@ -17,6 +17,26 @@
         "page_url": "https://porchandparty901.com/questions/party-decor-services",
         "at": "2026-11-27"
       }
+    },
+    "2026-W51": {
+      "041b014f9a85e9edc41e144e8e9e6d896cc60efd": {
+        "action": "skipped",
+        "page_url": "https://porchandparty901.com/questions/local-event-planning-companies",
+        "at": "2026-12-18",
+        "reason": "failed the gate, left as it was: product claim: \"There is no rental delivery, making this a convenient option for hosts who want to grab large-scale yard games and activities on their way to the venue.\" is not in the site's product facts (Contradicts the fact that businesses can have them delivered for $20 (Fact 14).); say only what product.facts says about Porch & Party; product claim: \"We skip the generic packages and focus on practical details that make your home or office ready for guests.\" is not in the site's product facts (Contradicts facts 4, 5, 9, and 11, which list specific package names and tiers.); say only what product.facts says about Porch & Party"
+      },
+      "2f6f1c05c4c5746d9168dbbd648170b6c8b7b79b": {
+        "action": "skipped",
+        "page_url": "https://porchandparty901.com/questions/grazing-table-for-birthday-party",
+        "at": "2026-12-18",
+        "reason": "failed the gate, left as it was: product claim: \"Our team brings a selection of cheeses, cured meats, fresh fruits, crackers, and accompaniments to your chosen location.\" is not in the site's product facts (This contradicts the 'does NOT' list, which states they do not include food unless sourcing is quoted separately.); say only what product.facts says about Porch & Party; product claim: \"We bring all the food items and handle the setup at your location.\" is not in the site's product facts (This contradicts the 'does NOT' list, which states they do not include food by default.); say only what product.facts says about Porch & Party"
+      },
+      "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0": {
+        "action": "skipped",
+        "page_url": "https://porchandparty901.com/questions/local-party-planners-near-me",
+        "at": "2026-12-18",
+        "reason": "failed the gate, left as it was: product claim: \"Please note that there is no rental delivery for these items, so you can easily swing by to grab your chosen games on the way to your venue.\" is not in the site's product facts (Contradicts the 'does NOT' list and fact 14, which state businesses can have them delivered for $20.); say only what product.facts says about Porch & Party; product claim: \"Because we do not provide delivery services for these specific rental items, you can easily grab them on your schedule and bring them along to your party venue \" is not in the site's product facts (Contradicts the 'does NOT' list and fact 14, which state businesses can have them delivered for $20.); say only what product.facts says about Porch & Party"
+      }
     }
   },
   "reads": [
@@ -178,6 +198,13 @@
       "status": "could_not_tell",
       "week": "2026-W49",
       "reason": "Boss OS did not read AI answers in 2026-W49 (status not_read)"
+    },
+    {
+      "at": "2026-12-18T18:14:55.243Z",
+      "status": "read",
+      "week": "2026-W51",
+      "misses": 3,
+      "rejected": 0
     }
   ]
 }

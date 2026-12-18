@@ -2,43 +2,19 @@
   "schema": "search-loop-week-v1",
   "week": "2026-W51",
   "site": "porchandparty901.com",
-  "generated_at": "2026-12-17T18:33:02.910Z",
+  "generated_at": "2026-12-18T18:14:55.243Z",
   "state": "running",
-  "published": 10,
+  "published": 4,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 308,
+  "ai_bot_hits": 301,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 70,
+  "held_by_cap": 76,
   "redirected": [
-    {
-      "query": "birthday party setup ideas",
-      "strengthen": "https://porchandparty901.com/questions/birthday-party-cake-setup",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-12-11"
-    },
-    {
-      "query": "party supplies memphis tn",
-      "strengthen": "https://porchandparty901.com/questions/party-store-memphis-tn",
-      "matched_by": "high token overlap (0.67 >= 0.6)",
-      "at": "2026-12-11"
-    },
-    {
-      "query": "christmas decoration rental and installation",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.75 >= 0.6)",
-      "at": "2026-12-11"
-    },
-    {
-      "query": "city christmas decoration rentals",
-      "strengthen": "https://porchandparty901.com/services/christmas-porch-decorating",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-11"
-    },
     {
       "query": "first birthday party planner near me",
       "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
@@ -65,8 +41,13 @@
     "why": "up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before"
   },
   "notes": [
-    "not read: AI answer misses (Boss OS did not read AI answers in 2026-W49 (status not_read)); could not tell this run",
-    "BUILD held by the cap: 43 live engine page(s), cap 43 (up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued"
+    "BUILD held by the cap: 43 live engine page(s), cap 43 (up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued",
+    "AI misses: /questions/local-party-planners-near-me is still left out of 1 AI answer(s) in 2026-W51",
+    "AI misses: /questions/local-event-planning-companies is still left out of 1 AI answer(s) in 2026-W51",
+    "AI misses: /questions/party-decor-services is no longer listed as missed in 2026-W51",
+    "strengthen of /questions/local-event-planning-companies failed the gate, left as it was: product claim: \"There is no rental delivery, making this a convenient option for hosts who want to grab large-scale yard games and activities on their way to the venue.\" is not in the site's product facts (Contradicts the fact that businesses can have them delivered for $20 (Fact 14).); say only what product.facts says about Porch & Party; product claim: \"We skip the generic packages and focus on practical details that make your home or office ready for guests.\" is not in the site's product facts (Contradicts facts 4, 5, 9, and 11, which list specific package names and tiers.); say only what product.facts says about Porch & Party",
+    "strengthen of /questions/grazing-table-for-birthday-party failed the gate, left as it was: product claim: \"Our team brings a selection of cheeses, cured meats, fresh fruits, crackers, and accompaniments to your chosen location.\" is not in the site's product facts (This contradicts the 'does NOT' list, which states they do not include food unless sourcing is quoted separately.); say only what product.facts says about Porch & Party; product claim: \"We bring all the food items and handle the setup at your location.\" is not in the site's product facts (This contradicts the 'does NOT' list, which states they do not include food by default.); say only what product.facts says about Porch & Party",
+    "strengthen of /questions/local-party-planners-near-me failed the gate, left as it was: product claim: \"Please note that there is no rental delivery for these items, so you can easily swing by to grab your chosen games on the way to your venue.\" is not in the site's product facts (Contradicts the 'does NOT' list and fact 14, which state businesses can have them delivered for $20.); say only what product.facts says about Porch & Party; product claim: \"Because we do not provide delivery services for these specific rental items, you can easily grab them on your schedule and bring them along to your party venue \" is not in the site's product facts (Contradicts the 'does NOT' list and fact 14, which state businesses can have them delivered for $20.); say only what product.facts says about Porch & Party"
   ],
   "lanes": {
     "ratio": {
@@ -95,14 +76,27 @@
     "competition": "ok: 15 top-10 read(s) via brave"
   },
   "ai_misses": {
-    "read": "not read: Boss OS did not read AI answers in 2026-W49 (status not_read)",
-    "week": "2026-W49",
-    "misses": 0,
+    "read": "ok",
+    "week": "2026-W51",
+    "misses": 3,
     "strengthened": [],
     "new_candidates": [],
-    "skipped": [],
+    "skipped": [
+      {
+        "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
+        "reason": "failed the gate, left as it was: product claim: \"There is no rental delivery, making this a convenient option for hosts who want to grab large-scale yard games and activities on their way to the venue.\" is not in the site's product facts (Contradicts the fact that businesses can have them delivered for $20 (Fact 14).); say only what product.facts says about Porch & Party; product claim: \"We skip the generic packages and focus on practical details that make your home or office ready for guests.\" is not in the site's product facts (Contradicts facts 4, 5, 9, and 11, which list specific package names and tiers.); say only what product.facts says about Porch & Party"
+      },
+      {
+        "id": "2f6f1c05c4c5746d9168dbbd648170b6c8b7b79b",
+        "reason": "failed the gate, left as it was: product claim: \"Our team brings a selection of cheeses, cured meats, fresh fruits, crackers, and accompaniments to your chosen location.\" is not in the site's product facts (This contradicts the 'does NOT' list, which states they do not include food unless sourcing is quoted separately.); say only what product.facts says about Porch & Party; product claim: \"We bring all the food items and handle the setup at your location.\" is not in the site's product facts (This contradicts the 'does NOT' list, which states they do not include food by default.); say only what product.facts says about Porch & Party"
+      },
+      {
+        "id": "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0",
+        "reason": "failed the gate, left as it was: product claim: \"Please note that there is no rental delivery for these items, so you can easily swing by to grab your chosen games on the way to your venue.\" is not in the site's product facts (Contradicts the 'does NOT' list and fact 14, which state businesses can have them delivered for $20.); say only what product.facts says about Porch & Party; product claim: \"Because we do not provide delivery services for these specific rental items, you can easily grab them on your schedule and bring them along to your party venue \" is not in the site's product facts (Contradicts the 'does NOT' list and fact 14, which state businesses can have them delivered for $20.); say only what product.facts says about Porch & Party"
+      }
+    ],
     "rejected": [],
-    "could_not_tell": 8
+    "could_not_tell": 7
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -123,5 +117,5 @@
     ],
     "queued": []
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/50127306162"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/50358247582"
 }
