@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-18",
-  "end_date": "2026-12-15",
-  "collected_at": "2026-12-18T20:16:29.224707+00:00",
+  "start_date": "2026-11-19",
+  "end_date": "2026-12-16",
+  "collected_at": "2026-12-19T19:28:53.457185+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -362,10 +362,10 @@
       "keys": [
         "https://porchandparty901.com/"
       ],
-      "clicks": 13,
-      "impressions": 124,
-      "ctr": 0.10483870967741936,
-      "position": 6.57258064516129
+      "clicks": 14,
+      "impressions": 123,
+      "ctr": 0.11382113821138211,
+      "position": 6.634146341463414
     },
     {
       "keys": [
