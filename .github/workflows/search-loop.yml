@@ -39,7 +39,7 @@ concurrency:
 
 jobs:
   search-loop:
-    uses: seq23/search-loop/.github/workflows/search-loop.yml@v1.22.0
+    uses: seq23/search-loop/.github/workflows/search-loop.yml@v1.25.0
     with:
       open_loops_business: porch-and-party
       engine_ref: v1.22.0
