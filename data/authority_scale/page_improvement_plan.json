@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "generated_for_date": "2026-12-18",
+  "generated_for_date": "2026-12-19",
   "source": "data/authority_scale/candidate_backlog.json",
   "twin_agent_used": false,
   "twin_learning_transfer": [
@@ -15,7 +15,7 @@
   "route_plan_count": 17,
   "content_block_gaps": {
     "measured_by": "reports/validation/content-pattern-contract.json",
-    "measured_at": "2026-12-18T20:17:51.463Z",
+    "measured_at": "2026-12-19T19:30:13.944Z",
     "pages_checked": 82,
     "truth_boundary": "These gaps are measured against the pages present when the contract last ran. This builder runs before the publish step in the daily cycle, so a page published later in the same run is measured on the next cycle rather than this one. Over-listing is safe; a route named here is never a route that does not exist.",
     "blocks": [
@@ -142,10 +142,16 @@
           "similarity": 1
         },
         {
-          "query": "who is celebration setup best for small space for couples in Memphis TN while evaluating a local provider",
+          "query": "questions to ask before booking small event decor family celebration for families in Memphis TN while evaluating a local provider",
           "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
+        },
+        {
+          "query": "what is photo ready event styling professional gathering for homeowners in Memphis TN while evaluating a local provider",
+          "format": "cost_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
         },
         {
           "query": "what to prepare before photo ready event styling last minute for busy hosts in Memphis TN before requesting a quote",
@@ -156,6 +162,12 @@
         {
           "query": "when should I book celebration setup premium for families in Memphis TN before requesting a quote",
           "format": "decision_matrix",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "best way to compare options for celebration setup 2026 for busy hosts in Memphis TN before requesting a quote",
+          "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -172,22 +184,10 @@
           "similarity": 0.5
         },
         {
-          "query": "what is included in small event decor romantic for birthday hosts in Memphis TN before requesting a quote",
-          "format": "cost_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
           "query": "what to prepare before photo ready event styling 2026 for homeowners in Memphis TN before requesting a quote",
           "format": "cost_guide",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 0.75
-        },
-        {
-          "query": "when should I book celebration setup romantic for couples in Memphis TN before requesting a quote",
-          "format": "cost_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
         }
       ],
       "recommended_improvements": [
@@ -202,7 +202,7 @@
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 51,
+      "opportunity_count": 53,
       "missing_content_blocks": [
         "protocol",
         "comparison_table",
@@ -226,20 +226,20 @@
           "similarity": 1
         },
         {
+          "query": "best way to compare options for decor only event support family celebration for event hosts in Memphis TN while evaluating a local provider",
+          "format": "cost_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        },
+        {
           "query": "is corporate grazing table worth it simple for hotel guests in Memphis TN while evaluating a local provider",
           "format": "cost_guide",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
         {
-          "query": "how to choose a provider for corporate grazing table family celebration for hotel guests in Memphis TN before requesting a quote",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "how to choose a provider for corporate grazing table small space for hotel guests in Memphis TN before requesting a quote",
-          "format": "cost_guide",
+          "query": "when should I book corporate grazing table photo ready for corporate teams in Memphis TN while evaluating a local provider",
+          "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -248,12 +248,6 @@
           "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
-        },
-        {
-          "query": "questions to ask before booking decor only event support simple for busy hosts in Memphis TN while evaluating a local provider",
-          "format": "checklist",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
         },
         {
           "query": "what is retreat event styling premium for hotel guests in Memphis TN while evaluating a local provider",
@@ -268,22 +262,28 @@
           "similarity": 0.75
         },
         {
-          "query": "who is grazing table styling best for photo ready for small businesses in Memphis TN while evaluating a local provider",
+          "query": "what is retreat event styling romantic for hotel guests in Memphis TN while evaluating a local provider",
+          "format": "direct_answer",
+          "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
+          "similarity": 0.6667
+        },
+        {
+          "query": "best way to compare options for grazing table styling simple for small businesses in Memphis TN before requesting a quote",
           "format": "checklist",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
         {
-          "query": "questions to ask before booking decor only event support seasonal for busy hosts in Memphis TN while evaluating a local provider",
-          "format": "direct_answer",
+          "query": "DIY vs hiring help for corporate event decor professional gathering for corporate teams in Memphis TN while evaluating a local provider",
+          "format": "operational_guide",
           "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
+          "similarity": 1
         },
         {
-          "query": "what is retreat event styling romantic for hotel guests in Memphis TN while evaluating a local provider",
-          "format": "direct_answer",
-          "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
-          "similarity": 0.6667
+          "query": "examples of decor only event support family celebration for homeowners in Memphis TN before requesting a quote",
+          "format": "checklist",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
         }
       ],
       "recommended_improvements": [
@@ -292,13 +292,13 @@
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
         "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
-        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
         "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
+        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 37,
+      "opportunity_count": 40,
       "missing_content_blocks": [
         "protocol",
         "comparison_table",
@@ -316,12 +316,6 @@
           "similarity": 0.6667
         },
         {
-          "query": "how far in advance to book party decor romantic for corporate teams in Memphis TN while evaluating a local provider",
-          "format": "comparison",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
           "query": "how to plan party decorator photo ready for homeowners in Memphis TN while evaluating a local provider",
           "format": "comparison",
           "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
@@ -334,10 +328,16 @@
           "similarity": 0.6667
         },
         {
-          "query": "is porch decorating installation worth it simple for corporate teams in Memphis TN before requesting a quote",
+          "query": "how long does party decor take seasonal for hotel guests in Memphis TN before requesting a quote",
           "format": "decision_matrix",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "how far in advance to book party decorator family celebration for homeowners in Memphis TN before requesting a quote",
+          "format": "cost_guide",
           "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
-          "similarity": 0.6667
+          "similarity": 0.5
         },
         {
           "query": "how long does party decor take simple for hotel guests in Memphis TN before requesting a quote",
@@ -358,6 +358,12 @@
           "similarity": 0.6667
         },
         {
+          "query": "how long does spring porch decorating take 2026 for birthday hosts in Memphis TN while evaluating a local provider",
+          "format": "framework",
+          "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
+          "similarity": 0.6667
+        },
+        {
           "query": "how much does spring porch decorating cost seasonal for shower hosts in Arlington TN while evaluating a local provider",
           "format": "decision_matrix",
           "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
@@ -374,25 +380,20 @@
           "format": "decision_matrix",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
-        },
-        {
-          "query": "what is included in spring porch decorating family celebration for birthday hosts in Memphis TN while evaluating a local provider",
-          "format": "operational_guide",
-          "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
-          "similarity": 0.6667
         }
       ],
       "recommended_improvements": [
         "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
         "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
-        "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
         "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
+        "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
+        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 25,
+      "opportunity_count": 28,
       "missing_content_blocks": [
         "protocol",
         "definition_callout"
@@ -409,14 +410,14 @@
           "similarity": 1
         },
         {
-          "query": "questions to ask before booking front porch styling family celebration for couples in Memphis TN while evaluating a local provider",
-          "format": "cost_guide",
+          "query": "ideas for front porch styling simple for couples in Memphis TN while evaluating a local provider",
+          "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
         {
-          "query": "how far in advance to book front porch styling last minute for families in Memphis TN before requesting a quote",
-          "format": "decision_matrix",
+          "query": "questions to ask before booking front porch styling family celebration for couples in Memphis TN while evaluating a local provider",
+          "format": "cost_guide",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -427,14 +428,20 @@
           "similarity": 0.75
         },
         {
+          "query": "ideas for holiday front door styling premium for small businesses in Memphis TN while evaluating a local provider",
+          "format": "checklist",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        },
+        {
           "query": "questions to ask before booking front porch styling small space for couples in Memphis TN before requesting a quote",
           "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
         {
-          "query": "what to prepare before Christmas porch decorating premium for shower hosts in Memphis TN while evaluating a local provider",
-          "format": "direct_answer",
+          "query": "how does Christmas porch decorating work last minute for birthday hosts in Memphis TN before requesting a quote",
+          "format": "checklist",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -457,19 +464,13 @@
           "similarity": 1
         },
         {
-          "query": "questions to ask before booking holiday front door styling photo ready for small businesses in Memphis TN before requesting a quote",
-          "format": "checklist",
+          "query": "what is front porch styling seasonal for families in Olive Branch MS while evaluating a local provider",
+          "format": "decision_matrix",
           "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
+          "similarity": 1
         },
         {
           "query": "who is holiday front door styling best for professional gathering for shower hosts in Germantown TN while evaluating a local provider",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        },
-        {
-          "query": "checklist for holiday front door styling small space for shower hosts in Memphis TN while comparing solution approaches",
           "format": "decision_matrix",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 0.75
@@ -480,17 +481,109 @@
         "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
         "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
-        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
+        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 20,
+      "opportunity_count": 23,
       "missing_content_blocks": [
         "protocol",
         "comparison_table",
+        "definition_callout"
+      ]
+    },
+    {
+      "route": "/services/birthday-party-decor-memphis.html",
+      "priority_score": 53,
+      "opportunities": [
+        {
+          "query": "how does hotel room decor work romantic for hotel guests in Memphis TN while evaluating a local provider",
+          "format": "decision_matrix",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "best way to compare options for hotel room decor family celebration for hotel guests in Memphis TN before requesting a quote",
+          "format": "decision_matrix",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "best way to compare options for hotel room decor family celebration for event hosts in Memphis TN while evaluating a local provider",
+          "format": "checklist",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "how far in advance to book birthday party decor seasonal for hotel guests in Collierville TN while evaluating a local provider",
+          "format": "decision_matrix",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "how long does hotel room decor take seasonal for event hosts in Germantown TN while evaluating a local provider",
+          "format": "decision_matrix",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "mistakes to avoid with birthday party decor simple for hotel guests in Memphis TN before requesting a quote",
+          "format": "checklist",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "DIY vs hiring help for birthday party decor small space for hotel guests in Bartlett TN while evaluating a local provider",
+          "format": "comparison",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "how far in advance to book birthday party decor simple for hotel guests in Collierville TN while evaluating a local provider",
+          "format": "cost_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "how long does hotel room decor take simple for event hosts in Germantown TN while evaluating a local provider",
+          "format": "cost_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "how to choose a provider for hotel room decor small space for event hosts in Collierville TN while evaluating a local provider",
+          "format": "comparison",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "mistakes to avoid with birthday party decor seasonal for hotel guests in Memphis TN before requesting a quote",
+          "format": "direct_answer",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "best way to compare options for hotel room decor small space for event hosts in Memphis TN while evaluating a local provider",
+          "format": "use_case_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        }
+      ],
+      "recommended_improvements": [
+        "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
+        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
+        "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
+        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
+        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
+        "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
+        "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
+      ],
+      "opportunity_count": 14,
+      "missing_content_blocks": [
+        "protocol",
         "definition_callout"
       ]
     },
@@ -529,12 +622,6 @@
           "similarity": 1
         },
         {
-          "query": "is Halloween porch decorating worth it last minute for families in Memphis TN while evaluating a local provider",
-          "format": "framework",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
           "query": "what is porch decorating take down premium for hotel guests in Memphis TN while evaluating a local provider",
           "format": "operational_guide",
           "disposition": "IMPROVE_EXISTING",
@@ -565,8 +652,8 @@
           "similarity": 1
         },
         {
-          "query": "what is porch decorating take down premium for corporate teams in Memphis TN before requesting a quote",
-          "format": "direct_answer",
+          "query": "what is included in Halloween porch decorating photo ready for families in Southaven MS while evaluating a local provider",
+          "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         }
@@ -577,82 +664,12 @@
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
         "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
-        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 13,
+      "opportunity_count": 11,
       "missing_content_blocks": [
         "comparison_table",
-        "definition_callout"
-      ]
-    },
-    {
-      "route": "/services/budget-party-decor-memphis.html",
-      "priority_score": 52,
-      "opportunities": [
-        {
-          "query": "how to choose a provider for budget conscious party decor romantic for shower hosts in Memphis TN while evaluating a local provider",
-          "format": "comparison",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        },
-        {
-          "query": "how to choose a provider for budget conscious party decor premium for shower hosts in Memphis TN while evaluating a local provider",
-          "format": "framework",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        },
-        {
-          "query": "how to plan budget conscious party decor professional gathering for birthday hosts in Lakeland TN while evaluating a local provider",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        },
-        {
-          "query": "ideas for budget conscious party decor family celebration for shower hosts in Arlington TN while evaluating a local provider",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        },
-        {
-          "query": "is budget conscious party decor worth it last minute for birthday hosts in Memphis TN while evaluating a local provider",
-          "format": "operational_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        },
-        {
-          "query": "best way to compare options for budget conscious party decor romantic for shower hosts in Southaven MS while evaluating a local provider",
-          "format": "cost_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        },
-        {
-          "query": "how to plan budget conscious party decor photo ready for birthday hosts in Lakeland TN while evaluating a local provider",
-          "format": "cost_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        },
-        {
-          "query": "mistakes to avoid with budget conscious party decor seasonal for birthday hosts in Arlington TN while evaluating a local provider",
-          "format": "comparison",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        }
-      ],
-      "recommended_improvements": [
-        "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
-        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
-        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
-        "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
-        "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
-        "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
-        "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
-        "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
-      ],
-      "opportunity_count": 8,
-      "missing_content_blocks": [
-        "protocol",
         "definition_callout"
       ]
     },
@@ -667,8 +684,8 @@
           "similarity": 1
         },
         {
-          "query": "best way to compare options for proposal room setup simple for couples in Arlington TN while evaluating a local provider",
-          "format": "decision_matrix",
+          "query": "how far in advance to book proposal room setup professional gathering for homeowners in Memphis TN while evaluating a local provider",
+          "format": "operational_guide",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -697,14 +714,20 @@
           "similarity": 1
         },
         {
-          "query": "DIY vs hiring help for proposal room setup photo ready for busy hosts in Lakeland TN before requesting a quote",
-          "format": "decision_matrix",
+          "query": "how far in advance to book proposal room setup photo ready for homeowners in Memphis TN while evaluating a local provider",
+          "format": "faq",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
         {
-          "query": "how far in advance to book proposal room setup photo ready for homeowners in Memphis TN while evaluating a local provider",
-          "format": "faq",
+          "query": "how far in advance to book proposal room setup professional gathering for busy hosts in Memphis TN while comparing solution approaches",
+          "format": "comparison",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "how much does proposal room setup cost professional gathering for busy hosts in Arlington TN before requesting a quote",
+          "format": "decision_matrix",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         }
@@ -712,16 +735,84 @@
       "recommended_improvements": [
         "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
-        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
         "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
         "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Add the recommendation_summary block: no recommendation summary - asked for on 913 of 913 agent recommendations, the single most requested block.",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 8,
+      "opportunity_count": 9,
       "missing_content_blocks": [
         "recommendation_summary",
+        "definition_callout"
+      ]
+    },
+    {
+      "route": "/services/budget-party-decor-memphis.html",
+      "priority_score": 52,
+      "opportunities": [
+        {
+          "query": "how to choose a provider for budget conscious party decor romantic for shower hosts in Memphis TN while evaluating a local provider",
+          "format": "comparison",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        },
+        {
+          "query": "how to choose a provider for budget conscious party decor premium for shower hosts in Memphis TN while evaluating a local provider",
+          "format": "framework",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        },
+        {
+          "query": "how to plan budget conscious party decor professional gathering for birthday hosts in Lakeland TN while evaluating a local provider",
+          "format": "decision_matrix",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        },
+        {
+          "query": "is budget conscious party decor worth it last minute for birthday hosts in Memphis TN while evaluating a local provider",
+          "format": "operational_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        },
+        {
+          "query": "best way to compare options for budget conscious party decor romantic for shower hosts in Southaven MS while evaluating a local provider",
+          "format": "cost_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        },
+        {
+          "query": "how to plan budget conscious party decor photo ready for birthday hosts in Lakeland TN while evaluating a local provider",
+          "format": "cost_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        },
+        {
+          "query": "mistakes to avoid with budget conscious party decor seasonal for birthday hosts in Arlington TN while evaluating a local provider",
+          "format": "comparison",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        },
+        {
+          "query": "DIY vs hiring help for budget conscious party decor last minute for shower hosts in Arlington TN before requesting a quote",
+          "format": "decision_matrix",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 0.75
+        }
+      ],
+      "recommended_improvements": [
+        "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
+        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
+        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
+        "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
+        "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
+        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
+        "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
+        "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
+      ],
+      "opportunity_count": 8,
+      "missing_content_blocks": [
+        "protocol",
         "definition_callout"
       ]
     },
@@ -736,8 +827,8 @@
           "similarity": 1
         },
         {
-          "query": "how to choose a provider for romantic room setup 2026 for homeowners in Memphis TN before requesting a quote",
-          "format": "cost_guide",
+          "query": "when should I book romantic room setup simple for homeowners in Memphis TN while evaluating a local provider",
+          "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -754,6 +845,12 @@
           "similarity": 1
         },
         {
+          "query": "how to plan romantic room setup professional gathering for event hosts in Memphis TN while evaluating a local provider",
+          "format": "operational_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
           "query": "how to choose a provider for romantic room setup romantic for event hosts in Lakeland TN while evaluating a local provider",
           "format": "cost_guide",
           "disposition": "IMPROVE_EXISTING",
@@ -766,8 +863,8 @@
           "similarity": 1
         },
         {
-          "query": "what to prepare before romantic room setup seasonal for homeowners in Southaven MS while evaluating a local provider",
-          "format": "cost_guide",
+          "query": "how long does romantic room setup take last minute for event hosts in Bartlett TN before requesting a quote",
+          "format": "decision_matrix",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         }
@@ -776,109 +873,17 @@
         "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
         "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
-        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
+        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
         "Add the recommendation_summary block: no recommendation summary - asked for on 913 of 913 agent recommendations, the single most requested block.",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 7,
+      "opportunity_count": 8,
       "missing_content_blocks": [
         "recommendation_summary",
         "comparison_table",
-        "definition_callout"
-      ]
-    },
-    {
-      "route": "/services/birthday-party-decor-memphis.html",
-      "priority_score": 51,
-      "opportunities": [
-        {
-          "query": "best way to compare options for hotel room decor family celebration for hotel guests in Memphis TN before requesting a quote",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "best way to compare options for hotel room decor family celebration for event hosts in Memphis TN while evaluating a local provider",
-          "format": "checklist",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "checklist for birthday party decor professional gathering for hotel guests in Memphis TN while evaluating a local provider",
-          "format": "direct_answer",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "how far in advance to book birthday party decor seasonal for hotel guests in Collierville TN while evaluating a local provider",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "how long does hotel room decor take seasonal for event hosts in Germantown TN while evaluating a local provider",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "mistakes to avoid with hotel room decor last minute for homeowners in Bartlett TN while evaluating a local provider",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "when should I book hotel room decor 2026 for event hosts in Memphis TN before requesting a quote",
-          "format": "checklist",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "DIY vs hiring help for birthday party decor small space for hotel guests in Bartlett TN while evaluating a local provider",
-          "format": "comparison",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "how far in advance to book birthday party decor simple for hotel guests in Collierville TN while evaluating a local provider",
-          "format": "cost_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "how long does hotel room decor take simple for event hosts in Germantown TN while evaluating a local provider",
-          "format": "cost_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "how to choose a provider for hotel room decor small space for event hosts in Collierville TN while evaluating a local provider",
-          "format": "comparison",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "what to prepare before hotel room decor professional gathering for hotel guests in Memphis TN while comparing solution approaches",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        }
-      ],
-      "recommended_improvements": [
-        "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
-        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
-        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
-        "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
-        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
-        "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
-        "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
-      ],
-      "opportunity_count": 14,
-      "missing_content_blocks": [
-        "protocol",
         "definition_callout"
       ]
     },
@@ -900,12 +905,6 @@
         },
         {
           "query": "DIY vs hiring help for styled food table presentation last minute for small businesses in Southaven MS while evaluating a local provider",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 0.75
-        },
-        {
-          "query": "when should I book styled food table presentation photo ready for corporate teams in Olive Branch MS while evaluating a local provider",
           "format": "decision_matrix",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 0.75
@@ -941,8 +940,8 @@
           "similarity": 0.75
         },
         {
-          "query": "examples of styled food table presentation romantic for small businesses in Southaven MS before requesting a quote",
-          "format": "decision_matrix",
+          "query": "who is styled food table presentation best for photo ready for small businesses in Germantown TN while evaluating a local provider",
+          "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 0.75
         }
@@ -954,12 +953,11 @@
         "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
         "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
-        "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 10,
+      "opportunity_count": 9,
       "missing_content_blocks": [
         "protocol",
         "comparison_table",
@@ -983,32 +981,20 @@
           "similarity": 1
         },
         {
-          "query": "examples of fall porch decorating 2026 for couples in Memphis TN before requesting a quote",
-          "format": "checklist",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
           "query": "how to choose a provider for seasonal porch decorating professional gathering for couples in Lakeland TN while evaluating a local provider",
           "format": "decision_matrix",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
         {
+          "query": "how to plan seasonal porch decorating seasonal for couples in Memphis TN while evaluating a local provider",
+          "format": "operational_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
           "query": "what affects pricing for fall porch decorating professional gathering for families in Bartlett TN while evaluating a local provider",
           "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "best way to compare options for fall porch decorating small space for birthday hosts in Lakeland TN while evaluating a local provider",
-          "format": "cost_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "examples of fall porch decorating last minute for families in Memphis TN before requesting a quote",
-          "format": "direct_answer",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -1031,6 +1017,18 @@
           "similarity": 1
         },
         {
+          "query": "ideas for fall porch decorating last minute for couples in Collierville TN while evaluating a local provider",
+          "format": "cost_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
+          "query": "is seasonal porch decorating worth it romantic for busy hosts in Lakeland TN while evaluating a local provider",
+          "format": "comparison",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
           "query": "what affects pricing for fall porch decorating photo ready for families in Bartlett TN while evaluating a local provider",
           "format": "cost_guide",
           "disposition": "IMPROVE_EXISTING",
@@ -1047,10 +1045,10 @@
         "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
         "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
-        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
-        "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
         "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
         "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
+        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
+        "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
@@ -1073,8 +1071,8 @@
           "similarity": 1
         },
         {
-          "query": "checklist for luxury party decor romantic for birthday hosts in Memphis TN before requesting a quote",
-          "format": "checklist",
+          "query": "examples of luxury party decor 2026 for birthday hosts in Memphis TN while evaluating a local provider",
+          "format": "direct_answer",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -1091,20 +1089,8 @@
           "similarity": 1
         },
         {
-          "query": "checklist for luxury party decor premium for shower hosts in Memphis TN before requesting a quote",
-          "format": "direct_answer",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
           "query": "DIY vs hiring help for luxury party decor simple for shower hosts in Bartlett TN while evaluating a local provider",
           "format": "cost_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "how to plan luxury party decor 2026 for families in Collierville TN while evaluating a local provider",
-          "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -1113,20 +1099,25 @@
           "format": "use_case_guide",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
+        },
+        {
+          "query": "how far in advance to book luxury party decor professional gathering for birthday hosts in Collierville TN before requesting a quote",
+          "format": "decision_matrix",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
         }
       ],
       "recommended_improvements": [
         "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
         "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
-        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
-        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
+        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 8,
+      "opportunity_count": 7,
       "missing_content_blocks": [
         "protocol",
         "comparison_table",
@@ -1150,8 +1141,8 @@
           "similarity": 1
         },
         {
-          "query": "how to choose a provider for birthday room setup photo ready for hotel guests in Memphis TN while evaluating a local provider",
-          "format": "operational_guide",
+          "query": "who is birthday room setup best for seasonal for hotel guests in Memphis TN while evaluating a local provider",
+          "format": "framework",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -1168,18 +1159,6 @@
           "similarity": 1
         },
         {
-          "query": "when should I book birthday room setup seasonal for event hosts in Southaven MS while evaluating a local provider",
-          "format": "cost_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "examples of birthday room setup photo ready for event hosts in Arlington TN before requesting a quote",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
           "query": "how far in advance to book birthday room setup last minute for hotel guests in Lakeland TN before requesting a quote",
           "format": "decision_matrix",
           "disposition": "IMPROVE_EXISTING",
@@ -1192,13 +1171,11 @@
         "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
         "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
-        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
-        "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
         "Add the recommendation_summary block: no recommendation summary - asked for on 913 of 913 agent recommendations, the single most requested block.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 8,
+      "opportunity_count": 6,
       "missing_content_blocks": [
         "recommendation_summary",
         "protocol",
@@ -1216,14 +1193,14 @@
           "similarity": 0.6667
         },
         {
-          "query": "questions to ask before booking anniversary room decor seasonal for homeowners in Germantown TN while evaluating a local provider",
-          "format": "decision_matrix",
+          "query": "what is anniversary room decor photo ready for busy hosts in Memphis TN while evaluating a local provider",
+          "format": "direct_answer",
           "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
           "similarity": 0.6667
         },
         {
-          "query": "what to prepare before anniversary room decor 2026 for homeowners in Memphis TN before requesting a quote",
-          "format": "checklist",
+          "query": "questions to ask before booking anniversary room decor seasonal for homeowners in Germantown TN while evaluating a local provider",
+          "format": "decision_matrix",
           "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
           "similarity": 0.6667
         },
@@ -1232,30 +1209,17 @@
           "format": "cost_guide",
           "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
           "similarity": 0.6667
-        },
-        {
-          "query": "what affects pricing for anniversary room decor small space for homeowners in Collierville TN while evaluating a local provider",
-          "format": "comparison",
-          "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
-          "similarity": 0.6667
-        },
-        {
-          "query": "what to prepare before anniversary room decor last minute for busy hosts in Memphis TN before requesting a quote",
-          "format": "direct_answer",
-          "disposition": "CLUSTER_OR_SECTION_CANDIDATE",
-          "similarity": 0.6667
         }
       ],
       "recommended_improvements": [
         "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
         "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
-        "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
         "Add the recommendation_summary block: no recommendation summary - asked for on 913 of 913 agent recommendations, the single most requested block.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 6,
+      "opportunity_count": 4,
       "missing_content_blocks": [
         "recommendation_summary",
         "protocol",
@@ -1279,18 +1243,6 @@
           "similarity": 1
         },
         {
-          "query": "mistakes to avoid with bridal shower decor family celebration for couples in Memphis TN while evaluating a local provider",
-          "format": "operational_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "what is bridal shower decor premium for families in Lakeland TN while evaluating a local provider",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
           "query": "examples of bridal shower decor simple for families in Arlington TN while evaluating a local provider",
           "format": "cost_guide",
           "disposition": "IMPROVE_EXISTING",
@@ -1307,12 +1259,6 @@
           "format": "cost_guide",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
-        },
-        {
-          "query": "mistakes to avoid with bridal shower decor family celebration for busy hosts in Memphis TN before requesting a quote",
-          "format": "direct_answer",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
         }
       ],
       "recommended_improvements": [
@@ -1322,12 +1268,11 @@
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
         "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
         "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
-        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 8,
+      "opportunity_count": 5,
       "missing_content_blocks": [
         "protocol",
         "comparison_table",
@@ -1345,19 +1290,25 @@
           "similarity": 1
         },
         {
+          "query": "what affects pricing for small porch decorating premium for small businesses in Memphis TN while evaluating a local provider",
+          "format": "operational_guide",
+          "disposition": "IMPROVE_EXISTING",
+          "similarity": 1
+        },
+        {
           "query": "what is included in small porch decorating seasonal for small businesses in Lakeland TN while evaluating a local provider",
           "format": "decision_matrix",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
         {
-          "query": "checklist for small porch decorating 2026 for small businesses in Arlington TN while evaluating a local provider",
-          "format": "cost_guide",
+          "query": "examples of small porch decorating small space for small businesses in Arlington TN while evaluating a local provider",
+          "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
         {
-          "query": "examples of small porch decorating small space for small businesses in Arlington TN while evaluating a local provider",
+          "query": "how far in advance to book small porch decorating photo ready for shower hosts in Lakeland TN while evaluating a local provider",
           "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
@@ -1373,21 +1324,15 @@
           "format": "operational_guide",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
-        },
-        {
-          "query": "how does small porch decorating work family celebration for small businesses in Lakeland TN before requesting a quote",
-          "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
         }
       ],
       "recommended_improvements": [
         "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
         "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
-        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
+        "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
         "Include concrete examples organized by occasion, space, budget/scope, or desired effect without inventing completed client work.",
-        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
+        "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
@@ -1404,20 +1349,8 @@
       "priority_score": 48,
       "opportunities": [
         {
-          "query": "how does grazing table setup work last minute for small businesses in Memphis TN while evaluating a local provider",
-          "format": "operational_guide",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
           "query": "how far in advance to book grazing table setup professional gathering for shower hosts in Bartlett TN while evaluating a local provider",
           "format": "decision_matrix",
-          "disposition": "IMPROVE_EXISTING",
-          "similarity": 1
-        },
-        {
-          "query": "DIY vs hiring help for grazing table setup seasonal for shower hosts in Lakeland TN while evaluating a local provider",
-          "format": "comparison",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         },
@@ -1434,24 +1367,23 @@
           "similarity": 1
         },
         {
-          "query": "how does grazing table setup work 2026 for shower hosts in Memphis TN while evaluating a local provider",
-          "format": "faq",
+          "query": "how much does grazing table setup cost professional gathering for small businesses in Memphis TN before requesting a quote",
+          "format": "framework",
           "disposition": "IMPROVE_EXISTING",
           "similarity": 1
         }
       ],
       "recommended_improvements": [
         "Keep the direct answer extractable near the top and align a heading to the exact user intent.",
-        "Use ordered steps with clear inputs, decisions, and next actions instead of narrative-only explanation.",
         "Add meaningful persona/use-case guidance only where the situation changes the answer; do not clone city/persona pages.",
-        "Use an explicit comparison or decision structure with boundaries, tradeoffs, and who each option fits.",
         "Add a numbered checklist or booking-preparation sequence that can be extracted without surrounding prose.",
+        "State only verified starting-price facts already supported by the site, then explain the concrete scope factors that change a quote.",
         "Add the recommendation_summary block: no recommendation summary - asked for on 913 of 913 agent recommendations, the single most requested block.",
         "Add the protocol block: no ordered protocol - ordered steps are what gets lifted for \"how do I\".",
         "Add the comparison_table block: no comparison or cost table (agent request #2, 529 occurrences).",
         "Add the definition_callout block: no definition callout (agent requested 196 times) - this is what an answer engine lifts for \"what is X\"."
       ],
-      "opportunity_count": 6,
+      "opportunity_count": 4,
       "missing_content_blocks": [
         "recommendation_summary",
         "protocol",
