@@ -3,13 +3,13 @@
   "week": "2026-W51",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-19T17:45:42.397Z",
+  "generated_at": "2026-12-20T17:52:34.269Z",
   "state": "running",
   "published": 4,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 280,
+  "ai_bot_hits": 274,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
@@ -42,7 +42,8 @@
     "why": "up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before"
   },
   "notes": [
-    "BUILD held by the cap: 43 live engine page(s), cap 43 (up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued"
+    "BUILD held by the cap: 43 live engine page(s), cap 43 (up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued",
+    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 7 page(s) due, 1 checked, 0 changed"
   ],
   "lanes": {
     "ratio": {
@@ -51,7 +52,7 @@
     },
     "can_be_one": {
       "pages": 29,
-      "measured": 4,
+      "measured": 5,
       "top3": 0,
       "hit_rate": 0
     },
@@ -91,7 +92,7 @@
       }
     ],
     "rejected": [],
-    "could_not_tell": 5
+    "could_not_tell": 4
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -100,7 +101,7 @@
     "queued": []
   },
   "seeds": {
-    "configured": 1,
+    "configured": 2,
     "built": [],
     "strengthened": [],
     "answered_by": [],
@@ -110,7 +111,12 @@
         "reason": "not a page-sized search (too short or long, a navigation search, or a find.exclude_words word)"
       }
     ],
-    "queued": []
+    "queued": [
+      {
+        "query": "balloon garland setup for baby shower at home southaven ms",
+        "reason": "FIND has not read this seed yet"
+      }
+    ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/50519114884"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/50659346411"
 }
