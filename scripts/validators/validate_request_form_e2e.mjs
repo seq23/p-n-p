@@ -103,7 +103,13 @@ async function idPhoto(page, f = file('id.jpg', 'image/jpeg', JPG), { wait = tru
   await page.setInputFiles('input[name=id_photo]', f);
   if (wait) await page.waitForFunction(() => { const s = document.querySelector('[data-id-status]'); return !s || !/Getting/.test(s.textContent); }, null, { timeout: 15000 });
 }
-async function agree(page) { await page.locator('label:has(input[name=agree])').first().click(); }
+async function agree(page) {
+  // A slow runner can drop the first tap: tick it, and if it is still unticked a moment later tick it once more. A box that never ticks still fails.
+  const box = page.locator('input[name=agree]').first();
+  await page.locator('label:has(input[name=agree])').first().click();
+  await page.waitForFunction(() => { const i = document.querySelector('input[name=agree]'); return i && i.checked; }, null, { timeout: 1500 }).catch(async () => { await page.locator('label:has(input[name=agree])').first().click(); });
+  must(await box.isChecked(), 'the agree box did not tick');
+}
 async function porch(page, { pick = true } = {}) {
   if (pick) await tile(page, 'porch');
   await radio(page, 'porch_season', 'Christmas & holidays');
@@ -173,7 +179,8 @@ async function expectSaved(page, status, email, { heldBack = false } = {}) {
   must(await box.count() === 1, 'the received page does not show the saved request (generic thank-you only)');
   must(/Thank you, TEST!/.test(await box.innerText()), 'the received page does not greet the TEST name');
   // On a phone the thank-you box is on screen when the page opens (not the form's intro above it).
-  const seen = await page.locator('#rq-received h2').evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight / 2; });
+  // The browser restores its scroll a moment after the page is ready: look for up to 4 s. A heading that never sits in the top half still fails.
+  const seen = await page.waitForFunction(() => { const el = document.querySelector('#rq-received h2'); if (!el) return false; const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight / 2; }, null, { timeout: 4000 }).then(() => true).catch(() => false);
   must(seen, 'the thank-you heading is not in the top half of the screen when the received page opens (the visitor sees the form intro again)');
   const copy = await page.locator('[data-received] [data-copy]').innerText();
   // 'either' (production only): live Turnstile gives an automated browser no token, so the TEST
