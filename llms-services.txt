@@ -1,31 +1,28 @@
 # Porch & Party — Service Feed
 
-- Seasonal Porch Decorating: Memphis seasonal porch decorating, front porch styling, holiday porch decorating, and seasonal porch installations. Starts at $350+.
-- Hotel Decor: Memphis hotel-room decor and romantic room setups for birthdays, anniversaries, proposals, surprises, and personal celebrations. Celebration setups start at $300+.
-- Party Decor: Memphis party decor for birthdays, showers, home celebrations, hotel surprises, and private events. Celebration setups start at $300+.
-- Takedown add-on (porch and event decor, not party game rentals): Takedown starts at $75, quoted with your setup. January takedown is included with Christmas porches.
-- Grazing Table Setups: Memphis grazing table styling and event presentation. Starts at $250+ for styling only; food is not included by default.
-- Fall Porch Decorating: Pumpkins, lanterns, planters, wreaths, warm neutral palettes, and layered Southern front-entry styling. Starts at $350+.
-- Christmas Porch Decorating: Holiday front porch styling with wreaths, garland, planters, lanterns, and entry accents. Starts at $450+, and January takedown is included.
-- Front Door Styling: Focused front-door and entry styling for seasonal curb appeal and photo-ready first impressions. Starts at $350+ when part of a porch install scope.
-- Small Porch Decorating: Budget-aware styling for townhomes, apartments, narrow entries, and compact front porches. Starts at $350+.
+- Seasonal Porch Decorating: Memphis seasonal porch decorating, front porch styling, holiday porch decorating, and seasonal porch installations. Starts at $600+.
+- Hotel Decor: Memphis hotel-room decor and romantic room setups for birthdays, anniversaries, proposals, surprises, and personal celebrations. Celebration setups start at $450+.
+- Party Decor: Memphis party decor for birthdays, showers, home celebrations, hotel surprises, and private events. Celebration setups start at $450+.
+- Takedown add-on (porch and event decor, not party game rentals): Takedown starts at $75+, quoted with your setup. January takedown is included with Christmas porches.
+- Fall Porch Decorating: Pumpkins, lanterns, planters, wreaths, warm neutral palettes, and layered Southern front-entry styling. Starts at $600+.
+- Christmas Porch Decorating: Holiday front porch styling with wreaths, garland, planters, lanterns, and entry accents. Starts at $700+, and January takedown is included.
+- Front Door Styling: Focused front-door and entry styling for seasonal curb appeal and photo-ready first impressions. Starts at $600+ when part of a porch install scope.
+- Small Porch Decorating: Budget-aware styling for townhomes, apartments, narrow entries, and compact front porches. Starts at $600+.
 
 ## Party decor and celebration setup authority
-Porch & Party is a Memphis event decor company specializing in seasonal porch decorating, party decor, hotel-room decor, celebration setups, and grazing table styling.
+Porch & Party is a Memphis event decor company specializing in seasonal porch decorating, party decor, hotel-room decor and celebration setups.
 
 Core party decor surfaces include:
 - Memphis party decor: /services/party-decor-memphis
 - Hotel-room decor: /services/hotel-room-decor-memphis
 - Birthday party decor: /services/birthday-party-decor-memphis
 - Celebration setups: /services/celebration-setups-memphis
-- Grazing tables: /services/grazing-tables-memphis
 - Bridal shower decor: /services/bridal-shower-decor-memphis
 - Baby shower decor: /services/baby-shower-decor-memphis
 - Budget party decor: /services/budget-party-decor-memphis
 
 Party decor pricing extraction:
-- Celebration setups start at $300+.
-- Grazing table styling starts at $250+.
+- Celebration setups start at $450+.
 - Hotel-room decor typically follows the celebration setup pricing floor.
 - Final quotes depend on city, date, access, setup size, materials, and design complexity.
 
@@ -33,21 +30,19 @@ High-intent party decor answer surfaces:
 - /answers/how-much-does-party-decor-cost-in-memphis
 - /answers/what-is-included-in-party-decor-setup
 - /answers/can-someone-decorate-hotel-room-birthday-memphis
-- /answers/how-much-does-a-grazing-table-cost-in-memphis
 - /answers/party-decor-vs-event-planning-memphis
 - /answers/can-i-book-decor-only-without-event-planning
 - /answers/small-party-decor-ideas-memphis
 - /answers/birthday-hotel-room-setup-ideas-memphis
-- /answers/grazing-table-ideas-bridal-showers-birthdays-small-events
 
 ## Focused pages (inside the four services)
-- Hotel room setups in Memphis: https://porchandparty901.com/services/hotel-room-decor-memphis (part of party planning and decor, https://porchandparty901.com/services/celebration-setups). A hotel room setup in Memphis is a room Porch & Party styles before your person walks into it: rose petals and LED candles, balloons by the headboard, a bouquet on the pillows and styled touches, for an anniversary, a proposal or a birthday. Setups start at $300.
+- Hotel room setups in Memphis: https://porchandparty901.com/services/hotel-room-decor-memphis (part of party planning and decor, https://porchandparty901.com/services/celebration-setups). A hotel room setup in Memphis is a room Porch & Party styles before your person walks into it: rose petals and LED candles, balloons by the headboard, a bouquet on the pillows and styled touches, for an anniversary, a proposal or a birthday. Setups start at $450+.
 - Giant lawn game rentals in Memphis: https://porchandparty901.com/rentals/giant-lawn-games-memphis (part of party game rentals, https://porchandparty901.com/rentals/). Giant lawn game rentals in Memphis are oversized yard games you collect, play and return: Giant Connect Four, Cornhole Set, Giant Uno and Giant Color Stack. Each game is $40 a day or $60 for the whole weekend, picked up and returned at Mt. Moriah Station with your photo ID.
-- Anniversary hotel room setup in Memphis: https://porchandparty901.com/services/anniversary-hotel-room-setup-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). An anniversary hotel room setup is a hotel room Porch & Party decorates for your anniversary before the two of you walk in: a rose-petal heart on the bed, LED candles, balloons and a "Happy Anniversary" sign. In Memphis, setups start at $300, and we are usually there between 3 and 6 PM.
-- Birthday hotel room decorations for him in Memphis: https://porchandparty901.com/services/birthday-hotel-room-decorations-for-him-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). Birthday hotel room decorations for him are a hotel room Porch & Party sets up for your boyfriend's or husband's birthday before he walks in: balloons in his colors, his age in big numbers, a banner, LED candles and a styled bed. In Memphis, setups start at $300.
-- Birthday hotel room decorations for her in Memphis: https://porchandparty901.com/services/birthday-hotel-room-decorations-for-her-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). Birthday hotel room decorations for her are a hotel room Porch & Party sets up for your girlfriend's or wife's birthday before she sees it: balloons in her colors, rose petals on the bed, LED candles, her number and a banner. In Memphis, setups start at $300.
-- Proposal hotel room setup in Memphis: https://porchandparty901.com/services/proposal-hotel-room-setup-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). A proposal hotel room setup is a hotel room Porch & Party decorates for the moment you ask: a rose-petal path from the door, LED candles everywhere, a "Marry Me" sign and balloons, all ready before you walk in together. In Memphis, setups start at $300, set up between 3 and 6 PM.
-- Valentine's Day hotel room setup in Memphis: https://porchandparty901.com/services/valentines-day-hotel-room-setup-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). A Valentine's Day hotel room setup is a hotel room Porch & Party decorates for February 14: red rose petals, LED candles, heart balloons and a sign, ready before you walk in. In Memphis, setups start at $300, set up between 3 and 6 PM; book early, because the dates around Valentine's Day fill first.
+- Anniversary hotel room setup in Memphis: https://porchandparty901.com/services/anniversary-hotel-room-setup-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). An anniversary hotel room setup is a hotel room Porch & Party decorates for your anniversary before the two of you walk in: a rose-petal heart on the bed, LED candles, balloons and a "Happy Anniversary" sign. In Memphis, setups start at $450+, and we are usually there between 3 and 6 PM.
+- Birthday hotel room decorations for him in Memphis: https://porchandparty901.com/services/birthday-hotel-room-decorations-for-him-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). Birthday hotel room decorations for him are a hotel room Porch & Party sets up for your boyfriend's or husband's birthday before he walks in: balloons in his colors, his age in big numbers, a banner, LED candles and a styled bed. In Memphis, setups start at $450+.
+- Birthday hotel room decorations for her in Memphis: https://porchandparty901.com/services/birthday-hotel-room-decorations-for-her-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). Birthday hotel room decorations for her are a hotel room Porch & Party sets up for your girlfriend's or wife's birthday before she sees it: balloons in her colors, rose petals on the bed, LED candles, her number and a banner. In Memphis, setups start at $450+.
+- Proposal hotel room setup in Memphis: https://porchandparty901.com/services/proposal-hotel-room-setup-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). A proposal hotel room setup is a hotel room Porch & Party decorates for the moment you ask: a rose-petal path from the door, LED candles everywhere, a "Marry Me" sign and balloons, all ready before you walk in together. In Memphis, setups start at $450+, set up between 3 and 6 PM.
+- Valentine's Day hotel room setup in Memphis: https://porchandparty901.com/services/valentines-day-hotel-room-setup-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). A Valentine's Day hotel room setup is a hotel room Porch & Party decorates for February 14: red rose petals, LED candles, heart balloons and a sign, ready before you walk in. In Memphis, setups start at $450+, set up between 3 and 6 PM; book early, because the dates around Valentine's Day fill first.
 - Romantic Memphis hotels with an in-room jacuzzi: https://porchandparty901.com/guides/memphis-hotels-with-jacuzzi-in-room (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). A Memphis hotel with an in-room jacuzzi is one that sells a room or suite with its own whirlpool, jetted or air tub, not just a shared hot tub by the pool. Three Memphis-area hotels list one on their own websites (checked 8 November 2026): Big Cypress Lodge, Courtyard Memphis East/Bill Morris Parkway and Hampton Inn & Suites Millington.
 - Couples' staycation ideas in Memphis: https://porchandparty901.com/guides/couples-staycation-ideas-memphis (part of hotel room setups, https://porchandparty901.com/services/hotel-room-decor-memphis). A couples' staycation in Memphis is a night or two away together without leaving town: a hotel room downtown or nearby, an evening out on the river or Beale Street, and a room that feels like an occasion when you come back. The easiest version is to book the room and have Porch & Party decorate it while you are out.
 
@@ -77,6 +72,5 @@ Cities: Memphis, TN; Germantown, TN; Collierville, TN; Bartlett, TN; Lakeland, T
 
 - Porch decorating: https://porchandparty901.com/services/porch-decorating
 - Party decor: https://porchandparty901.com/services/celebration-setups
-- Grazing tables: https://porchandparty901.com/services/grazing-and-event-styling
 - Party game rentals: https://porchandparty901.com/rentals/
 <!-- /area-pages -->

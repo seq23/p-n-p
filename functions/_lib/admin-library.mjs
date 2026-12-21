@@ -1,7 +1,7 @@
 // The Design Library (/designs; owner-approved 22 Oct 2026). Behind the one admin guard
 // (functions/admin/_middleware.js: session + noindex + no-store), like every /admin page.
 //   GET /designs                         home: sections, fresh ideas, collections
-//   GET /designs/<section>               porches | rooms | balloons | grazing | colors | tips | shopping
+//   GET /designs/<section>               porches | rooms | balloons | colors | tips | shopping
 //   GET /designs/<design section>/<slug> one design (Pinterest pins first)
 //   GET /designs/colors/<slug>           one color set
 //   GET /designs/tips/<slug>             one tips group
@@ -24,10 +24,10 @@ import LIBRARY_ASSETS from '../../scripts/lib/library_assets.js';
 export const LIBRARY_HOME = '/designs'; // owner 8 Nov 2026: "it needs to be in /designs"; /designs forwards here
 export const LIBRARY_TITLE = 'Design Library';
 export const SECTIONS = [
-  ['porches', 'Porches'], ['rooms', 'Party & Room Decor'], ['balloons', 'Balloons'], ['grazing', 'Grazing Tables'],
+  ['porches', 'Porches'], ['rooms', 'Party & Room Decor'], ['balloons', 'Balloons'],
   ['colors', 'Color Schemes'], ['tips', 'Tips & Tricks'], ['shopping', 'Shopping List'],
 ];
-export const DESIGN_SECTIONS = ['porches', 'rooms', 'balloons', 'grazing'];
+export const DESIGN_SECTIONS = ['porches', 'rooms', 'balloons'];
 export const PINIT_SRC = 'https://assets.pinterest.com/js/pinit.js';
 const SECTION_NAME = Object.fromEntries(SECTIONS);
 // Every porch package price in the library comes from data/offers/porch_packages.json (library-prices.mjs).

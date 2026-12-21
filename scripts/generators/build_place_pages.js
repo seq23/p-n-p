@@ -104,14 +104,14 @@ function neighborhoodEntry(n) {
     ]),
     h1: `Party decor and celebration setups in ${n.name}, Memphis`,
     description: fit('description', `${n.slug}-party-decor`, DESC, [
-      `Party decor in ${n.name}, Memphis: birthday, shower, anniversary and home celebration setups from ${money(PRESET_FROM)}, styled on site, quoted before anything is booked.`,
-      `Party decor in ${n.name}, Memphis: birthday, shower and anniversary setups from ${money(PRESET_FROM)}, styled on site and quoted before anything is booked.`,
-      `Party decor in ${n.name}, Memphis: birthday and celebration setups from ${money(PRESET_FROM)}, styled on site and quoted up front.`
+      `Party decor in ${n.name}, Memphis: birthday, shower, anniversary and home celebration setups from ${money(PRESET_FROM)}+, styled on site, quoted before anything is booked.`,
+      `Party decor in ${n.name}, Memphis: birthday, shower and anniversary setups from ${money(PRESET_FROM)}+, styled on site and quoted before anything is booked.`,
+      `Party decor in ${n.name}, Memphis: birthday and celebration setups from ${money(PRESET_FROM)}+, styled on site and quoted up front.`
     ]),
     intro: SHAPE.assertLead(
-      `Party decor in ${n.name}, Memphis is balloon work, a backdrop and styled tables that Porch & Party designs, brings and sets up for you, for a birthday, a shower, an anniversary or a surprise at home. ${n.name} setups start at ${money(PRESET_FROM)}, quoted before anything is booked.`,
+      `Party decor in ${n.name}, Memphis is balloon work, a backdrop and styled tables that Porch & Party designs, brings and sets up for you, for a birthday, a shower, an anniversary or a surprise at home. ${n.name} setups start at ${money(PRESET_FROM)}+, quoted before anything is booked.`,
       `areas/${n.slug}-party-decor lead`),
-    quickAnswer: `${n.name} is part of Memphis, so it is on the included service area and there is no travel fee. Setups start at ${money(PRESET_FROM)} and are quoted on the date, the occasion and how much of the room is being styled.`,
+    quickAnswer: `${n.name} is part of Memphis, so it is on the included service area and there is no travel fee. Setups start at ${money(PRESET_FROM)}+ and are quoted on the date, the occasion and how much of the room is being styled.`,
     forWho: `This page is for ${n.name} hosts who want a celebration set up for them rather than assembled on the day.`,
     includes: CELEB.includes.concat([`Setup at a ${n.name} address, inside Memphis, with no travel fee`]),
     practical: `What changes the price is the size of the setup and how much of the room is styled, not which part of Memphis it is in. ${CELEB.notes[0]}`,
@@ -155,14 +155,14 @@ function anchorEntry(a) {
     ]),
     h1: `Hotel room decor for guests at ${a.name}`,
     description: fit('description', `${a.slug}-hotel-room-decor`, DESC, [
-      `Hotel room setups for ${a.name} guests in Memphis: balloons, petals, LED candle styling and signage from ${money(PRESET_FROM)}, set up before you arrive at the room.`,
-      `Hotel room setups for ${a.name} guests: balloons, petals, LED candle styling and signage from ${money(PRESET_FROM)}, set up before you reach the room.`,
-      `Room setups for ${a.name} guests in Memphis: balloons, petals, LED candles and signage from ${money(PRESET_FROM)}, ready before you arrive.`
+      `Hotel room setups for ${a.name} guests in Memphis: balloons, petals, LED candle styling and signage from ${money(PRESET_FROM)}+, set up before you arrive at the room.`,
+      `Hotel room setups for ${a.name} guests: balloons, petals, LED candle styling and signage from ${money(PRESET_FROM)}+, set up before you reach the room.`,
+      `Room setups for ${a.name} guests in Memphis: balloons, petals, LED candles and signage from ${money(PRESET_FROM)}+, ready before you arrive.`
     ]),
     intro: SHAPE.assertLead(
-      `A hotel room setup at ${a.name} is a guest room Porch &amp; Party styles before you walk into it: balloons, a petal walkway, LED candle styling, signage and a styled bed, in the room you booked yourself. Setups start at ${money(PRESET_FROM)}. We are not one of the hotel's vendors.`,
+      `A hotel room setup at ${a.name} is a guest room Porch &amp; Party styles before you walk into it: balloons, a petal walkway, LED candle styling, signage and a styled bed, in the room you booked yourself. Setups start at ${money(PRESET_FROM)}+. We are not one of the hotel's vendors.`,
       `areas/${a.slug}-hotel-room-decor lead`),
-    quickAnswer: `A room setup at ${a.name} starts at ${money(PRESET_FROM)} and is quoted on the date, the occasion and how much of the room is styled. The hotel is in Memphis, which is on the included list, so there is no travel fee. You book the room and clear the decorating with the hotel; Porch & Party styles it.`,
+    quickAnswer: `A room setup at ${a.name} starts at ${money(PRESET_FROM)}+ and is quoted on the date, the occasion and how much of the room is styled. The hotel is in Memphis, which is on the included list, so there is no travel fee. You book the room and clear the decorating with the hotel; Porch & Party styles it.`,
     forWho: `This page is for guests who have booked, or are about to book, a room at ${a.name} and want it styled before they walk in.`,
     includes: CELEB.includes.concat(['Setup inside the guest room you have booked', 'A finish timed to your check-in rather than to our schedule']),
     practical: `Two things decide whether a hotel setup works: how long the room is available before you need it, and what the hotel allows inside it. ${CELEB.notes[0]}`,

@@ -2,7 +2,7 @@
 /**
  * "Book online" above the fold (owner ruling 21 Oct 2026: "we HAVE online booking ... it must be
  * prominently placed"). The /request form books every service and preselects one from
- * ?service=porch|party|grazing|rentals (functions/_lib/request-submit.mjs).
+ * ?service=porch|party|rentals (functions/_lib/request-submit.mjs).
  *
  * applyBookOnline(html, svc) turns the first primary quote button above a page's first <h2>
  * into the big "Book online" button and keeps its old words as the line under the buttons.

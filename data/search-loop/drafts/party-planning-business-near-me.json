@@ -1,8 +1,8 @@
 {
   "h1": "Party planning and event decor services in Memphis",
   "title_lead": "Party planning and event decor in Memphis",
-  "meta_description": "Porch & Party provides professional event decor, seasonal porch styling, and grazing table setups for homes and offices across the Memphis area.",
-  "direct_answer": "Porch & Party is a Memphis-based company specializing in event decor and seasonal styling. We handle party planning, birthday setups, hotel room transformations, and grazing table styling for homes and offices. You pick the date and the location, and our team brings all necessary items to complete your custom setup.",
+  "meta_description": "",
+  "direct_answer": "Porch & Party is a Memphis-based company specializing in event decor and seasonal styling. You pick the date and the location, and our team brings all necessary items to complete your custom setup.",
   "sections": [
     {
       "heading": "Seasonal porch decorating for your home",
@@ -26,14 +26,6 @@
       "bullets": []
     },
     {
-      "heading": "Grazing table styling for your guests",
-      "paragraphs": [
-        "A beautifully styled grazing table serves as the centerpiece for your gathering. We offer professional styling services for boards and tables of various sizes. Our team arranges the display to create a visual impact that encourages guests to gather and enjoy. While we focus on the aesthetic presentation and styling, we can also assist with food sourcing if you need help coordinating the menu for your event.",
-        "We offer options ranging from small boards to large, multi-table displays. Once you confirm your headcount and menu preferences, we provide a quote for the food sourcing and the styling service. This allows you to host a professional-looking event with a curated food display tailored to your party size."
-      ],
-      "bullets": []
-    },
-    {
       "heading": "Party game rentals for your event",
       "paragraphs": [
         "We offer a variety of giant yard games and inflatable movie screens to keep your guests entertained. These rentals are perfect for backyard parties, office events, or family reunions. You can pick up your reserved games at the Mt. Moriah Station in Memphis by presenting a government photo ID. If you are a business, we can arrange for delivery of your game rentals directly to your office location.",
@@ -50,10 +42,6 @@
     {
       "q": "What happens if the weather is bad on my event date?",
       "a": "If rain or a storm affects your outdoor event, we allow you to move your date free of charge within a 30-day window. We want to ensure your setup looks its best, so we are happy to work with you to reschedule."
-    },
-    {
-      "q": "Do you provide food for the grazing tables?",
-      "a": "Our pricing covers the styling and setup of your display. We offer food sourcing as an extra service for an additional fee. To proceed, please confirm your event menu and guest headcount with us. Once you provide these details, we can finalize the arrangements for your grazing table food supply."
     },
     {
       "q": "How do I pay for my decor or rental services?",

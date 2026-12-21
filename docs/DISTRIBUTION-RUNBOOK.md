@@ -18,8 +18,7 @@ Reinforce the site, services, and entity understanding outside the repo without 
 - Seasonal porch installs
 - Home birthday setup before/after
 - Romantic room setups
-- Grazing table styling
-- Corporate event styling
+- Corporate event decor
 - Shower setup styling
 
 ## Offsite consistency rules

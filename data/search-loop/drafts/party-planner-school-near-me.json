@@ -1,8 +1,8 @@
 {
   "h1": "How to plan a party in Memphis",
   "title_lead": "Planning a party in Memphis",
-  "meta_description": "Looking for party planning help in Memphis? Porch & Party handles decor, grazing tables, and seasonal porch setups so you can focus on your guests.",
-  "direct_answer": "Porch & Party is a Memphis-area service that handles the physical setup for your celebrations. Instead of attending a school for party planning, you can hire our team to design your seasonal porch, style your grazing tables, or set up decor for birthdays and hotel rooms. We bring all items to your location.",
+  "meta_description": "Looking for party planning help in Memphis?",
+  "direct_answer": "Porch & Party is a Memphis-area service that handles the physical setup for your celebrations. We bring all items to your location.",
   "sections": [
     {
       "heading": "What we do for your events",
@@ -12,7 +12,6 @@
       "bullets": [
         "Seasonal porch decorating",
         "Party planning and celebration setups",
-        "Grazing table styling",
         "Giant yard game rentals"
       ]
     },
@@ -33,7 +32,7 @@
     {
       "heading": "Styling your food displays",
       "paragraphs": [
-        "A grazing table acts as a centerpiece for your event. We offer professional styling for boards and tables of various sizes. While we handle the aesthetic arrangement and the decor, food sourcing is a separate service that we can quote based on your specific headcount and menu preferences. This allows you to have a beautiful, curated display that complements your party theme without needing to arrange the food yourself. We work with you to ensure the table layout fits your venue, whether you are hosting in a home or a rented event space."
+        "We offer professional styling for boards and tables of various sizes. While we handle the aesthetic arrangement and the decor, food sourcing is a separate service that we can quote based on your specific headcount and menu preferences. This allows you to have a beautiful, curated display that complements your party theme without needing to arrange the food yourself. We work with you to ensure the table layout fits your venue, whether you are hosting in a home or a rented event space."
       ],
       "bullets": []
     }
@@ -61,13 +60,6 @@
     {
       "claim": "The travel fee is a flat amount for locations outside of Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch.",
       "source_url": "https://porchandparty901.com/areas/",
-      "source_name": "Porch & Party",
-      "verified": true,
-      "checked_status": 200
-    },
-    {
-      "claim": "A deposit of 50% of the quote is required to hold your date for porch, party, room decor, and grazing table services.",
-      "source_url": "https://porchandparty901.com/faq/",
       "source_name": "Porch & Party",
       "verified": true,
       "checked_status": 200

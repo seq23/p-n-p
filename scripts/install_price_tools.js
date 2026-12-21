@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * Puts the two price tools ("Price my porch", "Price my grazing table") at the top of /pricing,
+ * Puts the two price tools ("Price my porch", "Price my party decor") at the top of /pricing,
  * straight under the page intro and above the pricing cards (owner, 6 Nov 2026). The block is
  * scripts/lib/price_tools.js between <!--price-tools--> markers, re-rendered on every run.
  * Idempotent; exits non-zero when /pricing has no intro to anchor on (Rule 0).
@@ -13,9 +13,9 @@ const { pricingBlockHtml } = require('./lib/price_tools');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'pricing.html');
 const BLOCK_RE = /<!--price-tools-->[\s\S]*?<!--\/price-tools-->/;
-// The intro closes and the four pricing cards open inside the first section; the tools go
+// The intro closes and the pricing cards open inside the first section; the tools go
 // between them as their own section.
-const ANCHOR_RE = /(<\/div>)(<div class="pricing-grid pricing-grid--four">)/;
+const ANCHOR_RE = /(<\/div>)(<div class="pricing-grid pricing-grid--(?:three|four)">)/;
 
 function apply(html) {
   let out = html.replace(BLOCK_RE, '');
@@ -31,6 +31,6 @@ if (require.main === module) {
   const before = fs.readFileSync(FILE, 'utf8');
   const after = apply(before);
   if (after !== before) fs.writeFileSync(FILE, after);
-  console.log(`price-tools: pricing.html ${after === before ? 'already current' : 'updated'} (Price my porch + Price my grazing table at the top)`);
+  console.log(`price-tools: pricing.html ${after === before ? 'already current' : 'updated'} (Price my porch + Price my party decor at the top)`);
 }
 module.exports = { apply };

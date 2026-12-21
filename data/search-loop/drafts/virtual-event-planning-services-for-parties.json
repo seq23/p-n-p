@@ -1,7 +1,7 @@
 {
   "h1": "Does Porch & Party offer virtual event planning services?",
   "title_lead": "Virtual event planning services",
-  "meta_description": "Porch & Party provides in-person event decor, grazing tables, and porch styling in the Memphis area. We do not offer virtual event planning services.",
+  "meta_description": "We do not offer virtual event planning services.",
   "direct_answer": "Porch & Party is a Memphis-based company that specializes in physical setup and styling services. We do not offer virtual event planning or remote coordination. Instead, we focus on hands-on, in-person execution. We bring all necessary decor items to your location, handle the complete setup, and style your space for your celebration.",
   "sections": [
     {
@@ -12,7 +12,6 @@
       "bullets": [
         "Seasonal porch decorating for holidays",
         "Celebration setups for homes and hotel rooms",
-        "Grazing table styling for events",
         "Giant yard game rentals for outdoor fun"
       ]
     },
@@ -20,13 +19,6 @@
       "heading": "Decorating your home or office",
       "paragraphs": [
         "Your porch is the first thing guests see when they visit your home. We offer seasonal packages to keep your entrance looking fresh throughout the year. Our team designs a look specifically for your porch, brings all the materials, and completes the installation. We also assist with office lobby decor and holiday party setups. If you are planning a surprise or a special milestone, we can transform a room with themed decor. For hotel room setups, we generally arrive during the afternoon check-in window to ensure everything is ready for your arrival. We use items like LED candles and tea lights to create a warm environment. Our team handles the heavy lifting so you can focus on enjoying your time with friends, family, or colleagues. We do not provide virtual planning, but our in-person support ensures your space looks exactly as you envisioned."
-      ],
-      "bullets": []
-    },
-    {
-      "heading": "Styling your grazing tables",
-      "paragraphs": [
-        "A grazing table acts as a centerpiece for any party. We provide the styling and the boards to create a visually appealing display for your food. While we focus on the aesthetic arrangement, we can also assist with food sourcing if you need help coordinating the menu. We offer various sizes to fit your guest count and table space. Once the menu and headcount are confirmed, we can provide a quote for the food sourcing portion of your event. This service is available for parties, showers, and corporate events throughout our service area. By handling the layout and the decorative elements, we help you create a professional presentation that encourages guests to mingle and enjoy the spread. We recommend requesting a quote early to ensure your date is available on our calendar."
       ],
       "bullets": []
     },
@@ -58,13 +50,6 @@
   ],
   "facts_heading": "Details for your event planning",
   "facts": [
-    {
-      "claim": "A deposit of 50% of the quote is required to hold your date for porch, party, room decor, and grazing table services.",
-      "source_url": "https://porchandparty901.com/rules",
-      "source_name": "Porch & Party",
-      "verified": true,
-      "checked_status": 200
-    },
     {
       "claim": "Giant yard game rentals require a 50% deposit of the rental fee plus a 50 dollar refundable damage deposit.",
       "source_url": "https://porchandparty901.com/rentals/",

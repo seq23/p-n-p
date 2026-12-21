@@ -18,7 +18,7 @@
 ## What this property is
 
 Porch & Party is a Memphis porch decorating, hotel and room decor, party decor,
-and grazing-table styling business. The site publishes its service, service
+and party-game rental business. The site publishes its service, service
 area, occasion, and answer pages for search and for AI answer engines, and
 converts through a single quote path.
 

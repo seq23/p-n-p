@@ -28,8 +28,6 @@
     "/services/christmas-porch-decorating",
     "/services/fall-porch-decorating",
     "/services/front-door-styling",
-    "/services/grazing-and-event-styling",
-    "/services/grazing-tables-memphis",
     "/services/hotel-room-decor-memphis",
     "/services/",
     "/services/luxury-party-decor-memphis",
@@ -89,7 +87,6 @@
     "/questions/party-planning-events-near-me",
     "/questions/party-store-memphis-tn",
     "/questions/event-planning-for-parties-olive-branch",
-    "/questions/grazing-table-for-birthday-party",
     "/questions/party-room-rentals-near-me",
     "/questions/spa-party-near-me"
   ],
@@ -100,7 +97,7 @@
     },
     {
       "from": "/areas/arlington-tn-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/arlington-tn-party-decor",
@@ -116,7 +113,7 @@
     },
     {
       "from": "/areas/bartlett-tn-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/bartlett-tn-party-decor",
@@ -132,7 +129,7 @@
     },
     {
       "from": "/areas/collierville-tn-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/collierville-tn-party-decor",
@@ -152,7 +149,7 @@
     },
     {
       "from": "/areas/cordova-tn-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/cordova-tn-party-decor",
@@ -180,7 +177,7 @@
     },
     {
       "from": "/areas/germantown-tn-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/germantown-tn-party-decor",
@@ -200,7 +197,7 @@
     },
     {
       "from": "/areas/hernando-ms-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/hernando-ms-party-decor",
@@ -216,7 +213,7 @@
     },
     {
       "from": "/areas/horn-lake-ms-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/horn-lake-ms-party-decor",
@@ -236,7 +233,7 @@
     },
     {
       "from": "/areas/lakeland-tn-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/lakeland-tn-party-decor",
@@ -252,7 +249,7 @@
     },
     {
       "from": "/areas/memphis-tn-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/memphis-tn-party-decor",
@@ -272,7 +269,7 @@
     },
     {
       "from": "/areas/millington-tn-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/millington-tn-party-decor",
@@ -288,7 +285,7 @@
     },
     {
       "from": "/areas/oakland-tn-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/oakland-tn-party-decor",
@@ -304,7 +301,7 @@
     },
     {
       "from": "/areas/olive-branch-ms-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/olive-branch-ms-party-decor",
@@ -324,7 +321,7 @@
     },
     {
       "from": "/areas/southaven-ms-grazing-tables",
-      "to": "/services/grazing-and-event-styling"
+      "to": "/services/celebration-setups"
     },
     {
       "from": "/areas/southaven-ms-party-decor",
@@ -382,7 +379,6 @@
       "/services/budget-party-decor-memphis.html",
       "/services/celebration-setups-memphis.html",
       "/services/celebration-setups.html",
-      "/services/grazing-tables-memphis.html",
       "/services/hotel-room-decor-memphis.html",
       "/services/luxury-party-decor-memphis.html",
       "/services/party-decor-memphis.html",
@@ -402,68 +398,47 @@
       "/services/party-decor-memphis.html",
       "/services/proposal-hotel-room-setup-memphis.html",
       "/services/valentines-day-hotel-room-setup-memphis.html"
-    ],
-    "grazing_table_styling": [
-      "/areas/index.html",
-      "/guides/graduation-party-decorations-at-home-memphis.html",
-      "/services/baby-shower-decor-memphis.html",
-      "/services/grazing-and-event-styling.html",
-      "/services/grazing-tables-memphis.html",
-      "/services/index.html"
     ]
   },
   "city_service_intents": [
     "/areas/memphis-tn-porch-decorating",
     "/areas/memphis-tn-party-decor",
-    "/areas/memphis-tn-grazing-tables",
     "/areas/memphis-tn-party-game-rentals",
     "/areas/germantown-tn-porch-decorating",
     "/areas/germantown-tn-party-decor",
-    "/areas/germantown-tn-grazing-tables",
     "/areas/germantown-tn-party-game-rentals",
     "/areas/collierville-tn-porch-decorating",
     "/areas/collierville-tn-party-decor",
-    "/areas/collierville-tn-grazing-tables",
     "/areas/collierville-tn-party-game-rentals",
     "/areas/bartlett-tn-porch-decorating",
     "/areas/bartlett-tn-party-decor",
-    "/areas/bartlett-tn-grazing-tables",
     "/areas/bartlett-tn-party-game-rentals",
     "/areas/lakeland-tn-porch-decorating",
     "/areas/lakeland-tn-party-decor",
-    "/areas/lakeland-tn-grazing-tables",
     "/areas/lakeland-tn-party-game-rentals",
     "/areas/arlington-tn-porch-decorating",
     "/areas/arlington-tn-party-decor",
-    "/areas/arlington-tn-grazing-tables",
     "/areas/arlington-tn-party-game-rentals",
     "/areas/southaven-ms-porch-decorating",
     "/areas/southaven-ms-party-decor",
-    "/areas/southaven-ms-grazing-tables",
     "/areas/southaven-ms-party-game-rentals",
     "/areas/olive-branch-ms-porch-decorating",
     "/areas/olive-branch-ms-party-decor",
-    "/areas/olive-branch-ms-grazing-tables",
     "/areas/olive-branch-ms-party-game-rentals",
     "/areas/cordova-tn-porch-decorating",
     "/areas/cordova-tn-party-decor",
-    "/areas/cordova-tn-grazing-tables",
     "/areas/cordova-tn-party-game-rentals",
     "/areas/millington-tn-porch-decorating",
     "/areas/millington-tn-party-decor",
-    "/areas/millington-tn-grazing-tables",
     "/areas/millington-tn-party-game-rentals",
     "/areas/oakland-tn-porch-decorating",
     "/areas/oakland-tn-party-decor",
-    "/areas/oakland-tn-grazing-tables",
     "/areas/oakland-tn-party-game-rentals",
     "/areas/horn-lake-ms-porch-decorating",
     "/areas/horn-lake-ms-party-decor",
-    "/areas/horn-lake-ms-grazing-tables",
     "/areas/horn-lake-ms-party-game-rentals",
     "/areas/hernando-ms-porch-decorating",
     "/areas/hernando-ms-party-decor",
-    "/areas/hernando-ms-grazing-tables",
     "/areas/hernando-ms-party-game-rentals"
   ],
   "place_intents": [

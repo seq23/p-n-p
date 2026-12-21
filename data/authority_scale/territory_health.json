@@ -56,18 +56,6 @@
         "/services/valentines-day-hotel-room-setup-memphis.html"
       ],
       "status": "STRONG_BASELINE"
-    },
-    "grazing_table_styling": {
-      "public_surface_count": 6,
-      "sample_routes": [
-        "/areas/index.html",
-        "/guides/graduation-party-decorations-at-home-memphis.html",
-        "/services/baby-shower-decor-memphis.html",
-        "/services/grazing-and-event-styling.html",
-        "/services/grazing-tables-memphis.html",
-        "/services/index.html"
-      ],
-      "status": "STRONG_BASELINE"
     }
   }
 }

@@ -5,7 +5,7 @@
  * router over a fresh local database (never production). Fails when:
  *  1. page 1 is not the four services in the canonical brand order with their prices and the
  *     party parenthetical, or a service has no section of its own;
- *  2. any path (porch, party, grazing, rentals, more than one) is accepted without a photo ID,
+ *  2. any path (porch, party, rentals, more than one) is accepted without a photo ID,
  *     or without the rules checkbox; or a complete path is refused;
  *  3. the agreement is not stored with its time, rules version, name and IP, and logged;
  *  4. a rental does not hold its games (bookings count as games out, an overlapping booking of
@@ -53,11 +53,11 @@ const choices = F.serviceChoices(offers, PRICE_TABLE);
 must(JSON.stringify(choices.map((c) => c.key)) === JSON.stringify(brand.SERVICES.map((s) => s.key)), 'page-1 services are not in the canonical brand order');
 // Picture tiles (owner-approved mock-up, 20 Oct 2026): the approved words per tile, in brand order.
 const TILE_WORDS = { porch: ['Porch decorating', 'We decorate the <b>outside</b> of your home.', 'e.g. fall pumpkins, Christmas front door'], party: ['Party & Hotel Decor', 'We decorate <b>for an event</b>: a room, a hall or a backyard.', 'e.g. birthday balloons, a baby shower, a proposal'],
-  grazing: ['Grazing table', 'A styled table of food for guests.', 'e.g. charcuterie, fruit, sweets'], rentals: ['Game rentals', 'Giant yard games to <b>borrow</b>.', `e.g. ${PRICE_TABLE.items.slice(0, 3).map((i) => i.name.replace(/ Set$/, '')).join(', ')}`] };
+  rentals: ['Game rentals', 'Giant yard games to <b>borrow</b>.', `e.g. ${PRICE_TABLE.items.slice(0, 3).map((i) => i.name.replace(/ Set$/, '')).join(', ')}`] };
 must(choices.every((c) => TILE_WORDS[c.key] && c.label === TILE_WORDS[c.key][0] && c.whatHtml === TILE_WORDS[c.key][1] && c.eg === TILE_WORDS[c.key][2] && c.alt.length > 15 && c.echo), `page-1 tiles drift from the approved words: ${choices.map((c) => c.label).join(' / ')}`);
 must(F.PARTY_PARENTHETICAL === '(hotel-room surprises, home celebrations, showers, event spaces — big or small)', 'the owner party parenthetical changed');
 // The prices left the first question; every section still shows its price, from the data files.
-must(choices[0].price === Number(brand.PRICES.porch) && choices[1].price === Number(brand.PRICES.party) && choices[2].price === Number(brand.PRICES.grazing) && choices[3].price === Number(brand.PRICES.gameDay), `section prices do not come from the data files (${choices.map((c) => c.price).join(',')})`);
+must(choices[0].price === Number(brand.PRICES.porch) && choices[1].price === Number(brand.PRICES.party) && choices.length === 3 && choices[2].price === Number(brand.PRICES.gameDay), `section prices do not come from the data files (${choices.map((c) => c.price).join(',')})`);
 const blank = F.renderForm({ offers, table: PRICE_TABLE });
 {
   const q1 = blank.slice(blank.indexOf('id="q-service"'), blank.indexOf('</fieldset>', blank.indexOf('id="q-service"')));
@@ -65,10 +65,10 @@ const blank = F.renderForm({ offers, table: PRICE_TABLE });
   const sec = (k) => blank.slice(blank.indexOf(`data-section="${k}"`), blank.indexOf('</section>', blank.indexOf(`data-section="${k}"`)));
   must(sec('porch').includes(`$${brand.PRICES.porch}`), 'the porch section does not show its price');
   must(sec('party').includes(`starts at $${brand.PRICES.party}`) && sec('party').includes('Hotel-room surprises, home celebrations, showers, event spaces — big or small.'), 'the party section does not show its price and the owner parenthetical');
-  must(sec('grazing').includes(`$${brand.PRICES.grazing}`), 'the grazing section does not show its price');
+  must(!blank.includes('data-section="grazing"') && !/grazing/i.test(blank), 'the request form still offers or mentions grazing tables');
   must(sec('rentals').includes(`$${brand.PRICES.gameDay} a game for a day`), 'the rentals section does not show its price');
 }
-for (const sec of ['porch', 'party', 'grazing', 'event', 'rentals', 'contact', 'id', 'agree']) must(blank.includes(`data-section="${sec}"`), `form has no ${sec} section`);
+for (const sec of ['porch', 'party', 'event', 'rentals', 'contact', 'id', 'agree']) must(blank.includes(`data-section="${sec}"`), `form has no ${sec} section`);
 must(blank.includes(F.ID_NOTE) && F.ID_NOTE === 'Your photo ID is for our safety and security. We never share it, and we delete it after your final payment.', 'the owner ID note is missing or reworded');
 must(blank.indexOf(F.ID_NOTE) < blank.indexOf('name="id_photo"'), 'the ID note is not right above the upload');
 must(/href="\/rules" target="_blank"/.test(blank) && /href="\/terms-and-conditions" target="_blank"/.test(blank), 'the agreement links do not open the rules and terms in a new tab');
@@ -92,7 +92,7 @@ must(!/forms\.gle/.test(page) && !/forms\.gle/.test(rules), 'request.html or rul
   must((rentalsPage.match(/href="\/request\?service=rentals"[^>]*>Book your games<\/a>/g) || []).length >= 3 && (rentalsPage.match(/href="\/request\?service=rentals"[^>]*data-book-online="(?:hero|after-faq)">Book online<\/a>/g) || []).length === 2, 'the rentals page buttons do not read "Book online" (hero + after FAQ) and "Book your games" (3+), all opening the rentals path');
   must(/<a href="\/rules">Rules &amp; Responsibilities<\/a>/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), 'the footer legal links lack Rules & Responsibilities');
 }
-for (const id of ['everyone', 'rentals', 'porch', 'party', 'grazing', 'photo-id']) must(rules.includes(`<h2 id="${id}">`), `rules.html lacks the ${id} section`);
+for (const id of ['everyone', 'rentals', 'porch', 'party', 'photo-id']) must(rules.includes(`<h2 id="${id}">`), `rules.html lacks the ${id} section`);
 must(rules.includes(`data-rules-version="${F.RULES_VERSION}"`) && rules.includes(`Version ${F.RULES_VERSION}`), 'rules.html does not show its version');
 // The business delivery fee (19 Oct 2026) is the invoice quick-add's, read from services.json.
 const DELIV = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/offers/services.json'), 'utf8')).invoiceQuickAdds.deliveryFee;
@@ -123,7 +123,6 @@ const contact = (n) => ({ name: `Casey Path${n}`, phone: '(901) 555-01' + String
 const PATHS = {
   porch: { service: 'porch', porch_season: 'Fall / Halloween', porch_decor: 'not_sure', porch_address: '88 Elm St, Germantown, TN 38138', porch_size: 'A wide or wraparound porch', porch_steps: '4 or more', porch_features: ['Columns or railings', 'A walkway we can decorate'], porch_takedown: 'not_sure', event_date: plus(14), location: 'Germantown' },
   party: { service: 'party', party_event: 'Birthday', party_where: 'Hotel room', party_takedown: 'yes', event_date: plus(15), location: 'The Peabody' },
-  grazing: { service: 'grazing', grazing_event: 'Graduation', grazing_guests: '15–40', grazing_food: 'Yes, include food in my quote', event_date: plus(16), location: 'Cordova' },
   rentals: { service: 'rentals', games: ['giant-connect-four', 'giant-uno'], duration: 'day', rental_date: plus(9), pickup_when: 'morning', return_when: 'after'},
   multi: { service: 'multi', multi: ['party', 'rentals'], party_event: 'Anniversary', party_where: 'Home', event_date: plus(17), location: 'Bartlett', games: ['cornhole'], duration: 'day', rental_date: plus(17) , pickup_when: 'morning', return_when: 'after'},
 };
@@ -133,6 +132,17 @@ const PATHS = {
 for (const k of ['porch_address', 'porch_size', 'porch_steps', 'porch_decor']) {
   const miss = await send({ ...PATHS.porch, ...contact(40), [k]: '' });
   must(miss.status === 400 && miss.text.includes('Please answer'), `porch: accepted without ${k}`);
+}
+// Grazing tables are retired (21 Dec 2026): a stale page or a forged POST that still names the service is refused
+// with the plain sentence and stores nothing, even with every other answer complete.
+{
+  const before = await s.db.prepare('SELECT COUNT(*) AS c FROM requests').first();
+  const stale = await send({ service: 'grazing', grazing_event: 'Graduation', grazing_guests: '15–40', grazing_food: 'Yes, include food in my quote', event_date: plus(16), location: 'Cordova', ...contact(96) });
+  must(stale.status === 400 && /no longer offer grazing/i.test(stale.text), `a stale grazing request was not refused plainly (${stale.status})`);
+  const forgedMulti = await send({ ...PATHS.multi, multi: ['party', 'grazing'], ...contact(97) });
+  must(forgedMulti.status === 400 && /no longer offer grazing/i.test(forgedMulti.text), `a grazing tick inside "more than one" was not refused (${forgedMulti.status})`);
+  const after = await s.db.prepare('SELECT COUNT(*) AS c FROM requests').first();
+  must(after.c === before.c, 'a refused grazing request was still stored');
 }
 let n = 0;
 const made = {};
@@ -301,7 +311,7 @@ must(viaUtm.status === 303 && utmRow && utmRow.source_tag === 'tiktok', `a reque
   const priv = tab({ blocked: true });
   const privRan = priv.visit(`${SITE}/pricing?utm_source=instagram`, 'https://l.instagram.com/');
   const privForm = await priv.openRequest(`${SITE}/request?utm_source=instagram`, 'https://l.instagram.com/');
-  const privSent = await send({ ...PATHS.grazing, ...contact(94), src: privForm.src, first_touch: privForm.first_touch });
+  const privSent = await send({ ...PATHS.party, ...contact(94), src: privForm.src, first_touch: privForm.first_touch });
   must(privRan && privForm.ran && privForm.filled && privForm.first_touch === '' && privSent.status === 303 && await tagOfRow(94) === 'instagram', `with storage blocked the scripts threw or the request was not tagged as before (stored "${await tagOfRow(94)}")`);
 
   // first_touch is client-sent: hostile values are cleaned like ?src=, refused, never echoed.
@@ -465,7 +475,7 @@ await s.db.prepare("DELETE FROM settings WHERE key = 'hold_auto_expire'").run();
 const rec = await s.one('SELECT receipt_id FROM requests WHERE request_key = ?1', multiKey);
 const recPage = await (await RS.handleReceived({ request: new Request(`https://porchandparty901.com/request/received?k=${rec.receipt_id}`), env })).text();
 must(recPage.includes('Thank you, Casey!') && recPage.includes('Due now to confirm') && recPage.includes('How to pay') && recPage.includes('What happens next'), 'the received page lacks the thanks, the total or the next steps');
-must(!recPage.includes('path5@example.com') && !recPage.includes('555-01') && /noindex/.test(recPage), 'the received page shows private details or is indexable');
+must(!recPage.includes('path4@example.com') && !recPage.includes('555-01') && /noindex/.test(recPage), 'the received page shows private details or is indexable');
 // A phone opens ON the thank-you box, not on the form's intro above it (9 Dec 2026 production proof).
 must(/id="rq-received"/.test(recPage) && !/Tell us what you're planning/.test(recPage) && /<div class="page-intro"><h1>[^<]+<\/h1><\/div>/.test(recPage), 'the received page still opens on the form\'s intro instead of a one-line heading above the thank-you box');
 
@@ -520,7 +530,7 @@ must((await s.one("SELECT robot_check FROM requests WHERE email = 'path50@exampl
 // ---- 8. Emails and templates -----------------------------------------------------------
 const mails = env.sent.filter((m) => /We got your request|Your games are held/.test(m.subject));
 must(mails.some((m) => m.to === 'path1@example.com' && /We got your request/.test(m.subject) && /text you a quote/.test(m.text)), 'no confirmation email for a quote request');
-const rm = mails.find((m) => m.to === 'path4@example.com');
+const rm = mails.find((m) => m.to === 'path3@example.com');
 must(rm && /Your games are held/.test(rm.subject) && rm.text.includes(F.money(q.dueNow)) && rm.text.includes(F.money(q.total)) && /held for you until/.test(rm.text), 'the rental confirmation email lacks the hold end or the exact total');
 for (const t of Object.keys(M.TEMPLATES)) {
   const out = M.render(t, { name: 'Jane Doe', services: ['porch', 'rentals'], rentals: { items: 'Giant Uno', pickup: 'Sat 25 Oct', returnDate: 'Sun 26 Oct', holdEnds: 'Fri 24 Oct, 3:00 PM', total: '$90', damage: '$50', dueNow: '$70', atPickup: '$20' }, pay: {} });
@@ -574,4 +584,4 @@ must(rows.siteRequests.length >= 8 && rows.siteRequests.every((r) => r.length ==
 
 if (checks < 60) errors.push(`only ${checks} checks ran`);
 if (errors.length) { console.error(`VALIDATION FAIL: request form (${errors.length} of ${checks} checks)\n- ${errors.join('\n- ')}`); process.exit(1); }
-console.log(`validate_request_form: OK (${checks} checks: page 1 order + prices, 5 paths, ID + rules required on each, agreement logged, EXIF stripped, private ID + delete, IDs ready, 48 h hold + expiry + by hand, availability greying, exact deposit, referral, honeypot/timing/rate limit, emails, no review/discount, week/month counts, import fidelity, sheet tab)`);
+console.log(`validate_request_form: OK (${checks} checks: page 1 order + prices, 4 paths, grazing refused, ID + rules required on each, agreement logged, EXIF stripped, private ID + delete, IDs ready, 48 h hold + expiry + by hand, availability greying, exact deposit, referral, honeypot/timing/rate limit, emails, no review/discount, week/month counts, import fidelity, sheet tab)`);

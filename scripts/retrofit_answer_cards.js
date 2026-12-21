@@ -155,7 +155,7 @@ function faqPairs(card, entry, service) {
     `What can change the final quote for ${service.name}?`,
     `${service.name} starts at ${service.price}. ${service.notes.join(' ')}`
   );
-  const preferred = { porch: 3, celebration: 0, grazing: 1 }[card.service_key];
+  const preferred = { porch: 3, celebration: 0 }[card.service_key];
   for (const idx of [preferred, 2]) {
     const f = siteFaqs[idx];
     if (f) push(f.question, f.answer);

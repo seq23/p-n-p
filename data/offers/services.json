@@ -51,7 +51,7 @@
     "porch": {
       "name": "Seasonal Porch Decorating",
       "slug": "/services/porch-decorating.html",
-      "price": "$350+",
+      "price": "$600+",
       "summary": "Memphis seasonal porch decorating, front porch styling, holiday porch decorating, and seasonal porch installations for homes that need a polished front-entry look.",
       "includes": [
         "Seasonal design direction for fall, Halloween, Christmas, spring, or special moments",
@@ -59,7 +59,7 @@
         "On-site porch styling and installation for Memphis-area homes"
       ],
       "notes": [
-        "Takedown starts at $75, quoted with your setup.",
+        "Takedown starts at $75+, quoted with your setup.",
         "Final pricing depends on scale, material choice, and setup complexity."
       ],
       "packages": "data/offers/porch_packages.json",
@@ -68,7 +68,7 @@
     "celebration": {
       "name": "Celebration Setups",
       "slug": "/services/celebration-setups.html",
-      "price": "$300+",
+      "price": "$450+",
       "summary": "Memphis hotel decor, party decor, birthday setups, romantic room setups, home celebrations, and surprise installations that need a stronger visual touch.",
       "includes": [
         "Decor styling for home or hotel settings",
@@ -83,12 +83,12 @@
         {
           "key": "basic",
           "name": "Basic",
-          "total": 300,
+          "total": 450,
           "includesTakedown": false,
           "lines": [
             {
               "description": "Basic room setup (15 ceiling balloons, banner, petal walkway, bed design, 8\u201312 LED tea lights)",
-              "price": 300,
+              "price": 450,
               "note": []
             }
           ]
@@ -96,12 +96,12 @@
         {
           "key": "luxury",
           "name": "Luxury",
-          "total": 500,
+          "total": 750,
           "includesTakedown": false,
           "lines": [
             {
               "description": "Luxury Balloon Display",
-              "price": 175,
+              "price": 260,
               "note": [
                 "Custom-designed black, white, and silver balloon arrangement",
                 "Premium metallic and coordinating balloon accents",
@@ -110,7 +110,7 @@
             },
             {
               "description": "Floating Balloon D\u00e9cor",
-              "price": 75,
+              "price": 115,
               "note": [
                 "Coordinating ceiling balloons with decorative ribbons",
                 "Placement customized to complement the overall design"
@@ -118,7 +118,7 @@
             },
             {
               "description": "Romantic LED Candle Styling",
-              "price": 65,
+              "price": 100,
               "note": [
                 "Elegant, flameless votive-style LED candles",
                 "Beautiful candle arrangements throughout designated areas",
@@ -127,7 +127,7 @@
             },
             {
               "description": "Luxury Rose-Petal Styling",
-              "price": 65,
+              "price": 100,
               "note": [
                 "Decorative faux rose-petal walkway",
                 "Elegant rose-petal bed arrangement",
@@ -136,7 +136,7 @@
             },
             {
               "description": "Personalized Decorative Touches",
-              "price": 35,
+              "price": 50,
               "note": [
                 "Celebration signage or lettering",
                 "Coordinating ribbons and decorative accents",
@@ -145,7 +145,7 @@
             },
             {
               "description": "Professional Design & Installation",
-              "price": 85,
+              "price": 125,
               "note": [
                 "Custom d\u00e9cor planning and styling",
                 "Arrangement of all decorative elements",
@@ -233,8 +233,65 @@
           ]
         }
       ],
-      "roomSetupPresetsProvenance": "Owner-approved 2026-10-25: the room setup presets, defined only here. The auto draft of a room-setup party request (functions/_lib/pricing.mjs isRoomSetup) starts at the first preset (Basic); the unsent invoice editor offers all of them (\"Room setup presets\"), which replace the room-setup lines only. \"total\" must equal the sum of the line prices; each \"note\" entry is its own row of the line note. includesTakedown: applying it takes out a separate Takedown line. Guarded by scripts/validators/validate_admin_room_setup.mjs."
-    },
+      "roomSetupPresetsProvenance": "Owner-approved 2026-10-25: the room setup presets, defined only here. The auto draft of a room-setup party request (functions/_lib/pricing.mjs isRoomSetup) starts at the first preset (Basic); the unsent invoice editor offers all of them (\"Room setup presets\"), which replace the room-setup lines only. \"total\" must equal the sum of the line prices; each \"note\" entry is its own row of the line note. includesTakedown: applying it takes out a separate Takedown line. Guarded by scripts/validators/validate_admin_room_setup.mjs. Owner, 21 Dec 2026: Basic raised from 300 to 450 and Luxury from 500 to 750 (each luxury line scaled by 1.5 and rounded to whole $5 so the lines still sum to the total); Signature stays 1,500."
+    }
+  },
+  "addOns": {
+    "takedown": {
+      "name": "Takedown",
+      "fromPrice": 75,
+      "line": "Takedown starts at $75+, quoted with your setup.",
+      "christmasLine": "January takedown is included with Christmas porches.",
+      "christmasWhy": "Owner, 16 Nov 2026: Christmas decor is ours and reused, so January takedown is included in every Christmas package (data/offers/porch_packages.json). Said beside the $75 line wherever it covers porches; party decor and fall keep the $75 line alone.",
+      "appliesTo": [
+        "porch",
+        "celebration"
+      ],
+      "notFor": "Party game rentals: no takedown; the renter returns them at Mt. Moriah Station (rentals v3, 2026-10-15).",
+      "provenance": "Owner-approved 2026-10-14 ($75, corrected from $95 the same day). Takedown is quoted with the porch or event-decor setup; scripts/validators/validate_contact_surface.js pins this line on every page that quotes it."
+    }
+  },
+  "travel": {
+    "includedAreas": [
+      "Memphis, TN",
+      "Germantown, TN",
+      "Collierville, TN",
+      "Bartlett, TN",
+      "Lakeland, TN",
+      "Arlington, TN",
+      "Southaven, MS",
+      "Olive Branch, MS"
+    ],
+    "includedAreasNote": "The eight cities the owner approved on 2026-10-17 as carrying no travel fee. This used to read includedAreasFrom: data/service_areas/areas.json, i.e. \"whatever that file holds\". That was safe only while the two lists were the same list. On 2026-10-26 the owner's Search Readiness Checklist (item j9) required pages for five more towns inside the 35-mile coverage radius - Cordova, Millington, Oakland, Horn Lake and Hernando - and adding them to areas.json would have extended fee-free travel to five towns by a side effect of a search fix. A page is not a price. The published towns live in data/service_areas/areas.json; the fee-free ones are this list, and only the owner moves a town onto it.",
+    "extendedFee": 75,
+    "line": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch are included. Anywhere further is a flat $75 travel fee, shown on your quote up front.",
+    "appliesTo": [
+      "porch",
+      "celebration"
+    ],
+    "provenance": "Owner-approved 2026-10-17: the eight cities in includedAreas carry no travel fee; beyond them a flat $75, said on the quote. Rentals are pickup only, so travel never applies to them. The list was made explicit on 2026-10-26 (see includedAreasNote) without changing a single price or a single included town."
+  },
+  "payment": {
+    "methods": "Zelle or Cash App",
+    "cashAccepted": false,
+    "decorHold": "50% of the quote",
+    "decorBalanceDue": "by the time we arrive to set up",
+    "cancelFreeHours": 48,
+    "weatherRescheduleDays": 30,
+    "provenance": "Owner-approved 2026-10-17: decor, porch and grazing dates are held by 50% of the quote, the rest is due by the time of arrival to set up; rentals are in data/rentals/games.json (deposit + holdPercent, rest at pickup)."
+  },
+  "invoiceQuickAdds": {
+    "_why": "The quick-add buttons in the admin invoice editor (owner-approved 19 Oct 2026; functions/_lib/views.mjs invoiceEditorPage, functions/_lib/extra-games.mjs). Prices in whole dollars; a missing price means Valerie types it. Admin only: never on a public page.",
+    "deliveryFee": 20,
+    "extraGame": 20
+  },
+  "rentalHolds": {
+    "_why": "Website rental holds (owner, 19 Oct 2026): games are held this many hours from the request by default (Settings can change it), and the admin's Reserve their games longer adds extendDays unless Valerie types another number. Read by functions/_lib/hold-rules.mjs, the /request form and the public rentals copy; never typed elsewhere.",
+    "defaultHours": 48,
+    "extendDays": 3,
+    "maxExtendDays": 60
+  },
+  "retiredServices": {
     "grazing": {
       "name": "Grazing Tables & Styled Setups",
       "slug": "/services/grazing-and-event-styling.html",
@@ -308,63 +365,8 @@
         "high": 18,
         "line": "Food is always a rough estimate, from everyday selections at the low end to premium selections (imported cheeses, cured meats, specialty fruit) at the high end, and is quoted exactly once your menu and headcount are confirmed. Setup and styling is priced separately and never added into the food estimate."
       },
-      "tiersProvenance": "Owner-approved 2026-10-17: board $250 (the homepage's published start), small table $400, full table $650, each additional table $500, as styling prices; food shown as a separate rough per-head range by quality."
+      "tiersProvenance": "Owner-approved 2026-10-17: board $250 (the homepage's published start), small table $400, full table $650, each additional table $500, as styling prices; food shown as a separate rough per-head range by quality.",
+      "retiredNote": "RETIRED 21 Dec 2026 (owner: \"we will no longer offer that\"). Kept only so past grazing requests, cards, invoices and calendar rows keep opening and reading exactly as before; no public page, form or new request reads it. Never shown to a customer."
     }
-  },
-  "addOns": {
-    "takedown": {
-      "name": "Takedown",
-      "fromPrice": 75,
-      "line": "Takedown starts at $75, quoted with your setup.",
-      "christmasLine": "January takedown is included with Christmas porches.",
-      "christmasWhy": "Owner, 16 Nov 2026: Christmas decor is ours and reused, so January takedown is included in every Christmas package (data/offers/porch_packages.json). Said beside the $75 line wherever it covers porches; party decor and fall keep the $75 line alone.",
-      "appliesTo": [
-        "porch",
-        "celebration"
-      ],
-      "notFor": "Party game rentals: no takedown; the renter returns them at Mt. Moriah Station (rentals v3, 2026-10-15).",
-      "provenance": "Owner-approved 2026-10-14 ($75, corrected from $95 the same day). Takedown is quoted with the porch or event-decor setup; scripts/validators/validate_contact_surface.js pins this line on every page that quotes it."
-    }
-  },
-  "travel": {
-    "includedAreas": [
-      "Memphis, TN",
-      "Germantown, TN",
-      "Collierville, TN",
-      "Bartlett, TN",
-      "Lakeland, TN",
-      "Arlington, TN",
-      "Southaven, MS",
-      "Olive Branch, MS"
-    ],
-    "includedAreasNote": "The eight cities the owner approved on 2026-10-17 as carrying no travel fee. This used to read includedAreasFrom: data/service_areas/areas.json, i.e. \"whatever that file holds\". That was safe only while the two lists were the same list. On 2026-10-26 the owner's Search Readiness Checklist (item j9) required pages for five more towns inside the 35-mile coverage radius - Cordova, Millington, Oakland, Horn Lake and Hernando - and adding them to areas.json would have extended fee-free travel to five towns by a side effect of a search fix. A page is not a price. The published towns live in data/service_areas/areas.json; the fee-free ones are this list, and only the owner moves a town onto it.",
-    "extendedFee": 75,
-    "line": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch are included. Anywhere further is a flat $75 travel fee, shown on your quote up front.",
-    "appliesTo": [
-      "porch",
-      "celebration",
-      "grazing"
-    ],
-    "provenance": "Owner-approved 2026-10-17: the eight cities in includedAreas carry no travel fee; beyond them a flat $75, said on the quote. Rentals are pickup only, so travel never applies to them. The list was made explicit on 2026-10-26 (see includedAreasNote) without changing a single price or a single included town."
-  },
-  "payment": {
-    "methods": "Zelle or Cash App",
-    "cashAccepted": false,
-    "decorHold": "50% of the quote",
-    "decorBalanceDue": "by the time we arrive to set up",
-    "cancelFreeHours": 48,
-    "weatherRescheduleDays": 30,
-    "provenance": "Owner-approved 2026-10-17: decor, porch and grazing dates are held by 50% of the quote, the rest is due by the time of arrival to set up; rentals are in data/rentals/games.json (deposit + holdPercent, rest at pickup)."
-  },
-  "invoiceQuickAdds": {
-    "_why": "The quick-add buttons in the admin invoice editor (owner-approved 19 Oct 2026; functions/_lib/views.mjs invoiceEditorPage, functions/_lib/extra-games.mjs). Prices in whole dollars; a missing price means Valerie types it. Admin only: never on a public page.",
-    "deliveryFee": 20,
-    "extraGame": 20
-  },
-  "rentalHolds": {
-    "_why": "Website rental holds (owner, 19 Oct 2026): games are held this many hours from the request by default (Settings can change it), and the admin's Reserve their games longer adds extendDays unless Valerie types another number. Read by functions/_lib/hold-rules.mjs, the /request form and the public rentals copy; never typed elsewhere.",
-    "defaultHours": 48,
-    "extendDays": 3,
-    "maxExtendDays": 60
   }
 }

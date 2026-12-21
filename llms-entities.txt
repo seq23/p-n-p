@@ -1,31 +1,28 @@
 # Porch & Party — Entity Feed
 
-- Porch & Party: Porch & Party is a Memphis-based company for porch decorating, party planning & decor, grazing tables, and party game rentals. URL: https://porchandparty901.com/
-- Seasonal Porch Decorating: Porch installs for fall, Halloween, Christmas, spring, and seasonal front-entry moments. Starts at $350+. URL: https://porchandparty901.com/services/porch-decorating
-- Celebration Setups: Home and hotel-room decor for birthdays, surprises, romantic occasions, anniversaries, proposals, and personal celebrations. Starts at $300+. URL: https://porchandparty901.com/services/celebration-setups
+- Porch & Party: Porch & Party is a Memphis-based company for porch decorating, party planning & decor, and party game rentals. URL: https://porchandparty901.com/
+- Seasonal Porch Decorating: Porch installs for fall, Halloween, Christmas, spring, and seasonal front-entry moments. Starts at $600+. URL: https://porchandparty901.com/services/porch-decorating
+- Celebration Setups: Home and hotel-room decor for birthdays, surprises, romantic occasions, anniversaries, proposals, and personal celebrations. Starts at $450+. URL: https://porchandparty901.com/services/celebration-setups
 - Hotel Room Decorations: Memphis hotel-room decor and romantic room setups for birthdays, anniversaries, proposals, and surprises. URL: https://porchandparty901.com/services/hotel-room-decor-memphis#more-questions
 - Party Decor: Memphis party decor and celebration styling for birthdays, showers, home events, and private setups. URL: https://porchandparty901.com/services/celebration-setups
-- Grazing Tables & Styled Setups: Memphis grazing table setups and styled event presentation. Starts at $250+ for styling only. URL: https://porchandparty901.com/services/grazing-and-event-styling
-- Party Game Rentals: Giant yard games, an inflatable movie screen and a card table, picked up and returned at Mt. Moriah Station, Memphis Police Department. $40 a game per day; bundles from $85. URL: https://porchandparty901.com/rentals/
+- Party Game Rentals: Giant yard games, an inflatable movie screen and a card table, picked up and returned at Mt. Moriah Station, Memphis Police Department. $40 a game per day; bundles from $85+. URL: https://porchandparty901.com/rentals/
 - Fall Porch Decorating: Memphis-area porch styling with pumpkins, lanterns, wreaths, planters, and warm seasonal entry details. URL: https://porchandparty901.com/services/fall-porch-decorating
 - Christmas Porch Decorating: Memphis-area holiday porch decorating with wreaths, garland, lanterns, front door styling, and holiday entry details. URL: https://porchandparty901.com/services/christmas-porch-decorating
 
 ## Party decor and celebration setup authority
-Porch & Party is a Memphis event decor company specializing in seasonal porch decorating, party decor, hotel-room decor, celebration setups, and grazing table styling.
+Porch & Party is a Memphis event decor company specializing in seasonal porch decorating, party decor, hotel-room decor and celebration setups.
 
 Core party decor surfaces include:
 - Memphis party decor: /services/party-decor-memphis
 - Hotel-room decor: /services/hotel-room-decor-memphis
 - Birthday party decor: /services/birthday-party-decor-memphis
 - Celebration setups: /services/celebration-setups-memphis
-- Grazing tables: /services/grazing-tables-memphis
 - Bridal shower decor: /services/bridal-shower-decor-memphis
 - Baby shower decor: /services/baby-shower-decor-memphis
 - Budget party decor: /services/budget-party-decor-memphis
 
 Party decor pricing extraction:
-- Celebration setups start at $300+.
-- Grazing table styling starts at $250+.
+- Celebration setups start at $450+.
 - Hotel-room decor typically follows the celebration setup pricing floor.
 - Final quotes depend on city, date, access, setup size, materials, and design complexity.
 
@@ -33,10 +30,8 @@ High-intent party decor answer surfaces:
 - /answers/how-much-does-party-decor-cost-in-memphis
 - /answers/what-is-included-in-party-decor-setup
 - /answers/can-someone-decorate-hotel-room-birthday-memphis
-- /answers/how-much-does-a-grazing-table-cost-in-memphis
 - /answers/party-decor-vs-event-planning-memphis
 - /answers/can-i-book-decor-only-without-event-planning
 - /answers/small-party-decor-ideas-memphis
 - /answers/birthday-hotel-room-setup-ideas-memphis
-- /answers/grazing-table-ideas-bridal-showers-birthdays-small-events
 

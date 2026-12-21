@@ -37,8 +37,6 @@ const DOMAIN = offers.domain;
 
 // Declared, not inferred - see the header note.
 const SERVICE_BY_PAGE = {
-  'answers/how-much-does-a-grazing-table-cost-in-memphis.html': 'grazing',
-  'answers/grazing-table-ideas-bridal-showers-birthdays-small-events.html': 'grazing',
   'answers/how-much-does-party-decor-cost-in-memphis.html': 'celebration',
   'answers/can-someone-decorate-hotel-room-birthday-memphis.html': 'celebration',
   'answers/can-i-book-decor-only-without-event-planning.html': 'celebration',
@@ -52,8 +50,7 @@ const SERVICE_BY_PAGE = {
   'services/luxury-party-decor-memphis.html': 'celebration',
   'services/birthday-party-decor-memphis.html': 'celebration',
   // services/hotel-room-decor-memphis.html is rendered by scripts/generators/build_focus_pages.js (21 Oct 2026).
-  'services/budget-party-decor-memphis.html': 'celebration',
-  'services/grazing-tables-memphis.html': 'grazing'
+  'services/budget-party-decor-memphis.html': 'celebration'
 };
 
 const SECTION_NAME = { answers: 'Answers', services: 'Services' };
@@ -97,7 +94,7 @@ function candidatePairs(service, serviceKey) {
   // scripts/template_share.js exists to catch, not substance. The service-area
   // list is deliberately absent: every page already carries it in the footer,
   // and the services/ pages carry it in the body as well.
-  const matched = { porch: 3, celebration: 0, grazing: 1 }[serviceKey];
+  const matched = { porch: 3, celebration: 0 }[serviceKey];
   for (const idx of [matched, 2]) {
     const f = siteFaqs[idx];
     if (f) push(f.question, f.answer);

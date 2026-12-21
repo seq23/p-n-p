@@ -98,8 +98,8 @@ const pagesIn = (dir) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(p
 /**
  * Services group under the three offer families in data/offers/services.json.
  * The assignment is the one each page states about itself: the porch pages
- * quote the $350+ porch floor, the celebration pages quote $300+, and the
- * grazing pages quote $250+ for styling only.
+ * quote the $600+ porch floor and the celebration pages quote $450+. Grazing tables were retired
+ * 21 Dec 2026 (their URLs 301 to the party pages).
  */
 const SERVICE_FAMILIES = [
   { key: 'porch', slugs: [
@@ -111,8 +111,7 @@ const SERVICE_FAMILIES = [
     // The hotel blitz pages (scripts/lib/hotel_pages.js, owner approval 8 Nov 2026).
     ...require('../lib/hotel_pages.js').PAGES.filter((p) => p.file.startsWith('services/')).map((p) => p.file.replace(/^services\/|\.html$/g, '')),
     'baby-shower-decor-memphis',
-    'bridal-shower-decor-memphis', 'luxury-party-decor-memphis', 'budget-party-decor-memphis'] },
-  { key: 'grazing', slugs: ['grazing-and-event-styling', 'grazing-tables-memphis'] }
+    'bridal-shower-decor-memphis', 'luxury-party-decor-memphis', 'budget-party-decor-memphis'] }
 ];
 
 function groupServices(pages) {
@@ -135,7 +134,7 @@ function groupServices(pages) {
   // page lives at /rentals/ rather than under services/, so it is read by path
   // here. Missing file is a hard error, never a silently shorter index.
   groups.push({
-    heading: `Party Game Rentals - from $${rentalRates.day} a game per day`,
+    heading: `Party Game Rentals - $${rentalRates.day} a game per day`,
     blurb: `${INV.rentalsPhrase(RENTALS_DATA, { games: 'Giant yard games' })} for Memphis parties, picked up and returned at Mt. Moriah Station.`,
     pages: [readPage('rentals/index.html')]
   });
@@ -163,7 +162,7 @@ const MEMPHIS_PLACES = new Set([
 function groupAreas(pages) {
   if (!pages.length) return [{heading: 'Which service do you need in your city?', blurb: `${CITY_LIST}. ${offers.travel.line}`, pages: [
     readPage('services/porch-decorating.html'), readPage('services/celebration-setups.html'),
-    readPage('services/grazing-and-event-styling.html'), readPage('rentals/index.html'),
+    readPage('rentals/index.html'),
     readPage('services/hotel-room-decor-memphis.html'), readPage('rentals/giant-lawn-games-memphis.html')
   ]}];
   const cityKey = (slug) => {
@@ -198,18 +197,18 @@ const SECTIONS = [
     crumb: 'Services',
     h1: 'Porch &amp; Party services in the Memphis metro area',
     // Owner-approved 2026-10-18: the four services (scripts/lib/brand.js) in the title and description.
-    title: 'Memphis Porch, Party, Grazing &amp; Game Rentals | Porch &amp; Party',
-    description: `Porch & Party services in Memphis: ${brand.SERVICES[0].label} from $${brand.PRICES.porch}, ${brand.SERVICES[1].label} from $${brand.PRICES.party}, ${brand.SERVICES[2].label} from $${brand.PRICES.grazing}, and ${brand.SERVICES[3].label} from $${brand.PRICES.gameDay}.`,
+    title: 'Memphis Porch, Party Decor &amp; Game Rentals | Porch &amp; Party',
+    description: `Porch & Party services in Memphis: ${brand.SERVICES[0].label} from $${brand.PRICES.porch}+, ${brand.SERVICES[1].label} from $${brand.PRICES.party}+, and ${brand.SERVICES[2].label} at $${brand.PRICES.gameDay} a game per day.`,
     lead: SHAPE.assertLead(
-      `Porch &amp; Party is a Memphis decorating company with four services: ${offers.services.porch.name} from ${offers.services.porch.price}, ${offers.services.celebration.name} from ${offers.services.celebration.price}, ${esc(offers.services.grazing.name)} from ${offers.services.grazing.price}, and party game rentals at $${rentalRates.day} a game a day. Every page below sits inside one of them.`,
+      `Porch &amp; Party is a Memphis decorating company with three services: ${offers.services.porch.name} from ${offers.services.porch.price}, ${offers.services.celebration.name} from ${offers.services.celebration.price}, and party game rentals at $${rentalRates.day} a game a day. Every page below sits inside one of them.`,
       'services/index lead'),
-    summary: 'Pick the service family first - porch, celebration, or grazing - then open the page for the specific setup. Starting prices are published on each page and the exact quote depends on scope, date, location, and materials.',
+    summary: 'Pick the service family first - porch or party decor - then open the page for the specific setup. Starting prices are published on each page and the exact quote depends on scope, date, location, and materials.',
     group: groupServices,
     faq: [
       ['Which service family covers the setup I need?',
-        `Front-entry and seasonal work sits under ${offers.services.porch.name} from ${offers.services.porch.price}. Anything styled inside a home or hotel room sits under ${offers.services.celebration.name} from ${offers.services.celebration.price}. Table presentation for showers, corporate gatherings, and small events sits under ${offers.services.grazing.name} from ${offers.services.grazing.price}.`],
+        `Front-entry and seasonal work sits under ${offers.services.porch.name} from ${offers.services.porch.price}. Anything styled inside a home or hotel room sits under ${offers.services.celebration.name} from ${offers.services.celebration.price}. Showers, corporate gatherings, and small events are party decor too.`],
       ['Do the starting prices include take-down or food?',
-        `${offers.services.porch.name}: ${offers.services.porch.notes[0]} ${offers.addOns.takedown.christmasLine} ${offers.services.grazing.name}: ${offers.services.grazing.notes[0]} ${offers.services.grazing.notes[1]}`]
+        `${offers.services.porch.name}: ${offers.services.porch.notes[0]} ${offers.addOns.takedown.christmasLine} We do the decor, not the food or catering.`]
     ],
     related: ['/faq/index.html', '/areas/index.html', '/rentals/index.html', '/pricing.html']
   },
@@ -222,9 +221,9 @@ const SECTIONS = [
     title: 'Porch &amp; Party Service Areas | Memphis Metro Party &amp; Porch Decor',
     // Owner-approved 21 Oct 2026: every served city has a page for each of the four services
     // (scripts/generators/build_area_pages.js); validate:area-pages holds the index to it.
-    description: 'Porch & Party service areas: porch decorating, party decor, grazing tables and party game rentals, with one coverage directory for Memphis-metro cities.',
+    description: 'Porch & Party service areas: porch decorating, party decor and party game rentals, with one coverage directory for Memphis-metro cities.',
     lead: SHAPE.assertLead(
-      `Porch &amp; Party's service area is Memphis and the surrounding Tennessee and north Mississippi cities listed below. Porch decorating, celebration setups and grazing-table styling are arranged at your location, subject to access and availability. Rental games are collected and returned at Mt. Moriah Station; they are not delivered.`,
+      `Porch &amp; Party's service area is Memphis and the surrounding Tennessee and north Mississippi cities listed below. Porch decorating and celebration setups are arranged at your location, subject to access and availability. Rental games are collected and returned at Mt. Moriah Station; they are not delivered.`,
       'areas/index lead'),
     // No summary line under each card here. This index lists 65 city x service
     // pages, four per city, and every page in a service family describes the same
@@ -234,7 +233,7 @@ const SECTIONS = [
     // the city and the service, which is what this index is for; the page itself
     // holds the detail.
     cardSummaries: false,
-    summary: `Choose your service and include your city in the request. Seasonal porch decorating starts at ${offers.services.porch.price}, party decor and celebration setups at ${offers.services.celebration.price}, grazing-table styling at ${offers.services.grazing.price}, and party game rentals at $${rentalRates.day} a game per day (pickup at Mt. Moriah Station). ${offers.travel.line}`,
+    summary: `Choose your service and include your city in the request. Seasonal porch decorating starts at ${offers.services.porch.price}, party decor and celebration setups at ${offers.services.celebration.price}, and party game rentals at $${rentalRates.day} a game per day (pickup at Mt. Moriah Station). ${offers.travel.line}`,
     group: groupAreas,
     faq: [
       ['Which cities does Porch &amp; Party serve?',
@@ -251,12 +250,12 @@ const SECTIONS = [
     h1: 'Porch &amp; Party frequently asked questions',
     heroH1: 'Frequently asked questions',
     title: 'Porch &amp; Party FAQ | Pricing, Setup Time &amp; Booking Questions',
-    description: 'Questions asked most before booking Porch & Party: what setups cost, how long they take, how far ahead to book, and what grazing-table pricing covers.',
+    description: 'Questions asked most before booking Porch & Party: what setups cost, how long they take, how far ahead to book, and what the starting prices cover.',
     lead: SHAPE.assertLead(
-      'This is every question Porch &amp; Party is asked before a booking, in one place, sectioned by service: booking and payment, porch decor, party and room decor, grazing tables and party game rentals. The grazing estimator and the Price my porch calculator give you a starting price first.',
+      'This is every question Porch &amp; Party is asked before a booking, in one place, sectioned by service: booking and payment, porch decor, party and room decor, and party game rentals. The price tools give you a starting price first.',
       'faq/index lead'),
     heroNote: 'Use the estimator below for a starting price before you ask.',
-    summary: 'Jump to your service below. Setup and styling prices are firm starting points from our price list; food for grazing tables is always a separate rough estimate until the menu is confirmed.',
+    summary: 'Jump to your service below. Setup and styling prices are starting points from our price list; the exact quote depends on the date, the place and the setup.',
     // The longer answer pages that used to be listed here were folded into their service hubs on
     // 26 Oct 2026 (scripts/lib/hub_consolidation.js); the FAQ page is its own content and needs none.
     minPages: 0,
@@ -274,10 +273,10 @@ const SECTIONS = [
     eyebrow: 'Questions',
     crumb: 'Questions',
     h1: 'Porch &amp; Party answers to common planning questions',
-    title: 'Porch &amp; Party Questions | Memphis Porch, Party &amp; Grazing Answers',
-    description: 'Answers to the questions Memphis-area hosts ask before booking porch decorating, party decor, grazing tables or party game rentals with Porch & Party.',
+    title: 'Porch &amp; Party Questions | Memphis Porch &amp; Party Decor Answers',
+    description: 'Answers to the questions Memphis-area hosts ask before booking porch decorating, party decor or party game rentals with Porch & Party.',
     lead: SHAPE.assertLead(
-      "These pages are Porch &amp; Party's short, direct answers to the questions people ask before booking porch decorating, party planning and decor, grazing tables or party game rentals. Every page ends with a quote request, because the exact price depends on your date, your place and the setup you want.",
+      "These pages are Porch &amp; Party's short, direct answers to the questions people ask before booking porch decorating, party planning and decor or party game rentals. Every page ends with a quote request, because the exact price depends on your date, your place and the setup you want.",
       'questions/index lead'),
     summary: 'Open the question closest to yours. For an exact quote, send a request with your date, city and the setup you have in mind.',
     minPages: 1,
@@ -326,15 +325,13 @@ const SOCIAL = {
   questions: ['/assets/img/og/porch-and-party-og.jpg',
     'Front porch decorated for fall with pumpkins, mums, lanterns and a wreath'],
   local: ['/assets/img/celebrations/birthday-entry-celebration.jpg',
-    'Birthday balloon arch with a Happy Birthday sign and wrapped gifts'],
-  events: ['/assets/img/grazing/grazing-table-corporate.jpg',
-    'Styled grazing table setup for an event in the Memphis area']
+    'Birthday balloon arch with a Happy Birthday sign and wrapped gifts']
 };
 
 const ld = (obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`;
 
 // --- the consolidated FAQ (owner ruling 2026-10-17) -------------------------
-// Sections by service with anchors and jump links; the grazing estimator and the
+// Sections by service with anchors and jump links; the
 // porch-size picker read their numbers from the same data the answers quote.
 const money = faqContent.money;
 
@@ -351,9 +348,8 @@ function porchPickerHtml() {
 // A price or cost question's best next step is the matching price tool on /pricing (owner,
 // 6 Nov 2026), not more answers: one line under the answer, the tool's own name as the link.
 const PRICE_NEXT = Object.freeze([
-  { re: /^Where do your prices start\?$/, tools: ['porch', 'grazing', 'party'] },
+  { re: /^Where do your prices start\?$/, tools: ['porch', 'party'] },
   { re: /^(How much does a porch cost\?|Which porch package do I need\?|What add-ons can I ask for\?)$/, tools: ['porch'] },
-  { re: /^(How big a grazing table do I need\?|How much does the styling cost\?|How much does the food cost\?|How many people does a table feed\?)$/, tools: ['grazing'] },
   { re: /^(How much does party or room decor cost\?|Home, hotel or venue\?)$/, tools: ['party'] }
 ]);
 function priceNextStep(q) {
@@ -363,31 +359,6 @@ function priceNextStep(q) {
   return `<p class="faq-next-step">${hit.tools.map((k) => `<a class="price-tool-link" href="${T[k].href}">${T[k].label} &rsaquo;</a>`).join(' ')}</p>`;
 }
 
-function grazingEstimatorHtml() {
-  const tiers = faqContent.grazingTiers;
-  const food = faqContent.food;
-  const cfg = JSON.stringify({ tiers, food: { low: food.low, high: food.high } });
-  return `
-        <div class="info-panel estimator" id="grazing-estimator" data-estimator="grazing" data-config='${cfg.replace(/'/g, '&#39;')}'>
-          <h3>How big a grazing table do I need?</h3>
-          <form class="estimator-form" onsubmit="return false">
-            <label>Guests <input type="number" name="guests" min="1" max="500" value="30" inputmode="numeric"></label>
-            <label>Serving as <select name="style"><option value="snack">A snack with drinks</option><option value="meal">The meal</option></select></label>
-            <label>Food <select name="food"><option value="us">Sourced by Porch &amp; Party</option><option value="you">Supplied by you</option></select></label>
-          </form>
-          <div class="estimator-result" aria-live="polite">
-            <div><strong data-out="size"></strong></div>
-            <div>Setup and styling: <strong data-out="styling"></strong></div>
-            <div>Food: <strong data-out="food"></strong></div>
-            <p class="muted estimator-note">${esc(food.line)}</p>
-          </div>
-          <noscript><p class="muted">${tiers.map((t) => `${esc(t.name)}: ${t.feedsSnack[0]} to ${t.feedsSnack[1]} as a snack, ${t.feedsMeal[0]} to ${t.feedsMeal[1]} as the meal, styling from ${money(t.from)}.`).join(' ')}</p></noscript>
-        </div>
-        <script>(function(){var el=document.querySelector('[data-estimator="grazing"]');if(!el)return;var cfg=JSON.parse(el.getAttribute('data-config'));var f=el.querySelector('form');var out=function(k){return el.querySelector('[data-out="'+k+'"]')};var money=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
-function pick(guests,style){var key=style==='meal'?'feedsMeal':'feedsSnack';var main=cfg.tiers.slice(0,3);var extra=cfg.tiers[3];for(var i=0;i<main.length;i++){if(guests<=main[i][key][1])return {tier:main[i],extras:0};}var full=main[2];var more=Math.max(0,Math.ceil((guests-full[key][1])/extra[key][1]));return {tier:full,extras:more};}
-function run(){var g=Math.max(1,parseInt(f.guests.value,10)||1);var r=pick(g,f.style.value);var name=r.tier.name+(r.extras?' + '+r.extras+' additional table'+(r.extras>1?'s':''):'');out('size').textContent=name+' for '+g+' guests';out('styling').textContent='from '+money(r.tier.from+r.extras*cfg.tiers[3].from);out('food').textContent=f.food.value==='you'?'$0, you supply the food':'rough estimate '+money(g*cfg.food.low)+' to '+money(g*cfg.food.high)+' ('+money(cfg.food.low)+' to '+money(cfg.food.high)+' a head)';}
-f.addEventListener('input',run);f.addEventListener('change',run);run();})();</script>`;
-}
 
 // Owner-approved navigation (2026-10-17): a map of the page under the hero, a
 // sticky jump nav, native <details> accordions (first open per section), the
@@ -397,7 +368,7 @@ function faqMapHtml(groups) {
     + `<span class="faq-map__title">${esc(title)}</span><span class="faq-map__lead">${esc(lead)}</span>`
     + `<span class="faq-map__meta">${meta}</span><span class="faq-map__go">${go} &rarr;</span></a>`;
   return `
-        <nav class="faq-map" aria-label="What is on this page">${groups.map((g) => card(`#${g.id}`, g.title, g.lead, `${g.qa.length} questions`, 'See answers', false)).join('')}${card('#porch-picker', 'Price my porch', 'Pick a season and a package for a starting price.', 'Porch calculator', 'Open the calculator', true)}${card('#grazing-estimator', 'Estimate my grazing table', 'Enter your guest count for a table size and a starting price.', 'Grazing estimator', 'Open the estimator', true)}</nav>`;
+        <nav class="faq-map" aria-label="What is on this page">${groups.map((g) => card(`#${g.id}`, g.title, g.lead, `${g.qa.length} questions`, 'See answers', false)).join('')}${card('#porch-picker', 'Price my porch', 'Pick a season and a package for a starting price.', 'Porch calculator', 'Open the calculator', true)}</nav>`;
 }
 
 const FAQ_NAV_SCRIPT = `<script>(function(){var nav=document.querySelector('.faq-jump');if(!nav||!('IntersectionObserver' in window))return;var links={};Array.prototype.forEach.call(nav.querySelectorAll('a[href^="#"]'),function(a){links[a.getAttribute('href').slice(1)]=a;});var set=function(id){Object.keys(links).forEach(function(k){var a=links[k];if(k===id){a.classList.add('is-active');a.setAttribute('aria-current','true');if(nav.scrollWidth>nav.clientWidth)nav.scrollLeft=Math.max(0,a.offsetLeft-nav.firstElementChild.offsetWidth-24);}else{a.classList.remove('is-active');a.removeAttribute('aria-current');}});};var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)set(e.target.id);});},{rootMargin:'-170px 0px -55% 0px'});Object.keys(links).forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el);});})();</script>`;
@@ -406,7 +377,7 @@ function groupedFaqHtml(groups) {
   const jump = `<nav class="faq-jump" aria-label="FAQ sections"><span class="faq-jump__label">Jump to:</span>${groups.map((g) => `<a href="#${g.id}">${esc(g.title)}</a>`).join('')}</nav>`;
   const sections = groups.map((g, i) => {
     const next = groups[i + 1];
-    const tool = g.picker === 'porch' ? porchPickerHtml() : g.estimator === 'grazing' ? grazingEstimatorHtml() : '';
+    const tool = g.picker === 'porch' ? porchPickerHtml() : '';
     return `
         <section class="faq-section" id="${g.id}">
           <div class="answer-block"><span class="eyebrow">${esc(g.eyebrow)}</span><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p></div>${tool}

@@ -398,7 +398,7 @@ async function submitInner(context, stage) {
     rentals = { items, pickupISO: clean.pickup_date, returnISO: clean.return_date,
       holdEnds: hold.until ? chicagoWords(Date.parse(`${hold.until.replace(' ', 'T')}Z`)) : 'Valerie confirms with you', quote };
   }
-  // Porch, party & decor and grazing requests get their draft invoice too (owner, 20 Oct 2026).
+  // Porch and party decor requests get their draft invoice too (owner, 20 Oct 2026).
   if (!quote) await autoDraft(env, key);
   const ctx = {
     name: clean.name, email: clean.email, phone: clean.phone, services,

@@ -85,7 +85,7 @@ ok(plain.includes(offers.contact.telephoneDisplay), `${REL} does not show the ph
 
 // the prices, from the data
 const P = brand.PRICES;
-for (const [label, want] of [['porch', `$${P.porch}`], ['party', `$${P.party}`], ['grazing', `$${P.grazing}`], ['game day rate', `$${P.gameDay}`]]) {
+for (const [label, want] of [['porch', `$${P.porch}+`], ['party', `$${P.party}+`], ['game day rate', `$${P.gameDay}`]]) {
   ok(plain.includes(want), `${REL} does not state the ${label} starting price ${want} from the data files`);
 }
 
@@ -112,4 +112,4 @@ if (errors.length) {
   for (const e of errors.slice(0, 30)) console.error(`  - ${e}`);
   process.exit(1);
 }
-console.log(`About page OK: ${checks} checks; /about published and indexable, linked from every page, naming ${offers.brandName} as the publisher with the Terms, the Privacy Policy, the Google Business Profile and the Facebook Page linked, the four starting prices from the data, no unsupported claim and no leak of the legal entity's name.`);
+console.log(`About page OK: ${checks} checks; /about published and indexable, linked from every page, naming ${offers.brandName} as the publisher with the Terms, the Privacy Policy, the Google Business Profile and the Facebook Page linked, the starting prices from the data, no unsupported claim and no leak of the legal entity's name.`);

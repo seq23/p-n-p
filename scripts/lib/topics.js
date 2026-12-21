@@ -36,10 +36,6 @@ const TERRITORIES = {
     label: 'hotel and room setups',
     patterns: [/hotel room/, /hotel-room/, /romantic room/, /anniversary room/,
       /proposal room/, /jacuzzi/, /staycation/]
-  },
-  grazing_table_styling: {
-    label: 'grazing tables and styled events',
-    patterns: [/grazing table/, /grazing and event/, /styled table/, /food table/]
   }
 };
 

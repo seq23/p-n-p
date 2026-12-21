@@ -2386,9 +2386,9 @@ export function helpPage() {
     <li>Every porch and party card has one line: <strong>Takedown:</strong> with a day, a time (optional) and <strong>Save</strong>. The day starts on the one the customer asked for.</li>
     <li>Tap <strong>Save</strong>: it is on the calendar. The card says <strong>Takedown on the calendar for Tue 20 Oct ✓</strong>. Or tap <strong>Not sure yet</strong> or <strong>Customer will handle it</strong>.</li>
     <li>When it is done, tap <strong>Mark takedown done</strong> on that line, any day. <strong>Change</strong> moves it, <strong>Remove</strong> takes it off.</li>
-  </ol><p>A takedown date on the form is booked by itself. A grazing table has the same line for its optional pickup.</p></section>
+  </ol><p>A takedown date on the form is booked by itself.</p></section>
   <section class="card" data-help-phone><h2>A booking that came by phone</h2><ol class="steps">
-    <li>On <strong>Calendar</strong>, tap <strong>Add a booking</strong>. Pick the service: <strong>Porch</strong>, <strong>Party &amp; decor</strong>, <strong>Grazing</strong> or <strong>Game rentals</strong>.</li>
+    <li>On <strong>Calendar</strong>, tap <strong>Add a booking</strong>. Pick the service: <strong>Porch</strong>, <strong>Party &amp; decor</strong> or <strong>Game rentals</strong>.</li>
     <li>Type the day, their name and phone (their email if you have it), then tap <strong>Save booking</strong>. A rental books its pickup and its return together.</li>
     <li>It is on the calendar and on <strong>Requests</strong> as a normal card with a <strong>From a phone call</strong> chip: steps, invoice, Edit and Not paid yet all work.</li>
   </ol><p>A phone booking has no ID or rules step (the card says <strong>ID: not collected (phone booking)</strong>; you can add their ID photo later), no hold and no automatic confirmation email. The thank-you and the day-before reminder still go out when there is an email on file. For a block with no customer, pick <strong>Just a calendar note (no customer)</strong>: it never reaches Requests.</p>

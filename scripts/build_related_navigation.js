@@ -213,8 +213,7 @@ const rootPages = fs.readdirSync(ROOT)
 // data/authority_scale/territory_health.json is unaffected.
 const SERVICE_TERRITORY = {
   porch: 'seasonal_porch_decorating',
-  celebration: 'party_decor',
-  grazing: 'grazing_table_styling'
+  celebration: 'party_decor'
 };
 const recordedService = new Map();
 for (const entry of require(path.join(ROOT, 'data/queries/query_universe.json'))) {
@@ -306,7 +305,7 @@ function structureFor(page) {
   // hubs that hold that content now.
   const wanted = ['services/index.html', 'areas/index.html', 'faq/index.html', 'rentals/index.html',
     'services/celebration-setups-memphis.html', 'services/birthday-party-planner-memphis.html',
-    'services/grazing-tables-memphis.html', 'services/hotel-room-decor-memphis.html'];
+    'services/hotel-room-decor-memphis.html'];
   return wanted.map((rel) => byRel.get(rel)).filter((p) => p && p.rel !== page.rel);
 }
 

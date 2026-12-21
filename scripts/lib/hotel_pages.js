@@ -28,6 +28,7 @@ const PARTY = require(path.join(ROOT, 'scripts/lib/party_pricing.js'));
 const offers = require(path.join(ROOT, 'data/offers/services.json'));
 
 const { money, esc } = SP;
+const { fromMoney } = require(path.join(ROOT, 'scripts/lib/money.js'));
 const HUB = SP.FOCUS.hotel;
 const PRESETS = offers.services.celebration.roomSetupPresets;
 const preset = (key) => {
@@ -59,9 +60,9 @@ function packagesTable() {
     [LUXURY, 'A styled balloon display and floating ceiling balloons, LED candle styling, rose-petal walkway and bed, and personal touches like a sign or lettering.'],
     [SIGNATURE, 'A grand balloon installation and a full balloon ceiling, floral arrangements, 40+ LED pillar and votive candles, and takedown included.'],
   ];
-  return `<div class="table-wrap"><table class="compare-table"><thead><tr><th scope="col">Package</th><th scope="col">Starting at</th><th scope="col">What it looks like</th></tr></thead><tbody>${rows.map(([p, d]) => `<tr><th scope="row">${esc(p.name)}</th><td>${money(p.total)}</td><td>${esc(d)}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="table-wrap"><table class="compare-table"><thead><tr><th scope="col">Package</th><th scope="col">Starting at</th><th scope="col">What it looks like</th></tr></thead><tbody>${rows.map(([p, d]) => `<tr><th scope="row">${esc(p.name)}</th><td>${fromMoney(p.total)}</td><td>${esc(d)}</td></tr>`).join('')}</tbody></table></div>`;
 }
-const packagesLine = () => `${BASIC.name} starts at ${money(BASIC.total)}, ${LUXURY.name} at ${money(LUXURY.total)} and ${SIGNATURE.name} at ${money(SIGNATURE.total)}`;
+const packagesLine = () => `${BASIC.name} starts at ${fromMoney(BASIC.total)}, ${LUXURY.name} at ${fromMoney(LUXURY.total)} and ${SIGNATURE.name} at ${fromMoney(SIGNATURE.total)}`;
 const windowLine = () => `We are usually at the hotel between 3 and 6 PM, around check-in time, and gone before your person walks in.`;
 const ledLine = () => 'We use LED candles only, never an open flame, so nothing sets off a smoke detector or breaks a hotel rule.';
 const takedownLine = () => `Takedown is optional: for a hotel room it is ${money(TAKEDOWN)}, and it is included with ${SIGNATURE.name}.`;
@@ -76,10 +77,10 @@ const PAGES = [
     ...base,
     key: 'hotel-anniversary', file: 'services/anniversary-hotel-room-setup-memphis.html', url: '/services/anniversary-hotel-room-setup-memphis',
     title: 'Anniversary Hotel Room Setup in Memphis | Porch &amp; Party',
-    description: `An anniversary hotel room setup in Memphis, ready before you walk in: rose petals, LED candles, balloons and a sign. From ${money(BASIC.total)}.`,
+    description: `An anniversary hotel room setup in Memphis, ready before you walk in: rose petals, LED candles, balloons and a sign. From ${fromMoney(BASIC.total)}.`,
     eyebrow: 'Anniversary Hotel Room', h1: 'Anniversary hotel room setup in Memphis', crumb: 'Anniversary Hotel Room Setup',
     targets: ['anniversary hotel room setup memphis', 'anniversary hotel room decorations', 'anniversary room decor memphis'],
-    answer: `An anniversary hotel room setup is a hotel room Porch &amp; Party decorates for your anniversary before the two of you walk in: a rose-petal heart on the bed, LED candles, balloons and a "Happy Anniversary" sign. In Memphis, setups start at ${money(BASIC.total)}, and we are usually there between 3 and 6 PM.`,
+    answer: `An anniversary hotel room setup is a hotel room Porch &amp; Party decorates for your anniversary before the two of you walk in: a rose-petal heart on the bed, LED candles, balloons and a "Happy Anniversary" sign. In Memphis, setups start at ${fromMoney(BASIC.total)}, and we are usually there between 3 and 6 PM.`,
     serviceName: 'Anniversary hotel room setup in Memphis',
     images: [PHOTO.anniversary, PHOTO.romantic, PHOTO.hallway],
     faqH2: 'What do people ask about anniversary hotel room setups?',
@@ -105,10 +106,10 @@ const PAGES = [
     ...base,
     key: 'hotel-birthday-him', file: 'services/birthday-hotel-room-decorations-for-him-memphis.html', url: '/services/birthday-hotel-room-decorations-for-him-memphis',
     title: 'Birthday Hotel Room Decorations for Him, Memphis | Porch &amp; Party',
-    description: `Birthday hotel room decorations for him or your boyfriend in Memphis: black and gold balloons, his number, LED candles, set up before he walks in. From ${money(BASIC.total)}.`,
+    description: `Birthday hotel room decorations for him or your boyfriend in Memphis: black and gold balloons, his number, LED candles, set up before he walks in. From ${fromMoney(BASIC.total)}.`,
     eyebrow: 'Birthday Room for Him', h1: 'Birthday hotel room decorations for him in Memphis', crumb: 'Birthday Room for Him',
     targets: ['birthday hotel room decorations for him', 'birthday hotel room decorations for boyfriend', 'hotel room birthday surprise for him memphis'],
-    answer: `Birthday hotel room decorations for him are a hotel room Porch &amp; Party sets up for your boyfriend's or husband's birthday before he walks in: balloons in his colors, his age in big numbers, a banner, LED candles and a styled bed. In Memphis, setups start at ${money(BASIC.total)}.`,
+    answer: `Birthday hotel room decorations for him are a hotel room Porch &amp; Party sets up for your boyfriend's or husband's birthday before he walks in: balloons in his colors, his age in big numbers, a banner, LED candles and a styled bed. In Memphis, setups start at ${fromMoney(BASIC.total)}.`,
     serviceName: 'Birthday hotel room decorations for him in Memphis',
     images: [PHOTO.birthday, PHOTO.hallway, PHOTO.anniversary],
     faqH2: 'What do people ask about a birthday hotel room for him?',
@@ -134,10 +135,10 @@ const PAGES = [
     ...base,
     key: 'hotel-birthday-her', file: 'services/birthday-hotel-room-decorations-for-her-memphis.html', url: '/services/birthday-hotel-room-decorations-for-her-memphis',
     title: 'Birthday Hotel Room Decorations for Her, Memphis | Porch &amp; Party',
-    description: `Birthday hotel room decorations for her or your girlfriend in Memphis: balloons, rose petals, LED candles and her number, ready before she walks in. From ${money(BASIC.total)}.`,
+    description: `Birthday hotel room decorations for her or your girlfriend in Memphis: balloons, rose petals, LED candles and her number, ready before she walks in. From ${fromMoney(BASIC.total)}.`,
     eyebrow: 'Birthday Room for Her', h1: 'Birthday hotel room decorations for her in Memphis', crumb: 'Birthday Room for Her',
     targets: ['birthday hotel room decorations for her', 'birthday hotel room decorations for girlfriend', 'hotel room birthday surprise for her memphis'],
-    answer: `Birthday hotel room decorations for her are a hotel room Porch &amp; Party sets up for your girlfriend's or wife's birthday before she sees it: balloons in her colors, rose petals on the bed, LED candles, her number and a banner. In Memphis, setups start at ${money(BASIC.total)}.`,
+    answer: `Birthday hotel room decorations for her are a hotel room Porch &amp; Party sets up for your girlfriend's or wife's birthday before she sees it: balloons in her colors, rose petals on the bed, LED candles, her number and a banner. In Memphis, setups start at ${fromMoney(BASIC.total)}.`,
     serviceName: 'Birthday hotel room decorations for her in Memphis',
     images: [PHOTO.birthday, PHOTO.romantic, PHOTO.hallway],
     faqH2: 'What do people ask about a birthday hotel room for her?',
@@ -163,10 +164,10 @@ const PAGES = [
     ...base,
     key: 'hotel-proposal', file: 'services/proposal-hotel-room-setup-memphis.html', url: '/services/proposal-hotel-room-setup-memphis',
     title: 'Proposal Hotel Room Setup in Memphis | Porch &amp; Party',
-    description: `A proposal hotel room setup in Memphis: a rose-petal path, LED candles, a "Marry Me" sign and balloons, ready before you walk in together. From ${money(BASIC.total)}.`,
+    description: `A proposal hotel room setup in Memphis: a rose-petal path, LED candles, a "Marry Me" sign and balloons, ready before you walk in together. From ${fromMoney(BASIC.total)}.`,
     eyebrow: 'Proposal Hotel Room', h1: 'Proposal hotel room setup in Memphis', crumb: 'Proposal Hotel Room Setup',
     targets: ['proposal hotel room setup memphis', 'hotel room proposal decorations', 'proposal room decor memphis'],
-    answer: `A proposal hotel room setup is a hotel room Porch &amp; Party decorates for the moment you ask: a rose-petal path from the door, LED candles everywhere, a "Marry Me" sign and balloons, all ready before you walk in together. In Memphis, setups start at ${money(BASIC.total)}, set up between 3 and 6 PM.`,
+    answer: `A proposal hotel room setup is a hotel room Porch &amp; Party decorates for the moment you ask: a rose-petal path from the door, LED candles everywhere, a "Marry Me" sign and balloons, all ready before you walk in together. In Memphis, setups start at ${fromMoney(BASIC.total)}, set up between 3 and 6 PM.`,
     serviceName: 'Proposal hotel room setup in Memphis',
     images: [PHOTO.hallway, PHOTO.romantic, PHOTO.anniversary],
     faqH2: 'What do people ask about a proposal hotel room setup?',
@@ -192,10 +193,10 @@ const PAGES = [
     ...base,
     key: 'hotel-valentines', file: 'services/valentines-day-hotel-room-setup-memphis.html', url: '/services/valentines-day-hotel-room-setup-memphis',
     title: 'Valentine\'s Day Hotel Room Setup in Memphis | Porch &amp; Party',
-    description: `A Valentine's Day hotel room setup in Memphis: red rose petals, LED candles, heart balloons, ready by check-in. Book early; from ${money(BASIC.total)}.`,
+    description: `A Valentine's Day hotel room setup in Memphis: red rose petals, LED candles, heart balloons, ready by check-in. Book early; from ${fromMoney(BASIC.total)}.`,
     eyebrow: 'Valentine\'s Day Hotel Room', h1: 'Valentine\'s Day hotel room setup in Memphis', crumb: 'Valentine\'s Day Hotel Room',
     targets: ['valentines day hotel room setup memphis', 'valentines hotel room decorations', 'valentines room decor memphis'],
-    answer: `A Valentine's Day hotel room setup is a hotel room Porch &amp; Party decorates for February 14: red rose petals, LED candles, heart balloons and a sign, ready before you walk in. In Memphis, setups start at ${money(BASIC.total)}, set up between 3 and 6 PM; book early, because the dates around Valentine's Day fill first.`,
+    answer: `A Valentine's Day hotel room setup is a hotel room Porch &amp; Party decorates for February 14: red rose petals, LED candles, heart balloons and a sign, ready before you walk in. In Memphis, setups start at ${fromMoney(BASIC.total)}, set up between 3 and 6 PM; book early, because the dates around Valentine's Day fill first.`,
     serviceName: 'Valentine\'s Day hotel room setup in Memphis',
     images: [PHOTO.romantic, PHOTO.hallway, PHOTO.anniversary],
     faqH2: 'What do people ask about a Valentine\'s Day hotel room?',

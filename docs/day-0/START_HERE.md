@@ -4,7 +4,7 @@ This repo is the static website for Porch & Party at `porchandparty901.com`.
 
 ## What This Repo Does
 
-- Publishes local-service authority pages for porch decorating, party decor, hotel-room decor, grazing-table styling, events, comparisons, guides, and Memphis-area pages.
+- Publishes local-service authority pages for porch decorating, party decor, hotel-room decor, events, comparisons, guides, and Memphis-area pages.
 - Uses JSON source files under `data/` to rebuild generated pages and the sitemap.
 - Keeps the public quote path at `/contact.html`.
 - Keeps public identity consistent: `Porch & Party`, `Kerseta LLC`, and `hello@porchandparty901.com`.

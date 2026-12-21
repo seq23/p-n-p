@@ -1,12 +1,11 @@
 'use strict';
 /**
- * The four service pages (owner ruling 21 Oct 2026): the site has EXACTLY four services, and each
+ * The three service pages (owner ruling 21 Oct 2026, grazing retired 21 Dec 2026): the site has EXACTLY three services, and each
  * has one strong page that owns its Memphis searches.
  *
  *   porch    /services/porch-decorating            porch decorating memphis, fall/christmas porch decor
  *   party    /services/celebration-setups          party decorations, birthday decor, hotel room
  *                                                  decoration (#hotel-room-setups), balloon arch
- *   grazing  /services/grazing-and-event-styling   grazing table / charcuterie table memphis
  *   rentals  /rentals/                             lawn game rentals, giant yard games
  *                                                  (#giant-lawn-games), giant connect four
  *
@@ -29,7 +28,7 @@ const INV = require(path.join(ROOT, 'scripts/lib/inventory.js'));
 const RENTALS = INV.resolve(require(path.join(ROOT, 'data/rentals/games.json')));
 const SHAPE = require(path.join(ROOT, 'scripts/lib/page_shape.js'));
 
-const money = (n) => `$${Number(n).toLocaleString('en-US')}`;
+const { money, fromMoney } = require(path.join(ROOT, 'scripts/lib/money.js'));
 const esc = (s) => String(s).replace(/&(?!#?[a-z0-9]+;)/gi, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const S = offers.services;
 const PAY = offers.payment;
@@ -46,7 +45,6 @@ const seasonFrom = (short) => {
 const fallFrom = seasonFrom('fall');
 const christmasFrom = seasonFrom('christmas');
 const partyFrom = Number(String(S.celebration.price).replace(/[^0-9]/g, ''));
-const grazeFrom = Math.min(...S.grazing.tiers.map((t) => t.from));
 const games = INV.publicGames(RENTALS);
 const extras = INV.publicExtras(RENTALS);
 /** The yard games: every available game except tabletop ones (Grab the Mic is played at a table). */
@@ -68,10 +66,10 @@ const areaQ = () => ['What area do you serve?', TRAVEL.line];
 const PAGES = [
   {
     key: 'porch', file: 'services/porch-decorating.html', url: '/services/porch-decorating', request: 'porch', area: 'porch-decorating',
-    name: 'Porch decorating', from: porchFrom, fromText: `from ${money(porchFrom)}`,
+    name: 'Porch decorating', from: porchFrom, fromText: `from ${fromMoney(porchFrom)}`,
     targets: ['porch decorating memphis', 'seasonal porch decor memphis', 'fall porch decor memphis', 'christmas porch decor memphis'],
     answer: SHAPE.assertLead(
-      `Porch decorating in Memphis is a seasonal front-entry install Porch &amp; Party designs, brings and sets up for you: a wreath, planters, pumpkins or greenery, lanterns and lights, arranged across the porch, the steps and the walkway. Fall packages start at ${money(fallFrom)} and Christmas at ${money(christmasFrom)}.`,
+      `Porch decorating in Memphis is a seasonal front-entry install Porch &amp; Party designs, brings and sets up for you: a wreath, planters, pumpkins or greenery, lanterns and lights, arranged across the porch, the steps and the walkway. Fall packages start at ${fromMoney(fallFrom)} and Christmas at ${fromMoney(christmasFrom)}.`,
       'services/porch-decorating answer'),
     sections: () => [
       { id: 'seasonal-porch-decor', h2: 'Fall, Halloween and Christmas porch decor in Memphis',
@@ -90,17 +88,17 @@ const PAGES = [
   },
   {
     key: 'party', file: 'services/celebration-setups.html', url: '/services/celebration-setups', request: 'party', area: 'party-decor',
-    name: 'Party planning and decor', from: partyFrom, fromText: `from ${money(partyFrom)}`,
+    name: 'Party planning and decor', from: partyFrom, fromText: `from ${fromMoney(partyFrom)}`,
     title: 'Party Decorations &amp; Hotel Room Setups in Memphis | Porch &amp; Party',
     targets: ['party decorations memphis', 'birthday party decor memphis', 'hotel room decoration memphis', 'balloon arch memphis'],
     answer: SHAPE.assertLead(
-      `A celebration setup in Memphis is party decor Porch &amp; Party designs, brings and installs before your guests arrive: balloon arches and garlands, a backdrop, rose petals and candles and styled tables, in a home, a hotel room or a venue. Setups start at ${money(partyFrom)}.`,
+      `A celebration setup in Memphis is party decor Porch &amp; Party designs, brings and installs before your guests arrive: balloon arches and garlands, a backdrop, rose petals and candles and styled tables, in a home, a hotel room or a venue. Setups start at ${fromMoney(partyFrom)}.`,
       'services/celebration-setups answer'),
     sections: () => [
       { id: 'hotel-room-setups', h2: 'Hotel Room Setups',
-        body: `<p>Romantic, anniversary, proposal and birthday hotel room setups in Memphis, from ${money(partyFrom)}: rose petals and candles, balloons by the bed and a bouquet, ready before your person walks in.</p><p><a href="${FOCUS.hotel}" data-focus-link="hotel">See hotel room setups &rarr;</a></p>` },
+        body: `<p>Romantic, anniversary, proposal and birthday hotel room setups in Memphis, from ${fromMoney(partyFrom)}: rose petals and candles, balloons by the bed and a bouquet, ready before your person walks in.</p><p><a href="${FOCUS.hotel}" data-focus-link="hotel">See hotel room setups &rarr;</a></p>` },
       { id: 'party-decorations', h2: 'Birthday, shower and balloon arch decorations',
-        body: `<p>Birthdays for every age, baby and bridal showers, welcome-home surprises and anniversaries at home or at a venue: balloon arches and garlands, backdrops, florals and table styling. To match a theme or colors, send a photo or a Pinterest link with your request. Setups start at ${money(partyFrom)}; the total depends on the size of the room, the pieces (balloons, backdrop, florals) and how many tables, so tell us your budget range on the form and we design to it.</p>` },
+        body: `<p>Birthdays for every age, baby and bridal showers, welcome-home surprises and anniversaries at home or at a venue: balloon arches and garlands, backdrops, florals and table styling. To match a theme or colors, send a photo or a Pinterest link with your request. Setups start at ${fromMoney(partyFrom)}; the total depends on the size of the room, the pieces (balloons, backdrop, florals) and how many tables, so tell us your budget range on the form and we design to it.</p>` },
     ],
     faq: () => [
       faq('party', 'What do you set up?', 'What is included in a party setup?'),
@@ -108,28 +106,6 @@ const PAGES = [
       ['How far ahead should I book?', 'Two to three weeks ahead is comfortable for most birthdays, and earlier for weekends in spring and December.'],
       faq('party', 'How long does setup take?'),
       faq('party', 'What happens afterwards?', 'Do you take it down afterwards?'),
-      areaQ(),
-      payQ(),
-    ],
-  },
-  {
-    key: 'grazing', file: 'services/grazing-and-event-styling.html', url: '/services/grazing-and-event-styling', request: 'grazing', area: 'grazing-tables',
-    name: 'Grazing tables', from: grazeFrom, fromText: `from ${money(grazeFrom)}`,
-    title: 'Grazing &amp; Charcuterie Tables in Memphis | Porch &amp; Party',
-    targets: ['grazing table memphis', 'charcuterie table memphis'],
-    answer: SHAPE.assertLead(
-      `Grazing tables in Memphis are styled spreads of cheese, charcuterie, fruit, bread and sweets that Porch &amp; Party brings, lays out and arranges on site, with its own boards and risers. Styling starts at ${money(grazeFrom)} for a board; the food is quoted separately, by guest count.`,
-      'services/grazing-and-event-styling answer'),
-    sections: () => [
-      { id: 'grazing-table-sizes', h2: 'Grazing and charcuterie table sizes and prices',
-        body: `<ul>${S.grazing.tiers.map((t) => `<li><strong>${esc(t.name)}</strong>: styling from ${money(t.from)}, feeds ${t.feedsSnack[0]} to ${t.feedsSnack[1]} as a snack or ${t.feedsMeal[0]} to ${t.feedsMeal[1]} as a meal.</li>`).join('')}</ul><p>Each size is priced on the styling. <a href="#service-faq">What the price covers, and what food costs</a>.</p>` },
-    ],
-    faq: () => [
-      faq('grazing', 'What is a grazing table?'),
-      faq('grazing', 'Is food included?'),
-      faq('grazing', 'How many people does a table feed?'),
-      faq('booking', 'How do I book?', 'How far ahead should I book?'),
-      faq('grazing', 'Do you bring the table and boards?'),
       areaQ(),
       payQ(),
     ],
@@ -182,4 +158,4 @@ function faqJsonLd(p) {
   return { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
 }
 
-module.exports = { FOCUS, PAGES, onPage, imagesFor, bookButton, bookHref, gallery, bodyBlock, heroBlock, faqJsonLd, lawnGames, porchFrom, partyFrom, grazeFrom, money, esc, AI };
+module.exports = { FOCUS, PAGES, onPage, imagesFor, bookButton, bookHref, gallery, bodyBlock, heroBlock, faqJsonLd, lawnGames, porchFrom, partyFrom, money, fromMoney, esc, AI };

@@ -19,7 +19,7 @@
  *    its dot strip, the supply calculator, 3-6 official pin embeds + "See more on Pinterest" on a
  *    design page, the combined trip list by store, and "Picture coming" / the AI picture only
  *    when a design has no pin.
- * Rule 0: fewer than 212 designs, 60 groups or 40 routes checked is a failure.
+ * Rule 0: fewer than 165 designs, 60 groups or 40 routes checked is a failure.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,13 +31,16 @@ import { session } from './lib/admin_scenario.mjs';
 const errors = [];
 const must = (ok, msg) => { if (!ok) errors.push(msg); };
 const DIR = path.join(ROOT, 'data/admin/design-library');
-const LIB = JSON.parse(fs.readFileSync(path.join(DIR, 'library.json'), 'utf8'));
+const RAW_LIB = JSON.parse(fs.readFileSync(path.join(DIR, 'library.json'), 'utf8'));
+// The library as the owner is served it: the retired grazing designs are kept in the file but not served.
+const LIB = (await mod('functions/_lib/library-prices.mjs')).pricedLibrary(RAW_LIB);
 const PINS = JSON.parse(fs.readFileSync(path.join(DIR, 'pins.json'), 'utf8'));
 const LIB_ASSETS = createRequire(import.meta.url)('../lib/library_assets.js');
 
 // ---- 1. Data ---------------------------------------------------------------------------
 const designs = LIB.designs || [];
-must(designs.length >= 212, `only ${designs.length} designs in library.json`);
+must(designs.length >= 165, `only ${designs.length} designs served from library.json`);
+must(RAW_LIB.designs.some((d) => d.sec === 'grazing') && !designs.some((d) => d.sec === 'grazing') && !JSON.stringify(LIB).includes('"sec":"grazing"'), 'the retired grazing designs must stay in library.json but not be served');
 const slugs = new Set();
 for (const d of designs) {
   must(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.slug || ''), `${d.sec}.${d.id} has no clean page slug (${d.slug})`);
@@ -159,7 +162,7 @@ async function render(view, sec = '', key = '', { trip = [], search = '' } = {})
 const count = (h, re) => (h.match(re) || []).length;
 {
   const h = await render('home');
-  must(/<h1>Design Library<\/h1>/.test(h.main) && count(h.main, /class="dl-row"/g) >= 7 + LIB.collections.length, 'home: no sections and collections list');
+  must(/<h1>Design Library<\/h1>/.test(h.main) && count(h.main, /class="dl-row"/g) >= L.SECTIONS.length + LIB.collections.length, 'home: no sections and collections list');
   must(count(h.main, /class="dl-card"/g) === 3, 'home: no three fresh ideas');
 }
 for (const k of L.DESIGN_SECTIONS) {

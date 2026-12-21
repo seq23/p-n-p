@@ -1,8 +1,8 @@
 {
   "h1": "Party store and event decor services in Memphis",
   "title_lead": "Party store and event decor in Memphis",
-  "meta_description": "Porch & Party provides event decor, grazing table styling, and party game rentals for Memphis-area celebrations. Request your custom event setup today.",
-  "direct_answer": "Porch & Party is a Memphis-area company that specializes in seasonal porch decorating, party and birthday setups, hotel room decor, and styled grazing tables. We bring all necessary items to your chosen location and handle the entire setup process. We also offer giant yard games for rent at our Mt. Moriah Station location.",
+  "meta_description": "Request your custom event setup today.",
+  "direct_answer": "We bring all necessary items to your chosen location and handle the entire setup process. We also offer giant yard games for rent at our Mt. Moriah Station location.",
   "sections": [
     {
       "heading": "How our party and event services work",
@@ -13,7 +13,6 @@
       "bullets": [
         "Custom seasonal porch decorating",
         "Birthday and event room styling",
-        "Professional grazing table arrangements",
         "Giant yard game rentals for your event",
         "Hotel room surprise setups"
       ]
@@ -22,13 +21,6 @@
       "heading": "Seasonal porch decorating for your home",
       "paragraphs": [
         "Your home exterior sets the tone for every holiday. We provide seasonal porch packages that include a custom design tailored to your home. Our team brings all the decor to your front door and performs the full setup. We offer specific packages for fall, including pumpkins and mums, and winter, featuring festive holiday decor. We do not install Christmas lights, but we do provide a complete look for your stoop or porch area. If you choose to book both fall and winter packages, you receive a discount on the Christmas setup. After the season ends, we offer takedown services to clear the items away for you."
-      ],
-      "bullets": []
-    },
-    {
-      "heading": "Grazing tables and food display styling",
-      "paragraphs": [
-        "A beautifully styled grazing table acts as a centerpiece for any gathering. We offer professional styling for boards and tables of various sizes to suit your guest count. Our team arrives with the decor and styling materials to create an inviting display. While we focus on the aesthetic presentation, we can also manage food sourcing for an additional fee once your menu and headcount are finalized. This service is ideal for showers, office parties, and holiday events where you want a polished, professional look for your food spread."
       ],
       "bullets": []
     },
@@ -52,10 +44,6 @@
     {
       "q": "What is your cancellation policy?",
       "a": "If you need to cancel, please let us know at least 48 hours in advance to receive a full refund of your deposit. If your event is impacted by rain or a storm, we are happy to move your date to another available time within 30 days at no extra charge."
-    },
-    {
-      "q": "Do you provide food for the grazing tables?",
-      "a": "Our grazing table price covers the styling and decor of the display. We do not include food by default. However, we can handle food sourcing for an additional fee, which we will quote separately once we know your menu preferences and the number of guests you are expecting."
     }
   ],
   "facts_heading": "Important details for your planning",
@@ -68,7 +56,7 @@
       "checked_status": 200
     },
     {
-      "claim": "Hotel room decor packages start at $300, with optional takedown services available for $75.",
+      "claim": "Hotel room decor packages start at $450+, with optional takedown services available for $75+.",
       "source_url": "https://porchandparty901.com/services/hotel-room-decor-memphis",
       "source_name": "Porch & Party",
       "verified": true,

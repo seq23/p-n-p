@@ -21,7 +21,7 @@ import * as V from './views.mjs';
 import * as VC from './views-calendar.mjs';
 import * as VM2 from './views-messages.mjs';
 import { expireHolds, endingSoon, holdSettings, currentHolds } from './holds.mjs';
-import { choiceFrom, createPhoneRequest, NOTE_CHOICE } from './phone-requests.mjs';
+import { choiceFrom, createPhoneRequest, NOTE_CHOICE, startsRetiredService, RETIRED_BOOKING_MESSAGE } from './phone-requests.mjs';
 import { makeAutoDraft } from './auto-draft.mjs';
 import { serviceOfKind, serviceInfo } from './kinds.mjs';
 import * as MS from './missed.mjs';
@@ -279,6 +279,7 @@ export async function createBookingRoute(env, request) {
   let key = form.get('r') ? decodeKey(form.get('r')) : '';
   // No request yet (owner, 18 Oct 2026): a service + a customer makes a phone request, so the
   // booking lands on Requests; "Just a calendar note (no customer)" stays request-less.
+  if (!key && startsRetiredService(form, b.kind)) return redirect(`/admin/calendar?e=${encodeURIComponent(RETIRED_BOOKING_MESSAGE)}`);
   const choice = key ? null : choiceFrom(form, b.kind);
   if (choice) { b.kind = choice.kind; b.calendar_note = choice.service === NOTE_CHOICE ? 1 : 0; }
   b.items = itemsFromForm(form, b);

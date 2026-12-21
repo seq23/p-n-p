@@ -12,7 +12,7 @@ import { layout } from './views.mjs';
 import { SERVICE_KINDS } from './kinds.mjs';
 import { smsHref } from './price-summary.mjs';
 
-const COLOR = { rentals: SERVICE_KINDS.rentals, porch: SERVICE_KINDS.porch, party: SERVICE_KINDS.party, grazing: SERVICE_KINDS.grazing };
+const COLOR = { rentals: SERVICE_KINDS.rentals, porch: SERVICE_KINDS.porch, party: SERVICE_KINDS.party };
 
 export const PRICING_CSS = `
 .pjump,.pall{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}

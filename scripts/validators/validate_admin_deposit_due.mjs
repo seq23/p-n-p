@@ -46,7 +46,7 @@ const DEP = plus(5); const DUE = plus(12); const PAST = plus(-3);
 // ---- 1. Migration -------------------------------------------------------------------------------
 const mig = fs.readFileSync(path.join(ROOT, 'migrations/0025_invoice_deposit_due_date.sql'), 'utf8').replace(/--.*$/gm, '').trim();
 must(/^ALTER TABLE invoices ADD COLUMN deposit_due_date TEXT;$/.test(mig), `migration 0025 is not one additive column: ${mig}`);
-const party = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Home', party_guests: 'Just the two of us', party_budget: '$300–$500', party_takedown: 'no', event_date: plus(20), location: 'Memphis', name: 'Dee Example', phone: '901-555-0795', email: 'dee.example@example.com' });
+const party = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Home', party_guests: 'Just the two of us', party_budget: '$450–$750', party_takedown: 'no', event_date: plus(20), location: 'Memphis', name: 'Dee Example', phone: '901-555-0795', email: 'dee.example@example.com' });
 const auto = party.row ? await s.one('SELECT * FROM invoices WHERE request_key = ?1', party.row.request_key) : null;
 must(auto && auto.deposit_due_date === null, `an invoice made as before does not read NULL: ${auto && auto.deposit_due_date}`);
 

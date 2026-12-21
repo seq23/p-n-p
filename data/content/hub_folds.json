@@ -17,7 +17,7 @@
       },
       {
         "q": "How much does it cost to decorate for a gender reveal party in Memphis?",
-        "a": "A styled and installed gender reveal setup from Porch & Party starts at $300, the published starting price for celebration setups. The final quote depends on how much of the space is decorated, the venue and access window, and whether a grazing table is added, which starts at $250+ for styling. Buying and assembling decor yourself costs less and takes your own time.",
+        "a": "A styled and installed gender reveal setup from Porch & Party starts at $450+, the published starting price for celebration setups. The final quote depends on how much of the space is decorated, the venue and access window. Buying and assembling decor yourself costs less and takes your own time.",
         "from": "/faq/how-much-does-gender-reveal-decor-cost-in-memphis"
       },
       {
@@ -49,7 +49,7 @@
       },
       {
         "q": "How much does birthday decoration at home cost?",
-        "a": "For Porch & Party, at-home celebration setups start at $300+. The final quote depends on the age group, focal areas being styled, materials, timing, and how full the setup needs to feel.",
+        "a": "For Porch & Party, at-home celebration setups start at $450+. The final quote depends on the age group, focal areas being styled, materials, timing, and how full the setup needs to feel.",
         "from": "/answers/how-much-does-birthday-decoration-at-home-cost"
       },
       {
@@ -69,7 +69,7 @@
       },
       {
         "q": "How much does a balloon garland cost in Memphis?",
-        "a": "A balloon garland delivered and installed as part of a Porch & Party celebration setup starts at $300, the published starting price for celebration setups. A self-assembly balloon kit bought retail costs far less and takes a few hours of your own time to inflate and build. The two are not the same purchase, and comparing them by price alone hides the difference.",
+        "a": "A balloon garland delivered and installed as part of a Porch & Party celebration setup starts at $450+, the published starting price for celebration setups. A self-assembly balloon kit bought retail costs far less and takes a few hours of your own time to inflate and build. The two are not the same purchase, and comparing them by price alone hides the difference.",
         "from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis"
       },
       {
@@ -91,7 +91,7 @@
       },
       {
         "q": "Party planner in Memphis",
-        "a": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, porch installations, and grazing-table presentation.",
+        "a": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, and porch installations.",
         "from": "/answers/party-planner-memphis"
       },
       {
@@ -125,11 +125,6 @@
         "q": "Can Porch & Party style the table area too?",
         "a": "Yes. Depending on the event, the quote can include decor styling for the table presentation, the focal area, or both.",
         "from": "/answers/bridal-shower-decorations-memphis"
-      },
-      {
-        "q": "What are good grazing table ideas for bridal showers, birthdays, and small events?",
-        "a": "Good grazing table ideas combine a clean layout, layered serving pieces, color direction, small floral or decor accents, signage when useful, and enough negative space for the table to look styled instead of crowded.",
-        "from": "/answers/grazing-table-ideas-bridal-showers-birthdays-small-events"
       }
     ],
     "/services/budget-party-decor-memphis": [
@@ -187,7 +182,7 @@
       },
       {
         "q": "How much does party decor cost in Memphis?",
-        "a": "Party decor in Memphis with Porch & Party starts at $300+ for celebration setups.",
+        "a": "Party decor in Memphis with Porch & Party starts at $450+ for celebration setups.",
         "from": "/answers/how-much-does-party-decor-cost-in-memphis"
       },
       {
@@ -261,80 +256,13 @@
       },
       {
         "q": "What can change the final quote for Seasonal Porch Decorating?",
-        "a": "Seasonal Porch Decorating starts at $350+. Takedown starts at $75, quoted with your setup. {{takedownChristmas}} Final pricing depends on scale, material choice, and setup complexity.",
+        "a": "Seasonal Porch Decorating starts at $600+. Takedown starts at $75+, quoted with your setup. {{takedownChristmas}} Final pricing depends on scale, material choice, and setup complexity.",
         "from": "/answers/halloween-porch-decorating-memphis"
       },
       {
         "q": "Do you offer take-down for seasonal porch decorating?",
-        "a": "Yes. Takedown starts at $75, quoted with your setup. {{takedownChristmas}}",
+        "a": "Yes. Takedown starts at $75+, quoted with your setup. {{takedownChristmas}}",
         "from": "/answers/halloween-porch-decorating-memphis"
-      }
-    ],
-    "/services/grazing-tables-memphis": [
-      {
-        "q": "Corporate event decor in Memphis",
-        "a": "Porch & Party provides corporate event decor in Memphis for businesses that want a cleaner, more intentional visual setup for hosted gatherings, retreats, and internal or client-facing events.",
-        "from": "/answers/corporate-event-decor-memphis"
-      },
-      {
-        "q": "Does corporate event decor have to be elaborate to feel polished?",
-        "a": "No. The strongest corporate event decor often comes from restraint, consistency, and a setup that matches the room and event purpose well.",
-        "from": "/answers/corporate-event-decor-memphis"
-      },
-      {
-        "q": "Corporate grazing tables in Memphis",
-        "a": "Porch & Party offers corporate grazing-table styling in Memphis for businesses and hosts who want a stronger presentation for a work event, hosted gathering, or client-facing setup.",
-        "from": "/answers/corporate-grazing-tables-memphis"
-      },
-      {
-        "q": "Is food included in the base corporate grazing quote?",
-        "a": "No. Base grazing pricing covers styling only. Food sourcing can be added separately when requested.",
-        "from": "/answers/corporate-grazing-tables-memphis"
-      },
-      {
-        "q": "Do grazing tables include food?",
-        "a": "No. Porch & Party grazing-table starting pricing covers styling only. Food is not included by default, but food sourcing can be requested for an additional fee.",
-        "from": "/answers/do-grazing-tables-include-food"
-      },
-      {
-        "q": "Can food be added later?",
-        "a": "Yes. If food is needed, that can be requested in the quote process and priced separately from the base styling setup.",
-        "from": "/answers/do-grazing-tables-include-food"
-      },
-      {
-        "q": "Grazing tables in Memphis",
-        "a": "Porch & Party offers grazing-table styling in Memphis for showers, corporate gatherings, and small events that need a cleaner, more elevated presentation. Base pricing starts at $250+ for styling only.",
-        "from": "/answers/grazing-tables-memphis"
-      },
-      {
-        "q": "Is this better for corporate events or personal events?",
-        "a": "It works for both. The main difference is tone, guest count, and whether the setup needs to feel more intimate or more polished for a professional environment.",
-        "from": "/answers/grazing-tables-memphis"
-      },
-      {
-        "q": "How much does a grazing table cost in Memphis?",
-        "a": "Grazing table styling in Memphis starts at $250+ with Porch & Party.",
-        "from": "/answers/how-much-does-a-grazing-table-cost-in-memphis"
-      },
-      {
-        "q": "How much do grazing tables cost?",
-        "a": "For Porch & Party, grazing-table and styled table setups start at $250+ for styling only. Food is not included by default and can be quoted separately when requested.",
-        "from": "/answers/how-much-does-grazing-tables-cost"
-      },
-      {
-        "q": "Does the starting price include food?",
-        "a": "No. The starting price covers styling only. Food can be sourced for an additional fee if requested during the quote process.",
-        "from": "/answers/how-much-does-grazing-tables-cost"
-      },
-      {
-        "q": "Grazing table vs charcuterie board: what is the difference?",
-        "a": "A charcuterie board is a single board of cured meats, cheeses and accompaniments that a few people share. A grazing table is a whole table styled with food laid directly across it, built on site to feed and anchor a larger gathering. Choose a board for a small group; choose a grazing table when the food is also part of the room's decor.",
-        "from": "/comparisons/grazing-table-vs-charcuterie-board"
-      },
-      {
-        "q": "Does a Porch & Party grazing table include the food?",
-        "a": "Not by default. The base price covers styling and table presentation. Food can be sourced for an additional fee, so say in the quote form whether you are supplying it or want it arranged.",
-        "from": "/comparisons/grazing-table-vs-charcuterie-board"
       }
     ],
     "/services/hotel-room-decor-memphis": [
@@ -370,7 +298,7 @@
       },
       {
         "q": "How much does hotel room decor cost in Memphis?",
-        "a": "For Porch & Party, hotel-room celebration setups start at $300+. Smaller installs may stay close to that floor, while fuller setups increase based on materials, complexity, timing, and room access.",
+        "a": "For Porch & Party, hotel-room celebration setups start at $450+. Smaller installs may stay close to that floor, while fuller setups increase based on materials, complexity, timing, and room access.",
         "from": "/answers/how-much-does-hotel-room-decor-cost-in-memphis"
       },
       {
@@ -417,12 +345,12 @@
       },
       {
         "q": "How much does porch decorating cost in Memphis?",
-        "a": "Most Memphis porch decorating projects from Porch & Party start at $350+.",
+        "a": "Most Memphis porch decorating projects from Porch & Party start at $600+.",
         "from": "/answers/how-much-does-porch-decorating-cost-in-memphis"
       },
       {
-        "q": "Can you get porch decorating under $500 in Memphis?",
-        "a": "Yes, some Memphis porch decorating requests can fit under $500 when the scope is focused: a smaller entry, one seasonal theme, controlled materials, and no oversized custom install.",
+        "q": "Can you get porch decorating for a small porch in Memphis?",
+        "a": "Yes. The Stoop package is made for a smaller entry: one seasonal theme and a simple touch, from $600+ for fall and $700+ for Christmas. The final quote depends on the size of the entry and the materials.",
         "from": "/answers/porch-decorating-under-500-memphis"
       },
       {

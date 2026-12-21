@@ -67,16 +67,15 @@ const QUOTE = siteChrome.QUOTE.href;
 const QA = siteChrome.QUOTE_ATTRS;
 
 const TITLE = 'About Porch & Party | Memphis Decor and Rentals';
-const DESCRIPTION = `Who Porch & Party is: the Memphis decor and party-rental business behind this site, what its four services start at, where it works and how to check it.`;
+const DESCRIPTION = `Who Porch & Party is: the Memphis decor and party-rental business behind this site, what its three services start at, where it works and how to check it.`;
 
 if (TITLE.length < 30 || TITLE.length > 65) throw new Error(`about.html title is ${TITLE.length} characters (30-65): ${TITLE}`);
 if (DESCRIPTION.length < 120 || DESCRIPTION.length > 160) throw new Error(`about.html description is ${DESCRIPTION.length} characters (120-160): ${DESCRIPTION}`);
 
 const CITIES = areasData.areas;
 const SERVICE_ROWS = [
-  ['Porch decorating', `from $${P.porch}`, '/services/porch-decorating'],
-  ['Party planning &amp; decor', `from $${P.party}`, '/services/celebration-setups'],
-  ['Grazing tables', `from $${P.grazing}`, '/services/grazing-and-event-styling'],
+  ['Porch decorating', `from $${P.porch}+`, '/services/porch-decorating'],
+  ['Party planning &amp; decor', `from $${P.party}+`, '/services/celebration-setups'],
   ['Party game rentals', `$${P.gameDay} a game per day`, '/rentals/'],
 ];
 

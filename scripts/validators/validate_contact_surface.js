@@ -143,7 +143,7 @@ for (const rel of ['contact.html', 'rentals/index.html', 'llms.txt', 'llms-servi
 // Takedown add-on: one price, one line, everywhere it is quoted.
 const TD = (offers.addOns || {}).takedown || {};
 const TD_PRICE = 75; // owner-approved 2026-10-14 (corrected from $95 the same day); change with services.json, never alone
-if (TD.fromPrice !== TD_PRICE || TD.line !== `Takedown starts at $${TD_PRICE}, quoted with your setup.`) fail(`services.json addOns.takedown is not the owner-approved $${TD_PRICE} line`);
+if (TD.fromPrice !== TD_PRICE || TD.line !== `Takedown starts at $${TD_PRICE}+, quoted with your setup.`) fail(`services.json addOns.takedown is not the owner-approved $${TD_PRICE} line`);
 if (JSON.stringify(TD.appliesTo) !== JSON.stringify(['porch', 'celebration'])) fail('services.json addOns.takedown.appliesTo is not porch + celebration (rentals have no takedown)');
 if (offers.services.porch.notes[0] !== TD.line) fail('services.json porch notes[0] is not the takedown line');
 const faqTd = require(path.join(ROOT, 'data/faqs/faqs.json')).find((q) => /take-?down/i.test(q.question));
@@ -152,7 +152,7 @@ const TD_PAGES = ['pricing.html', 'how-it-works.html', 'contact.html', 'index.ht
   'services/porch-decorating.html', 'services/fall-porch-decorating.html',
   'services/small-porch-decorating.html', 'services/front-door-styling.html',
   'llms.txt', 'llms-full.txt', 'llms-services.txt', 'llms-answers.txt'];
-const TD_QUOTE = new RegExp(`(Takedown starts at|takedown, from|takedown for seasonal porch installs and event decor starts at) \\$${TD_PRICE}\\b`);
+const TD_QUOTE = new RegExp(`(Takedown starts at|takedown, from|takedown for seasonal porch installs and event decor starts at) \\$${TD_PRICE}\\+`);
 for (const rel of TD_PAGES) {
   const t = read(rel);
   if (!t) { fail(`${rel} is missing`); continue; }
@@ -219,15 +219,15 @@ for (const rel of [...pages, 'llms.txt', 'llms-full.txt', 'llms-services.txt', '
 if (xmasTdSections < 3) fail(`Rule 0: only ${xmasTdSections} Christmas sections with a takedown line were read`);
 {
   const before = errors.length;
-  const caught = christmasTakedownErrors('<section><p>Custom porch installs for fall, Halloween, Christmas. Starting at $350+. Takedown starts at $75, quoted with your setup.</p></section>', 'probe.html').length > 0
-    && christmasTakedownErrors('- Christmas porches. Takedown starts at $75, quoted with your setup.', 'probe.txt').length > 0
-    && christmasTakedownErrors(`<section><p>Christmas porches. Takedown starts at $75, quoted with your setup. ${TD.christmasLine}</p></section>`, 'probe.html').length === 0
-    && christmasTakedownErrors(`<section><details><p>Christmas porches.</p></details><details><p>Party decor. Takedown starts at $75, quoted with your setup.</p></details></section>`, 'probe.html').length === 0
-    && christmasTakedownErrors(`<section><p>Christmas. Takedown starts at $75, quoted with your setup. ${TD.christmasLine}</p><p>${TD.christmasLine}</p></section>`, 'probe.html').length > 0
-    && christmasTakedownErrors('<div class="info-panel"><h2>What is included in the setup?</h2><ul><li>Front-entry visual styling</li><li>Optional takedown, from $75, quoted with your setup</li></ul></div>', PORCH_PK.pages[0]).length > 0
-    && christmasTakedownErrors('<section><details><p>Party decor from Porch &amp; Party. Takedown starts at $75, quoted with your setup.</p></details></section>', 'probe.html').length === 0
-    && christmasTakedownErrors('<div class="faq-item"><h3>Do you offer take-down for seasonal porch decorating?</h3><p>Yes. Takedown starts at $75, quoted with your setup.</p></div>', 'probe.html').length > 0
-    && christmasTakedownErrors(`<div class="info-panel"><h3>Materials and add-ons</h3><p class="muted">Takedown starts at $75, quoted with your setup. It applies to ${offers.services.porch.name} and ${offers.services.celebration.name}.</p></div>`, 'probe.html').length > 0;
+  const caught = christmasTakedownErrors('<section><p>Custom porch installs for fall, Halloween, Christmas. Starting at $600+. Takedown starts at $75+, quoted with your setup.</p></section>', 'probe.html').length > 0
+    && christmasTakedownErrors('- Christmas porches. Takedown starts at $75+, quoted with your setup.', 'probe.txt').length > 0
+    && christmasTakedownErrors(`<section><p>Christmas porches. Takedown starts at $75+, quoted with your setup. ${TD.christmasLine}</p></section>`, 'probe.html').length === 0
+    && christmasTakedownErrors(`<section><details><p>Christmas porches.</p></details><details><p>Party decor. Takedown starts at $75+, quoted with your setup.</p></details></section>`, 'probe.html').length === 0
+    && christmasTakedownErrors(`<section><p>Christmas. Takedown starts at $75+, quoted with your setup. ${TD.christmasLine}</p><p>${TD.christmasLine}</p></section>`, 'probe.html').length > 0
+    && christmasTakedownErrors('<div class="info-panel"><h2>What is included in the setup?</h2><ul><li>Front-entry visual styling</li><li>Optional takedown, from $75+, quoted with your setup</li></ul></div>', PORCH_PK.pages[0]).length > 0
+    && christmasTakedownErrors('<section><details><p>Party decor from Porch &amp; Party. Takedown starts at $75+, quoted with your setup.</p></details></section>', 'probe.html').length === 0
+    && christmasTakedownErrors('<div class="faq-item"><h3>Do you offer take-down for seasonal porch decorating?</h3><p>Yes. Takedown starts at $75+, quoted with your setup.</p></div>', 'probe.html').length > 0
+    && christmasTakedownErrors(`<div class="info-panel"><h3>Materials and add-ons</h3><p class="muted">Takedown starts at $75+, quoted with your setup. It applies to ${offers.services.porch.name} and ${offers.services.celebration.name}.</p></div>`, 'probe.html').length > 0;
   errors.length = before;
   if (!caught) fail('self-test: the Christmas takedown check passed a Christmas section with the $75 line alone, or failed a fixed one');
 }

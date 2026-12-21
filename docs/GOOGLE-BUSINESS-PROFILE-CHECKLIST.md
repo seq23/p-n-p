@@ -21,7 +21,7 @@ This checklist exists to reinforce Porch & Party as a real local service busines
 - Olive Branch, MS
 
 ## Suggested profile language
-Porch & Party provides seasonal porch decorating, celebration setups, and styled event decor across the Memphis metro area. Services include home birthday setups, hotel room decorations, grazing-table styling, shower decor, and seasonal porch installs.
+Porch & Party provides seasonal porch decorating, celebration setups, and styled event decor across the Memphis metro area. Services include home birthday setups, hotel room decorations, shower decor, and seasonal porch installs.
 
 ## Services to add in GBP
 - Seasonal porch decorating
@@ -29,15 +29,12 @@ Porch & Party provides seasonal porch decorating, celebration setups, and styled
 - Hotel room decorations
 - Birthday decorations at home
 - Romantic room decorations
-- Grazing table styling
 - Corporate event decor
-- Corporate grazing tables
 
 ## Photo checklist
 - Seasonal porch image
 - Romantic room image
 - Home birthday setup image
-- Grazing table image
 - Logo / wordmark if finalized
 
 ## Operational reminders

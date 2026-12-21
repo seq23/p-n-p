@@ -25,7 +25,7 @@ function tiersOf(season, pk) {
 /** "<Season> <Tier> (from $N)"; fall designs say "Fall", other occasions use the fall grid unnamed. */
 function label(design, season, tier) {
   const named = season.key === 'christmas' || /fall|halloween|thanksgiving/i.test(design.g || '');
-  return `${named ? `${season.short} ` : ''}${tier.name} (from ${money(tier.from)})`;
+  return `${named ? `${season.short} ` : ''}${tier.name} (from ${money(tier.from)}+)`;
 }
 
 export function porchFits(design, pk = PK) {
@@ -45,11 +45,14 @@ export function porchFits(design, pk = PK) {
 /** Grand from-prices for both seasons, for a balloon piece sized against a porch. */
 function grandBoth(pk) {
   const g = pk.tierOrder.find((k) => k === 'grand') || pk.tierOrder[pk.tierOrder.length - 2];
-  return `${pk.tiers[g].name} porch (from ${pk.seasons.map((s) => `${money(s.tiers[g].from)} ${s.short}`).join(', ')})`;
+  return `${pk.tiers[g].name} porch (from ${pk.seasons.map((s) => `${money(s.tiers[g].from)}+ ${s.short}`).join(', ')})`;
 }
 
+// Grazing tables are no longer offered (21 Dec 2026): the 43 old grazing designs stay in library.json (history, never deleted)
+// but are not served, listed, counted or put on a shopping list.
+export const RETIRED_DESIGN_SECTIONS = ['grazing'];
 export function pricedLibrary(lib, pk = PK) {
-  const designs = lib.designs.map((d) => {
+  const designs = lib.designs.filter((d) => !RETIRED_DESIGN_SECTIONS.includes(d.sec)).map((d) => {
     if (d.sec === 'porches') return { ...d, pkg: porchFits(d, pk) };
     if (d.sec === 'balloons' && /Grand Porch/.test(d.pkg || '')) return { ...d, pkg: d.pkg.replace(/the \$[\d,]+ Grand Porch/g, `the ${grandBoth(pk)}`) };
     return d;

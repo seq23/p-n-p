@@ -156,7 +156,7 @@ const plus = (n) => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.g
 const cardOf = (html, key) => { const i = html.indexOf(`id="c-${s.rk(key)}"`); return i < 0 ? '' : html.slice(html.lastIndexOf('<article', i), html.indexOf('</article>', i)); };
 const card = async (key) => cardOf((await s.get('/admin/')).text, key);
 const REQ = {
-  party: { service: 'party', party_event: 'Birthday', party_where: 'Hotel room', party_guests: 'Just the two of us', party_budget: '$300–$500', party_takedown: 'no', event_date: plus(12), location: 'Testville Inn', notes: 'Purple and blue please', name: 'Jo Cardtest', phone: '901-555-0401', email: 'jo.cardtest@example.com' },
+  party: { service: 'party', party_event: 'Birthday', party_where: 'Hotel room', party_guests: 'Just the two of us', party_budget: '$450–$750', party_takedown: 'no', event_date: plus(12), location: 'Testville Inn', notes: 'Purple and blue please', name: 'Jo Cardtest', phone: '901-555-0401', email: 'jo.cardtest@example.com' },
   porch: { service: 'porch', porch_season: 'Fall / Halloween', porch_decor: 'classic', event_date: plus(13), location: 'Testtown', name: 'Po Cardtest', phone: '901-555-0402', email: 'po.cardtest@example.com' },
   grazing: { service: 'grazing', grazing_event: 'Birthday', grazing_guests: '15–40', grazing_food: 'Yes, include food in my quote', event_date: plus(14), location: 'Testburg', name: 'Gi Cardtest', phone: '901-555-0403', email: 'gi.cardtest@example.com' },
   rentals: { service: 'rentals', games: ['giant-uno'], duration: 'day', rental_date: plus(15), pickup_when: 'morning', return_when: 'after', name: 'Ru Cardtest', phone: '901-555-0404', email: 'ru.cardtest@example.com' },
@@ -197,7 +197,7 @@ for (const [svc, row] of Object.entries(made)) {
   const toldHtml = (c.match(/<section class="told" data-told>[\s\S]*?<\/section>/) || [''])[0];
   must(Boolean(toldHtml) && !/<dd[^>]*>\s*<\/dd>/.test(toldHtml) && c.indexOf('data-told') < c.indexOf('data-details'), `${svc}: What they told us is missing, under More, or shows an empty answer`);
   if (svc === 'party') {
-    must(/data-told-item="guests">Just the two of us</.test(toldHtml) && /data-told-item="budget">\$300–\$500</.test(toldHtml) && /data-told-item="notes">Purple and blue please</.test(toldHtml) && /data-told-item="where">Hotel room, Testville Inn</.test(toldHtml), 'party: What they told us does not show guests, budget, colors, where');
+    must(/data-told-item="guests">Just the two of us</.test(toldHtml) && /data-told-item="budget">\$450–\$750</.test(toldHtml) && /data-told-item="notes">Purple and blue please</.test(toldHtml) && /data-told-item="where">Hotel room, Testville Inn</.test(toldHtml), 'party: What they told us does not show guests, budget, colors, where');
     must(!ask.some((q) => ['occasion', 'where', 'guests', 'budget', 'colors', 'takedown'].includes(q.key)) && ask.some((q) => q.key === 'when') && ask.some((q) => q.key === 'photos'), `party: the questions ask what the form answered (${ask.map((q) => q.key)})`);
     must(/hotel room setup for your birthday!/.test(T.questionsText(req, services, ask, bk)), 'party: the text does not say "a beautiful hotel room setup for your birthday"');
   }

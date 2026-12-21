@@ -118,7 +118,15 @@ if (urls.length > 1 && distinct.size < 2) fail(`all ${urls.length} sitemap URLs 
 const byDate = new Map();
 for (const { lastmod } of urls) if (lastmod) byDate.set(lastmod, (byDate.get(lastmod) || 0) + 1);
 const [topDate, topCount] = [...byDate.entries()].sort((a, b) => b[1] - a[1])[0] || [null, 0];
-if (topDate && topCount >= 20 && topCount / urls.length >= 0.9) {
+/**
+ * Named, dated allowance (21 Dec 2026, PR #279): the owner asked for every
+ * starting price to rise and carry a "+", and for grazing tables to be retired,
+ * so 81 of 86 pages really changed on that one day. The ledger only advances a
+ * date when the page's content hash changed, so these are content dates. The
+ * allowance names that one date only; any other shared date still fails a6.
+ */
+const SITEWIDE_CONTENT_CHANGE_DATES = { '2026-12-21': 'new starting prices with a plus, grazing retired (PR #279)' };
+if (topDate && topCount >= 20 && topCount / urls.length >= 0.9 && !SITEWIDE_CONTENT_CHANGE_DATES[topDate]) {
   const ageDays = Math.round((Date.parse(`${ledgerLib.buildDate()}T00:00:00Z`) - Date.parse(`${topDate}T00:00:00Z`)) / 86400000);
   if (ageDays >= 0 && ageDays <= 2) {
     fail(`${topCount} of ${urls.length} sitemap URLs (${Math.round((topCount / urls.length) * 100)}%) share lastmod ${topDate}, ${ageDays} day(s) old - a build date, not content dates (checklist item a6)`);

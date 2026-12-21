@@ -51,12 +51,12 @@ const invsOf = (key) => s.all('SELECT * FROM invoices WHERE request_key = ?1 ORD
 const linesOf = (id) => s.all('SELECT * FROM invoice_lines WHERE invoice_id = ?1 ORDER BY position, id', id);
 const T = s.PRICE_TABLE;
 const offers = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/offers/services.json'), 'utf8'));
-const fromCents = (k) => Math.round(Number(String(offers.services[k].price).replace(/[^0-9.]/g, '')) * 100);
+const fromCents = (k) => Math.round(Number(String((offers.services[k] || offers.retiredServices[k]).price).replace(/[^0-9.]/g, '')) * 100);
 must(T.celebrationFromCents === fromCents('celebration') && T.grazingFromCents === fromCents('grazing') && T.celebrationFromCents > 0, 'the starting prices are not the website "from" prices in services.json');
 
 // ---- 1. Party & decor from the website -------------------------------------------------------
 const mailsBefore = s.env.sent.length;
-const party = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Home', party_guests: '15–40', party_budget: '$300–$500', party_takedown: 'yes', event_date: plus(20), location: 'Cordova', name: 'Coco Example', phone: '901-555-0701', email: 'coco.example@example.com' });
+const party = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Home', party_guests: '15–40', party_budget: '$450–$750', party_takedown: 'yes', event_date: plus(20), location: 'Cordova', name: 'Coco Example', phone: '901-555-0701', email: 'coco.example@example.com' });
 must(party.status === 303 && party.row, 'the party request did not go through');
 const pKey = party.row.request_key;
 let pInv = await invsOf(pKey);
@@ -65,7 +65,7 @@ const pd = pInv[0] || {};
 must(pd.status === 'draft' && !pd.sent_at && pd.auto_draft === 1 && pd.pay_plan === 'half', `the party draft is not an unsent auto draft (${JSON.stringify({ status: pd.status, sent: pd.sent_at, auto: pd.auto_draft, plan: pd.pay_plan })})`);
 must(!s.env.sent.slice(mailsBefore).some((m) => /invoice/i.test(String(m.subject || ''))), 'an invoice email went out by itself');
 const pl = await linesOf(pd.id);
-must(pl[0] && pl[0].description === 'Party decor: Birthday' && pl[0].unit_cents === T.celebrationFromCents && pl[0].auto === 'start' && pl[0].note === 'Home · 15–40 guests · budget $300–$500', `the party starting line is ${JSON.stringify(pl[0])}`);
+must(pl[0] && pl[0].description === 'Party decor: Birthday' && pl[0].unit_cents === T.celebrationFromCents && pl[0].auto === 'start' && pl[0].note === 'Home · 15–40 guests · budget $450–$750', `the party starting line is ${JSON.stringify(pl[0])}`);
 must(pl[1] && pl[1].description === 'Takedown' && pl[1].unit_cents === T.takedownCents && pl[1].auto === 'takedown', 'the takedown they said yes to is not on the draft');
 must(pl.length === 2, `the party draft has ${pl.length} lines`);
 const st0 = await s.one('SELECT status, invoice_id FROM request_status WHERE request_key = ?1', pKey);
@@ -73,6 +73,24 @@ must(st0 && st0.status === 'new' && st0.invoice_id === pd.id, 'the request is no
 must((await s.all('SELECT what FROM request_events WHERE request_key = ?1', pKey)).some((e) => /draft/i.test(e.what)), 'the history does not record the draft');
 // Idempotent: never a second.
 must((await AD.makeAutoDraft(s.env, pKey)) === null && (await invsOf(pKey)).length === 1, 'a second auto draft was made for the same request');
+
+// ---- An invoice made before the price rise keeps its old price (owner, 21 Dec 2026: prices start higher) ----
+// Only a NEW auto draft reads the price table. A request drafted at the old $350 start, whose invoice was already
+// sent, must show the same lines after the admin opens it, tries a second auto draft, and opens its edit screen.
+const oldReq = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Home', party_guests: '15–40', party_budget: 'Not sure yet', party_takedown: 'no', event_date: plus(22), location: 'Cordova', name: 'Olive Example', phone: '901-555-0702', email: 'olive.example@example.com' });
+const oldKey = oldReq.row.request_key;
+const oldInv = (await invsOf(oldKey))[0];
+const OLD_CENTS = 35000;
+await s.db.prepare("UPDATE invoice_lines SET unit_cents = ?1 WHERE invoice_id = ?2 AND position = (SELECT MIN(position) FROM invoice_lines WHERE invoice_id = ?2)").bind(OLD_CENTS, oldInv.id).run();
+await s.db.prepare("UPDATE invoices SET status = 'sent', sent_at = ?1 WHERE id = ?2").bind(new Date().toISOString(), oldInv.id).run();
+const oldBefore = JSON.stringify(await linesOf(oldInv.id));
+must((await AD.makeAutoDraft(s.env, oldKey)) === null, 'a second auto draft was made for a request that already has an invoice');
+await s.get(`/admin/requests/edit?r=${oldKey}`);
+await s.get('/admin/requests');
+await s.post('/admin/requests/edit/want', { r: s.rk(oldKey), services: ['party', 'rentals'] });
+const oldAfter = JSON.stringify(await linesOf(oldInv.id));
+must(oldAfter === oldBefore && JSON.parse(oldAfter)[0].unit_cents === OLD_CENTS, `an invoice made at the old price was repriced (${oldAfter.slice(0, 120)})`);
+must((await invsOf(oldKey)).length === 1 && (await invsOf(oldKey))[0].status === 'sent', 'the old sent invoice was replaced or changed state');
 
 // ---- Grazing, food sourced and not ---------------------------------------------------------
 const gz = await s.siteRequest({ service: 'grazing', grazing_event: 'Baby or bridal shower', grazing_guests: '15–40', grazing_food: 'Yes, include food in my quote', grazing_budget: '$500–$1,000', event_date: plus(21), location: 'Midtown', name: 'Gwen Example', phone: '901-555-0702', email: 'gwen.example@example.com' });
@@ -166,12 +184,15 @@ must(after[0].unit_cents === 42000 && after[0].auto === null && after[1].auto ==
 await s.post(`/admin/invoices/${pd.id}`, form(after.map((l) => ({ ...l })), [`start:${lineSig(pl[0])}`, autos[1]]));
 after = await linesOf(pd.id);
 must(after[0].auto === null, 'a line_auto whose sig does not match was accepted');
-const res = await s.post('/admin/requests/edit/want', { r: s.rk(pKey), services: ['party', 'grazing'] });
+// Grazing is retired: ticking it on a card that never had it is ignored (nobody adds it new), so the card stays party only.
+const resG = await s.post('/admin/requests/edit/want', { r: s.rk(pKey), services: ['party', 'grazing'] });
+must(JSON.parse((await s.one('SELECT services FROM requests WHERE request_key = ?1', pKey)).services).join() === 'party', 'a retired grazing tick was added to a card that never had it');
+const res = await s.post('/admin/requests/edit/want', { r: s.rk(pKey), services: ['party', 'rentals'] });
 const flash = decodeURIComponent((res.location.match(/[?&]m=([^&#]+)/) || [])[1] || '');
 after = await linesOf(pd.id);
 must(after.some((l) => l.description === 'Party decor: Birthday' && l.unit_cents === 42000 && l.auto === null), 'the rebuild dropped the line she changed by hand');
 must(after.filter((l) => l.description === 'Party decor: Birthday').length === 1, 'the rebuild wrote the hand-changed line twice');
-must(after.some((l) => /^Grazing table styling/.test(l.description) && l.unit_cents === T.grazingFromCents && l.auto === 'start') && after.some((l) => l.description === 'Takedown' && l.auto === 'takedown'), `the rebuild did not add grazing or keep the takedown (${after.map((l) => l.description).join(' | ')})`);
+must(after.some((l) => l.description === 'Takedown' && l.auto === 'takedown'), `the rebuild did not keep the takedown (${after.map((l) => l.description).join(' | ')})`);
 must(/The invoice draft \(not sent\) was rebuilt to match; the line you changed by hand was kept\. Check the price before you send it\./.test(flash), `the page does not say the draft was rebuilt and the hand line kept ("${flash}")`);
 const upd = (await s.one('SELECT status, sent_at, deposit_due_cents FROM invoices WHERE id = ?1', pd.id));
 must(upd.status === 'draft' && !upd.sent_at && upd.deposit_due_cents === Math.round(after.reduce((t, l) => t + l.qty * l.unit_cents, 0) / 2), 'the rebuilt draft is not still an unsent half-deposit draft');

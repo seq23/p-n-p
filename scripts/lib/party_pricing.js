@@ -13,6 +13,8 @@ const LOBBY_CHOICES = [['lobby', 'Just the lobby'], ['lobby_room', 'The lobby an
 // What each budget buys: the lowest is simple decor, $1,000+ is very heavy decor that fills the
 // whole room. The hint is on the form only; the saved answer stays the plain range.
 const BUDGET_HELP = 'The lower budget is simple decor. $1,000 and up is very heavy decor that fills the whole room.';
-const PARTY_BUDGETS = [['$300–$500', '$300–$500 (simple decor)'], ['$500–$1,000', '$500–$1,000 (fuller decor)'], ['$1,000+', '$1,000+ (very heavy decor, the full room)'], ['Not sure yet', 'Not sure yet']];
+// Owner, 21 Dec 2026: party decor starts at $450+, so the ranges start there. Requests saved before that keep their
+// old words ("$300–$500", "$500–$1,000"): the stored answer is plain text, never matched against this list.
+const PARTY_BUDGETS = [['$450–$750', '$450–$750 (simple decor)'], ['$750–$1,000', '$750–$1,000 (fuller decor)'], ['$1,000+', '$1,000+ (very heavy decor, the full room)'], ['Not sure yet', 'Not sure yet']];
 
 module.exports = { HOTEL_WINDOW, LOCATION_LATER, LOBBY_CHOICES, BUDGET_HELP, PARTY_BUDGETS };
