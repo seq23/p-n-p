@@ -14,31 +14,31 @@ Marketplace holds only the six bundle listings below plus the two decor service 
 
 ### Decor: Porch Decor, Fall & Winter
 
-**Title:** Porch Decor, Fall & Winter (Halloween, Thanksgiving, Christmas). From $350, Memphis  
+**Title:** Porch Decor, Fall & Winter (Halloween, Thanksgiving, Christmas). From $600+, Memphis  
 **Category:** Miscellaneous · **Condition:** New  
-**Price:** $350
+**Price:** $600
 
 **Description:**
 
 DECOR SERVICE, not an item for sale: we come to you and style your porch.
 Request your date at porchandparty901.com/request. We reply with a quote.
 
-Fall and winter porch decorating for Halloween, Thanksgiving and Christmas: pumpkins and mums, wreaths and garlands, lanterns, planters, signs and lights, styled to your front door. We design it, bring everything and set it up; you come home to a finished porch. From $350; takedown starts at $75, quoted with your setup.
+Fall and winter porch decorating for Halloween, Thanksgiving and Christmas: pumpkins and mums, wreaths and garlands, lanterns, planters, signs and lights, styled to your front door. We design it, bring everything and set it up; you come home to a finished porch. From $600+; takedown starts at $75+, quoted with your setup.
 
 Memphis, Olive Branch and Southaven. Holiday weekends book first, so send your date early. Tell us your porch size and the look you want, and we send a quote within one business day.
 
 ### Decor: Room Decor Setup (home or hotel)
 
-**Title:** Room Decor Setup (home or hotel): birthday, anniversary, proposal. From $300, Memphis  
+**Title:** Room Decor Setup (home or hotel): birthday, anniversary, proposal. From $450+, Memphis  
 **Category:** Miscellaneous · **Condition:** New  
-**Price:** $300
+**Price:** $450
 
 **Description:**
 
 DECOR SERVICE, not an item for sale: we come to you and set it up.
 Request your date at porchandparty901.com/request. We reply with a quote.
 
-Room decor for birthdays, anniversaries, proposals, baby showers and surprise moments, at your home or in a hotel room. Balloon arches and garlands, backdrops, rose petals and candles, table styling, signs and the little touches that make the room. From $300; takedown starts at $75, quoted with your setup.
+Room decor for birthdays, anniversaries, proposals, baby showers and surprise moments, at your home or in a hotel room. Balloon arches and garlands, backdrops, rose petals and candles, table styling, signs and the little touches that make the room. From $450+; takedown starts at $75+, quoted with your setup.
 
 Memphis, Olive Branch and Southaven. Tell us the date, the room and the vibe, and we send a quote within one business day.
 

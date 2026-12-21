@@ -25,4 +25,5 @@ for (const rel of publishedPages()) {
 }
 console.log(`retire-grazing: ${changed.length} page(s) ${check ? 'would change' : 'changed'}, ${left.length} place(s) left to read by hand`);
 if (process.env.LEFT) fs.writeFileSync(process.env.LEFT, left.join('\n') + '\n');
+if (check) for (const rel of changed.slice(0, 20)) console.log(`  would change: ${rel}`);
 if (check && changed.length) process.exit(1);

@@ -85,7 +85,7 @@ function offerFor(s, domain) {
   return {
     '@type': 'Offer',
     name: s.name,
-    url: `${domain}${s.slug}`,
+    url: `${domain}${String(s.slug).replace(/\.html$/, "")}`,
     description: s.summary,
     priceSpecification: {
       '@type': 'PriceSpecification',
