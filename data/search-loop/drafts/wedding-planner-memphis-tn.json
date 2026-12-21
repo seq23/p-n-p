@@ -1,18 +1,17 @@
 {
   "h1": "Wedding planning and event decor in Memphis",
   "title_lead": "Wedding planning and event decor in Memphis",
-  "meta_description": "Porch & Party provides event decor, grazing table styling, and celebration setups for weddings and parties in Memphis, Germantown, and surrounding areas.",
-  "direct_answer": "Porch & Party is a Memphis-area company that styles event decor and grazing tables for weddings and celebrations. While we do not act as full-service wedding planners, we provide the decor and setup services to bring your vision to life. We handle the design and installation at your chosen location.",
+  "meta_description": "",
+  "direct_answer": "While we do not act as full-service wedding planners, we provide the decor and setup services to bring your vision to life. We handle the design and installation at your chosen location.",
   "sections": [
     {
       "heading": "How we help with your wedding decor",
       "paragraphs": [
         "Planning a wedding involves many moving parts. We focus on the visual elements that make your celebration feel complete. Our team specializes in styled event decor that transforms your space. Whether you are hosting a reception at home or a gathering at a hotel, we bring the items and handle the setup. You choose the date and the address, and we arrive to arrange everything for your guests.",
-        "We also offer grazing table styling to provide a beautiful focal point for your food service. Our team arranges the display to match your event theme. If you need assistance with other celebrations, you can learn more on our birthday party decor page. We are happy to help you create a festive atmosphere for your wedding-related events, such as engagement parties or bridal showers."
+        "Our team arranges the display to match your event theme. If you need assistance with other celebrations, you can learn more on our birthday party decor page. We are happy to help you create a festive atmosphere for your wedding-related events, such as engagement parties or bridal showers."
       ],
       "bullets": [
         "Customized event decor setup",
-        "Professional grazing table styling",
         "On-site installation at your venue",
         "Flexible scheduling for your date"
       ]
@@ -36,7 +35,7 @@
     {
       "heading": "Enhancing your celebration with games",
       "paragraphs": [
-        "Beyond decor and grazing tables, we offer giant yard game rentals to keep your guests entertained. These games are a fun addition to outdoor wedding receptions or casual gatherings. You can pick up your rentals at the Mt. Moriah Station in Memphis. Please bring a government photo ID when you arrive to collect your items.",
+        "These games are a fun addition to outdoor wedding receptions or casual gatherings. You can pick up your rentals at the Mt. Moriah Station in Memphis. Please bring a government photo ID when you arrive to collect your items.",
         "We offer a variety of games to suit your party size. Businesses have the option to arrange for delivery for an additional fee. Whether you are planning a small backyard wedding or a larger event, these games provide a simple way to add activity to your day. We are here to help you coordinate the right selection for your specific needs."
       ],
       "bullets": []
@@ -45,7 +44,7 @@
   "faq": [
     {
       "q": "Do you provide full-service wedding planning?",
-      "a": "We do not offer full-service wedding planning. We specialize in event decor, grazing table styling, and celebration setups. We provide the items and perform the physical setup at your venue so you can focus on other aspects of your wedding day."
+      "a": "We do not offer full-service wedding planning. We provide the items and perform the physical setup at your venue so you can focus on other aspects of your wedding day."
     },
     {
       "q": "How do I get a quote for my event?",
@@ -63,16 +62,9 @@
   "facts_heading": "Before you plan your event",
   "facts": [
     {
-      "claim": "Celebration setups for homes and hotel rooms start at $300, with heavy decor packages reaching $1,000 and up.",
+      "claim": "Celebration setups for homes and hotel rooms start at $450+, with heavy decor packages reaching $1,500+ and up.",
       "source_url": "https://porchandparty901.com/pricing",
       "source_name": "Porch & Party Pricing",
-      "verified": true,
-      "checked_status": 200
-    },
-    {
-      "claim": "Grazing table styling starts at $250 for a board, $400 for a small table, and $650 for a full table.",
-      "source_url": "https://porchandparty901.com/services/grazing-tables-memphis",
-      "source_name": "Porch & Party Grazing Tables",
       "verified": true,
       "checked_status": 200
     },

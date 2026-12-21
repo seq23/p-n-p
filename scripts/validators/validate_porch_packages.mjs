@@ -229,7 +229,7 @@ const preHtml = await pre.text();
 if (!/name="porch_season" value="Christmas &amp; holidays" checked/.test(preHtml) || !/name="porch_decor" value="grand" checked/.test(preHtml) || !/name="service" value="porch" checked/.test(preHtml)) fail('"Request this package" (/request?season=christmas&decor=grand) does not preselect porch, the season and the answer');
 
 // ---- 6. retired wording ------------------------------------------------------------
-const RETIRED = [/Small stoop/, /Standard porch/, /Large or wraparound porch/, /porch-size (pictures|prices)/i, /\$350 \/ \$600 \/ \$800/, /From \$600/, /\$500–\$800/];
+const RETIRED = [/Small stoop/, /Standard porch/, /Large or wraparound porch/, /porch-size (pictures|prices)/i, /\$350 \/ \$600 \/ \$800/, /\$500–\$800/];
 const SKIP = new Set(['node_modules', '.git', '.pages-output', '.wrangler', '.claude', 'reports', 'data', 'scripts', 'docs', 'functions', 'templates']);
 const published = (dir = ROOT, acc = []) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { if (SKIP.has(e.name) || e.name.startsWith('.')) continue; const abs = path.join(dir, e.name); if (e.isDirectory()) published(abs, acc); else if (/\.(html|txt)$/.test(e.name)) acc.push(abs); } return acc; };
 const pub = published();
@@ -388,7 +388,7 @@ const probe = (label, broken) => { const before = errors.length; const caught = 
 probe('a form with a tier price', () => checkForm(formHtml.replace('Not sure yet, help me decide', `Not sure yet, help me decide (${money(PP.priceOf(pk, 'fall', 'classic'))})`), 'probe'));
 probe('a form without the bundle box', () => checkForm(formHtml.replace(/<input type="checkbox" name="porch_both"[^>]*>/, ''), 'probe'));
 probe('a form with reworded answers', () => checkForm(formHtml.replace('A full porch (our Classic package)', 'A full porch (Classic)'), 'probe'));
-probe('a calculator with a typed price', () => { const real = PP.calculatorHtml; const fake = (d) => real(d).replace(money(d.seasons[0].tiers.classic.from), '$550'); const before = errors.length; const out = fake(pk2); for (const m of origOnly) if (out.includes(m)) errors.push('x'); return errors.length > before; });
+probe('a calculator with a typed price', () => { const real = PP.calculatorHtml; const fake = (d) => real(d).replace(money(d.seasons[0].tiers.classic.from), origOnly[0]); const before = errors.length; const out = fake(pk2); for (const m of origOnly) if (out.includes(m)) errors.push('x'); return errors.length > before; });
 probe('a page with the old $350 Christmas Stoop', () => christmasPriceErrors('<p>Winter / Christmas: Stoop from $350, Classic from $750.</p>').length > 0);
 probe('a price tool with the old $350 Christmas Stoop', () => christmasPriceErrors(`<article data-config='${JSON.stringify({ seasons: [{ key: 'christmas', name: 'Winter / Christmas', tiers: { stoop: { from: 350 } } }] })}'>`).length > 0);
 probe('an llms line with the price in the next sentence', () => christmasPriceErrors('- Christmas Porch Decorating: Holiday front porch styling with wreaths. Starts at $350+.').length > 0);

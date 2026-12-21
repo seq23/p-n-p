@@ -49,6 +49,7 @@ const FORM_URL = '/request?service=rentals';
 const MAILTO = 'mailto:hello@porchandparty901.com?subject=Party%20game%20rental%20inquiry';
 const TITLE = 'Party Game Rentals in Memphis | Porch & Party';
 const money = (n) => (Number.isInteger(n) ? `$${n}` : `$${n.toFixed(2)}`);
+const fromMoney = (n) => `${money(n)}+`;
 const RATE = data.rates;
 const PICK = data.pickup;
 const PLACE = PICK.place.split(',')[0];
@@ -77,7 +78,7 @@ const EVERYTHING = BUNDLES.find((b) => b.allGames && EXTRAS.every((x) => (b.item
 const PICK3 = BUNDLES.find((b) => b.slug === 'pick-3');
 const INDOOR_GAME = data.games.find((g) => g.availableNow && g.use === 'indoor');
 const cheapestBundle = Math.min(...BUNDLES.map((b) => b.dayPrice));
-const DESCRIPTION = `${INV.rentalsPhrase(data, { short: true, games: 'Giant yard games' })} for rent in Memphis, ${money(RATE.day)} a game per day, bundles from ${money(cheapestBundle)}. Pick up and return at ${PLACE}.`;
+const DESCRIPTION = `${INV.rentalsPhrase(data, { short: true, games: 'Giant yard games' })} for rent in Memphis, ${money(RATE.day)} a game per day, bundles from ${fromMoney(cheapestBundle)}. Pick up and return at ${PLACE}.`;
 const H1 = 'Giant yard game rentals for Memphis parties, picked up and returned in Memphis';
 const AREAS = ['Memphis, TN', 'Olive Branch, MS', 'Southaven, MS'];
 

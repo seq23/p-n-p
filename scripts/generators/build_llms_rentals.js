@@ -23,6 +23,7 @@ const offers = require(path.join(ROOT, 'data/offers/services.json'));
 const FILES = ['llms.txt', 'llms-services.txt', 'llms-full.txt'];
 const data = INV.resolve(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rentals/games.json'), 'utf8')));
 const money = INV.money;
+const fromMoney = (n) => `${money(n)}+`;
 
 function priceBlock() {
   const lines = [`Prices (every game, flat): ${money(data.rates.day)} per game per day; ${money(data.rates.weekend)} per game for a weekend (the entire weekend: Friday, Saturday and Sunday). One day: pick up the day before the event or that morning, return the day after or 2 days after. Weekend: pick up Thursday or Friday, return Monday or Tuesday. Same price whichever days. No minimum order.`];
@@ -39,7 +40,7 @@ function render(text) {
   out = out.replace(/^Prices \(every game, flat\):[\s\S]*?^Bundles:[^\n]*$/m, () => priceBlock());
   const from = Math.min(...INV.offeredBundles(data).map((b) => b.dayPrice));
   out = out.replace(/^- Party game rentals \([^\n]*\) are \$\d+ per game per day; bundles from \$\d+\.(?: [^\n]*)?$/m,
-    () => `- Party game rentals (${INV.rentalsPhrase(data, { short: true })}, pickup and return in Memphis) are ${money(data.rates.day)} per game per day; bundles from ${money(from)}. ${BD.businessDeliveryLine(offers)}`);
+    () => `- Party game rentals (${INV.rentalsPhrase(data, { short: true })}, pickup and return in Memphis) are ${money(data.rates.day)} per game per day; bundles from ${fromMoney(from)}. ${BD.businessDeliveryLine(offers)}`);
   return out;
 }
 

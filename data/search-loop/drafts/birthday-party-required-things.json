@@ -1,8 +1,8 @@
 {
   "h1": "What do you need for a birthday party in Memphis?",
   "title_lead": "Essential birthday party planning in Memphis",
-  "meta_description": "Planning a birthday party in Memphis? Discover the essential decor, grazing tables, and game rentals to make your celebration a success with Porch & Party.",
-  "direct_answer": "A birthday party requires a clear plan for decor, food, and entertainment. Porch & Party is a Memphis-area company that handles these details for you. We provide custom celebration setups for homes and hotel rooms, style grazing tables, and offer giant yard game rentals to keep your guests engaged and entertained.",
+  "meta_description": "Planning a birthday party in Memphis?",
+  "direct_answer": "A birthday party requires a clear plan for decor, food, and entertainment. Porch & Party is a Memphis-area company that handles these details for you.",
   "sections": [
     {
       "heading": "Setting the scene for your celebration",
@@ -20,7 +20,7 @@
     {
       "heading": "Planning your party food and activities",
       "paragraphs": [
-        "Food is a central part of any gathering. Our grazing table styling service provides a beautiful, organized way to serve your guests. We create boards and tables that serve as both a centerpiece and a functional dining station. While we handle the aesthetic design and layout, we can also assist with food sourcing if you need help coordinating the menu and headcount for your specific group size.",
+        "Food is a central part of any gathering. We create boards and tables that serve as both a centerpiece and a functional dining station. While we handle the aesthetic design and layout, we can also assist with food sourcing if you need help coordinating the menu and headcount for your specific group size.",
         "Entertainment keeps the energy high throughout your event. We offer a variety of giant yard games that are perfect for outdoor or large indoor spaces. From classic lawn games to an inflatable movie screen, these rentals provide hours of fun for kids and adults alike. You can pick up your selected games at the Mt. Moriah Station to bring the excitement directly to your party location."
       ],
       "bullets": []
@@ -61,13 +61,6 @@
   ],
   "facts_heading": "Before you finalize your party plan",
   "facts": [
-    {
-      "claim": "Celebration setups for homes and hotel rooms start at $300, and grazing table styling starts at $250 for a board.",
-      "source_url": "https://porchandparty901.com/pricing",
-      "source_name": "Porch & Party Pricing",
-      "verified": true,
-      "checked_status": 200
-    },
     {
       "claim": "Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven and Olive Branch have no travel fee, while other areas incur a $75 travel fee.",
       "source_url": "https://porchandparty901.com/areas/",

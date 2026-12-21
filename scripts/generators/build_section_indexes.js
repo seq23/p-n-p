@@ -134,7 +134,7 @@ function groupServices(pages) {
   // page lives at /rentals/ rather than under services/, so it is read by path
   // here. Missing file is a hard error, never a silently shorter index.
   groups.push({
-    heading: `Party Game Rentals - from $${rentalRates.day} a game per day`,
+    heading: `Party Game Rentals - $${rentalRates.day} a game per day`,
     blurb: `${INV.rentalsPhrase(RENTALS_DATA, { games: 'Giant yard games' })} for Memphis parties, picked up and returned at Mt. Moriah Station.`,
     pages: [readPage('rentals/index.html')]
   });

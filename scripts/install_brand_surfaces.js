@@ -51,7 +51,7 @@ const HOME = Object.freeze({
   orgDescription: `${IDENTITY_SENTENCE} Serving ${cityList} across the Memphis metro area.`,
   webPageDescription: `${IDENTITY_SENTENCE} Porch decor from $${PRICES.porch}+, party and hotel-room setups from $${PRICES.party}+, and giant yard games at $${PRICES.gameDay} a game per day across the Memphis metro area.`,
   rentalsQ: 'Do you rent party games?',
-  rentalsA: `Yes. Giant yard games are $${PRICES.gameDay} a game per day, with bundles from $${PRICES.bundleFrom}. You pick up and return them at ${PICKUP}, a safe exchange zone.`
+  rentalsA: `Yes. Giant yard games are $${PRICES.gameDay} a game per day, with bundles from $${PRICES.bundleFrom}+. You pick up and return them at ${PICKUP}, a safe exchange zone.`
 });
 
 const ROOT_PAGES = Object.freeze({
@@ -60,8 +60,8 @@ const ROOT_PAGES = Object.freeze({
   'how-it-works.html': `How Porch & Party handles quotes, planning and setup for Memphis ${SERVICE_LIST}.`
 });
 
-const RENTALS_ENTITY = `- Party Game Rentals: ${RENTALS_LIST}, picked up and returned at ${PICKUP}. $${PRICES.gameDay} a game per day; bundles from $${PRICES.bundleFrom}. URL: ${DOMAIN}/rentals/`;
-const RENTALS_QA = `Q: Does Porch & Party rent party games?\nA: Yes. Porch & Party rents giant yard games for $${PRICES.gameDay} a game per day, with bundles from $${PRICES.bundleFrom}. You pick up and return them at ${PICKUP}.\nURL: ${DOMAIN}/rentals/`;
+const RENTALS_ENTITY = `- Party Game Rentals: ${RENTALS_LIST}, picked up and returned at ${PICKUP}. $${PRICES.gameDay} a game per day; bundles from $${PRICES.bundleFrom}+. URL: ${DOMAIN}/rentals/`;
+const RENTALS_QA = `Q: Does Porch & Party rent party games?\nA: Yes. Porch & Party rents giant yard games for $${PRICES.gameDay} a game per day, with bundles from $${PRICES.bundleFrom}+. You pick up and return them at ${PICKUP}.\nURL: ${DOMAIN}/rentals/`;
 
 const missingAnchor = [];
 function sub(text, re, fn, label) {
@@ -89,10 +89,10 @@ function setLd(html, pick, edit, label) {
   return out;
 }
 
-const rentalsCard = () => `<article class="card" data-brand="rentals-card"><a class="card-media" href="/rentals/" tabindex="-1" aria-hidden="true"><img alt="${esc(games.hero.alt)}" src="${games.hero.file}"/></a><div class="card-body"><h3><a class="card-title-link" href="/rentals/">Party Game Rentals</a></h3><p>${RENTALS_LIST} for backyard parties, birthdays, reunions and school events, picked up and returned at ${esc(PICKUP)}.</p><p class="muted">Starting at $${PRICES.gameDay} a game per day. Bundles from $${PRICES.bundleFrom}.</p><p><a href="/rentals/"><strong>See party game rentals</strong></a></p></div></article>`;
-const rentalsPrice = () => `<div class="pricing-card" data-brand="rentals-price"><h3>Party Game Rentals</h3><span class="price">$${PRICES.gameDay}</span><p>A game per day, $${games.rates.weekend} for a weekend. Bundles from $${PRICES.bundleFrom}.</p><p class="muted">Pick up and return at ${esc(PICKUP)}. $${games.damageDeposit} refundable damage deposit.</p></div>`;
+const rentalsCard = () => `<article class="card" data-brand="rentals-card"><a class="card-media" href="/rentals/" tabindex="-1" aria-hidden="true"><img alt="${esc(games.hero.alt)}" src="${games.hero.file}"/></a><div class="card-body"><h3><a class="card-title-link" href="/rentals/">Party Game Rentals</a></h3><p>${RENTALS_LIST} for backyard parties, birthdays, reunions and school events, picked up and returned at ${esc(PICKUP)}.</p><p class="muted">$${PRICES.gameDay} a game per day. Bundles from $${PRICES.bundleFrom}+.</p><p><a href="/rentals/"><strong>See party game rentals</strong></a></p></div></article>`;
+const rentalsPrice = () => `<div class="pricing-card" data-brand="rentals-price"><h3>Party Game Rentals</h3><span class="price">$${PRICES.gameDay}</span><p>A game per day, $${games.rates.weekend} for a weekend. Bundles from $${PRICES.bundleFrom}+.</p><p class="muted">Pick up and return at ${esc(PICKUP)}. $${games.damageDeposit} refundable damage deposit.</p></div>`;
 /** pricing.html variant: the page's cards use <h2> and each carries its own next-step link. */
-const rentalsPricingPage = () => `<div class="pricing-card" data-brand="rentals-price"><h2>Party Game Rentals</h2><span class="price">$${PRICES.gameDay}</span><p>$${PRICES.gameDay} a game per day, $${games.rates.weekend} for a weekend. Bundles from $${PRICES.bundleFrom}.</p><p class="muted">Pick up and return at ${esc(PICKUP)}. $${games.damageDeposit} refundable damage deposit.</p><p class="pricing-tool"><a class="btn-secondary" href="/rentals/">See party game rentals</a></p></div>`;
+const rentalsPricingPage = () => `<div class="pricing-card" data-brand="rentals-price"><h2>Party Game Rentals</h2><span class="price">$${PRICES.gameDay}</span><p>$${PRICES.gameDay} a game per day, $${games.rates.weekend} for a weekend. Bundles from $${PRICES.bundleFrom}+.</p><p class="muted">Pick up and return at ${esc(PICKUP)}. $${games.damageDeposit} refundable damage deposit.</p><p class="pricing-tool"><a class="btn-secondary" href="/rentals/">See party game rentals</a></p></div>`;
 const rentalsFaq = () => `<article class="faq-item" data-brand="rentals-faq"><h3>${esc(HOME.rentalsQ)}</h3><p>${esc(HOME.rentalsA)}</p></article>`;
 
 /** Puts `block` (marked data-brand=`mark`) as the last child of the first container opened by `openRe`. */

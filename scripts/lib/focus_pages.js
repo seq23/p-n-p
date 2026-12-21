@@ -32,6 +32,7 @@ const offers = require(path.join(ROOT, 'data/offers/services.json'));
 const RENTALS = INV.resolve(require(path.join(ROOT, 'data/rentals/games.json')));
 
 const { money, esc } = SP;
+const { fromMoney } = require(path.join(ROOT, 'scripts/lib/money.js'));
 const DOMAIN = offers.domain;
 const PAY = offers.payment;
 const PICK = RENTALS.pickup;
@@ -59,12 +60,12 @@ const PAGES = [
     key: 'hotel', file: 'services/hotel-room-decor-memphis.html', url: SP.FOCUS.hotel, parent: 'party', anchor: 'hotel-room-setups',
     request: 'party', areaService: 'party-decor', from: SP.partyFrom,
     title: 'Hotel Room Setups in Memphis | Porch &amp; Party',
-    description: `Memphis hotel room setups from ${money(SP.partyFrom)} for anniversaries, proposals and birthdays, with rose petals, LED candles and balloons ready before you arrive.`,
+    description: `Memphis hotel room setups from ${fromMoney(SP.partyFrom)} for anniversaries, proposals and birthdays, with rose petals, LED candles and balloons ready before you arrive.`,
     eyebrow: 'Hotel Room Setups', h1: 'Hotel room setups in Memphis',
     crumb: 'Hotel Room Setups',
     targets: ['hotel room decoration memphis', 'hotel room decoration service near me', 'romantic hotel room setup memphis', 'anniversary hotel room decor memphis', 'proposal hotel room decor memphis', 'birthday hotel room decor memphis'],
     answer: SHAPE.assertLead(
-      `A hotel room setup in Memphis is a room Porch &amp; Party styles before your person walks into it: rose petals and LED candles, balloons by the headboard, a bouquet on the pillows and styled touches, for an anniversary, a proposal or a birthday. Setups start at ${money(SP.partyFrom)}.`,
+      `A hotel room setup in Memphis is a room Porch &amp; Party styles before your person walks into it: rose petals and LED candles, balloons by the headboard, a bouquet on the pillows and styled touches, for an anniversary, a proposal or a birthday. Setups start at ${fromMoney(SP.partyFrom)}.`,
       'services/hotel-room-decor-memphis answer'),
     faqH2: 'What do people ask about hotel room setups?',
     serviceName: 'Hotel room setups in Memphis', serviceType: 'Hotel room decoration',
@@ -140,7 +141,7 @@ function serviceJsonLd(p) {
   const areas = require(path.join(ROOT, 'data/service_areas/areas.json')).areas;
   const parent = parentOf(p.parent);
   const offer = (p.key === 'hotel' || p.family === 'hotel')
-    ? { '@type': 'Offer', priceCurrency: 'USD', price: p.from, priceSpecification: { '@type': 'PriceSpecification', minPrice: p.from, priceCurrency: 'USD' }, description: `Hotel room setups from ${money(p.from)}.`, url: `${DOMAIN}${p.url}` }
+    ? { '@type': 'Offer', priceCurrency: 'USD', price: p.from, priceSpecification: { '@type': 'PriceSpecification', minPrice: p.from, priceCurrency: 'USD' }, description: `Hotel room setups from ${fromMoney(p.from)}.`, url: `${DOMAIN}${p.url}` }
     : LAWN.map((g) => ({ '@type': 'Offer', name: `${g.name} rental`, price: RATE.day, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${DOMAIN}/rentals/#${g.slug}`,
       priceSpecification: { '@type': 'UnitPriceSpecification', price: RATE.day, priceCurrency: 'USD', unitCode: 'DAY' } }));
   return { '@context': 'https://schema.org', '@type': 'Service', name: p.serviceName, serviceType: p.serviceType, url: `${DOMAIN}${p.url}`,

@@ -204,7 +204,7 @@ function rentalsContent(city, i) {
   const localColour = `${esc(city.name)} is ${esc(city.where)}. ${esc(city.pickupNote)}`;
   const faqs = [
     [`Do you deliver party games to ${city.name}?`, `No. Party game rentals are pickup only: you pick up and return at ${PICK.place}, ${PICK.address}. ${city.pickupNote}`],
-    ['How much does a party game rental cost?', `Every game is ${money(RATE.day)} for one day or ${money(RATE.weekend)} for the whole weekend (Friday, Saturday and Sunday). Bundles start at ${money(bundleFrom)}.`],
+    ['How much does a party game rental cost?', `Every game is ${money(RATE.day)} for one day or ${money(RATE.weekend)} for the whole weekend (Friday, Saturday and Sunday). Bundles start at ${fromMoney(bundleFrom)}.`],
     ['Do I need ID to rent?', SAFETY],
   ];
   if (ms) faqs.push([`Can I rent from ${city.name}, Mississippi?`, `Yes. ${city.name} is in ${city.county}, ${city.stateName}, and the prices are the same as in Memphis. Pickup and return are in Memphis, Tennessee, at ${PICK.place}.`]);
@@ -215,7 +215,7 @@ function rentalsContent(city, i) {
     title: `${city.name}, ${city.state} Party Game Rentals | Porch & Party`,
     description: `${city.name} party game rentals: ${games.length} giant yard games at ${money(RATE.day)} a game per day or ${money(RATE.weekend)} a weekend, picked up at Mt. Moriah Station in Memphis.`,
     lead: intro,
-    second: `${localColour} Prices come straight from the rentals list: ${money(RATE.day)} a game per day, ${money(RATE.weekend)} a game for the weekend, bundles from ${money(bundleFrom)}.`,
+    second: `${localColour} Prices come straight from the rentals list: ${money(RATE.day)} a game per day, ${money(RATE.weekend)} a game for the weekend, bundles from ${fromMoney(bundleFrom)}.`,
     primary: { href: '/request?service=rentals', label: 'Book your games' },
     secondary: { href: '/rentals/', label: 'See every game' },
     panels: rotate(panels, i),

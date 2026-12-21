@@ -200,7 +200,7 @@ const tierPriceStrings = (pk) => [...new Set(pk.seasons.flatMap((s) => tierKeys(
 // {{tokens}} filled from this data file at render time (templates/page-shell.js), so a
 // price change is still one edit in data/offers/porch_packages.json.
 //   {{from:fall.classic}} "$N+" (the tier starting price)   {{includes:fall.classic}}   {{request:fall.classic}} the preselecting link
-//   {{low:fall}} {{high:fall}} (both starting prices, so "$600+")  {{span:fall}} "$600 to $1,450+"  {{range:fall}} "from $LOW (most fall porches $LOW–$HIGH)"
+//   {{low:fall}} {{high:fall}} (both starting prices, so "$LOW+")  {{span:fall}} "$LOW to $HIGH+"  {{range:fall}} "from $LOW (most fall porches $LOW–$HIGH)"
 //   {{custom:fall}} {{season:fall}} {{covers:fall}} {{tier:classic}}
 //   {{bundle}} {{bundlePct}} {{addOns}} {{estimate}} {{finalQuote}} {{sizeHint}}
 // An unknown or malformed token throws: a page never ships with a raw {{...}} in it.
