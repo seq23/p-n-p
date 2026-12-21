@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-20",
-  "end_date": "2026-12-17",
-  "collected_at": "2026-12-20T19:44:25.040944+00:00",
+  "start_date": "2026-11-21",
+  "end_date": "2026-12-18",
+  "collected_at": "2026-12-21T22:49:32.692266+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -49,15 +49,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 5
-    },
-    {
-      "keys": [
-        "birthday ideas in memphis for adults"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 38
     },
     {
       "keys": [
@@ -115,6 +106,15 @@
     },
     {
       "keys": [
+        "christmas party events"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 12
+    },
+    {
+      "keys": [
         "engagement party"
       ],
       "clicks": 0,
@@ -151,6 +151,15 @@
     },
     {
       "keys": [
+        "event planners memphis"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 98
+    },
+    {
+      "keys": [
         "event planning for parties"
       ],
       "clicks": 0,
@@ -178,6 +187,15 @@
     },
     {
       "keys": [
+        "event planning memphis"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 100
+    },
+    {
+      "keys": [
         "fun parties for women"
       ],
       "clicks": 0,
@@ -187,21 +205,21 @@
     },
     {
       "keys": [
-        "hire someone to decorate for christmas"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
         "party"
       ],
       "clicks": 0,
       "impressions": 1,
       "ctr": 0,
       "position": 10
+    },
+    {
+      "keys": [
+        "party event planning"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 32
     },
     {
       "keys": [
@@ -353,19 +371,19 @@
       "keys": [
         "https://porchandparty901.com/"
       ],
-      "clicks": 13,
-      "impressions": 121,
-      "ctr": 0.10743801652892562,
-      "position": 6.958677685950414
+      "clicks": 11,
+      "impressions": 125,
+      "ctr": 0.088,
+      "position": 8.776
     },
     {
       "keys": [
         "https://porchandparty901.com/request"
       ],
       "clicks": 0,
-      "impressions": 9,
+      "impressions": 7,
       "ctr": 0,
-      "position": 1.7777777777777777
+      "position": 3
     }
   ],
   "by_query_page": [
@@ -408,16 +426,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 5
-    },
-    {
-      "keys": [
-        "birthday ideas in memphis for adults",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 38
     },
     {
       "keys": [
@@ -481,6 +489,16 @@
     },
     {
       "keys": [
+        "christmas party events",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 12
+    },
+    {
+      "keys": [
         "engagement party",
         "https://porchandparty901.com/"
       ],
@@ -521,6 +539,16 @@
     },
     {
       "keys": [
+        "event planners memphis",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 98
+    },
+    {
+      "keys": [
         "event planning for parties",
         "https://porchandparty901.com/"
       ],
@@ -551,6 +579,16 @@
     },
     {
       "keys": [
+        "event planning memphis",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 100
+    },
+    {
+      "keys": [
         "fun parties for women",
         "https://porchandparty901.com/"
       ],
@@ -561,26 +599,6 @@
     },
     {
       "keys": [
-        "hire someone to decorate for christmas",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "hire someone to decorate for christmas",
-        "https://porchandparty901.com/request"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
         "party",
         "https://porchandparty901.com/"
       ],
@@ -588,6 +606,16 @@
       "impressions": 1,
       "ctr": 0,
       "position": 10
+    },
+    {
+      "keys": [
+        "party event planning",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 32
     },
     {
       "keys": [
@@ -771,9 +799,9 @@
     }
   ],
   "counts": {
-    "by_query": 37,
+    "by_query": 39,
     "by_page": 2,
-    "by_query_page": 40
+    "by_query_page": 41
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
