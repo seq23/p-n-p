@@ -291,7 +291,8 @@ const CASES = [
     await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {}); await page.waitForTimeout(800);
     await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {}); await page.waitForTimeout(800);
     if (!(await page.locator('form.rq-form').count().catch(() => 0))) await open(page);
-    if (!(await page.locator('input[name=service][value=party]').isChecked())) await partyAnswers(page, dev);
+    const answered = await page.evaluate(() => ['service=party', 'party_event=Birthday', 'party_where=Home'].every((p) => { const [n, v] = p.split('='); const i = document.querySelector(`input[name="${n}"][value="${v}"]`); return i && i.checked; }) && !!(document.querySelector('input[name=event_date]') || {}).value).catch(() => false);
+    if (!answered) await partyAnswers(page, dev);
     if (!(await page.inputValue('input[name=name]'))) await contact(page, who);
     await idPhoto(page); if (!(await page.locator('input[name=agree]').isChecked())) await agree(page); await settle(page);
     await expectSaved(page, await send(page), who.email);
