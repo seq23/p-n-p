@@ -300,7 +300,7 @@ async function dashboard(env, url) {
     stored, depositOut, holds: holdsBy, holdHtml, extraTop: triedTop,
     weekBox: V.weekBox(week, newKeys), idsBox: V.idsReadyBox(idsReady, { today: chicagoDate(), folderUrl: fUrl }), cardExtras: extras, cardMsgs: msgs, cardBottom: bottom, tdSaved: tdKey ? { key: tdKey, words: url.searchParams.get('tdm') || 'Saved ✓' } : null, bookings: bookingsBy, takedownInvoices: tdFacts.invoiceIds, today: chicagoDate(),
     archived, filter: url.searchParams.get('f') || 'all', openPutAway: url.searchParams.get('pa') === '1', kinds, events, notes,
-    foodPerHead: SERVICES_DATA.services.grazing.foodPerHead || null, pickupPlace: PRICE_TABLE.pickupPlace,
+    foodPerHead: ((SERVICES_DATA.retiredServices || {}).grazing || {}).foodPerHead || null, pickupPlace: PRICE_TABLE.pickupPlace,
     holdsBox: `${VM2.holdsSoonBox(soon, { soonHours: holdSettings(settings).soonHours })}${Object.keys(extras).length || Object.keys(msgs).length || Object.keys(bottom).length ? VM2.TAP_JS : ''}`,
     flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '', missingPayment: paymentStatus(settings).missing, putAway: url.searchParams.get('put') || '',
     doneOk: url.searchParams.get('doneok') || '', doneAt: url.searchParams.get('at') || '', openCancelled: Boolean(url.searchParams.get('cx')),

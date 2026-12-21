@@ -52,8 +52,6 @@ export function serviceChoices(offers, table) {
       alt: 'A front porch decorated for fall with pumpkins, mums and a wreath', echo: "We'll decorate the outside of your home.", price: dollars(offers.services.porch.price) },
     { key: 'party', label: 'Party & Hotel Decor', whatHtml: 'We decorate <b>for an event</b>: a room, a hall or a backyard.', eg: 'e.g. birthday balloons, a baby shower, a proposal',
       alt: 'A birthday balloon arch, and a hotel room decorated with red heart balloons and candles', echo: "We'll decorate for your event.", price: dollars(offers.services.celebration.price) },
-    { key: 'grazing', label: 'Grazing table', whatHtml: 'A styled table of food for guests.', eg: 'e.g. charcuterie, fruit, sweets',
-      alt: 'A styled grazing table of meats, cheese and fruit', echo: "We'll style a table of food for your guests.", price: dollars(offers.services.grazing.price) },
     { key: 'rentals', label: 'Game rentals', whatHtml: 'Giant yard games to <b>borrow</b>.', eg: rentalsExample(table),
       alt: 'A giant Connect 4 game set up in a backyard', echo: "You'll borrow giant yard games.", price: table.dayCents / 100 },
   ];
@@ -61,10 +59,15 @@ export function serviceChoices(offers, table) {
 export const SERVICE_HELP = 'Tap the picture that looks like what you want.';
 export const MULTI_LABEL = 'I want more than one of these';
 export const UNSURE_LINE = "Not sure? Pick the closest one. We'll talk it through with you before anything is booked.";
-export const SERVICE_KEYS = ['porch', 'party', 'grazing', 'rentals'];
+// The services a NEW request can ask for. Grazing tables were retired on 21 Dec 2026: past
+// grazing requests still open in /admin (functions/_lib/requests.mjs keeps reading them), but
+// nothing new can start one (RETIRED_SERVICE_KEYS answers a stale tab with a kind sentence).
+export const SERVICE_KEYS = ['porch', 'party', 'rentals'];
+export const RETIRED_SERVICE_KEYS = ['grazing'];
+export const RETIRED_SERVICE_MESSAGE = 'We no longer offer grazing tables. We do porch decorating, party and hotel decor, and game rentals. Your answers are kept below: pick one of those and send again.';
 
 const EVENT_TYPES = ['Birthday', 'Anniversary', 'Proposal', 'Baby or bridal shower', 'Graduation', 'Holiday or other'];
-const TAKEDOWN = (price) => [['yes', `Yes, take it down (from $${price})`], ['no', "No, I'll handle it"], ['not_sure', 'Not sure yet']];
+const TAKEDOWN = (price) => [['yes', `Yes, take it down (from $${price}+)`], ['no', "No, I'll handle it"], ['not_sure', 'Not sure yet']];
 export const TAKEDOWN_PLAN = { yes: 'scheduled', no: 'customer_handles', not_sure: 'not_sure' };
 // Hotel setups happen around check-in (owner, 5 Nov 2026).
 // Inspiration photos (owner, 5 Nov 2026): optional, up to 5, each cleaned like the ID photo.
@@ -114,15 +117,8 @@ export function questions(offers, table) {
       { name: 'party_event', label: "What's the event type?", type: 'radio', required: true, group: 'decor', choices: EVENT_TYPES },
       { name: 'party_where', label: 'Where is it?', type: 'radio', required: true, group: 'decor', help: HOTEL_WINDOW, choices: ['Hotel room', 'Home', 'Event space or venue', 'Backyard or outdoors', 'Not sure yet'] },
       { name: 'party_guests', label: 'How many guests?', type: 'radio', group: 'decor', choices: ['Just the two of us', 'Under 15', '15–40', '40+'] },
-      { name: 'party_grazing', label: 'Add a grazing table?', type: 'radio', group: 'decor', choices: [`Yes (styling from $${dollars(offers.services.grazing.price)}, food extra)`, 'No', 'Maybe'] },
       { name: 'party_takedown', label: 'Want us to take it down afterwards?', type: 'radio', group: 'decor', choices: TAKEDOWN(td) },
       { name: 'party_budget', label: 'Budget', type: 'radio', group: 'decor', help: BUDGET_HELP, choices: PARTY_BUDGETS, saveValue: true },
-    ],
-    grazing: [
-      { name: 'grazing_event', label: "What's the event type?", type: 'radio', required: true, group: 'decor', choices: EVENT_TYPES },
-      { name: 'grazing_guests', label: 'How many guests?', type: 'radio', required: true, group: 'decor', choices: ['Under 15', '15–40', '40–75', '75+'] },
-      { name: 'grazing_food', label: 'Should we source the food?', type: 'radio', required: true, group: 'decor', help: `Styling starts at $${dollars(offers.services.grazing.price)}. Food is sourced for you at cost and added to the quote.`, choices: ['Yes, include food in my quote', "No, I'll provide the food"] },
-      { name: 'grazing_budget', label: 'Budget', type: 'radio', group: 'decor', choices: ['$250–$500', '$500–$1,000', '$1,000+', 'Not sure yet'] },
     ],
     rentals: [
       { name: 'games', label: 'Which games?', type: 'games', required: true, group: 'rentals' },
@@ -210,8 +206,11 @@ export function validateSubmission(fields, { offers, table, today, file = null }
   const errors = {};
   const answers = [];
   const services = chosenServices(fields);
-  if (!fields.service) errors.service = 'Pick what you are planning.';
+  const stale = RETIRED_SERVICE_KEYS.includes(String(fields.service || '')) || (fields.service === 'multi' && [].concat(fields.multi || []).some((k) => RETIRED_SERVICE_KEYS.includes(String(k))));
+  if (stale) errors.service = RETIRED_SERVICE_MESSAGE;
+  else if (!fields.service) errors.service = 'Pick what you are planning.';
   else if (fields.service === 'multi' && !services.length) errors.multi = 'Tick the services you want.';
+  else if (!services.length) errors.service = 'Pick what you are planning.';
   const ask = (q) => {
     const raw = fields[q.name];
     if (q.type === 'games' || q.type === 'photos') return;
@@ -395,9 +394,8 @@ export function renderForm({ offers, table, values = {}, errors = {}, ts = '', s
   </fieldset>`;
   const sections = [
     section('porch', 'Your porch <span class="rq-for">(if you picked porch decorating)</span>', Q.porch.map((q) => renderQuestion(q, values, errors)).join('')),
-    section('party', 'Your celebration <span class="rq-for">(if you picked party &amp; hotel decor)</span>', `<p class="rq-help" data-section-price="party">${esc(PARTY_PARENTHETICAL.slice(1, -1))[0].toUpperCase()}${esc(PARTY_PARENTHETICAL.slice(2, -1))}. Party decor starts at $${choices[1].price}; your quote shows the exact price.</p>${Q.party.map((q) => q.companyOnly ? `<div data-lobby-q${values.audience === 'corporate' ? '' : ' hidden'}>${renderQuestion(q, values, errors)}</div>` : renderQuestion(q, values, errors)).join('')}`),
-    section('grazing', 'Your grazing table <span class="rq-for">(if you picked grazing table)</span>', Q.grazing.map((q) => renderQuestion(q, values, errors)).join('')),
-    section('event', 'Date and place <span class="rq-for">(porch, party &amp; hotel decor, grazing)</span>', Q.event.map((q) => renderQuestion(q, values, errors)).join('')),
+    section('party', 'Your celebration <span class="rq-for">(if you picked party &amp; hotel decor)</span>', `<p class="rq-help" data-section-price="party">${esc(PARTY_PARENTHETICAL.slice(1, -1))[0].toUpperCase()}${esc(PARTY_PARENTHETICAL.slice(2, -1))}. Party decor starts at $${choices[1].price}+; your quote shows the exact price.</p>${Q.party.map((q) => q.companyOnly ? `<div data-lobby-q${values.audience === 'corporate' ? '' : ' hidden'}>${renderQuestion(q, values, errors)}</div>` : renderQuestion(q, values, errors)).join('')}`),
+    section('event', 'Date and place <span class="rq-for">(porch, party &amp; hotel decor)</span>', Q.event.map((q) => renderQuestion(q, values, errors)).join('')),
     section('rentals', 'Your games <span class="rq-for">(if you picked game rentals)</span>', `<p class="rq-help">Booking, not a quote: we hold your games for ${esc(String(offers.rentalHolds.defaultHours))} hours while you pay the deposit.</p>${renderGames(table, values, errors)}${Q.rentals.filter((q) => q.type !== 'games').map((q) => renderQuestion(q, values, errors)).join('')}
       <div class="rq-total" data-total aria-live="polite"><noscript><p class="rq-help">Your exact total is shown on the next screen.</p></noscript></div>`),
   ].join('');
@@ -443,7 +441,7 @@ const FORM_CSS = `.rq-range{font-weight:600;color:#3b302a}.rq-wrap{max-width:680
 
 // Progressive enhancement only: the form works without any of this.
 const FORM_JS = `(function(){var f=document.querySelector('.rq-form');if(!f)return;document.documentElement.classList.add('rq-js');
-var show={porch:['porch','event'],party:['party','event'],grazing:['grazing','event'],rentals:['rentals']};
+var show={porch:['porch','event'],party:['party','event'],rentals:['rentals']};
 function picked(){var s=f.querySelector('input[name=service]:checked');if(!s)return[];if(s.value!=='multi')return[s.value];return[].slice.call(f.querySelectorAll('input[name=multi]:checked')).map(function(x){return x.value;});}
 function echo(){var e=f.querySelector('p[data-echo]');[].slice.call(f.querySelectorAll('.rq-tile,.rq-more')).forEach(function(l){var i=l.querySelector('input');l.classList.toggle('rq-on',!!(i&&i.checked));});
 var s=f.querySelector('input[name=service]:checked'),m=s&&s.value==='multi',t=f.querySelector('[data-tiles]');if(t)t.classList.toggle('rq-hide',!!m);if(!e)return;
@@ -451,7 +449,7 @@ var lab=function(k){var l=f.querySelector('.rq-service[data-tile='+k+']');return
 e.innerHTML='';var b=document.createElement('b');b.textContent='\u2713 You picked: '+p.map(lab).join(' + ')+'.';e.appendChild(b);if(!m){var l=f.querySelector('.rq-service[data-tile='+p[0]+']');e.appendChild(document.createTextNode(' '+(l?l.getAttribute('data-says'):'')+' Not right? Tap a different picture.'));}e.hidden=false;}
 f.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('[data-one]'))return;var m=f.querySelector('input[name=service][value=multi]');if(m)m.checked=false;sync();var t=f.querySelector('[data-tiles] input');if(t)t.focus();});
 function sync(){echo();var p=picked(),on={};p.forEach(function(k){(show[k]||[]).forEach(function(s){on[s]=1;});});var m=f.querySelector('input[name=service][value=multi]');var box=f.querySelector('[data-multi]');if(box)box.hidden=!(m&&m.checked);
-['porch','party','grazing','event','rentals'].forEach(function(k){var s=f.querySelector('[data-section='+k+']');if(!s)return;s.hidden=!on[k];[].slice.call(s.querySelectorAll('input,textarea')).forEach(function(i){if(i.hasAttribute('required')||i.dataset.req){i.dataset.req=1;i.required=!!on[k];}});});
+['porch','party','event','rentals'].forEach(function(k){var s=f.querySelector('[data-section='+k+']');if(!s)return;s.hidden=!on[k];[].slice.call(s.querySelectorAll('input,textarea')).forEach(function(i){if(i.hasAttribute('required')||i.dataset.req){i.dataset.req=1;i.required=!!on[k];}});});
 ['contact','id','agree'].forEach(function(k){var s=f.querySelector('[data-section='+k+']');if(s)s.hidden=!p.length;});proj();quote();}
 function proj(){var l=f.querySelector('[data-projector]');if(!l)return;var s=f.querySelector('input[name=games][value=inflatable-movie-screen]'),on=!!(s&&s.checked);l.classList.toggle('rq-hide',!on);if(!on){var i=l.querySelector('input');if(i)i.checked=false;}}
 

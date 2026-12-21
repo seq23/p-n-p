@@ -12,7 +12,7 @@
 import INV from '../../scripts/lib/inventory.js';
 import { buildPriceTable } from './pricing.mjs';
 
-export const SECTION_KEYS = ['rentals', 'porch', 'party', 'grazing'];
+export const SECTION_KEYS = ['rentals', 'porch', 'party'];
 export const SMS_MAX = 300;
 
 const usd = (dollars) => `$${Number(dollars).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
@@ -67,7 +67,7 @@ export function priceSummary({ games, services, porchPackages, holdHours }) {
   const porchRows = pk.tierOrder.map((t) => ({ label: pk.tiers[t].name, note: String(pk.tiers[t].picturing || ''), price: tierPrice(t) }));
   const bundleSeason = seasons.find((s) => s.key === pk.bundle.appliesTo);
   if (pk.bundle && pk.bundle.percentOff) porchRows.push({ label: pk.bundle.checkbox || 'Book both seasons', note: `${seasons.map((s) => s.short).join(' and ')} together${bundleSeason ? `, off the ${bundleSeason.short} package` : ''}`, price: `${pk.bundle.percentOff}% off` });
-  const porchTakedown = (takedown.appliesTo || []).includes('porch') && takedown.fromPrice ? [{ label: 'Takedown', note: 'quoted with your setup', price: `from ${usd(takedown.fromPrice)}` }] : [];
+  const porchTakedown = (takedown.appliesTo || []).includes('porch') && takedown.fromPrice ? [{ label: 'Takedown', note: 'quoted with your setup', price: `${usd(takedown.fromPrice)}+` }] : [];
   const porch = {
     key: 'porch', title: 'Seasonal porch decorating', short: 'Porch',
     headline: `From ${seasons.map((s) => `${usd(Math.min(...pk.tierOrder.map((t) => s.tiers[t].from)))} (${s.short})`).join(' · ')}`,
@@ -82,7 +82,7 @@ export function priceSummary({ games, services, porchPackages, holdHours }) {
 
   // ---- Celebration setups ----------------------------------------------------------------
   const cel = S.celebration || {};
-  const celTakedown = (takedown.appliesTo || []).includes('celebration') && takedown.fromPrice ? [{ label: 'Takedown', note: 'quoted with your setup', price: `from ${usd(takedown.fromPrice)}` }] : [];
+  const celTakedown = (takedown.appliesTo || []).includes('celebration') && takedown.fromPrice ? [{ label: 'Takedown', note: 'quoted with your setup', price: `${usd(takedown.fromPrice)}+` }] : [];
   const party = {
     key: 'party', title: 'Celebration setups', short: 'Party & decor',
     headline: `From ${usd(fromOf(cel.price))}`,
@@ -94,23 +94,8 @@ export function priceSummary({ games, services, porchPackages, holdHours }) {
   };
   party.sms = `Porch & Party celebration setups start at ${usd(fromOf(cel.price))} (birthdays, hotel rooms, surprises). ${bare(party.url)}`;
 
-  // ---- Grazing tables --------------------------------------------------------------------
-  const gr = S.grazing || {};
-  const food = gr.foodPerHead || null;
-  const grazeRows = (gr.tiers || []).map((t) => ({ label: t.name, note: `feeds ${range(t.feedsSnack)} (snacks) or ${range(t.feedsMeal)} (a meal)`, price: `${usd(t.from)}+` }));
-  if (food) grazeRows.push({ label: 'Food', note: 'a rough estimate per guest, quoted with the menu', price: `${usd(food.low)}–${usd(food.high)}` });
-  const grazing = {
-    key: 'grazing', title: 'Grazing tables', short: 'Grazing',
-    headline: `From ${usd(fromOf(gr.price))}`,
-    url: `${domain}${gr.slug || ''}`,
-    blurb: 'Showers, corporate gatherings, retreats and small events. Priced by guest count after the call.',
-    groups: grazeRows.length ? [{ heading: '', rows: grazeRows }] : [],
-    notes: (gr.notes || []).slice(0, 1),
-    private: [],
-  };
-  grazing.sms = `Porch & Party grazing tables start at ${usd(fromOf(gr.price))}, priced by guest count. ${bare(grazing.url)}`;
-
-  return { domain, sections: [rentals, porch, party, grazing] };
+  // Grazing tables were retired on 21 Dec 2026: no price list, text or email offers them.
+  return { domain, sections: [rentals, porch, party] };
 }
 
 // The longest text with the first n items that fits in one text message.

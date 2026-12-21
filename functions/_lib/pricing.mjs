@@ -43,7 +43,9 @@ export function buildPriceTable(source, services, porchPackages = null) {
     // draft's room setup starting line, roomSetup.
     roomSetupPresets: roomPresetsOf(services, cents),
     roomSetup: (() => { const b = roomPresetsOf(services, cents)[0]; return b && b.lines.length === 1 ? { description: b.lines[0].description, cents: b.lines[0].unit_cents } : null; })(),
-    grazingFromCents: fromOf('grazing'),
+    // RETIRED 21 Dec 2026: grazing tables are no longer offered. The old starting price is kept under
+    // services.json retiredServices.grazing only so an older grazing request still drafts and reads as before.
+    grazingFromCents: (() => { const v = services && services.retiredServices && services.retiredServices.grazing; const n = Number(String((v && v.price) || '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? cents(n) : 0; })(),
     dayCents: cents(games.rates.day),
     weekendCents: cents(games.rates.weekend),
     items,

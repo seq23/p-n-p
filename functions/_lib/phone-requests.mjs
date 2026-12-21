@@ -2,7 +2,7 @@
 // or texted becomes a request with source 'phone' (migration 0012), so it lands on Requests as
 // a normal card (steps, invoice, Edit, Not paid yet) with a "From a phone call" chip. Before
 // this, "Add a booking" wrote a booking with request_key NULL and the job never reached Requests.
-//   - The booking form asks which service (porch, party & decor, grazing, game rentals) plus
+//   - The booking form asks which service (porch, party & decor, game rentals) plus
 //     name, phone and email (optional). "Just a calendar note (no customer)" keeps the old
 //     request-less booking, marked bookings.calendar_note = 1 so the backfill leaves it alone.
 //   - A phone request has no ID/rules prompts ("ID: not collected (phone booking)", with an
@@ -16,8 +16,15 @@ import { normName, digitsOf, isISODate, addDays, weekday, SECOND_KINDS } from '.
 import { shortDate } from './util.mjs';
 
 export const PHONE_SOURCE = 'phone';
-export const PHONE_SERVICES = ['porch', 'party', 'grazing', 'rentals'];
-export const PHONE_SERVICE_WORDS = { porch: 'Porch', party: 'Party & decor', grazing: 'Grazing', rentals: 'Game rentals' };
+// The services "Add a booking" offers. Grazing tables were retired on 21 Dec 2026: nobody can start a
+// new grazing booking, but older request-less grazing bookings still turn into phone requests
+// (PHONE_READ_SERVICES, used by the backfill) so they open like every other card.
+export const PHONE_SERVICES = ['porch', 'party', 'rentals'];
+export const PHONE_READ_SERVICES = [...PHONE_SERVICES, 'grazing'];
+export const PHONE_SERVICE_WORDS = { porch: 'Porch', party: 'Party & decor', rentals: 'Game rentals' };
+export const RETIRED_BOOKING_MESSAGE = 'We no longer offer grazing tables, so a new grazing booking cannot be added. Pick Porch, Party & decor or Game rentals, or Just a calendar note.';
+// True when a form is trying to START a grazing booking (a stale tab).
+export const startsRetiredService = (form, parsedKind) => String(form.get('service') || '') === 'grazing' || serviceOfKind(parsedKind) === 'grazing';
 export const NOTE_CHOICE = 'note';
 export const CAME_IN_LABEL = 'How it came in';
 export const CAME_IN_VALUE = 'Phone call (added by Valerie)';
@@ -136,7 +143,7 @@ export async function createPhoneRequest(db, { service, name, phone, email, book
 // grouped into jobs: a rental pickup with its return, an install/setup with its takedown or
 // pickup, for the same customer (name, else phone) and in date order. Each group is one request.
 export function orphanGroups(bookings) {
-  const live = (bookings || []).filter((b) => !b.request_key && !b.calendar_note && String(b.customer_name || '').trim() && PHONE_SERVICES.includes(serviceOfKind(b.kind)))
+  const live = (bookings || []).filter((b) => !b.request_key && !b.calendar_note && String(b.customer_name || '').trim() && PHONE_READ_SERVICES.includes(serviceOfKind(b.kind)))
     .sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.id - b.id);
   const who = (b) => normName(b.customer_name) || digitsOf(b.phone);
   const groups = [];

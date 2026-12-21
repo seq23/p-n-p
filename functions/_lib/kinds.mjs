@@ -8,6 +8,8 @@
 export const SERVICE_KINDS = {
   porch: { label: 'Porch decorating', short: 'Porch', color: 'orange', bar: '#c2410c', tint: '#ffedd5', kinds: ['porch_install', 'porch_takedown'] },
   party: { label: 'Party planning & decor', short: 'Party', color: 'purple', bar: '#7e22ce', tint: '#f3e8ff', kinds: ['party_setup', 'party_takedown'] },
+  // RETIRED 21 Dec 2026 (grazing tables are no longer offered): kept so every past grazing request,
+  // card, invoice and calendar row still opens and reads. Nothing new starts one (phone-requests.mjs PHONE_SERVICES).
   grazing: { label: 'Grazing tables', short: 'Grazing', color: 'green', bar: '#15803d', tint: '#dcfce7', kinds: ['grazing_setup', 'grazing_pickup'] },
   rentals: { label: 'Party game rentals', short: 'Rentals', color: 'blue', bar: '#1d4ed8', tint: '#dbeafe', kinds: ['rental_pickup', 'rental_return'] },
 };
@@ -33,7 +35,7 @@ export function serviceOfKind(kind) {
 export function serviceOfLine(description, isRentalLine) {
   const d = String(description || '').toLowerCase();
   if (isRentalLine) return 'rentals';
-  if (/grazing|charcuterie|board/.test(d)) return 'grazing';
+  if (/grazing|charcuterie/.test(d)) return 'grazing';
   if (/porch/.test(d)) return 'porch';
   if (/decor|party|hotel|balloon|celebration|takedown|setup/.test(d)) return 'party';
   return 'other';
