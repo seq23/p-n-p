@@ -43,19 +43,19 @@
       "rangeNoun": "fall porches",
       "tiers": {
         "stoop": {
-          "from": 350,
+          "from": 600,
           "includes": "Your entry, fully dressed for fall. The door is finished and a full pumpkin and gourd display fills the step, in mixed sizes and colors."
         },
         "classic": {
-          "from": 550,
+          "from": 800,
           "includes": "The whole porch, not just the door. A fuller display with real height, color on both sides of the entry, and the door finished to match."
         },
         "grand": {
-          "from": 750,
+          "from": 1000,
           "includes": "Everything in Classic, carried down the steps, with a statement piece your neighbors notice from the street."
         },
         "showstopper": {
-          "from": 1200,
+          "from": 1450,
           "includes": "Porch, steps and walkway, layered all the way from the street to the door. Our most dramatic look."
         }
       },
@@ -72,22 +72,22 @@
       "rangeNoun": "Christmas porches",
       "tiers": {
         "stoop": {
-          "from": 450,
+          "from": 700,
           "includes": "Your entry, fully dressed. The door is framed and finished, with a matching piece on each side so it looks complete from the curb.",
           "keepDecor": 150
         },
         "classic": {
-          "from": 750,
+          "from": 1000,
           "includes": "The whole porch, not just the door. Greenery frames the entry and the posts, with fuller pieces anchoring each end of the porch.",
           "keepDecor": 300
         },
         "grand": {
-          "from": 1050,
+          "from": 1300,
           "includes": "Everything in Classic, carried along the railings and down the steps, with warm glow added so it shines after dark.",
           "keepDecor": 500
         },
         "showstopper": {
-          "from": 1600,
+          "from": 1850,
           "includes": "The whole front of your home: porch, steps, windows and walkway, layered and glowing from the street to the door. Our most dramatic look.",
           "keepDecor": 850
         }
@@ -134,7 +134,7 @@
     "pricing.html"
   ],
   "pagesWhy": "Every page that carries the full porch package grid + Offer schema (scripts/install_porch_packages.js stamps it; validate:porch-packages checks each one). New porch articles add their path here.",
-  "provenance": "Owner, 18 Oct 2026: FINAL prices fall 350/550/750/1,200 and Christmas 450/750/1,050/1,600, seasonal, shown as from-prices. Full grid on website pages and articles (corrected ruling); the request form carries no tier prices, only the from-price + range lines; add-ons named, never priced; 10% off the Christmas package when fall and Christmas are booked together. Replaces the 17 Oct small stoop / standard porch / large porch tiers ($350/$600/$800). Owner, 16 Nov 2026: Christmas decor is ours and reused, so January takedown is included in every Christmas package and Christmas Stoop is back to $450 (it was $350 for part of 16 Nov); keeping the Christmas decor adds a flat $150 / $300 / $500 / $850 by package; fall decor stays with the customer and fall takedown is a flat $75.",
+  "provenance": "Owner, 18 Oct 2026: FINAL prices fall 350/550/750/1,200 and Christmas 450/750/1,050/1,600, seasonal, shown as from-prices. Full grid on website pages and articles (corrected ruling); the request form carries no tier prices, only the from-price + range lines; add-ons named, never priced; 10% off the Christmas package when fall and Christmas are booked together. Replaces the 17 Oct small stoop / standard porch / large porch tiers ($350/$600/$800). Owner, 16 Nov 2026: Christmas decor is ours and reused, so January takedown is included in every Christmas package and Christmas Stoop is back to $450 (it was $350 for part of 16 Nov); keeping the Christmas decor adds a flat $150 / $300 / $500 / $850 by package; fall decor stays with the customer and fall takedown is a flat $75. Owner, 21 Dec 2026: starting prices raised, fall Stoop 600 / Classic 800 / Grand 1,000 / Showstopper 1,450 and Christmas Stoop 700 / Classic 1,000 / Grand 1,300 / Showstopper 1,850 (+$250 per package); keep-the-decor add-ons, the flat $75 takedown and the 10% bundle unchanged; every starting price is shown with a plus sign.",
   "articles": [],
   "foldedArticles": [
     {
