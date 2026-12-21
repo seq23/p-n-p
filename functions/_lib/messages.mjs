@@ -82,6 +82,7 @@ Object.assign(TEMPLATES, {
       rentals: `Hi ${name}, thank you for renting with Porch & Party! We hope the party was a blast.${ctx.depositBack ? ` Your ${ctx.depositBack} damage deposit is on its way back to you.` : ''} We'd love to help with your next one. — Valerie`,
       porch: `Hi ${name}, thank you for letting us decorate your porch! We'll reach out before the next season. — Valerie`,
       party: `Hi ${name}, thank you for celebrating with Porch & Party! We hope it was everything you pictured. We'd love to help with your next one. — Valerie`,
+      // Retired offer, kept so a past grazing customer's thank-you still reads.
       grazing: `Hi ${name}, thank you for having our grazing table at your event! We hope your guests loved it. We'd love to help with your next one. — Valerie`,
     }[ctx.service] || `Hi ${name}, thank you for choosing Porch & Party! We'd love to help with your next one. — Valerie`;
     return { subject: 'Thank you from Porch & Party', lines: [line] };
@@ -94,11 +95,10 @@ Object.assign(TEMPLATES, {
 export const REFERRAL_SERVICES = [
   { key: 'porch', label: 'Porch decorating', line: 'Seasonal and holiday porches, styled and installed.', img: '/assets/img/form/porch-email.jpg', type: 'image/jpeg' },
   { key: 'party', label: 'Party planning & decor', line: 'Hotel-room surprises, home celebrations, showers and event spaces.', img: '/assets/img/form/party-email.jpg', type: 'image/jpeg' },
-  { key: 'grazing', label: 'Grazing tables', line: 'Styled grazing tables and boards for any size of party.', img: '/assets/img/form/grazing-email.jpg', type: 'image/jpeg' },
   { key: 'rentals', label: 'Party game rentals', line: 'Giant yard games, a movie screen and a card table.', img: '/assets/img/form/rentals-email.jpg', type: 'image/jpeg' },
 ];
 export function referralText(ctx) {
-  return `I used Porch & Party for my ${ctx.occasion || 'party'} and loved it. They do porch decorating, party planning & decor, grazing tables and game rentals in Memphis: ${ctx.referralUrl}`;
+  return `I used Porch & Party for my ${ctx.occasion || 'party'} and loved it. They do porch decorating, party planning & decor and game rentals in Memphis: ${ctx.referralUrl}`;
 }
 function referralHtml(ctx) {
   const share = referralText(ctx);
@@ -118,7 +118,7 @@ export function render(template, ctx) {
   const { subject, lines } = t(ctx);
   const text = lines.join('\n\n');
   if (template === 'thankyou' && ctx.referralUrl) {
-    const plain = `${viaEmail(text)}\n\nKnow someone planning something? Porch & Party does porch decorating, party planning & decor, grazing tables and party game rentals in Memphis. Share this link with them: ${ctx.referralUrl}`;
+    const plain = `${viaEmail(text)}\n\nKnow someone planning something? Porch & Party does porch decorating, party planning & decor and party game rentals in Memphis. Share this link with them: ${ctx.referralUrl}`;
     return { subject, text, emailText: plain, html: wrapEmail({ title: subject, paragraphs: lines, extraHtml: referralHtml(ctx) }), images: REFERRAL_SERVICES.map((sv) => ({ cid: `svc-${sv.key}`, path: sv.img, type: sv.type })) };
   }
   return { subject, text, emailText: viaEmail(text), html: wrapEmail({ title: subject, paragraphs: lines.map(viaEmail) }), images: [] };

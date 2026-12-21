@@ -12,7 +12,7 @@ const BUSINESS_LINE = '901-355-1518';
 
 const or = (v, fb = BLANK) => (v ? v : fb);
 
-// g: 'rent' game rentals · 'job' porch, party and grazing · 'any' any job · 'money' booking and money.
+// g: 'rent' game rentals · 'job' porch and party · 'any' any job · 'money' booking and money.
 export const QUICK_TEXTS = [
   { id: 'pickup', g: 'rent', t: 'Set pickup time', b: (c) => `Hi ${c.first}! What time works for your game pickup on ${or(c.day)} at Mt. Moriah Station? Text me here and I'll meet you there.` },
   { id: 'ret', g: 'rent', t: 'Set return (drop-off) time', b: (c) => `Hi ${c.first}! What time works to bring the games back on ${or(c.returnDay)} at Mt. Moriah Station? Text me here and I'll meet you there.` },
@@ -38,9 +38,9 @@ export const QUICK_BY_ID = Object.fromEntries(QUICK_TEXTS.map((q) => [q.id, q]))
 // "Confirmation sent ✓" etc. still read true when she sends them from this menu.
 export const QUICK_TAP_TEMPLATE = { conf: 'confirmation', hold: 'holdEnding', thanks: 'thankyou' };
 
-export const GROUP_NAMES = { rent: 'Game rentals', job: 'Porch, party and grazing', any: 'Any job', money: 'Booking and money' };
+export const GROUP_NAMES = { rent: 'Game rentals', job: 'Porch and party', any: 'Any job', money: 'Booking and money' };
 
-// Which kind of job: 'rent' (games only), 'job' (porch, party, grazing), 'both' (games + decor).
+// Which kind of job: 'rent' (games only), 'job' (porch, party; old grazing jobs too), 'both' (games + decor).
 export function jobKind(services = []) {
   const rent = services.includes('rentals');
   const decor = services.some((k) => k !== 'rentals');

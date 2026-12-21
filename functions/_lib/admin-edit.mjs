@@ -272,11 +272,12 @@ function wantSection(d, rk) {
   const first = V.firstName(d.r.name);
   const list = d.bookings.map((b) => `${C.KIND_LABELS[b.kind] || b.kind} ${shortDate(b.date)}`).join(', ');
   const heads = d.bookings.length ? `<div class="notice warn" data-want-heads-up>Heads up: ${esc(first)} already has ${d.bookings.length === 1 ? 'a booking' : 'bookings'} on the calendar (${esc(list)}). If you change what they want, a porch booking becomes a party booking (and the other way round) on the same day and time. Any other booking stays as it is: check it under Bookings.</div>` : '';
-  const boxes = CARD_SERVICES.map((k) => `<label class="choice"><input type="checkbox" name="services" value="${k}"${d.services.includes(k) ? ' checked' : ''}> ${esc(WANT_WORDS[k])}</label>`).join('');
+  // Grazing was retired 21 Dec 2026: its box shows only on a card that already has it, so it can be unticked.
+  const boxes = CARD_SERVICES.filter((k) => k !== 'grazing' || d.services.includes('grazing')).map((k) => `<label class="choice"><input type="checkbox" name="services" value="${k}"${d.services.includes(k) ? ' checked' : ''}> ${esc(WANT_WORDS[k])}</label>`).join('');
   return `<section class="card" id="want" data-edit-section="want"><h2>1. What they want</h2>
     <p class="muted" data-form-said>The form said: ${esc(wantWords(sentServices(d)))}. Tick everything ${esc(first)} wants.</p>${heads}
     ${form('want', rk, `<fieldset style="border:0;margin:0;padding:0"><legend class="sr-only" style="position:absolute;left:-9999px">What they want</legend><div class="opts">${boxes}</div></fieldset>
-      <p class="notice err" data-want-need tabindex="-1" hidden>Tick at least one: Porch, Party &amp; decor, Grazing or Game rentals.</p>
+      <p class="notice err" data-want-need tabindex="-1" hidden>Tick at least one: Porch, Party &amp; decor or Game rentals.</p>
       ${save('edit.saveWant', 'Save what they want')}`, ' id="edit-want"')}<script>${WANT_JS}</script></section>`;
 }
 
@@ -770,8 +771,9 @@ async function saveTakedown({ db, f, d, key, rk }) {
 // same day and time when the other one is ticked; anything else stays and gets a heads-up.
 async function saveWant({ db, f, d, key, rk }) {
   const picked = f.getAll('services').map(String);
-  const next = CARD_SERVICES.filter((k) => picked.includes(k));
-  if (!next.length) return back(rk, 'want', 'Tick at least one: Porch, Party & decor, Grazing or Game rentals.', true);
+  // A grazing tick is kept only when the card already had it (retired 21 Dec 2026): nobody adds it new.
+  const next = CARD_SERVICES.filter((k) => picked.includes(k) && (k !== 'grazing' || d.services.includes('grazing')));
+  if (!next.length) return back(rk, 'want', 'Tick at least one: Porch, Party & decor or Game rentals.', true);
   const was = d.services;
   if (next.join(',') === was.join(',')) return back(rk, 'want', 'Nothing changed.');
   const edits = { ...(d.r.detailsEdits || {}) };

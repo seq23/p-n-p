@@ -32,7 +32,7 @@ export function buildPriceTable(source, services, porchPackages = null) {
     })),
   ];
   const pickup = games.pickup || {};
-  // The website's "from" prices (services.json "$300+"): the auto draft's starting line for party
+  // The website's "from" prices (services.json "$450+"): the auto draft's starting line for party
   // & decor and for grazing styling (owner-approved 20 Oct 2026), never typed here.
   const fromOf = (k) => { const v = services && services.services && services.services[k]; const n = Number(String((v && v.price) || '').replace(/[^0-9.]/g, '')); return Number.isFinite(n) ? cents(n) : 0; };
   return {

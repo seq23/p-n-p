@@ -25,7 +25,7 @@ function tiersOf(season, pk) {
 /** "<Season> <Tier> (from $N)"; fall designs say "Fall", other occasions use the fall grid unnamed. */
 function label(design, season, tier) {
   const named = season.key === 'christmas' || /fall|halloween|thanksgiving/i.test(design.g || '');
-  return `${named ? `${season.short} ` : ''}${tier.name} (from ${money(tier.from)})`;
+  return `${named ? `${season.short} ` : ''}${tier.name} (from ${money(tier.from)}+)`;
 }
 
 export function porchFits(design, pk = PK) {
@@ -45,7 +45,7 @@ export function porchFits(design, pk = PK) {
 /** Grand from-prices for both seasons, for a balloon piece sized against a porch. */
 function grandBoth(pk) {
   const g = pk.tierOrder.find((k) => k === 'grand') || pk.tierOrder[pk.tierOrder.length - 2];
-  return `${pk.tiers[g].name} porch (from ${pk.seasons.map((s) => `${money(s.tiers[g].from)} ${s.short}`).join(', ')})`;
+  return `${pk.tiers[g].name} porch (from ${pk.seasons.map((s) => `${money(s.tiers[g].from)}+ ${s.short}`).join(', ')})`;
 }
 
 export function pricedLibrary(lib, pk = PK) {

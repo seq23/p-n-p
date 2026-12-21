@@ -50,11 +50,11 @@
       "replace": [
         [
           "Takedown starts at $75, quoted with your setup.</p></div><div class=\"info-pan",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p></div><div class=\"info-pan"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></div><div class=\"info-pan"
         ],
         [
           "Takedown starts at $75, quoted with your setup.</p></div></div></div></section",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p></div></div></div></section"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></div></div></div></section"
         ],
         [
           "<li>Optional takedown, from $75, quoted with your setup</li>",
@@ -68,7 +68,7 @@
       "replace": [
         [
           "location. Takedown starts at $75, quoted with your setup.</p>",
-          "location. Takedown starts at $75, quoted with your setup. {takedownChristmas}</p>"
+          "location. Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p>"
         ],
         [
           "<li>Optional takedown, from $75, quoted with your setup</li>",
@@ -84,7 +84,7 @@
       "replace": [
         [
           "location. Takedown starts at $75, quoted with your setup.</p>",
-          "location. Takedown starts at $75, quoted with your setup. {takedownChristmas}</p>"
+          "location. Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p>"
         ],
         [
           "<li>Optional takedown, from $75, quoted with your setup</li>",
@@ -102,19 +102,19 @@
         ],
         [
           "Takedown starts at $75, quoted with your setup.\"}}",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}\"}}"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}\"}}"
         ],
         [
           "Takedown starts at $75, quoted with your setup.</p><p",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p><p"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p><p"
         ],
         [
           "Takedown starts at $75, quoted with your setup. It",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas} It"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas} It"
         ],
         [
           "Takedown starts at $75, quoted with your setup.</p></",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p></"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></"
         ]
       ]
     },
@@ -124,19 +124,19 @@
       "replace": [
         [
           "Takedown starts at $75, quoted with your setup.\"}}",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}\"}}"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}\"}}"
         ],
         [
           "Takedown starts at $75, quoted with your setup.</p></div></div></div></section><",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p></div></div></div></section><"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></div></div></div></section><"
         ],
         [
           "Takedown starts at $75, quoted with your setup. It",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas} It"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas} It"
         ],
         [
           "Takedown starts at $75, quoted with your setup.</p></div></div></div></section>\n",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p></div></div></div></section>\n"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></div></div></div></section>\n"
         ]
       ]
     },
@@ -153,11 +153,11 @@
       "replace": [
         [
           "Takedown starts at $75, quoted with your setup.\"}}",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}\"}}"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}\"}}"
         ],
         [
           "Takedown starts at $75, quoted with your setup.</p",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p"
         ]
       ]
     },
@@ -177,19 +177,19 @@
       "replace": [
         [
           "Takedown starts at $75, quoted with your setup.\"}}",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}\"}}"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}\"}}"
         ],
         [
           "Takedown starts at $75, quoted with your setup.</p><p><a href=\"/services/porc",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p><p><a href=\"/services/porc"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p><p><a href=\"/services/porc"
         ],
         [
           "Takedown starts at $75, quoted with your setup.</p></div><div class=\"pricing-",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p></div><div class=\"pricing-"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></div><div class=\"pricing-"
         ],
         [
           "Takedown starts at $75, quoted with your setup.</p></article><article class=\"",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p></article><article class=\""
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></article><article class=\""
         ]
       ]
     },
@@ -197,7 +197,7 @@
       "replace": [
         [
           "Takedown starts at $75, quoted with your setup.</p",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas}</p"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p"
         ]
       ]
     },
@@ -205,7 +205,7 @@
       "replace": [
         [
           "Takedown starts at $75, quoted with your setup. Final pricing depends on porch size",
-          "Takedown starts at $75, quoted with your setup. {takedownChristmas} Final pricing depends on porch size"
+          "Takedown starts at $75+, quoted with your setup. {takedownChristmas} Final pricing depends on porch size"
         ],
         [
           "complexity.</p><p class=\"muted\">Takedown starts at $75, quoted with your setup.</p></div>",

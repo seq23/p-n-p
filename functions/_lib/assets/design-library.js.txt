@@ -22,12 +22,11 @@
     {k: "porches", n: "Porches", sub: "By season and porch size"},
     {k: "rooms", n: "Party & Room Decor", sub: "By occasion, plus full room layouts"},
     {k: "balloons", n: "Balloons", sub: "Garlands, clusters and bouquets"},
-    {k: "grazing", n: "Grazing Tables", sub: "Boards, small and full tables"},
     {k: "colors", n: "Color Schemes", sub: "Ready-made color sets"},
     {k: "tips", n: "Tips & Tricks", sub: "Short on time, ran out, on-site fixes"},
     {k: "shopping", n: "Shopping List", sub: "By design, or one trip list by store"}
   ];
-  var DESIGN_SECS = ["porches", "rooms", "balloons", "grazing"];
+  var DESIGN_SECS = ["porches", "rooms", "balloons"];
   var TIERS = ["$", "$$", "$$$", "$$$$"];
   var TIER_WORDS = {"$": "$ (budget)", "$$": "$$ (mid)", "$$$": "$$$ (premium)", "$$$$": "$$$$ (luxury)"};
   var PORCH_TABS = ["Fall / Halloween", "Winter / Christmas", "Other"];
