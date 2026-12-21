@@ -180,7 +180,12 @@ async function expectSaved(page, status, email, { heldBack = false } = {}) {
   must(/Thank you, TEST!/.test(await box.innerText()), 'the received page does not greet the TEST name');
   // On a phone the thank-you box is on screen when the page opens (not the form's intro above it).
   // The browser restores its scroll a moment after the page is ready: look for up to 4 s. A heading that never sits in the top half still fails.
-  const seen = await page.waitForFunction(() => { const el = document.querySelector('#rq-received h2'); if (!el) return false; const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight / 2; }, null, { timeout: 4000 }).then(() => true).catch(() => false);
+  // (page.evaluate, not waitForFunction: a page with JavaScript off cannot run the wait's own timer.)
+  let seen = false;
+  for (let k = 0; k < 16 && !seen; k++) {
+    seen = await page.locator('#rq-received h2').evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight / 2; }).catch(() => false);
+    if (!seen) await page.waitForTimeout(250);
+  }
   must(seen, 'the thank-you heading is not in the top half of the screen when the received page opens (the visitor sees the form intro again)');
   const copy = await page.locator('[data-received] [data-copy]').innerText();
   // 'either' (production only): live Turnstile gives an automated browser no token, so the TEST
