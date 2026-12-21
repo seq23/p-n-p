@@ -35,7 +35,7 @@ const FOLD_RULES = [
   [/baby-shower|gender-reveal/, '/services/baby-shower-decor-memphis'],
   [/bridal|bachelorette/, '/services/bridal-shower-decor-memphis'],
   [/birthday|balloon/, '/services/birthday-party-decor-memphis'],
-  [/grazing|charcuterie|corporate/, '/services/grazing-tables-memphis'],
+  [/charcuterie|corporate/, '/services/celebration-setups'],
   [/christmas|holiday/, '/services/christmas-porch-decorating'],
   [/fall|halloween|autumn|thanksgiving|pumpkin/, '/services/fall-porch-decorating'],
   [/small-porch|apartment|townhome/, '/services/small-porch-decorating'],

@@ -296,7 +296,7 @@ function render() {
 
     <section class="section" id="faq">
       <div class="container">
-        <div class="answer-block"><span class="eyebrow">FAQ</span><h2>What do people ask before renting party games?</h2><p>Every question for every service, with the grazing and porch estimators, is on the <a href="/faq/#rentals">FAQ page</a>.</p></div>
+        <div class="answer-block"><span class="eyebrow">FAQ</span><h2>What do people ask before renting party games?</h2><p>Every question for every service, with the porch and party price tools, is on the <a href="/faq/#rentals">FAQ page</a>.</p></div>
         <div class="faq-list">${FAQ.map(([q, a]) => `<div class="faq-item"><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('')}</div>
         <div class="btn-row centered-cta-row"><a href="${FORM_URL}" class="btn-primary btn-book" data-quote-cta="rentals-faq" data-book-online="after-faq">Book online</a><a href="/pricing" class="btn-secondary">See Pricing</a></div>
       </div>

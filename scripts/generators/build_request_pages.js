@@ -80,7 +80,7 @@ const crumbs = (name, url) => ({ '@context': 'https://schema.org', '@type': 'Bre
 async function renderRequest(F, table) {
   const url = `${DOMAIN}/request`;
   const title = 'Request a Quote or Book Party Games | Porch & Party';
-  const description = 'Request a Memphis quote for porch decorating, party planning & decor and grazing tables, or book party game rentals. About 3 minutes, no account.';
+  const description = 'Request a Memphis quote for porch decorating and party planning & decor, or book party game rentals. About 3 minutes, no account.';
   const form = F.renderForm({ offers, table, values: {}, errors: {}, ts: '', sitekey: '', referral: '', today: '' });
   return `${head({ title, description, url, image: '/assets/img/celebrations/romantic-bedroom-experience.jpg', imageAlt: 'Celebration setup in a hotel room with balloons and candles',
     ld: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Request a quote or book party games', description, url, publisher: { '@id': contactSurface.BUSINESS_ID } }, business(), crumbs('Request a quote', url)] })}
@@ -92,7 +92,7 @@ async function renderRequest(F, table) {
         <div class="page-intro">
           <span class="eyebrow">Request a Quote</span>
           <h1>Tell us what you're planning.</h1>
-          <p id="what-this-form-does">Porch &amp; Party does ${esc(brand.SERVICE_LIST)} in Memphis. Pick what you need below: we text you a quote for decor and grazing tables, usually within a day, and game rentals are booked right here with your exact total. Prefer to talk? <a href="${C.telHref}">Call or text ${C.telephoneDisplay}</a>.</p>
+          <p id="what-this-form-does">Porch &amp; Party does ${esc(brand.SERVICE_LIST)} in Memphis. Pick what you need below: we text you a quote for decor, usually within a day, and game rentals are booked right here with your exact total. Prefer to talk? <a href="${C.telHref}">Call or text ${C.telephoneDisplay}</a>.</p>
         </div>
         ${form}
       </div>
@@ -119,7 +119,7 @@ function renderRules(F, table) {
   const sections = [
     ['everyone', 'What applies to every booking?', [
       'A booking is confirmed only when we confirm it and your deposit is paid. Quotes are custom and can change with the scope, materials, food, guest count, location and timing.',
-      `Porch, party and room decor and grazing dates are held by ${offers.payment.decorHold}; the rest is due ${offers.payment.decorBalanceDue}. Game rentals are held by a ${d(games.damageDeposit)} refundable damage deposit plus ${games.holdPercent}% of the rental; the rest is paid at pickup.`,
+      `Porch, party and room decor dates are held by ${offers.payment.decorHold}; the rest is due ${offers.payment.decorBalanceDue}. Game rentals are held by a ${d(games.damageDeposit)} refundable damage deposit plus ${games.holdPercent}% of the rental; the rest is paid at pickup.`,
       `You pay by ${offers.payment.methods} from your invoice. We do not take cash.`,
       `Cancel ${offers.payment.cancelFreeHours} hours or more before your setup or pickup time and your deposit is refunded in full. Inside ${offers.payment.cancelFreeHours} hours the deposit is kept.`,
       `Weather: if rain or a storm is forecast for your date, we move your setup or rental to a new date free within ${offers.payment.weatherRescheduleDays} days.`,
@@ -134,17 +134,13 @@ function renderRules(F, table) {
       'We check the photo ID on your request against the name on the invoice at hand-off. Party game rentals have no takedown: you return them yourself.',
     ]],
     ['porch', 'What are the rules for porch decorating?', [
-      `Takedown is optional and starts at ${d(td.fromPrice)}, quoted with your setup.`,
+      `Takedown is optional and starts at ${d(td.fromPrice)}+, quoted with your setup.`,
       'The decor, props and stands we bring stay Porch & Party\'s until takedown, unless your quote says a piece is yours to keep. Please leave them in place until we take them down or collect them.',
     ]],
     ['party', 'What are the rules for party planning & decor?', [
-      `Takedown is optional and starts at ${d(td.fromPrice)}, quoted with your setup.`,
+      `Takedown is optional and starts at ${d(td.fromPrice)}+, quoted with your setup.`,
       'The decor, props and stands we bring stay Porch & Party\'s until takedown, unless your quote says a piece is yours to keep.',
       'For a hotel room or venue, check that the property allows the setup; we coordinate with them where needed.',
-    ]],
-    ['grazing', 'What are the rules for grazing tables?', [
-      'Food is not included in grazing-table styling unless it is quoted and confirmed. When you ask us to source it, it is added to your quote.',
-      'The boards and stands stay Porch & Party\'s; we collect them after your event when your quote includes it.',
     ]],
     ['photo-id', 'How do we handle your photo ID?', [
       F.ID_NOTE,

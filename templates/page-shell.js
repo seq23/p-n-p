@@ -26,7 +26,7 @@ function nav(currentPath) {
 }
 
 function footer() {
-  return `<footer class="site-footer"><div class="container"><div class="footer-grid"><div><div class="footer-title">Porch &amp; Party</div>${siteChrome.footerAbout()}<p class="muted"><a href="mailto:hello@porchandparty901.com">hello@porchandparty901.com</a></p>${contactSurface.footerContact()}</div><div><div class="footer-title">Explore</div><div class="footer-list"><a href="/services/porch-decorating.html">Seasonal Porch Decorating</a><a href="/services/celebration-setups.html">Celebration Setups</a><a href="/services/grazing-and-event-styling.html">Grazing &amp; Styled Events</a>${contactSurface.footerRouteLink()}${siteChrome.RENTALS_FOOTER}<a href="/pricing.html">Pricing</a>${siteChrome.FAQ_FOOTER}${siteChrome.ABOUT_FOOTER}<a href="/contact.html">Contact</a></div></div><div><div class="footer-title">Service Area</div><div class="footer-list">${areas.areas.map(a => `<span>${a.split(',')[0]}</span>`).join('')}</div></div></div>${siteChrome.legal()}</div></footer>`;
+  return `<footer class="site-footer"><div class="container"><div class="footer-grid"><div><div class="footer-title">Porch &amp; Party</div>${siteChrome.footerAbout()}<p class="muted"><a href="mailto:hello@porchandparty901.com">hello@porchandparty901.com</a></p>${contactSurface.footerContact()}</div><div><div class="footer-title">Explore</div><div class="footer-list"><a href="/services/porch-decorating.html">Seasonal Porch Decorating</a><a href="/services/celebration-setups.html">Celebration Setups</a>${contactSurface.footerRouteLink()}${siteChrome.RENTALS_FOOTER}<a href="/pricing.html">Pricing</a>${siteChrome.FAQ_FOOTER}${siteChrome.ABOUT_FOOTER}<a href="/contact.html">Contact</a></div></div><div><div class="footer-title">Service Area</div><div class="footer-list">${areas.areas.map(a => `<span>${a.split(',')[0]}</span>`).join('')}</div></div></div>${siteChrome.legal()}</div></footer>`;
 }
 
 function pickSocialImage(pathUrl, serviceKey) {
@@ -34,12 +34,6 @@ function pickSocialImage(pathUrl, serviceKey) {
     return {
       url: `${offers.domain}/assets/img/porch/memphis-fall-front-porch-decorating-germantown.jpg`,
       alt: 'Memphis fall front porch decorating with pumpkins and layered seasonal styling'
-    };
-  }
-  if (serviceKey === 'grazing' || pathUrl.includes('/grazing') || pathUrl.includes('/corporate/')) {
-    return {
-      url: `${offers.domain}/assets/img/grazing/grazing-table-corporate.jpg`,
-      alt: 'Styled grazing table setup for an event in the Memphis area'
     };
   }
   return {
@@ -210,20 +204,16 @@ function pageJsonLd(url, title, description, faqQuestion, faqAnswer, pathUrl, im
 const labels = {
   '/services/porch-decorating.html': 'Seasonal Porch Decorating',
   '/services/celebration-setups.html': 'Celebration Setups',
-  '/services/grazing-and-event-styling.html': 'Grazing Tables & Styled Events',
   '/contact.html': 'Request a Quote',
   '/pricing.html': 'Pricing',
   '/how-it-works.html': 'How It Works',
   '/faq/how-much-does-hotel-room-decor-cost-in-memphis.html': 'How Much Does Hotel Room Decor Cost in Memphis?',
   '/faq/how-much-does-birthday-decoration-at-home-cost.html': 'How Much Does Birthday Decoration at Home Cost in Memphis?',
-  '/faq/how-much-does-grazing-tables-cost.html': 'How Much Do Grazing Tables Cost in Memphis?',
   '/faq/do-party-decorators-come-to-your-house.html': 'Do Party Decorators Come to Your House?',
-  '/faq/do-grazing-tables-include-food.html': 'Do Grazing Tables Include Food?',
   '/faq/how-far-in-advance-should-i-book-party-decor.html': 'How Far in Advance Should I Book Party Decor in Memphis?',
   '/faq/how-long-does-it-take-to-set-up-party-decor.html': 'How Long Does Party Decor Setup Take in Memphis?',
   '/local/hotel-room-decorations-memphis.html': 'Hotel Room Decorations in Memphis',
   '/local/birthday-decorations-at-home-memphis.html': 'Birthday Decorations at Home in Memphis',
-  '/local/grazing-tables-memphis.html': 'Grazing Tables in Memphis',
   '/local/romantic-room-decorations-memphis.html': 'Romantic Room Decorations in Memphis',
   '/authority/party-planner-memphis.html': 'Party Planner in Memphis',
   '/authority/event-decorator-memphis.html': 'Event Decorator in Memphis',
@@ -238,14 +228,12 @@ const labels = {
   '/events/proposal-room-setup-memphis.html': 'Proposal Room Setup in Memphis',
   '/events/anniversary-room-decorations-memphis.html': 'Anniversary Room Decorations in Memphis',
   '/corporate/corporate-event-decor-memphis.html': 'Corporate Event Decor in Memphis',
-  '/corporate/corporate-grazing-tables-memphis.html': 'Corporate Grazing Tables in Memphis',
   '/hubs/memphis-celebration-setups.html': 'Memphis Celebration Setups',
   // Service pages that existed but were never labelled, so a related-pages link
   // to one rendered as a raw path. Adding a key changes no existing page: the
   // 26 entries written before this only ever look up keys already present.
   '/services/christmas-porch-decorating.html': 'Christmas Porch Decorating',
   '/services/fall-porch-decorating.html': 'Fall Porch Decorating',
-  '/services/grazing-tables-memphis.html': 'Grazing Tables in Memphis',
   '/services/baby-shower-decor-memphis.html': 'Baby Shower Decor in Memphis',
   '/faq/how-much-does-professional-christmas-decorating-cost-in-memphis.html': 'How Much Does Professional Christmas Decorating Cost in Memphis?',
   '/faq/how-much-does-a-balloon-garland-cost-in-memphis.html': 'How Much Does a Balloon Garland Cost in Memphis?',
