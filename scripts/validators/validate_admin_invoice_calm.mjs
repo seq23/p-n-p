@@ -56,7 +56,7 @@ must(T.celebrationFromCents === fromCents('celebration') && T.grazingFromCents =
 
 // ---- 1. Party & decor from the website -------------------------------------------------------
 const mailsBefore = s.env.sent.length;
-const party = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Home', party_guests: '15–40', party_budget: '$300–$500', party_takedown: 'yes', event_date: plus(20), location: 'Cordova', name: 'Coco Example', phone: '901-555-0701', email: 'coco.example@example.com' });
+const party = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Home', party_guests: '15–40', party_budget: '$450–$750', party_takedown: 'yes', event_date: plus(20), location: 'Cordova', name: 'Coco Example', phone: '901-555-0701', email: 'coco.example@example.com' });
 must(party.status === 303 && party.row, 'the party request did not go through');
 const pKey = party.row.request_key;
 let pInv = await invsOf(pKey);

@@ -47,7 +47,37 @@ export async function session({ db = makeDb() } = {}) {
   // A request sent through the real public form handler (porchandparty901.com/request).
   const RS = await mod('functions/_lib/request-submit.mjs');
   let ipN = 0;
-  async function siteRequest(fields, { file = new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 2, 0xff, 0xd9]), cookie: c = '' } = {}) {
+  // Grazing is retired (21 Dec 2026): the public form refuses it. The old records are still in the database and must still open in
+  // /admin, so a scenario that needs one asks for service 'grazing' (or grazing inside multi) and the harness stores the OLD shape:
+  // a real party submission through the real handler, then the row is rewritten to what the form used to save (services + answers).
+  // This lives in the test harness only; production has no such door.
+  const GRAZING_DROP = ['Where is it?', 'Budget', 'Want us to take it down afterwards?', 'What should we decorate?'];
+  async function siteRequest(fields, opts = {}) {
+    const wantsGraz = fields.service === 'grazing' || (fields.service === 'multi' && [].concat(fields.multi || []).includes('grazing'));
+    if (!wantsGraz) return siteRequestLive(fields, opts);
+    const pure = fields.service === 'grazing';
+    const f = { ...fields };
+    if (pure) { f.service = 'party'; f.party_event = fields.grazing_event; f.party_where = 'Home'; f.party_guests = fields.grazing_guests; }
+    else { const m = [].concat(fields.multi).filter((x) => x !== 'grazing'); if (!m.includes('party')) m.push('party'); f.multi = m; if (fields.grazing_event && !f.party_event) f.party_event = fields.grazing_event; if (!f.party_where) f.party_where = 'Home'; }
+    for (const k of Object.keys(f)) if (k.startsWith('grazing_')) delete f[k];
+    const r = await siteRequestLive(f, opts);
+    if (!r.row) return r;
+    let answers = JSON.parse(r.row.answers || '[]');
+    let services = JSON.parse(r.row.services || '[]');
+    if (pure) {
+      answers = answers.filter((a) => !GRAZING_DROP.includes(a.label));
+      const gi = answers.findIndex((a) => a.label === 'How many guests?');
+      answers.splice(gi < 0 ? answers.length : gi + 1, 0, { group: 'decor', label: 'Should we source the food?', value: fields.grazing_food || 'Yes, include food in my quote' });
+      services = ['grazing'];
+    } else {
+      const order = [].concat(fields.multi);
+      services = order.filter((x) => services.includes(x) || x === 'grazing');
+      answers.push({ group: 'decor', label: 'Should we source the food?', value: fields.grazing_food || 'Yes, include food in my quote' });
+    }
+    await db.prepare('UPDATE requests SET services = ?1, answers = ?2 WHERE request_key = ?3').bind(JSON.stringify(services), JSON.stringify(answers), r.row.request_key).run();
+    return { ...r, row: await db.prepare('SELECT * FROM requests WHERE request_key = ?1').bind(r.row.request_key).first() };
+  }
+  async function siteRequestLive(fields, { file = new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 2, 0xff, 0xd9]), cookie: c = '' } = {}) {
     const fd = new FormData();
     // A porch request carries the porch questions the form requires (owner, 16 Nov 2026); a scenario may override any of them.
     const porchy = fields.service === 'porch' || (fields.service === 'multi' && [].concat(fields.multi || []).includes('porch'));

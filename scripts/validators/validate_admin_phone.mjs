@@ -173,11 +173,15 @@ const pp = await one("SELECT * FROM requests WHERE name = 'Pam Porchcall'");
 must(pp && pp.source === 'phone' && JSON.parse(pp.services).join() === 'porch', 'porch by phone: no porch phone request');
 must(pp && (await all('SELECT kind FROM bookings WHERE request_key = ?1', pp.request_key)).map((b) => b.kind).join() === 'porch_install', 'porch by phone: the install is not linked');
 must(pp && cardOf((await get('/admin/')).text, pp.request_key).includes('data-phone-chip'), 'porch by phone: no card with the chip');
-// A kind from another service is corrected to the picked service.
-await post('/admin/calendar/bookings', { service: 'grazing', kind: 'rental_return', date: '2026-10-25', customer_name: 'Gus Grazecall', phone: '901-555-0103', items: 'Board' });
-must((await one("SELECT b.kind FROM bookings b JOIN requests r ON r.request_key = b.request_key WHERE r.name = 'Gus Grazecall'") || {}).kind === 'grazing_setup', 'service choice: a kind outside the picked service was saved');
+// Grazing is retired (21 Dec 2026): a NEW grazing booking by phone is refused kindly and saves nothing; an OLD one (below) still shows.
+const gz = await post('/admin/calendar/bookings', { service: 'grazing', kind: 'grazing_setup', date: '2026-10-25', customer_name: 'Gus Grazecall', phone: '901-555-0103', items: 'Board' });
+must(/e=We%20no%20longer%20offer%20grazing%20tables/.test(gz.location || '') && !(await one("SELECT 1 AS x FROM requests WHERE name = 'Gus Grazecall'")) && !(await one("SELECT 1 AS x FROM bookings WHERE customer_name = 'Gus Grazecall'")), 'grazing by phone: a new grazing booking was saved, or the refusal is not in kind words');
+const gz2 = await post('/admin/calendar/bookings', { service: 'rentals', kind: 'grazing_setup', date: '2026-10-25', customer_name: 'Gus Grazecall', phone: '901-555-0103', items: 'Board' });
+must(/e=We%20no%20longer%20offer%20grazing%20tables/.test(gz2.location || '') && !(await one("SELECT 1 AS x FROM bookings WHERE customer_name = 'Gus Grazecall'")), 'grazing by phone: a forged grazing kind under another service was saved');
+// An old grazing booking already on the calendar still reads and shows.
+db.raw.prepare("INSERT INTO bookings (request_key, kind, date, customer_name, phone, items, edited_by_hand, created_at) VALUES (NULL, 'grazing_setup', '2026-10-25', 'Gus Grazecall', '9015550103', 'Board', 1, '2026-10-10 12:00:00')").run();
 const n2 = await reqCount();
-must(n2 === n1 + 2, `phone bookings: ${n2 - n1} requests for 2 bookings`);
+must(n2 === n1 + 1, `phone bookings: ${n2 - n1} requests for 1 booking`);
 await post('/admin/calendar/bookings', { service: 'note', kind: 'other', date: '2026-10-26', customer_name: 'Supply run', phone: '', items: 'Pick up balloons' });
 const note = await one("SELECT * FROM bookings WHERE customer_name = 'Supply run'");
 must(note && note.request_key === null && note.calendar_note === 1 && (await reqCount()) === n2, 'calendar note: it made a request, or is not marked calendar_note');

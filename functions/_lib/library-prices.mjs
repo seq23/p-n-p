@@ -48,8 +48,11 @@ function grandBoth(pk) {
   return `${pk.tiers[g].name} porch (from ${pk.seasons.map((s) => `${money(s.tiers[g].from)}+ ${s.short}`).join(', ')})`;
 }
 
+// Grazing tables are no longer offered (21 Dec 2026): the 43 old grazing designs stay in library.json (history, never deleted)
+// but are not served, listed, counted or put on a shopping list.
+export const RETIRED_DESIGN_SECTIONS = ['grazing'];
 export function pricedLibrary(lib, pk = PK) {
-  const designs = lib.designs.map((d) => {
+  const designs = lib.designs.filter((d) => !RETIRED_DESIGN_SECTIONS.includes(d.sec)).map((d) => {
     if (d.sec === 'porches') return { ...d, pkg: porchFits(d, pk) };
     if (d.sec === 'balloons' && /Grand Porch/.test(d.pkg || '')) return { ...d, pkg: d.pkg.replace(/the \$[\d,]+ Grand Porch/g, `the ${grandBoth(pk)}`) };
     return d;

@@ -6,8 +6,7 @@
  *  1. every price on the page equals the data the public site renders from
  *     (data/rentals/games.json rates, bundles incl. The Whole Party weekend price, extras,
  *     damage deposit, pickup place; data/offers/porch_packages.json fall + Christmas tiers and the
- *     bundle percentOff; data/offers/services.json celebration + grazing from-prices, grazing
- *     tiers, food per guest, takedown), and every $ amount in a public block is one of them;
+ *     bundle percentOff; data/offers/services.json celebration from-price, takedown), and every $ amount in a public block is one of them;
  *  2. a perturbed copy of all three files moves every number on the page (admin page = data,
  *     like validate_porch_packages' "admin grid = public grid"), and the yellow "Only you see
  *     this" facts follow services.json invoiceQuickAdds and the hold length (Settings);
@@ -17,8 +16,8 @@
  *  4. Text it is a real sms: href of at most 300 characters with the public page URL, for each
  *     section; Print is per section (data-print-section) plus Print all;
  *  5. the route: behind the guard (signed out -> /admin; noindex header), "Quick Pricing Summary"
- *     is the LAST nav link, the heading, the jump chips Rentals · Porch · Party & decor · Grazing
- *     point at the four blocks in the service colours; POST /admin/pricing/email sends through
+ *     is the LAST nav link, the heading, the jump chips Rentals · Porch · Party & decor
+ *     point at the three blocks in the service colours; POST /admin/pricing/email sends through
  *     the stubbed mailer with subject "Porch & Party prices: <service>" (or "Porch & Party
  *     prices" for all), refuses an invalid address and a cross-site post, sends the same address
  *     + section at most once a minute, says "Sent to <email> ✓", explains a mailer failure in
@@ -54,10 +53,8 @@ function expected(games, services, pk) {
     ...(g.extras || []).filter((x) => x.availableNow).flatMap((x) => [x.dayPrice, x.weekendPrice])].map(usd);
   const porch = [...pk.seasons.flatMap((s) => pk.tierOrder.map((t) => s.tiers[t].from)), services.addOns.takedown.fromPrice].map(usd);
   const num = (p) => Number(String(p).replace(/[^0-9.]/g, ''));
-  const gr = services.services.grazing;
   const party = [num(services.services.celebration.price), services.addOns.takedown.fromPrice].map(usd);
-  const grazing = [num(gr.price), ...(gr.tiers || []).map((t) => t.from), gr.foodPerHead.low, gr.foodPerHead.high].map(usd);
-  return { rentals, porch, party, grazing, percent: `${pk.bundle.percentOff}% off`, whole: offered.find((b) => b.weekendPrice != null), pickup: String(g.pickup.place).split(',')[0] };
+  return { rentals, porch, party, percent: `${pk.bundle.percentOff}% off`, whole: offered.find((b) => b.weekendPrice != null), pickup: String(g.pickup.place).split(',')[0] };
 }
 
 function checkPage(label, games, services, pk, holdHours) {
@@ -96,9 +93,6 @@ g2.pickup.place = `Elsewhere Station, ${g2.pickup.place}`;
 const s2 = JSON.parse(JSON.stringify(services));
 s2.addOns.takedown.fromPrice = bump(s2.addOns.takedown.fromPrice);
 s2.services.celebration.price = `$${bump(Number(services.services.celebration.price.replace(/[^0-9]/g, '')))}+`;
-s2.services.grazing.price = `$${bump(Number(services.services.grazing.price.replace(/[^0-9]/g, '')))}+`;
-s2.services.grazing.tiers.forEach((t) => { t.from = bump(t.from); });
-s2.services.grazing.foodPerHead.low = bump(s2.services.grazing.foodPerHead.low); s2.services.grazing.foodPerHead.high = bump(s2.services.grazing.foodPerHead.high);
 s2.invoiceQuickAdds.deliveryFee = 23; s2.invoiceQuickAdds.extraGame = 29;
 const pk2 = JSON.parse(JSON.stringify(pk));
 pk2.seasons.forEach((s) => pk2.tierOrder.forEach((t) => { s.tiers[t].from = bump(s.tiers[t].from); }));
@@ -172,7 +166,7 @@ const MENU = [['/admin/', 'Customers (main page)'], ['/admin/calendar', 'Calenda
 must(JSON.stringify(links) === JSON.stringify(MENU), `the menu is not ${MENU.map((l) => l[1]).join(' · ')} with Quick Pricing Summary last (got ${links.map((l) => l[1]).join(' · ')})`);
 must(/<h1>Quick Pricing Summary<\/h1>/.test(pageRes.text), 'the heading is not "Quick Pricing Summary"');
 const chips = [...(pageRes.text.match(/<nav class="pjump"[^>]*>([\s\S]*?)<\/nav>/) || ['', ''])[1].matchAll(/<a href="#([a-z]+)"[^>]*>([^<]+)<\/a>/g)].map((m) => [m[1], m[2].replace(/&amp;/g, '&')]);
-must(JSON.stringify(chips.map((c) => c[1])) === JSON.stringify(['Rentals', 'Porch', 'Party & decor', 'Grazing']), `the jump chips read ${chips.map((c) => c[1]).join(' · ')}`);
+must(JSON.stringify(chips.map((c) => c[1])) === JSON.stringify(['Rentals', 'Porch', 'Party & decor']), `the jump chips read ${chips.map((c) => c[1]).join(' · ')}`);
 const K = await mod('functions/_lib/kinds.mjs');
 for (const [id] of chips) {
   const html = sectionHtml(pageRes.text, id);
@@ -214,11 +208,11 @@ must((await s.all("SELECT 1 FROM request_events WHERE what LIKE 'Price list emai
 // Bad input.
 for (const bad of ['', 'not-an-email', 'a@b', 'x y@example.com']) {
   const n = s.env.sent.length;
-  const r = await s.post('/admin/pricing/email', { s: 'grazing', to: bad });
+  const r = await s.post('/admin/pricing/email', { s: 'porch', to: bad });
   must(s.env.sent.length === n && /err=That%20email%20address%20does%20not%20look%20right/.test(r.location), `an invalid address (${JSON.stringify(bad)}) was not refused in plain words`);
 }
-const errPage = await s.get('/admin/pricing?s=grazing&to=not-an-email&err=That%20email%20address%20does%20not%20look%20right.');
-must(/<details class="pmail" data-pricing-mail="grazing" open>/.test(errPage.text) && /data-pricing-err>That email address does not look right\.</.test(errPage.text), 'a refused send does not reopen its box with the plain-words error');
+const errPage = await s.get('/admin/pricing?s=porch&to=not-an-email&err=That%20email%20address%20does%20not%20look%20right.');
+must(/<details class="pmail" data-pricing-mail="porch" open>/.test(errPage.text) && /data-pricing-err>That email address does not look right\.</.test(errPage.text), 'a refused send does not reopen its box with the plain-words error');
 const unknown = await s.post('/admin/pricing/email', { s: 'yachts', to: 'a@example.com' });
 must(/err=/.test(unknown.location), 'an unknown section was not refused');
 const cross = await s.post('/admin/pricing/email', { s: 'party', to: 'a@example.com' }, { headers: { Origin: 'https://evil.example' } });

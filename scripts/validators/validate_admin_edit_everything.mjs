@@ -78,9 +78,10 @@ must(/wrap wide/.test(h0), 'the page is not wide on a laptop (no room for two co
 // 3. Section 1 before any booking.
 const want0 = sectionOf(h0, 'want');
 const boxes = [...want0.matchAll(/<input type="checkbox" name="services" value="([a-z]+)"( checked)?>/g)];
-must(boxes.map((m) => m[1]).join(',') === CARD_SERVICES.join(','), `the tick boxes are not Porch, Party & decor, Grazing, Game rentals in order (${boxes.map((m) => m[1]).join(',')})`);
+must(boxes.map((m) => m[1]).join(',') === CARD_SERVICES.filter((k) => k !== 'grazing').join(','), `the tick boxes are not Porch, Party & decor, Game rentals in order (a request that never had grazing gets no Grazing box) (${boxes.map((m) => m[1]).join(',')})`);
 must(boxes.filter((m) => m[2]).map((m) => m[1]).join(',') === 'porch', 'the tick boxes do not show what they want now (porch)');
-for (const w of ['Porch', 'Party &amp; decor', 'Grazing', 'Game rentals']) must(want0.includes(`> ${w}</label>`), `tick box "${w}" has no words`);
+for (const w of ['Porch', 'Party &amp; decor', 'Game rentals']) must(want0.includes(`> ${w}</label>`), `tick box "${w}" has no words`);
+must(!want0.includes('Grazing') && !/value="grazing"/.test(want0), 'grazing is offered as a new tick box on a request that never had it');
 must(/data-form-said>The form said: Porch\. Tick everything Wren wants\./.test(want0), 'no "The form said: Porch" line');
 must((want0.match(/data-help="edit.saveWant"/g) || []).length === 1 && />Save what they want</.test(want0), 'no single "Save what they want"');
 must(!/data-want-heads-up/.test(want0), 'the booking heads-up shows with nothing booked');
@@ -138,12 +139,13 @@ must(/data-form-said>The form said: Porch\./.test(want2), '"The form said:" did 
 must(/value="party" checked/.test(want2) && /value="rentals" checked/.test(want2) && !/value="porch" checked/.test(want2), 'the tick boxes do not show the saved services');
 must(/Nothing%20changed/.test((await s.post('/admin/requests/edit/want', { r: rk, services: ['party', 'rentals'] })).location), 'saving the same ticks again did not say Nothing changed');
 // Back to porch: party bookings switch back.
-await s.post('/admin/requests/edit/want', { r: rk, services: ['porch', 'grazing'] });
+await s.post('/admin/requests/edit/want', { r: rk, services: ['porch', 'grazing'] }); // a forged grazing tick is dropped: porch only
 const bk2 = await s.all('SELECT id, kind FROM bookings WHERE request_key = ?1 ORDER BY id', key);
 must(bk2.map((b) => b.kind).join(',') === 'porch_install,porch_takedown,grazing_setup', `party bookings did not switch back to porch (${bk2.map((b) => b.kind).join(',')})`);
 must(JSON.parse((await s.one('SELECT details_edits FROM requests WHERE request_key = ?1', key)).details_edits).services_sent.join(',') === 'porch', 'a second change overwrote the original form services');
 // The card follows the new services.
-must(/data-svc="grazing"|Grazing/.test((await s.get('/admin/')).text), 'the main page does not show the new service');
+must(JSON.parse((await s.one('SELECT services FROM requests WHERE request_key = ?1', key)).services).join() === 'porch', 'a forged grazing tick started grazing on a request that never had it');
+must(/data-svc="porch"|Porch/.test((await s.get('/admin/')).text), 'the main page does not show the new service');
 
 // 5. Section 3: rules, Open ID, delete, deleted state.
 const id0 = sectionOf((await s.get(`/admin/requests/edit?r=${rk}`)).text, 'id');

@@ -7,14 +7,14 @@
  * Fails when:
  *  1. a party request in a hotel room / suite / Airbnb / bedroom (or with event type "hotel room" /
  *     "room setup") does not start its prefill with exactly "Basic room setup (15 ceiling balloons,
- *     banner, petal walkway, bed design, 8–12 LED tea lights)" at $300, qty 1, auto 'start';
+ *     banner, petal walkway, bed design, 8–12 LED tea lights)" at $450, qty 1, auto 'start';
  *  2. a home, backyard, venue, living-room or hotel-ballroom party, a grazing-only request, a
  *     porch or a rental gets that line, or loses its own starting line;
  *  3. the line's words or price are typed into the code instead of read from services.json (a
  *     perturbed services.json must move the line);
  *  4. a hotel-room website request's auto draft is not an unsent draft starting with that line, or
  *     rebuildAutoDraft drops it or sends anything.
- *  5. the three presets (Basic $300 / Luxury $500 / Signature $1,500) are not defined once in
+ *  5. the three presets (Basic $450 / Luxury $750 / Signature $1,500) are not defined once in
  *     services.json with the owner's exact words, prices and note rows, or mention champagne,
  *     desserts, food or drinks; the picker label is not exact;
  *  6. a preset replaces more than the room setup lines, does not go where the room setup line was,
@@ -23,7 +23,7 @@
  *     lines / Cancel), the browser plans the swap with other code than the server, a non-room or
  *     sent invoice shows it, or saving does not land back on the same invoice;
  *  8. a Luxury line or note row is missing on the invoice page, HTML email, text email, text
- *     message or PDF, or the total is not $500.
+ *     message or PDF, or the total is not $750.
  * Rule 0: fewer than 120 checks is a failure.
  */
 import fs from 'node:fs';
@@ -47,24 +47,24 @@ const games = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/validators/fix
 
 // ---- 3. One definition: the table reads services.json --------------------------------------------
 const basicData = (services.services.celebration.roomSetupPresets || [])[0];
-must(basicData && basicData.key === 'basic' && basicData.lines.length === 1 && basicData.lines[0].description === LINE && basicData.lines[0].price === 300 && basicData.total === 300, 'services.json celebration.roomSetupPresets does not start with the approved Basic line at $300');
+must(basicData && basicData.key === 'basic' && basicData.lines.length === 1 && basicData.lines[0].description === LINE && basicData.lines[0].price === 450 && basicData.total === 450, 'services.json celebration.roomSetupPresets does not start with the approved Basic line at $450');
 must(!('roomSetup' in services.services.celebration), 'services.json still carries a second room setup definition (celebration.roomSetup)');
-must(T.roomSetup && T.roomSetup.description === LINE && T.roomSetup.cents === 30000, `the price table room setup is ${JSON.stringify(T.roomSetup)}`);
+must(T.roomSetup && T.roomSetup.description === LINE && T.roomSetup.cents === 45000, `the price table room setup is ${JSON.stringify(T.roomSetup)}`);
 const src = fs.readFileSync(path.join(ROOT, 'functions/_lib/pricing.mjs'), 'utf8');
-must(!src.includes('ceiling balloons') && !/30000/.test(src), 'the room setup words or price are typed into pricing.mjs');
+must(!src.includes('ceiling balloons') && !/45000/.test(src), 'the room setup words or price are typed into pricing.mjs');
 
 const party = (where, event = 'Anniversary', extra = {}) => ({ services: ['party'], wantsDecor: true, decor: [{ label: "What's the event type?", value: event }, { label: 'Where is it?', value: where }, { label: 'How many guests?', value: '2' }], ...extra });
 
 // ---- 1. Room setups --------------------------------------------------------------------------------
 for (const where of ['Hotel room', 'hotel ROOM', 'Hotel', 'Airbnb', 'Air BnB downtown', 'Hotel suite', 'Bedroom', 'Master bedroom at home', 'Room 412 at the Peabody', 'Motel']) {
   const l = P.prefillLines(party(where), T);
-  must(l[0] && l[0].description === LINE && l[0].unit_cents === 30000 && l[0].qty === 1 && l[0].auto === 'start' && l[0].refundable === 0, `"${where}" does not start at the basic room setup line: ${JSON.stringify(l[0])}`);
+  must(l[0] && l[0].description === LINE && l[0].unit_cents === 45000 && l[0].qty === 1 && l[0].auto === 'start' && l[0].refundable === 0, `"${where}" does not start at the basic room setup line: ${JSON.stringify(l[0])}`);
   must(l[0] && l[0].note === `${where} · 2 guests`, `"${where}" lost its answers in the note: ${JSON.stringify(l[0] && l[0].note)}`);
   must(!l.some((x) => /^Party decor/.test(x.description)), `"${where}" also carries a Party decor line`);
 }
 for (const event of ['Hotel room surprise', 'Room setup']) {
   const l = P.prefillLines(party('Not sure yet', event), T);
-  must(l[0] && l[0].description === LINE && l[0].unit_cents === 30000, `event type "${event}" does not start at the room setup line: ${JSON.stringify(l[0])}`);
+  must(l[0] && l[0].description === LINE && l[0].unit_cents === 45000, `event type "${event}" does not start at the room setup line: ${JSON.stringify(l[0])}`);
 }
 // A phone booking names its event type on the request, not in the decor answers.
 const phoneRoom = P.prefillLines({ services: ['party'], wantsDecor: true, decor: [], eventType: 'Hotel room setup' }, T);
@@ -97,13 +97,13 @@ must(pl3[0] && pl3[0].description === 'Party decor: Anniversary', 'with no roomS
 // ---- 4. The website auto draft, end to end, and its rebuild -----------------------------------------
 const mailsBefore = s.env.sent.length;
 const { todayISO } = s.util;
-const r = await s.siteRequest({ service: 'party', party_event: 'Anniversary', party_where: 'Hotel room', party_guests: 'Just the two of us', party_budget: '$300–$500', party_takedown: 'no', event_date: todayISO(20), location: 'Downtown Memphis', name: 'Rho Example', phone: '901-555-0791', email: 'rho.example@example.com' });
+const r = await s.siteRequest({ service: 'party', party_event: 'Anniversary', party_where: 'Hotel room', party_guests: 'Just the two of us', party_budget: '$450–$750', party_takedown: 'no', event_date: todayISO(20), location: 'Downtown Memphis', name: 'Rho Example', phone: '901-555-0791', email: 'rho.example@example.com' });
 must(r.status === 303 && r.row, 'the hotel-room request did not go through');
 const key = r.row && r.row.request_key;
 const invs = await s.all('SELECT * FROM invoices WHERE request_key = ?1 ORDER BY id', key);
 must(invs.length === 1 && invs[0].status === 'draft' && !invs[0].sent_at && invs[0].auto_draft === 1, `the hotel-room request has ${JSON.stringify(invs.map((i) => [i.status, i.sent_at, i.auto_draft]))}`);
 const lines = invs[0] ? await s.all('SELECT * FROM invoice_lines WHERE invoice_id = ?1 ORDER BY position, id', invs[0].id) : [];
-must(lines[0] && lines[0].description === LINE && lines[0].unit_cents === 30000 && lines[0].qty === 1 && lines[0].auto === 'start', `the hotel-room draft starts with ${JSON.stringify(lines[0])}`);
+must(lines[0] && lines[0].description === LINE && lines[0].unit_cents === 45000 && lines[0].qty === 1 && lines[0].auto === 'start', `the hotel-room draft starts with ${JSON.stringify(lines[0])}`);
 must(lines.length === 1, `the hotel-room draft has ${lines.length} lines`);
 const rb = await AD.rebuildAutoDraft(s.env, key);
 const after = invs[0] ? await s.all('SELECT * FROM invoice_lines WHERE invoice_id = ?1 ORDER BY position, id', invs[0].id) : [];
@@ -112,14 +112,14 @@ must(!s.env.sent.slice(mailsBefore).some((m) => /invoice/i.test(String(m.subject
 
 // ---- 5. The three presets: one definition, exact words, totals ---------------------------------
 const WANT = {
-  basic: [[LINE, 300, []]],
+  basic: [[LINE, 450, []]],
   luxury: [
-    ['Luxury Balloon Display', 175, ['Custom-designed black, white, and silver balloon arrangement', 'Premium metallic and coordinating balloon accents', 'Elegant statement display tailored to the room']],
-    ['Floating Balloon Décor', 75, ['Coordinating ceiling balloons with decorative ribbons', 'Placement customized to complement the overall design']],
-    ['Romantic LED Candle Styling', 65, ['Elegant, flameless votive-style LED candles', 'Beautiful candle arrangements throughout designated areas', 'Warm ambient lighting accents']],
-    ['Luxury Rose-Petal Styling', 65, ['Decorative faux rose-petal walkway', 'Elegant rose-petal bed arrangement', 'Additional petal accents where appropriate']],
-    ['Personalized Decorative Touches', 35, ['Celebration signage or lettering', 'Coordinating ribbons and decorative accents', 'Finishing details to complement the theme']],
-    ['Professional Design & Installation', 85, ['Custom décor planning and styling', 'Arrangement of all decorative elements', 'Local delivery and professional room installation']],
+    ['Luxury Balloon Display', 260, ['Custom-designed black, white, and silver balloon arrangement', 'Premium metallic and coordinating balloon accents', 'Elegant statement display tailored to the room']],
+    ['Floating Balloon Décor', 115, ['Coordinating ceiling balloons with decorative ribbons', 'Placement customized to complement the overall design']],
+    ['Romantic LED Candle Styling', 100, ['Elegant, flameless votive-style LED candles', 'Beautiful candle arrangements throughout designated areas', 'Warm ambient lighting accents']],
+    ['Luxury Rose-Petal Styling', 100, ['Decorative faux rose-petal walkway', 'Elegant rose-petal bed arrangement', 'Additional petal accents where appropriate']],
+    ['Personalized Decorative Touches', 50, ['Celebration signage or lettering', 'Coordinating ribbons and decorative accents', 'Finishing details to complement the theme']],
+    ['Professional Design & Installation', 125, ['Custom décor planning and styling', 'Arrangement of all decorative elements', 'Local delivery and professional room installation']],
   ],
   signature: [
     ['Grand Balloon Installation', 400, ['Balloon arch or floor-standing design, installed', 'Oversized or glossy luxury balloons', 'Can include a photo backdrop']],
@@ -132,7 +132,7 @@ const WANT = {
     ['Professional Design, Installation & Takedown', 200, ['Design call and custom plan', 'Local delivery and full room installation', 'Takedown included']],
   ],
 };
-const TOTALS = { basic: 30000, luxury: 50000, signature: 150000 };
+const TOTALS = { basic: 45000, luxury: 75000, signature: 150000 };
 const PR = T.roomSetupPresets || [];
 must(PR.map((p) => p.key).join() === 'basic,luxury,signature' && PR.map((p) => p.name).join() === 'Basic,Luxury,Signature', `the presets are ${JSON.stringify(PR.map((p) => p.key))}`);
 for (const p of PR) {
@@ -147,20 +147,20 @@ for (const p of PR) {
 must(PR[2] && PR[2].includesTakedown === true && !PR[0].includesTakedown && !PR[1].includesTakedown, 'only Signature should include takedown');
 must(!/champagne|dessert|food|drink/i.test(JSON.stringify(services.services.celebration.roomSetupPresets)), 'a preset mentions champagne, desserts, food or drinks');
 const VIEWS = await mod('functions/_lib/views.mjs');
-must(['$300', '$500', '$1,500'].every((w) => VIEWS.roomPresetLabel(PR).includes(w)), `the picker label is "${VIEWS.roomPresetLabel(PR)}"`);
+must(['$450', '$750', '$1,500'].every((w) => VIEWS.roomPresetLabel(PR).includes(w)), `the picker label is "${VIEWS.roomPresetLabel(PR)}"`);
 
 // ---- 6. Applying a preset: room setup lines only; Signature takes out the Takedown --------------
 const hand = { description: 'Extra photo backdrop', qty: 1, unit_cents: 4000, note: 'Gold', refundable: 0 };
-const draft = [{ description: LINE, qty: 1, unit_cents: 30000, note: 'Hotel room', refundable: 0, auto: 'start' }, { description: 'Takedown', qty: 1, unit_cents: T.takedownCents, note: '', refundable: 0, auto: 'takedown' }, hand];
+const draft = [{ description: LINE, qty: 1, unit_cents: 45000, note: 'Hotel room', refundable: 0, auto: 'start' }, { description: 'Takedown', qty: 1, unit_cents: T.takedownCents, note: '', refundable: 0, auto: 'takedown' }, hand];
 const sum = (ls) => ls.reduce((t, l) => t + l.qty * l.unit_cents, 0);
 const lux = P.applyRoomPreset(draft, PR, 'luxury');
 must(lux.length === 8 && lux.slice(0, 6).map((l) => l.description).join('|') === WANT.luxury.map((x) => x[0]).join('|') && lux[6].description === 'Takedown' && lux[7].description === hand.description && lux[7].unit_cents === 4000 && lux[7].note === 'Gold', `Luxury applied gives ${JSON.stringify(lux.map((l) => l.description))}`);
-must(sum(lux.slice(0, 6)) === 50000 && sum(lux) === 50000 + T.takedownCents + 4000, `Luxury applied totals ${sum(lux)}`);
+must(sum(lux.slice(0, 6)) === 75000 && sum(lux) === 75000 + T.takedownCents + 4000, `Luxury applied totals ${sum(lux)}`);
 const sig = P.applyRoomPreset(lux, PR, 'signature');
 must(sig.length === 9 && sig.slice(0, 8).map((l) => l.description).join('|') === WANT.signature.map((x) => x[0]).join('|') && sig[8].description === hand.description, `Signature over Luxury gives ${JSON.stringify(sig.map((l) => l.description))}`);
 must(!sig.some((l) => /^takedown$/i.test(l.description)) && sum(sig) === 150000 + 4000, `Signature still charges a separate Takedown or totals ${sum(sig)}`);
 const back = P.applyRoomPreset(sig, PR, 'basic');
-must(back.length === 2 && back[0].description === LINE && back[0].unit_cents === 30000 && back[1].description === hand.description, `Basic over Signature gives ${JSON.stringify(back.map((l) => l.description))}`);
+must(back.length === 2 && back[0].description === LINE && back[0].unit_cents === 45000 && back[1].description === hand.description, `Basic over Signature gives ${JSON.stringify(back.map((l) => l.description))}`);
 must(P.applyRoomPreset([hand], PR, 'luxury')[0].description === WANT.luxury[0][0] && P.applyRoomPreset([hand], PR, 'luxury')[6] && P.applyRoomPreset([hand], PR, 'luxury')[6].description === hand.description, 'a preset on an invoice with no room setup line does not go on top, keeping her line');
 const rec = P.reconcileRoomPreset([draft[0], draft[1]], sig.slice(0, 8), PR);
 must(rec.length === 0, `a rebuild over Signature would add back ${JSON.stringify(rec.map((l) => l.description))}`);
@@ -169,15 +169,15 @@ must(recL.length === 1 && recL[0].description === 'Takedown', `a rebuild over Lu
 must(P.reconcileRoomPreset([draft[0], draft[1]], [hand], PR).length === 2, 'a rebuild with no preset kept dropped a line');
 
 // ---- 7. The editor: picker on an unsent room setup invoice only; the browser runs the same plan --
-const r2 = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Hotel room', party_guests: 'Just the two of us', party_budget: '$300–$500', party_takedown: 'yes', event_date: todayISO(25), location: 'Memphis', name: 'Sig Example', phone: '901-555-0792', email: 'sig.example@example.com' });
+const r2 = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Hotel room', party_guests: 'Just the two of us', party_budget: '$450–$750', party_takedown: 'yes', event_date: todayISO(25), location: 'Memphis', name: 'Sig Example', phone: '901-555-0792', email: 'sig.example@example.com' });
 const key2 = r2.row && r2.row.request_key;
 const inv2 = (await s.all('SELECT * FROM invoices WHERE request_key = ?1', key2))[0] || {};
 const l2 = await s.all('SELECT * FROM invoice_lines WHERE invoice_id = ?1 ORDER BY position, id', inv2.id);
 must(l2.length === 2 && l2[0].description === LINE && l2[1].description === 'Takedown', `the hotel-room draft with takedown is ${JSON.stringify(l2.map((l) => l.description))}`);
 const ed = (await s.get(`/admin/invoices/${inv2.id}/edit`)).text;
 const edq = ed.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
-must(ed.includes('<details class="paste roompre" data-room-presets>') && ['$300', '$500', '$1,500'].every((w) => edq.includes(w)), 'the unsent room setup invoice has no "Room setup presets" picker with its label');
-must(['basic', 'luxury', 'signature'].every((k) => ed.includes(`data-room-preset="${k}"`)) && edq.includes('See the Luxury lines · $500') && edq.includes('See the Signature lines · $1,500'), 'the picker lacks a labelled button per preset');
+must(ed.includes('<details class="paste roompre" data-room-presets>') && ['$450', '$750', '$1,500'].every((w) => edq.includes(w)), 'the unsent room setup invoice has no "Room setup presets" picker with its label');
+must(['basic', 'luxury', 'signature'].every((k) => ed.includes(`data-room-preset="${k}"`)) && edq.includes('See the Luxury lines · $750') && edq.includes('See the Signature lines · $1,500'), 'the picker lacks a labelled button per preset');
 must(ed.includes('data-room-use') && ed.includes('data-room-cancel') && ed.includes('data-room-preview hidden'), 'the picker lacks its hidden preview with use / cancel');
 must(ed.indexOf('data-room-presets') > ed.indexOf('data-total-so-far') && ed.indexOf('data-room-presets') < ed.indexOf('id="add-open"'), 'the picker is not right under the lines and Total so far');
 const dataJson = (ed.match(/<script type="application\/json" id="room-presets-data">([\s\S]*?)<\/script>/) || [])[1] || '';
@@ -192,7 +192,7 @@ const ctx = {}; vm.createContext(ctx);
 try { vm.runInContext(`${fnSrc('roomPresetPlan')}\nthis.out = JSON.stringify(roomPresetPlan(${JSON.stringify(descs)}, ${dataJson}, 'signature'));`, ctx); } catch (e) { ctx.out = `threw ${e.message}`; }
 const serverPlan = P.roomPresetPlan(descs, pageData, 'signature');
 must(ctx.out === JSON.stringify(serverPlan) && serverPlan.remove.join() === '0,1' && serverPlan.takedown.join() === '1' && serverPlan.at === 0, `the page plans the swap differently from the server: ${String(ctx.out).slice(0, 160)}`);
-const yard = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Backyard or outdoors', party_guests: 'Just the two of us', party_budget: '$300–$500', party_takedown: 'yes', event_date: todayISO(26), location: 'Memphis', name: 'Yard Example', phone: '901-555-0793', email: 'yard.example@example.com' });
+const yard = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Backyard or outdoors', party_guests: 'Just the two of us', party_budget: '$450–$750', party_takedown: 'yes', event_date: todayISO(26), location: 'Memphis', name: 'Yard Example', phone: '901-555-0793', email: 'yard.example@example.com' });
 const yardInv = yard.row ? (await s.all('SELECT id FROM invoices WHERE request_key = ?1', yard.row.request_key))[0] : null;
 const bEd = yardInv ? (await s.get(`/admin/invoices/${yardInv.id}/edit`)).text : '';
 must(yard.status === 303 && bEd.includes('data-ed-lines') && !bEd.includes('<details class="paste roompre" data-room-presets>'), 'a backyard party invoice shows the room setup presets (or did not load)');
@@ -217,7 +217,7 @@ const usedLux = P.applyRoomPreset(afterRb, PR, 'luxury');
 await post(usedLux);
 const savedLux = await s.all('SELECT * FROM invoice_lines WHERE invoice_id = ?1 ORDER BY position, id', inv2.id);
 const invLux = await s.one('SELECT * FROM invoices WHERE id = ?1', inv2.id);
-must(savedLux.length === 6 && sum(savedLux) === 50000, `the Luxury invoice is ${savedLux.length} lines, ${sum(savedLux)} cents (the Takedown Signature took out does not come back)`);
+must(savedLux.length === 6 && sum(savedLux) === 75000, `the Luxury invoice is ${savedLux.length} lines, ${sum(savedLux)} cents (the Takedown Signature took out does not come back)`);
 const E = await mod('functions/_lib/email.mjs');
 const PDF = await mod('functions/_lib/pdf.mjs');
 const pageLux = (await s.get(`/admin/invoices/${inv2.id}`)).text.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"');
@@ -234,7 +234,7 @@ for (const [d, price, note] of WANT.luxury) {
   must(sms.includes(`${d}: $${price}.00\n${note.map((n) => `  ${n}`).join('\n')}`), `text message: "${d}" or its note rows are missing or run together`);
   must(pdfTxt.some((t) => t.startsWith(d.slice(0, 20))) && note.every((n) => pdfTxt.some((t) => n.startsWith(t) && t.length > 10)), `PDF: "${d}" or its note rows are missing`);
 }
-must(mail.text.includes('$500.00') && sms.includes('Total: $500.00'), 'the Luxury invoice does not total $500 on the email and the text');
+must(mail.text.includes('$750.00') && sms.includes('Total: $750.00'), 'the Luxury invoice does not total $750 on the email and the text');
 
 // A sent invoice never shows the presets.
 await s.db.prepare("UPDATE invoices SET sent_at = datetime('now'), status = 'sent' WHERE id = ?1").bind(inv2.id).run();
@@ -243,4 +243,4 @@ must(sentEd.includes('data-ed-lines') && !sentEd.includes('<details class="paste
 
 if (checks < 120) errors.push(`Rule 0: only ${checks} checks ran`);
 if (errors.length) { console.error(`Room setup line FAILED (${errors.length}):\n - ${errors.join('\n - ')}`); process.exit(1); }
-console.log(`Room setup line + presets OK: ${checks} checks; Basic $300 / Luxury $500 / Signature $1,500 from services.json, swap only the room setup lines, Signature takes out the Takedown, notes on all five surfaces; hotel / suite / Airbnb / bedroom party requests start at the $300 basic room setup line from services.json; home, backyard, venue, grazing, porch and rental requests unchanged; the auto draft and its rebuild carry it, nothing sent.`);
+console.log(`Room setup line + presets OK: ${checks} checks; Basic $450 / Luxury $750 / Signature $1,500 from services.json, swap only the room setup lines, Signature takes out the Takedown, notes on all five surfaces; hotel / suite / Airbnb / bedroom party requests start at the $450 basic room setup line from services.json; home, backyard, venue, grazing, porch and rental requests unchanged; the auto draft and its rebuild carry it, nothing sent.`);

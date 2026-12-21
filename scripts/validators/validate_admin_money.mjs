@@ -193,7 +193,11 @@ function fakeSheets({ failWith = 0 } = {}) {
   return { tabs, touched, fetchImpl };
 }
 {
-  await s.post('/admin/calendar/bookings', { kind: 'grazing_setup', date: '2026-11-07', customer_name: 'Gia Graze', phone: '901', email: '', place: 'Oak St', items: 'Grazing table', note: 'Side gate' });
+  // Grazing is retired: a new one cannot be added (refused kindly), so the old booking this export must still read is stored directly.
+  const gzNew = await s.post('/admin/calendar/bookings', { kind: 'grazing_setup', date: '2026-11-07', customer_name: 'Gia Graze', phone: '901', email: '', place: 'Oak St', items: 'Grazing table', note: 'Side gate' });
+  must(/e=We%20no%20longer%20offer%20grazing%20tables/.test(gzNew.location || ''), 'a new grazing booking was not refused in kind words');
+  const gzId = s.db.raw.prepare("INSERT INTO bookings (request_key, kind, date, customer_name, phone, email, place, items, edited_by_hand, created_at) VALUES (NULL, 'grazing_setup', '2026-11-07', 'Gia Graze', '901', '', 'Oak St', 'Grazing table', 1, '2026-10-10 12:00:00')").run().lastInsertRowid;
+  s.db.raw.prepare("INSERT INTO booking_notes (booking_id, body) VALUES (?, 'Side gate')").run(gzId);
   const sheet = fakeSheets();
   const client = S.sheetsClient('tok', sheet.fetchImpl, 'SHEET');
   const r1 = await AM.syncSafely(s.env, { client });

@@ -55,6 +55,21 @@ function layoutDiff(now, was, tol = LAYOUT_TOLERANCE_PX) {
   }
   return null;
 }
+// Intended menu changes (21 Dec 2026): the owner stopped offering grazing tables, so "Grazing Tables" left the menu on purpose.
+// The ONE accepted difference is that exact label gone from the nav's words (the nav box then gets narrower and moves with its
+// centring). Nothing else is loosened: the nav's height, the logo, Book, Call, every other word and the fit checks still apply.
+// Add a label here only for a menu item the owner retired, in its own PR.
+const RETIRED_NAV_LABELS = ['Grazing Tables'];
+/** `was` with the nav's retired labels, width and left taken out, or null when `now`'s nav differs from `was`'s in any other way. */
+function acceptRetiredNav(now, was) {
+  if (typeof now === 'string' || typeof was === 'string') return null;
+  const [n, w] = [now.find((c) => c.name === 'nav' && !c.missing), was.find((c) => c.name === 'nav' && !c.missing)];
+  if (!n || !w || n.text === w.text) return null;
+  let text = w.text;
+  for (const label of RETIRED_NAV_LABELS) text = text.replace(` ${label} `, ' ').replace(new RegExp(`^${label} `), '').replace(new RegExp(` ${label}$`), '');
+  if (text !== n.text || text === w.text) return null;
+  return was.map((c) => (c === w ? { ...c, text, left: n.left, width: n.width } : c));
+}
 const sameExactly = (now, was) => fmtLayout(now) === fmtLayout(was);
 
 if (process.argv.includes('--self-test')) {
@@ -74,7 +89,21 @@ if (process.argv.includes('--self-test')) {
     ['a control is dropped fails', row().slice(0, 2), row(), false],
     ['an unmeasured side fails', 'header not found', row(), false],
   ];
+  // The retired "Grazing Tables" label: that one change passes; any other nav change, or a knock-on move, still fails.
+  const noGraz = (nav = {}, book = {}) => row({ left: 432.9, width: 456.4, text: 'Porch Celebrations Rentals Pricing How It Works FAQ', ...nav }, book);
+  const accepted = (now, was) => { const adj = acceptRetiredNav(now, was); return adj !== null && layoutDiff(now, adj) === null; };
+  const retired = [
+    ['retired: Grazing Tables gone from the nav passes', accepted(noGraz(), row()), true],
+    ['retired: the same change with the nav wrapped (height 88) fails', accepted(noGraz({ height: 88 }), row()), false],
+    ['retired: Book moved 3 px as well fails', accepted(noGraz({}, { left: 976.7 }), row()), false],
+    ['retired: another label (Rentals) gone fails', accepted(noGraz({ text: 'Porch Celebrations Grazing Tables Pricing How It Works FAQ' }), row()), false],
+    ['retired: Grazing Tables still there is not a retired change', accepted(row(), row()), false],
+    ['retired: a new label added fails', accepted(noGraz({ text: 'Porch Celebrations Rentals Pricing How It Works FAQ Blog' }), row()), false],
+  ];
+  const badRetired = retired.filter(([, got, want]) => got !== want);
   const bad = cases.filter(([, now, was, ok]) => (layoutDiff(now, was) === null) !== ok);
+  bad.push(...badRetired);
+  cases.push(...retired);
   // The pixel compare, on tiny made-up pictures: a dark 1 px column on a light 8x3 picture.
   const pic = (col, rgb = [20, 20, 20]) => { const d = new Array(8 * 3 * 4).fill(240); for (let y = 0; y < 3; y += 1) { const i = (y * 8 + col) * 4; d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; } return d; };
   const px = [
@@ -311,15 +340,18 @@ try {
           // Layout must match exactly (boxes and words of every control); pixels must match
           // apart from anti-aliasing (a pixel counts only when a channel differs by more than 64).
           const [lNow, lWas] = [await layoutOf(ctx, head.origin + p), await layoutOf(ctx, b.origin + p)];
-          const why = layoutDiff(lNow, lWas);
+          // The one intended menu change (a retired label): compare everything else as before, and skip the pixel count for the nav.
+          const adj = acceptRetiredNav(lNow, lWas);
+          const why = adj ? layoutDiff(lNow, adj) : layoutDiff(lNow, lWas);
           // Pixels are compared only on an exactly identical layout: a sub-pixel shift moves every
           // glyph, so a pixel count there measures the shift, not a visual change.
-          const exact = sameExactly(lNow, lWas);
-          const px = !exact || now.equals(was) ? 0 : await pixelDiff(ctx, now, was);
+          const exact = !adj && sameExactly(lNow, lWas);
+          const px = adj || !exact || now.equals(was) ? 0 : await pixelDiff(ctx, now, was);
           if (why) errors.push(`${p} @ ${vw}px: header layout differs from the base commit: ${why} (now ${fmtLayout(lNow)} | base ${fmtLayout(lWas)})`);
           if (px > 20) errors.push(`${p} @ ${vw}px: ${px} header pixels differ from the base commit`);
           if (!why && exact && px <= 20) rows.push(`${p} @ ${vw}px: header layout identical to base; ${px} pixels differ beyond anti-aliasing`);
-          if (!why && !exact) rows.push(`${p} @ ${vw}px: header layout within ${LAYOUT_TOLERANCE_PX} px of base (now ${fmtLayout(lNow)} | base ${fmtLayout(lWas)})`);
+          if (!why && adj) rows.push(`${p} @ ${vw}px: header matches base except the retired menu label (${RETIRED_NAV_LABELS.join(', ')}); nav now ${fmtLayout(lNow)}`);
+          if (!why && !exact && !adj) rows.push(`${p} @ ${vw}px: header layout within ${LAYOUT_TOLERANCE_PX} px of base (now ${fmtLayout(lNow)} | base ${fmtLayout(lWas)})`);
           if (SHOTS && p === '/') { fs.writeFileSync(path.join(SHOTS, `desktop-${vw}-now.png`), now); fs.writeFileSync(path.join(SHOTS, `desktop-${vw}-base.png`), was); }
         } catch (err) { errors.push(`${p} @ ${vw}px base compare: ${err.message.split('\n')[0]}`); }
       }
