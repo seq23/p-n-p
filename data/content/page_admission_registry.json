@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-07-24T00:00:00.000Z",
-  "count": 28,
+  "count": 26,
   "admissions": [
     {
       "route": "/areas/index",
@@ -164,24 +164,6 @@
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
       "content_sha256": "486119c0471a84901491266355f1327393b569846c62fd3ec94cc9c7c43ace66"
-    },
-    {
-      "route": "/services/grazing-and-event-styling",
-      "rendered_file": "services/grazing-and-event-styling.html",
-      "status": "admitted",
-      "family": "services",
-      "source": "legacy_public_authority_baseline",
-      "admitted_at": "2026-07-24",
-      "content_sha256": "ecff674c53f15f08f3623bf80f135b888b61d37047e00aaaae5e3cff2120ef29"
-    },
-    {
-      "route": "/services/grazing-tables-memphis",
-      "rendered_file": "services/grazing-tables-memphis.html",
-      "status": "admitted",
-      "family": "services",
-      "source": "legacy_public_authority_baseline",
-      "admitted_at": "2026-07-24",
-      "content_sha256": "97df10df398d8a83dee5cf5deec686199915fc9d79c0c2152133355ad589b136"
     },
     {
       "route": "/services/hotel-room-decor-memphis",

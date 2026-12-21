@@ -9,7 +9,7 @@
     "serviceKey": "celebration",
     "intent": "commercial",
     "intro": "People searching for a party planner in Memphis are often trying to solve the same problem: they need the event to feel finished, coordinated, and visually strong without managing the decor details themselves.",
-    "quickAnswer": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, porch installations, and grazing-table presentation.",
+    "quickAnswer": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, and porch installations.",
     "forWho": "This page is for Memphis-area clients who use “party planner” as a broad search term but mainly need the visual setup handled well, from birthdays and romantic surprises to showers and smaller events.",
     "includes": [
       "Decor and styling guidance around the event type",
@@ -28,7 +28,6 @@
     ],
     "related": [
       "/services/celebration-setups.html",
-      "/services/grazing-and-event-styling.html",
       "/contact.html",
       "/pricing.html"
     ],
@@ -43,7 +42,7 @@
     "title": "Event Decorator in Memphis | Porch & Party",
     "h1": "Event decorator in Memphis",
     "description": "Memphis event decor and celebration styling for homes, hotels, and event spaces that need a cleaner, more polished setup.",
-    "serviceKey": "grazing",
+    "serviceKey": "celebration",
     "intent": "commercial",
     "intro": "“Event decorator” is often a better description of Porch & Party than “planner” because the work centers on styling, setup, and creating a finished visual experience.",
     "quickAnswer": "Porch & Party provides event decorating in Memphis for celebrations, showers, corporate gatherings, porch installs, and room setups that need strong visual presentation without bloated planning overhead.",
@@ -64,7 +63,6 @@
     ],
     "related": [
       "/services/celebration-setups.html",
-      "/services/grazing-and-event-styling.html",
       "/contact.html",
       "/pricing.html"
     ],
@@ -226,7 +224,7 @@
     "serviceKey": "celebration",
     "intent": "informational",
     "intro": "Hotel room decor pricing in Memphis usually depends on the scale of the setup, the materials used, the timeline, and whether the design is simple or more built out.",
-    "quickAnswer": "For Porch & Party, hotel-room celebration setups start at $300+. Smaller installs may stay close to that floor, while fuller setups increase based on materials, complexity, timing, and room access.",
+    "quickAnswer": "For Porch & Party, hotel-room celebration setups start at $450+. Smaller installs may stay close to that floor, while fuller setups increase based on materials, complexity, timing, and room access.",
     "forWho": "This is for clients trying to understand whether a hotel-room setup fits their budget before they submit the quote form.",
     "includes": [
       "A starting price floor for celebration setups",
@@ -262,7 +260,7 @@
     "serviceKey": "celebration",
     "intent": "informational",
     "intro": "At-home birthday decoration pricing depends on how much of the home is being styled, how visual the setup needs to be, and whether the design is simple or more layered.",
-    "quickAnswer": "For Porch & Party, at-home celebration setups start at $300+. The final quote depends on the age group, focal areas being styled, materials, timing, and how full the setup needs to feel.",
+    "quickAnswer": "For Porch & Party, at-home celebration setups start at $450+. The final quote depends on the age group, focal areas being styled, materials, timing, and how full the setup needs to feel.",
     "forWho": "This page is for parents and family members trying to understand whether an in-home birthday setup fits the budget before requesting a quote.",
     "includes": [
       "Clear starting-price direction",
@@ -682,15 +680,14 @@
     "title": "Baby Shower Decorations in Memphis | Porch & Party",
     "h1": "Baby shower decorations in Memphis",
     "description": "Baby shower decoration setups in Memphis for homes, venues, and hosted spaces that need a softer, cleaner visual finish.",
-    "serviceKey": "grazing",
+    "serviceKey": "celebration",
     "intent": "commercial",
     "intro": "Baby showers usually need a setup that feels soft, intentional, and welcoming without tipping into clutter or visual overload.",
     "quickAnswer": "Porch & Party provides baby shower decorations in Memphis for hosts who want the space to feel polished, photo-ready, and emotionally aligned with the event.",
     "forWho": "This page is for Memphis-area hosts planning a shower at home, in a venue, or in a private event space and wanting stronger decor support.",
     "includes": [
       "Decor styling for shower settings",
-      "Setup based on venue type and event tone",
-      "Optional grazing-table styling if the event needs it"
+      "Setup based on venue type and event tone"
     ],
     "practical": "Baby shower decor works best when the setup supports the room and the guest flow. That usually means choosing a focal area, a table moment, or a backdrop that anchors the event visually.",
     "authority": "This page exists because shower-related searches are highly aligned with Porch & Party’s visual strengths and can convert well when written clearly.",
@@ -702,8 +699,6 @@
       "Collierville, TN"
     ],
     "related": [
-      "/services/grazing-and-event-styling.html",
-      "/local/grazing-tables-memphis.html",
       "/contact.html"
     ],
     "localContext": "Across Memphis-area homes and event spaces, baby shower setups usually land best when the decor creates a clear focal point rather than competing with every part of the room.",
@@ -717,15 +712,14 @@
     "title": "Bridal Shower Decorations in Memphis | Porch & Party",
     "h1": "Bridal shower decorations in Memphis",
     "description": "Bridal shower decor in Memphis for homes, venues, brunches, and hosted spaces that need a warm, polished, feminine setup.",
-    "serviceKey": "grazing",
+    "serviceKey": "celebration",
     "intent": "commercial",
     "intro": "Bridal showers usually call for decor that feels elevated and feminine without looking generic or overdecorated.",
     "quickAnswer": "Porch & Party provides bridal shower decorations in Memphis for hosts who want the setup to feel polished, cohesive, and visually strong in photos and in person.",
     "forWho": "This is for Memphis-area hosts planning a bridal shower and wanting decor support that fits the setting, guest count, and tone of the event.",
     "includes": [
       "Bridal shower styling for home or venue settings",
-      "Decor setup tied to the scale and tone of the event",
-      "Optional grazing-table styling or event-table support"
+      "Decor setup tied to the scale and tone of the event"
     ],
     "practical": "The strongest bridal shower setups usually choose one main visual identity and let the table, backdrop, or focal area carry it through the room.",
     "authority": "This page exists because bridal shower searches often have strong visual intent and can connect directly to Porch & Party’s decor-led service model.",
@@ -737,7 +731,6 @@
       "Southaven, MS"
     ],
     "related": [
-      "/services/grazing-and-event-styling.html",
       "/events/baby-shower-decorations-memphis.html",
       "/contact.html"
     ],
@@ -822,15 +815,14 @@
     "title": "Corporate Event Decor in Memphis | Porch & Party",
     "h1": "Corporate event decor in Memphis",
     "description": "Corporate event decor in Memphis for retreats, hosted gatherings, styled presentations, and company events that need a cleaner visual environment.",
-    "serviceKey": "grazing",
+    "serviceKey": "celebration",
     "intent": "commercial",
     "intro": "Corporate events need decor that feels polished and professional without turning the room into something overly themed or distracting.",
     "quickAnswer": "Porch & Party provides corporate event decor in Memphis for businesses that want a cleaner, more intentional visual setup for hosted gatherings, retreats, and internal or client-facing events.",
     "forWho": "This page is for Memphis-area teams and organizers who need the room to look more finished and event-ready without hiring a massive event production vendor.",
     "includes": [
       "Corporate decor styling for event spaces and hosted settings",
-      "Visual setup support tied to tone and purpose",
-      "Optional grazing-table styling when it supports the event"
+      "Visual setup support tied to tone and purpose"
     ],
     "practical": "Corporate decor usually works best when it supports the event goal, whether that is hospitality, celebration, or presentation quality. The room should feel sharper, not louder.",
     "authority": "This page exists because corporate decor is a higher-value local query family that fits Porch & Party’s styling strengths when the scope stays decor-led rather than production-heavy.",
@@ -842,8 +834,6 @@
       "Arlington, TN"
     ],
     "related": [
-      "/services/grazing-and-event-styling.html",
-      "/corporate/corporate-grazing-tables-memphis.html",
       "/contact.html"
     ],
     "localContext": "In Memphis-area corporate events, the decor is usually there to support hospitality and atmosphere, not to overpower the event itself. That makes clarity of scope important.",
@@ -934,7 +924,7 @@
     "serviceKey": "porch",
     "intent": "commercial",
     "intro": "People searching for what professional Christmas decorating costs are usually deciding one thing: whether hiring someone is worth it against another weekend on a ladder. The honest answer needs a starting number and a clear account of what moves it, because holiday decorating is priced on scope, not on a flat rate.",
-    "quickAnswer": "Porch & Party seasonal porch decorating, which covers Christmas porch installs in the Memphis metro area, starts at $350. That is a starting price rather than a package price: the final quote depends on how much frontage is being styled, whether materials are supplied or reused from what you already own, how complex the install is, and whether you add take-down in January.",
+    "quickAnswer": "Porch & Party seasonal porch decorating, which covers Christmas porch installs in the Memphis metro area, starts at $600+, and Christmas porch installs start at $700+. That is a starting price rather than a package price: the final quote depends on how much frontage is being styled, whether materials are supplied or reused from what you already own, how complex the install is, and whether you add take-down in January.",
     "forWho": "Memphis-area homeowners comparing the cost of a professional Christmas porch install against decorating it themselves, and wanting a real starting figure before they request a quote.",
     "definition": {
       "term": "Professional Christmas decorating, defined",
@@ -981,17 +971,17 @@
           "Late-season and weekend dates in December are the tightest slots of the year, so availability rather than design can drive the terms."
         ]
       ],
-      "note": "Seasonal Porch Decorating starts at $350+. Porch & Party publishes starting prices; exact quotes depend on scope, date, location, and materials. No figure on this page is an industry average — it is this company’s own published price."
+      "note": "Seasonal Porch Decorating starts at $600+. Porch & Party publishes starting prices; exact quotes depend on scope, date, location, and materials. No figure on this page is an industry average — it is this company’s own published price."
     },
-    "practical": "In practice, the useful comparison is not \"decorator versus free\". Decorating a front porch yourself still means buying greenery, ribbon, lighting, and containers, and most of that spend repeats or gets replaced year to year. A quote at the $350 starting point buys the design decision, the sourcing, and an install that is done in one visit instead of across three weekends. Where hiring stops being worth it is a small stoop with decor you already like and a free Saturday.",
+    "practical": "In practice, the useful comparison is not \"decorator versus free\". Decorating a front porch yourself still means buying greenery, ribbon, lighting, and containers, and most of that spend repeats or gets replaced year to year. A quote at the $700+ starting point buys the design decision, the sourcing, and an install that is done in one visit instead of across three weekends. Where hiring stops being worth it is a small stoop with decor you already like and a free Saturday.",
     "authority": "This page exists because \"how much does professional Christmas decorating cost\" is asked constantly and answered almost entirely by national averages that mean nothing for a specific Memphis porch. Porch & Party publishes a real starting price, so it can answer the question with its own number rather than an estimate borrowed from somewhere else.",
     "trust": {
       "author": "Porch &amp; Party",
-      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, grazing tables, and party game rentals",
+      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, and party game rentals",
       "basis": "The price on this page is Porch & Party’s own published starting price for seasonal porch decorating, not a national average or a third-party estimate."
     },
     "faqQuestion": "Is Christmas porch decorating priced per hour or per job?",
-    "faqAnswer": "Per job. Porch & Party quotes a seasonal porch install on scope — the size of the entry, the materials involved, and the install complexity — starting at $350, rather than billing an hourly rate.",
+    "faqAnswer": "Per job. Porch & Party quotes a seasonal porch install on scope — the size of the entry, the materials involved, and the install complexity — starting at $600+ (Christmas porches from $700+), rather than billing an hourly rate.",
     "cities": [
       "Memphis, TN",
       "Germantown, TN",
@@ -1020,7 +1010,7 @@
     "serviceKey": "celebration",
     "intent": "commercial",
     "intro": "A balloon garland is the decor most people price first, because it is the part of a setup they can picture. The number splits sharply depending on which thing you are actually buying: a kit you inflate yourself, or an installed garland that arrives finished and hung.",
-    "quickAnswer": "A balloon garland delivered and installed as part of a Porch & Party celebration setup starts at $300, the published starting price for celebration setups. A self-assembly balloon kit bought retail costs far less and takes a few hours of your own time to inflate and build. The two are not the same purchase, and comparing them by price alone hides the difference.",
+    "quickAnswer": "A balloon garland delivered and installed as part of a Porch & Party celebration setup starts at $450+, the published starting price for celebration setups. A self-assembly balloon kit bought retail costs far less and takes a few hours of your own time to inflate and build. The two are not the same purchase, and comparing them by price alone hides the difference.",
     "forWho": "Memphis-area hosts pricing a balloon garland for a birthday, shower, proposal, or hotel-room setup, and deciding between a retail kit and an installed one.",
     "definition": {
       "term": "Installed balloon garland, defined",
@@ -1067,13 +1057,13 @@
           "Short-notice requests depend on what can be sourced and scheduled in the time available."
         ]
       ],
-      "note": "Celebration Setups start at $300+. Porch & Party publishes starting prices; exact quotes depend on scope, date, location, and materials. Retail kit prices are not quoted here because Porch & Party does not sell kits."
+      "note": "Celebration Setups start at $450+. Porch & Party publishes starting prices; exact quotes depend on scope, date, location, and materials. Retail kit prices are not quoted here because Porch & Party does not sell kits."
     },
     "practical": "The practical read: if the garland is the whole decor and you have an afternoon free, a retail kit does the job. If the garland is the backdrop for photographs that outlive the party, or it is going into a hotel room you can only enter an hour before the guest does, the install is the thing you are paying for and not the balloons. Most requests that come in for \"just a balloon garland\" turn out, once described, to be a full setup with a garland in it.",
     "authority": "This page exists because balloon garland pricing is quoted publicly almost entirely as retail kit pricing, which answers a different question than the one an installed-garland searcher is asking. Porch & Party publishes its real starting price for the installed version so the comparison can be made honestly.",
     "trust": {
       "author": "Porch &amp; Party",
-      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, grazing tables, and party game rentals",
+      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, and party game rentals",
       "basis": "The price on this page is Porch & Party’s own published starting price for celebration setups, not a market average."
     },
     "faqQuestion": "Can I book just a balloon garland with nothing else?",
@@ -1102,7 +1092,7 @@
     "eyebrow": "Baby Shower Planning",
     "title": "Baby Shower Planning Checklist for Memphis Hosts | Porch & Party",
     "h1": "Baby shower planning checklist for Memphis hosts",
-    "description": "A baby shower planning checklist with a working timeline for Memphis hosts: what to lock first, and where decor and grazing setup fit in.",
+    "description": "A baby shower planning checklist with a working timeline for Memphis hosts: what to lock first, and where decor fits in.",
     "serviceKey": "celebration",
     "intent": "informational",
     "intro": "Most baby shower checklists are lists of things to buy. The order matters more than the list: two or three decisions gate everything else, and hosts who make them out of order end up rebooking around a venue or a date that was never confirmed. This checklist is ordered by what blocks what.",
@@ -1115,7 +1105,6 @@
     "includes": [
       "A working order that puts the blocking decisions first",
       "A timeline hosts can start from, adjustable to how much notice you have",
-      "The point in the sequence where decor and grazing setup should be booked",
       "What to have settled before requesting a decor quote"
     ],
     "protocol": {
@@ -1147,11 +1136,11 @@
         },
         {
           "step": "Plan the food and the drinks.",
-          "detail": "Decide the format first — seated meal, light bites, or a grazing table — because format decides quantity, service, and how much table space the room has to give up."
+          "detail": "Decide the format first: a seated meal or light bites. Format decides quantity, service, and how much table space the room has to give up."
         },
         {
           "step": "Book decor and setup.",
-          "detail": "This is the right point, with the venue, count, and palette settled. Porch & Party celebration setups start at $300+ and grazing table styling starts at $250+; both are quoted on the space and the scope, so having those three answers ready makes the quote fast and accurate."
+          "detail": "This is the right point, with the venue, count, and palette settled. Porch & Party celebration setups start at $450+, quoted on the space and the scope, so having those three answers ready makes the quote fast and accurate."
         },
         {
           "step": "Plan the games, activities, and favours.",
@@ -1172,7 +1161,7 @@
     "authority": "This page exists because baby shower checklists are published everywhere as flat lists of tasks, which is the least useful form for the person actually doing it. Sequencing is the part that has consequences, so this checklist is ordered by dependency and says where the decor decision genuinely belongs.",
     "trust": {
       "author": "Porch &amp; Party",
-      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, grazing tables, and party game rentals",
+      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, and party game rentals",
       "basis": "The sequencing here reflects how Porch & Party takes shower decor requests and where in a host’s planning those requests usually arrive. Prices quoted are the company’s own published starting prices."
     },
     "faqQuestion": "How far in advance should a baby shower be planned?",
@@ -1186,13 +1175,12 @@
     "related": [
       "/events/baby-shower-decorations-memphis.html",
       "/services/baby-shower-decor-memphis.html",
-      "/services/grazing-tables-memphis.html",
       "/faq/how-far-in-advance-should-i-book-party-decor.html",
       "/contact.html"
     ],
     "localContext": "Porch & Party styles showers in homes, hotel and venue rooms, and private event spaces across Memphis, Germantown, Collierville, and Bartlett. Venue-hosted showers are the ones where the setup access window needs pinning down early, because the room is rarely available long before guests arrive.",
     "beforeBook": "Before requesting a decor quote, have the venue confirmed, the guest count settled, the palette chosen, and the setup access window known. Those four answers are what turn a quote request into an accurate quote instead of a conversation.",
-    "nextStep": "Once the venue and count are settled, send the quote form the date, the venue type, the guest count, the palette, and the setup access window, and say whether you want a grazing table alongside the decor."
+    "nextStep": "Once the venue and count are settled, send the quote form the date, the venue type, the guest count, the palette, and the setup access window, and say what kind of look you want."
   },
   {
     "slug": "bridal-shower-planning-checklist-memphis",
@@ -1213,7 +1201,6 @@
     },
     "includes": [
       "A working order that puts the decisions borrowed from the wedding first",
-      "The point where venue, decor and grazing setup should be booked",
       "What to have settled before requesting a decor quote",
       "A day-of sequence that leaves the install enough room"
     ],
@@ -1246,11 +1233,11 @@
         },
         {
           "step": "Plan the food and drink format.",
-          "detail": "Brunch, light bites, or a grazing table. Format decides quantity, service, and how much table space the room gives up, so it comes before decor."
+          "detail": "Brunch or light bites. Format decides quantity, service, and how much table space the room gives up, so it comes before decor."
         },
         {
           "step": "Book decor and setup.",
-          "detail": "With the venue, count and palette settled, a decor quote is fast and accurate. Porch & Party celebration setups start at $300+ and grazing table styling starts at $250+, food not included by default."
+          "detail": "With the venue, count and palette settled, a decor quote is fast and accurate. Porch & Party celebration setups start at $450+, quoted on the space and the scope."
         },
         {
           "step": "Plan games, gifts and the order of the afternoon.",
@@ -1271,7 +1258,7 @@
     "authority": "This page exists because bridal shower checklists are usually published as supply lists, while the decisions that cause real trouble are the ones borrowed from the wedding. The order here reflects where shower decor requests arrive in a host's planning when Porch & Party takes them.",
     "trust": {
       "author": "Porch &amp; Party",
-      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, grazing tables, and party game rentals",
+      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, and party game rentals",
       "basis": "The sequencing reflects how Porch & Party takes shower decor requests. Prices quoted are the company’s own published starting prices, not market averages."
     },
     "faqQuestion": "Who usually plans and pays for a bridal shower?",
@@ -1291,7 +1278,7 @@
     ],
     "localContext": "Porch & Party styles bridal showers in homes, hotel and venue rooms, and private event spaces across Memphis, Germantown, Collierville, and Bartlett. Venue-hosted showers are the ones where the setup access window needs pinning down early.",
     "beforeBook": "Before requesting a decor quote, have the venue confirmed, the guest count settled, the palette agreed with the bride, and the setup access window known.",
-    "nextStep": "Send the quote form the date, the venue type, the guest count, the palette, and the access window, and say whether you want a grazing table alongside the decor."
+    "nextStep": "Send the quote form the date, the venue type, the guest count, the palette, and the access window, and say what kind of look you want."
   },
   {
     "slug": "grazing-table-vs-charcuterie-board",
@@ -1389,7 +1376,7 @@
     "serviceKey": "celebration",
     "intent": "commercial",
     "intro": "Gender reveal decor is usually one moment built around one reveal: a backdrop, a balloon installation, and a table the photos are taken in front of. What it costs depends far more on how much of the space has to be styled than on the theme.",
-    "quickAnswer": "A styled and installed gender reveal setup from Porch & Party starts at $300, the published starting price for celebration setups. The final quote depends on how much of the space is decorated, the venue and access window, and whether a grazing table is added, which starts at $250+ for styling. Buying and assembling decor yourself costs less and takes your own time.",
+    "quickAnswer": "A styled and installed gender reveal setup from Porch & Party starts at $450+, the published starting price for celebration setups. The final quote depends on how much of the space is decorated, the venue and access window. Buying and assembling decor yourself costs less and takes your own time.",
     "forWho": "Memphis-area hosts pricing decor for a gender reveal at home, in a backyard, or in a venue room.",
     "definition": {
       "term": "A styled gender reveal setup, defined",
@@ -1398,8 +1385,7 @@
     "includes": [
       "Colour and design direction built around the reveal moment",
       "Backdrop, balloon or table styling installed on site",
-      "Placement planned around where the reveal will be photographed",
-      "Optional grazing table styling alongside the decor"
+      "Placement planned around where the reveal will be photographed"
     ],
     "costTable": {
       "title": "What decides a gender reveal decor quote",
@@ -1426,24 +1412,19 @@
           "Venue rooms with a short access window compress the install into a tighter slot."
         ],
         [
-          "Adding a grazing table",
-          "Raises it",
-          "Grazing table styling is quoted separately and starts at $250+; food is not included by default."
-        ],
-        [
           "Notice given",
           "Can raise it",
           "Short-notice requests depend on what can be sourced and scheduled in the time available."
         ]
       ],
-      "note": "Celebration Setups start at $300+. Porch & Party publishes starting prices; exact quotes depend on scope, date, location and materials."
+      "note": "Celebration Setups start at $450+. Porch & Party publishes starting prices; exact quotes depend on scope, date, location and materials."
     },
     "practical": "The practical read: if the reveal is a small family moment and you have an afternoon free, a themed kit and some help will do it. If the reveal is being photographed or filmed for people who are not there, the backdrop is the thing everyone will see afterwards, and that is the part worth paying to have designed and installed properly.",
     "authority": "This page exists because gender reveal cost guides mostly quote retail supply totals, which answers a different question from what a styled and installed setup costs. Porch & Party publishes its real starting price so the comparison can be made honestly.",
     "trust": {
       "author": "Porch &amp; Party",
-      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, grazing tables, and party game rentals",
-      "basis": "The prices on this page are Porch & Party’s own published starting prices for celebration setups and grazing table styling, not market averages."
+      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, and party game rentals",
+      "basis": "The prices on this page are Porch & Party’s own published starting prices for celebration setups, not market averages."
     },
     "faqQuestion": "Can Porch & Party set up a gender reveal in a backyard?",
     "faqAnswer": "Yes, subject to availability and the space. Outdoor setups need a plan for wind and heat, so say in the quote form that the reveal is outdoors and describe the area the decor will go in.",
@@ -1496,7 +1477,7 @@
         },
         {
           "step": "Style the front porch or entry.",
-          "detail": "It is the first thing every guest sees and the place people photograph arriving. School colours on the door, planters and entry are the highest-value decor at a home party. Porch & Party porch styling starts at $350+."
+          "detail": "It is the first thing every guest sees and the place people photograph arriving. School colours on the door, planters and entry are the highest-value decor at a home party. Porch & Party porch styling starts at $600+."
         },
         {
           "step": "Build one photo backdrop.",
@@ -1508,7 +1489,7 @@
         },
         {
           "step": "Style the food table.",
-          "detail": "Open-house parties suit food guests help themselves to over hours. A styled grazing table doubles as decor; Porch & Party grazing styling starts at $250+, food not included by default."
+          "detail": "Open-house parties suit food guests help themselves to over hours. A styled food table doubles as decor; Porch & Party sets up the decor around it, and the food is yours or your caterer's."
         },
         {
           "step": "Plan setup around the start time.",
@@ -1521,11 +1502,11 @@
     "authority": "This page exists because most graduation decor guides are product lists. The decision that actually matters at a home party is where to put the decor, and that is what this guide is ordered around.",
     "trust": {
       "author": "Porch &amp; Party",
-      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, grazing tables, and party game rentals",
-      "basis": "Prices quoted are Porch & Party’s own published starting prices for porch styling, celebration setups and grazing table styling, not market averages."
+      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, and party game rentals",
+      "basis": "Prices quoted are Porch & Party’s own published starting prices for porch styling and celebration setups, not market averages."
     },
     "faqQuestion": "What does it cost to have a graduation party at home decorated?",
-    "faqAnswer": "Porch & Party celebration setups start at $300+, porch styling starts at $350+, and grazing table styling starts at $250+. Most home graduation parties combine one or two of these; the quote depends on the space, the scope and the date.",
+    "faqAnswer": "Porch & Party celebration setups start at $450+ and porch styling starts at $600+. Most home graduation parties use one or both; the quote depends on the space, the scope and the date.",
     "cities": [
       "Memphis, TN",
       "Germantown, TN",
@@ -1535,7 +1516,6 @@
     "related": [
       "/services/celebration-setups.html",
       "/services/porch-decorating.html",
-      "/services/grazing-tables-memphis.html",
       "/faq/do-party-decorators-come-to-your-house.html",
       "/contact.html"
     ],
@@ -1601,11 +1581,11 @@
     "authority": "This page exists so you can see the real package prices before you ask. They are Porch &amp; Party’s own published from-prices, the same ones the quote starts from.",
     "trust": {
       "author": "Porch &amp; Party",
-      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, grazing tables, and party game rentals",
+      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, and party game rentals",
       "basis": "Every price on this page is Porch & Party’s own published porch package from-price, read from the same price list the request form and the quote use. These are not market averages."
     },
     "faqQuestion": "How much does a porch decorating service cost in Memphis?",
-    "faqAnswer": "With Porch & Party, fall porches start at {{low:fall}} and most land between {{low:fall}} and {{high:fall}}; Christmas porches start at {{low:christmas}} and most land between {{low:christmas}} and {{high:christmas}}. {{estimate}}",
+    "faqAnswer": "With Porch & Party, fall porches run {{span:fall}}; Christmas porches run {{span:christmas}}. {{estimate}}",
     "faqs": [
       {
         "q": "What does the {{tier:stoop}} porch package include?",
@@ -1716,11 +1696,11 @@
     "authority": "This page exists so you can plan and price a whole holiday season of porch decorating before you ask. The prices are Porch &amp; Party’s own published from-prices.",
     "trust": {
       "author": "Porch &amp; Party",
-      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, grazing tables, and party game rentals",
+      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, and party game rentals",
       "basis": "Every price on this page is Porch & Party’s own published porch package from-price, read from the same price list the request form and the quote use. These are not market averages."
     },
     "faqQuestion": "How much does a holiday porch decorating service cost in Memphis?",
-    "faqAnswer": "With Porch & Party, the fall package starts at {{low:fall}} (most fall porches {{low:fall}} to {{high:fall}}) and the Christmas package at {{low:christmas}} (most Christmas porches {{low:christmas}} to {{high:christmas}}). {{bundle}} {{estimate}}",
+    "faqAnswer": "With Porch & Party, fall packages run {{span:fall}} and Christmas packages run {{span:christmas}}. {{bundle}} {{estimate}}",
     "faqs": [
       {
         "q": "Does the fall package cover Halloween and Thanksgiving?",

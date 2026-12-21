@@ -1,4 +1,6 @@
 {
   "schema_version": "1.0",
-  "routes": []
+  "routes": [
+    "/areas/index /faq/index /guides/couples-staycation-ideas-memphis /guides/graduation-party-decorations-at-home-memphis /guides/memphis-hotels-with-jacuzzi-in-room /services/anniversary-hotel-room-setup-memphis /services/baby-shower-decor-memphis /services/birthday-hotel-room-decorations-for-her-memphis /services/birthday-hotel-room-decorations-for-him-memphis /services/birthday-party-decor-memphis /services/birthday-party-planner-memphis /services/bridal-shower-decor-memphis /services/budget-party-decor-memphis /services/celebration-setups-memphis /services/celebration-setups /services/christmas-porch-decorating /services/fall-porch-decorating /services/front-door-styling /services/hotel-room-decor-memphis /services/index /services/luxury-party-decor-memphis /services/party-decor-memphis /services/porch-decorating /services/proposal-hotel-room-setup-memphis /services/small-porch-decorating /services/valentines-day-hotel-room-setup-memphis"
+  ]
 }
