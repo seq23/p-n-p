@@ -3,7 +3,7 @@
 /**
  * Renders the folded pages into their hubs (26 Oct 2026, data/search_intelligence/hub_consolidation.json).
  *
- * For each of the twelve hubs, one section before the closing call-to-action band:
+ * For each of the the hubs, one section before the closing call-to-action band:
  *
  *   <!--hub-folds--><section ... id="more-questions"> ... <!--/hub-folds-->
  *

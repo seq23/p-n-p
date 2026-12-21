@@ -3,7 +3,7 @@
  * The one definition of the site header (desktop row + mobile menu panel), the
  * footer Rentals link and the nav stylesheet link, for every published page.
  *
- * Owner ruling 2026-10-13: the nav is Porch · Celebrations · Rentals (Grazing Tables was in it from the
+ * Owner ruling 2026-10-13: the nav is Porch · Celebrations (Grazing Tables was in it from the
  * four-services ruling of 2026-10-21 until the owner retired grazing on 21 Dec 2026) ·
  * Rentals · Pricing · How It Works · FAQ (FAQ added by owner ruling 2026-10-17), then "Book online" (was
  * "Request a Quote" until 2026-10-21; also visible beside the menu button on phones) and

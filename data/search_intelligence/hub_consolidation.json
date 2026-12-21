@@ -72,30 +72,9 @@
       "impressions_28d": 0
     },
     {
-      "from": "/answers/corporate-event-decor-memphis",
-      "file": "answers/corporate-event-decor-memphis.html",
-      "to": "/services/grazing-tables-memphis",
-      "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
-    },
-    {
-      "from": "/answers/corporate-grazing-tables-memphis",
-      "file": "answers/corporate-grazing-tables-memphis.html",
-      "to": "/services/grazing-tables-memphis",
-      "coverage_state_25_oct": "URL is unknown to Google",
-      "impressions_28d": 0
-    },
-    {
       "from": "/answers/diy-vs-hiring-party-decorator",
       "file": "answers/diy-vs-hiring-party-decorator.html",
       "to": "/services/budget-party-decor-memphis",
-      "coverage_state_25_oct": "URL is unknown to Google",
-      "impressions_28d": 0
-    },
-    {
-      "from": "/answers/do-grazing-tables-include-food",
-      "file": "answers/do-grazing-tables-include-food.html",
-      "to": "/services/grazing-tables-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -135,13 +114,6 @@
       "impressions_28d": 0
     },
     {
-      "from": "/answers/grazing-tables-memphis",
-      "file": "answers/grazing-tables-memphis.html",
-      "to": "/services/grazing-tables-memphis",
-      "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
-    },
-    {
       "from": "/answers/halloween-porch-decorating-memphis",
       "file": "answers/halloween-porch-decorating-memphis.html",
       "to": "/services/fall-porch-decorating",
@@ -170,23 +142,9 @@
       "impressions_28d": 0
     },
     {
-      "from": "/answers/how-much-does-a-grazing-table-cost-in-memphis",
-      "file": "answers/how-much-does-a-grazing-table-cost-in-memphis.html",
-      "to": "/services/grazing-tables-memphis",
-      "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
-    },
-    {
       "from": "/answers/how-much-does-birthday-decoration-at-home-cost",
       "file": "answers/how-much-does-birthday-decoration-at-home-cost.html",
       "to": "/services/birthday-party-decor-memphis",
-      "coverage_state_25_oct": "URL is unknown to Google",
-      "impressions_28d": 0
-    },
-    {
-      "from": "/answers/how-much-does-grazing-tables-cost",
-      "file": "answers/how-much-does-grazing-tables-cost.html",
-      "to": "/services/grazing-tables-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -317,27 +275,6 @@
       "impressions_28d": 0
     },
     {
-      "from": "/comparisons/grazing-table-vs-charcuterie-board",
-      "file": "comparisons/grazing-table-vs-charcuterie-board.html",
-      "to": "/services/grazing-tables-memphis",
-      "coverage_state_25_oct": "URL is unknown to Google",
-      "impressions_28d": 0
-    },
-    {
-      "from": "/corporate/corporate-event-decor-memphis",
-      "file": "corporate/corporate-event-decor-memphis.html",
-      "to": "/services/grazing-tables-memphis",
-      "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
-    },
-    {
-      "from": "/corporate/corporate-grazing-tables-memphis",
-      "file": "corporate/corporate-grazing-tables-memphis.html",
-      "to": "/services/grazing-tables-memphis",
-      "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
-    },
-    {
       "from": "/events/anniversary-room-decorations-memphis",
       "file": "events/anniversary-room-decorations-memphis.html",
       "to": "/services/hotel-room-decor-memphis",
@@ -362,13 +299,6 @@
       "from": "/events/proposal-room-setup-memphis",
       "file": "events/proposal-room-setup-memphis.html",
       "to": "/services/hotel-room-decor-memphis",
-      "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
-    },
-    {
-      "from": "/faq/do-grazing-tables-include-food",
-      "file": "faq/do-grazing-tables-include-food.html",
-      "to": "/services/grazing-tables-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
@@ -411,13 +341,6 @@
       "from": "/faq/how-much-does-gender-reveal-decor-cost-in-memphis",
       "file": "faq/how-much-does-gender-reveal-decor-cost-in-memphis.html",
       "to": "/services/baby-shower-decor-memphis",
-      "coverage_state_25_oct": "URL is unknown to Google",
-      "impressions_28d": 0
-    },
-    {
-      "from": "/faq/how-much-does-grazing-tables-cost",
-      "file": "faq/how-much-does-grazing-tables-cost.html",
-      "to": "/services/grazing-tables-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -485,13 +408,6 @@
       "impressions_28d": 0
     },
     {
-      "from": "/local/grazing-tables-memphis",
-      "file": "local/grazing-tables-memphis.html",
-      "to": "/services/grazing-tables-memphis",
-      "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
-    },
-    {
       "from": "/local/hotel-room-decorations-memphis",
       "file": "local/hotel-room-decorations-memphis.html",
       "to": "/services/hotel-room-decor-memphis",
@@ -548,7 +464,7 @@
     },
     {
       "file": "areas/arlington-tn-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/arlington-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -572,7 +488,7 @@
     },
     {
       "file": "areas/bartlett-tn-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/bartlett-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -596,7 +512,7 @@
     },
     {
       "file": "areas/collierville-tn-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/collierville-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -626,7 +542,7 @@
     },
     {
       "file": "areas/cordova-tn-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/cordova-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -668,7 +584,7 @@
     },
     {
       "file": "areas/germantown-tn-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/germantown-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -698,7 +614,7 @@
     },
     {
       "file": "areas/hernando-ms-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/hernando-ms-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -722,7 +638,7 @@
     },
     {
       "file": "areas/horn-lake-ms-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/horn-lake-ms-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -752,7 +668,7 @@
     },
     {
       "file": "areas/lakeland-tn-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/lakeland-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -776,7 +692,7 @@
     },
     {
       "file": "areas/memphis-tn-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/memphis-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -806,7 +722,7 @@
     },
     {
       "file": "areas/millington-tn-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/millington-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -830,7 +746,7 @@
     },
     {
       "file": "areas/oakland-tn-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/oakland-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -854,7 +770,7 @@
     },
     {
       "file": "areas/olive-branch-ms-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/olive-branch-ms-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -884,7 +800,7 @@
     },
     {
       "file": "areas/southaven-ms-grazing-tables.html",
-      "to": "/services/grazing-and-event-styling",
+      "to": "/services/celebration-setups",
       "from": "/areas/southaven-ms-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -935,6 +851,96 @@
       "to": "/services/celebration-setups",
       "from": "/areas/whitehaven-memphis-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
+    },
+    {
+      "file": "answers/corporate-event-decor-memphis.html",
+      "to": "/services/celebration-setups",
+      "from": "/answers/corporate-event-decor-memphis",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "answers/corporate-grazing-tables-memphis.html",
+      "to": "/services/celebration-setups",
+      "from": "/answers/corporate-grazing-tables-memphis",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "answers/do-grazing-tables-include-food.html",
+      "to": "/services/celebration-setups",
+      "from": "/answers/do-grazing-tables-include-food",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "answers/grazing-tables-memphis.html",
+      "to": "/services/celebration-setups",
+      "from": "/answers/grazing-tables-memphis",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "answers/how-much-does-a-grazing-table-cost-in-memphis.html",
+      "to": "/services/celebration-setups",
+      "from": "/answers/how-much-does-a-grazing-table-cost-in-memphis",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "answers/how-much-does-grazing-tables-cost.html",
+      "to": "/services/celebration-setups",
+      "from": "/answers/how-much-does-grazing-tables-cost",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "comparisons/grazing-table-vs-charcuterie-board.html",
+      "to": "/services/celebration-setups",
+      "from": "/comparisons/grazing-table-vs-charcuterie-board",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "corporate/corporate-event-decor-memphis.html",
+      "to": "/services/celebration-setups",
+      "from": "/corporate/corporate-event-decor-memphis",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "corporate/corporate-grazing-tables-memphis.html",
+      "to": "/services/celebration-setups",
+      "from": "/corporate/corporate-grazing-tables-memphis",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "faq/do-grazing-tables-include-food.html",
+      "to": "/services/celebration-setups",
+      "from": "/faq/do-grazing-tables-include-food",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "faq/how-much-does-grazing-tables-cost.html",
+      "to": "/services/celebration-setups",
+      "from": "/faq/how-much-does-grazing-tables-cost",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "local/grazing-tables-memphis.html",
+      "to": "/services/celebration-setups",
+      "from": "/local/grazing-tables-memphis",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "services/grazing-and-event-styling.html",
+      "to": "/services/celebration-setups",
+      "from": "/services/grazing-and-event-styling",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "services/grazing-tables-memphis.html",
+      "to": "/services/celebration-setups",
+      "from": "/services/grazing-tables-memphis",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "file": "questions/grazing-table-for-birthday-party.html",
+      "to": "/services/birthday-party-decor-memphis",
+      "from": "/questions/grazing-table-for-birthday-party",
+      "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     }
   ],
   "excluded": [
