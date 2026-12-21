@@ -92,7 +92,7 @@ function setLd(html, pick, edit, label) {
 const rentalsCard = () => `<article class="card" data-brand="rentals-card"><a class="card-media" href="/rentals/" tabindex="-1" aria-hidden="true"><img alt="${esc(games.hero.alt)}" src="${games.hero.file}"/></a><div class="card-body"><h3><a class="card-title-link" href="/rentals/">Party Game Rentals</a></h3><p>${RENTALS_LIST} for backyard parties, birthdays, reunions and school events, picked up and returned at ${esc(PICKUP)}.</p><p class="muted">Starting at $${PRICES.gameDay} a game per day. Bundles from $${PRICES.bundleFrom}.</p><p><a href="/rentals/"><strong>See party game rentals</strong></a></p></div></article>`;
 const rentalsPrice = () => `<div class="pricing-card" data-brand="rentals-price"><h3>Party Game Rentals</h3><span class="price">$${PRICES.gameDay}</span><p>A game per day, $${games.rates.weekend} for a weekend. Bundles from $${PRICES.bundleFrom}.</p><p class="muted">Pick up and return at ${esc(PICKUP)}. $${games.damageDeposit} refundable damage deposit.</p></div>`;
 /** pricing.html variant: the page's cards use <h2> and each carries its own next-step link. */
-const rentalsPricingPage = () => `<div class="pricing-card" data-brand="rentals-price"><h2>Party Game Rentals</h2><span class="price">$${PRICES.gameDay}+</span><p>Starting at $${PRICES.gameDay} a game per day, $${games.rates.weekend} for a weekend. Bundles from $${PRICES.bundleFrom}.</p><p class="muted">Pick up and return at ${esc(PICKUP)}. $${games.damageDeposit} refundable damage deposit.</p><p class="pricing-tool"><a class="btn-secondary" href="/rentals/">See party game rentals</a></p></div>`;
+const rentalsPricingPage = () => `<div class="pricing-card" data-brand="rentals-price"><h2>Party Game Rentals</h2><span class="price">$${PRICES.gameDay}</span><p>$${PRICES.gameDay} a game per day, $${games.rates.weekend} for a weekend. Bundles from $${PRICES.bundleFrom}.</p><p class="muted">Pick up and return at ${esc(PICKUP)}. $${games.damageDeposit} refundable damage deposit.</p><p class="pricing-tool"><a class="btn-secondary" href="/rentals/">See party game rentals</a></p></div>`;
 const rentalsFaq = () => `<article class="faq-item" data-brand="rentals-faq"><h3>${esc(HOME.rentalsQ)}</h3><p>${esc(HOME.rentalsA)}</p></article>`;
 
 /** Puts `block` (marked data-brand=`mark`) as the last child of the first container opened by `openRe`. */
@@ -124,10 +124,10 @@ function home(html) {
     n.mainEntity = (n.mainEntity || []).filter((q) => q.name !== HOME.rentalsQ);
     n.mainEntity.push({ '@type': 'Question', name: HOME.rentalsQ, acceptedAnswer: { '@type': 'Answer', text: HOME.rentalsA } });
   }, `${f} FAQPage JSON-LD`);
-  out = out.replace(/<div class="cards-grid(?: cards-grid--four)?">(?=\s*<article class="card">\s*<div class="card-media">\s*<img alt="Seasonal porch decorating)/, '<div class="cards-grid cards-grid--four">');
-  out = ownLastChild(out, /<div class="cards-grid cards-grid--four">/, 'rentals-card', rentalsCard(), 'article', `${f} service cards`);
-  out = out.replace(/<div class="pricing-grid(?: pricing-grid--four)?">/, '<div class="pricing-grid pricing-grid--four">');
-  out = ownLastChild(out, /<div class="pricing-grid pricing-grid--four">/, 'rentals-price', rentalsPrice(), 'div', `${f} pricing cards`);
+  out = out.replace(/<div class="cards-grid(?: cards-grid--(?:three|four))?">(?=\s*<article class="card">\s*<div class="card-media">\s*<img alt="Seasonal porch decorating)/, '<div class="cards-grid cards-grid--three">');
+  out = ownLastChild(out, /<div class="cards-grid cards-grid--three">/, 'rentals-card', rentalsCard(), 'article', `${f} service cards`);
+  out = out.replace(/<div class="pricing-grid(?: pricing-grid--(?:three|four))?">/, '<div class="pricing-grid pricing-grid--three">');
+  out = ownLastChild(out, /<div class="pricing-grid pricing-grid--three">/, 'rentals-price', rentalsPrice(), 'div', `${f} pricing cards`);
   out = ownLastChild(out, /<section class="section" id="faq">[\s\S]*?<div class="faq-list">/, 'rentals-faq', rentalsFaq(), 'article', `${f} FAQ list`);
   return out;
 }
@@ -137,8 +137,8 @@ function rootPage(html, file) {
   for (const [attr, key] of [['name', 'description'], ['property', 'og:description'], ['name', 'twitter:description']]) out = setMeta(out, attr, key, ROOT_PAGES[file], file);
   out = setLd(out, (n) => n['@type'] === 'WebPage', (n) => { n.description = ROOT_PAGES[file]; }, `${file} WebPage JSON-LD`);
   if (file === 'pricing.html') {
-    out = out.replace(/<div class="pricing-grid(?: pricing-grid--four)?">/, '<div class="pricing-grid pricing-grid--four">');
-    out = ownLastChild(out, /<div class="pricing-grid pricing-grid--four">/, 'rentals-price', rentalsPricingPage(), 'div', `${file} pricing cards`);
+    out = out.replace(/<div class="pricing-grid(?: pricing-grid--(?:three|four))?">/, '<div class="pricing-grid pricing-grid--three">');
+    out = ownLastChild(out, /<div class="pricing-grid pricing-grid--three">/, 'rentals-price', rentalsPricingPage(), 'div', `${file} pricing cards`);
   }
   return staleIdentity(out);
 }

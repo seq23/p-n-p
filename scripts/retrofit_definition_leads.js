@@ -105,12 +105,27 @@ function entryOf(value) {
   return typeof value === 'string' ? { lead: value, service: true, headings: {}, replace: [] } : { service: false, headings: {}, replace: [], ...value };
 }
 
-function applyReplace(html, replace, rel) {
+// A page that carries an EARLIER resolution of a replacement (the prices have moved since) is
+// refreshed: the unresolved text becomes a pattern whose price tokens match any dollar amount.
+const PRICE_AMOUNT = '\\$[0-9]+(?:,[0-9]{3})*\\+?';
+function earlierResolution(raw) {
+  const escaped = String(raw).replace(/[.*+?^$()|[\]\\]/g, '\\$&');
+  const pattern = escaped.replace(/\\\$[0-9]+(?:,[0-9]{3})*(?:\\\+)?/g, () => PRICE_AMOUNT).replace(/\{(\w+)\}/g, (_, k) => (k === 'christmasFromNumber' ? '[0-9]+' : k === 'takedownChristmas' ? '[^<]*?' : PRICE_AMOUNT));
+  return pattern === escaped ? null : new RegExp(pattern, 'g');
+}
+
+function applyReplace(html, replace, rel, raws) {
   let out = html;
-  for (const [from, to] of replace || []) {
-    if (out.includes(from)) out = out.split(from).join(to);
-    else if (to && !out.includes(to)) throw new Error(`${rel}: replace target is on neither side of the page: ${from.slice(0, 80)}`);
-  }
+  (replace || []).forEach(([from, to], i) => {
+    if (out.includes(from)) { out = out.split(from).join(to); return; }
+    // The old text may already carry the plus on a price a generator now prints ("$75" or "$75+").
+    const withPlus = new RegExp(String(from).replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/(\\\$[0-9]+(?:,[0-9]{3})*)(?:\\\+)?/g, '$1\\+?'), 'g');
+    if (withPlus.test(out)) { withPlus.lastIndex = 0; out = out.replace(withPlus, () => to); return; }
+    if (!to || out.includes(to)) return;
+    const earlier = raws && raws[i] !== undefined ? earlierResolution(raws[i]) : null;
+    if (earlier && earlier.test(out)) { earlier.lastIndex = 0; out = out.replace(earlier, () => to); return; }
+    throw new Error(`${rel}: replace target is on neither side of the page: ${from.slice(0, 80)}`);
+  });
   return out;
 }
 
@@ -118,13 +133,13 @@ function installPlain(html, entry, rel) {
   if (!LEAD_RE.test(html)) throw new Error(`${rel}: no paragraph under the h1 to put the definition in`);
   let out = html.replace(LEAD_RE, (_, afterH1) => `${afterH1}<p>${entry.lead}</p>`);
   out = out.replace(/<h2([^>]*)>([^<]+)<\/h2>/g, (whole, attrs, title) => (entry.headings[title] ? `<h2${attrs}>${entry.headings[title]}</h2>` : whole));
-  return applyReplace(out, entry.replace, rel);
+  return applyReplace(out, entry.replace, rel, entry.raws);
 }
 
 function install(html, lead, rel) {
-  if (typeof lead === 'object' && lead.lead === undefined) return applyReplace(html, lead.replace, rel);
+  if (typeof lead === 'object' && lead.lead === undefined) return applyReplace(html, lead.replace, rel, lead.raws);
   if (typeof lead === 'object' && !lead.service) return installPlain(html, lead, rel);
-  if (typeof lead === 'object') return applyReplace(install(html, lead.lead, rel), lead.replace, rel);
+  if (typeof lead === 'object') return applyReplace(install(html, lead.lead, rel), lead.replace, rel, lead.raws);
   const m = LEAD_RE.exec(html);
   if (!m) throw new Error(`${rel}: no paragraph under the h1 to put the definition in`);
   let out = html.replace(LEAD_RE, (_, afterH1) => `${afterH1}<p>${lead}</p>`);
@@ -171,7 +186,7 @@ function main() {
     checked += 1;
     const before = fs.readFileSync(abs, 'utf8');
     const replace = entry.replace.map(([from, to]) => [from, resolve(to, P, rel)]);
-    const after = install(before, { ...entry, lead, replace }, rel);
+    const after = install(before, { ...entry, lead, replace, raws: entry.replace.map(([, to]) => to) }, rel);
     if (after === before) continue;
     if (CHECK) { stale.push(rel); continue; }
     fs.writeFileSync(abs, after);

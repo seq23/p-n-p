@@ -109,10 +109,6 @@
           "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p><p"
         ],
         [
-          "Takedown starts at $75, quoted with your setup. It",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas} It"
-        ],
-        [
           "Takedown starts at $75, quoted with your setup.</p></",
           "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></"
         ]

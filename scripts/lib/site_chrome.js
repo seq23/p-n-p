@@ -37,6 +37,7 @@
 const path = require('path');
 const offers = require(path.join(__dirname, '../../data/offers/services.json'));
 const brand = require('./brand');
+const { footerWithoutGrazing } = require('./retire_grazing');
 
 const C = offers.contact;
 
@@ -385,12 +386,12 @@ function applySiteChrome(html, rel) {
   out = out.replace(FOOTER_ABOUT_RE, (w, title) => title + footerAbout());
   if (!LEGAL_RE.test(out)) throw new Error(`${rel}: footer has no legal row`);
   out = out.replace(LEGAL_RE, () => legal());
-  return out;
+  return footerWithoutGrazing(out);
 }
 
 /** Strips everything this module owns, so a validator can prove a change was chrome-only. */
 function withoutChrome(html) {
-  return html
+  return footerWithoutGrazing(html)
     .replace(HEADER_RE, '')
     .replace(/<link\b[^>]*data-site-chrome="(?:css|fonts|brand)"[^>]*>/g, '')
     .replace(ANY_FONTS_LINK_RE, '')

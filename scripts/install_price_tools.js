@@ -13,9 +13,9 @@ const { pricingBlockHtml } = require('./lib/price_tools');
 const ROOT = path.resolve(__dirname, '..');
 const FILE = path.join(ROOT, 'pricing.html');
 const BLOCK_RE = /<!--price-tools-->[\s\S]*?<!--\/price-tools-->/;
-// The intro closes and the four pricing cards open inside the first section; the tools go
+// The intro closes and the pricing cards open inside the first section; the tools go
 // between them as their own section.
-const ANCHOR_RE = /(<\/div>)(<div class="pricing-grid pricing-grid--four">)/;
+const ANCHOR_RE = /(<\/div>)(<div class="pricing-grid pricing-grid--(?:three|four)">)/;
 
 function apply(html) {
   let out = html.replace(BLOCK_RE, '');
