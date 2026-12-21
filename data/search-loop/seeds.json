@@ -5,7 +5,13 @@
       "query": "office lobby holiday decorating service southaven olive branch cost",
       "status": "refused",
       "reason": "not a page-sized search (too short or long, a navigation search, or a find.exclude_words word)",
-      "at": "2026-12-15"
+      "at": "2026-12-21"
+    },
+    "baby balloon garland home m setup show southaven": {
+      "query": "balloon garland setup for baby shower at home southaven ms",
+      "status": "queued",
+      "reason": "not built this run: the free-model relevance screen was not read (every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried)",
+      "at": "2026-12-21"
     }
   }
 }

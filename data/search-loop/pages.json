@@ -377,7 +377,11 @@
       "indexnow_at": "2026-11-08",
       "inspected_at": "2026-12-19",
       "indexed": false,
-      "modified_at": "2026-11-20"
+      "modified_at": "2026-11-20",
+      "refreshed": {
+        "at": "2026-12-21",
+        "changes": []
+      }
     },
     {
       "slug": "local-party-planners-near-me",
@@ -471,7 +475,7 @@
       ],
       "indexnow_at": "2026-11-09",
       "modified_at": "2026-11-27",
-      "inspected_at": "2026-12-20",
+      "inspected_at": "2026-12-21",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -590,7 +594,7 @@
         "local event planners",
         "party planning events companies"
       ],
-      "inspected_at": "2026-12-20",
+      "inspected_at": "2026-12-21",
       "indexed": false,
       "strengthen": {
         "at": "2026-11-27",
@@ -710,7 +714,7 @@
       "extra_queries": [
         "event planner for kids parties"
       ],
-      "inspected_at": "2026-12-20",
+      "inspected_at": "2026-12-21",
       "indexed": false
     },
     {
@@ -800,7 +804,7 @@
       },
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-20",
+      "inspected_at": "2026-12-21",
       "indexed": false
     },
     {
@@ -873,7 +877,7 @@
       ],
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-20",
+      "inspected_at": "2026-12-21",
       "indexed": false
     },
     {
@@ -975,7 +979,7 @@
           "week": "2026-W51"
         }
       },
-      "inspected_at": "2026-12-20",
+      "inspected_at": "2026-12-21",
       "indexed": false
     },
     {
@@ -1049,7 +1053,7 @@
         "christmas decor rentals virginia"
       ],
       "indexnow_at": "2026-12-06",
-      "inspected_at": "2026-12-20",
+      "inspected_at": "2026-12-21",
       "indexed": false
     },
     {
@@ -1127,7 +1131,7 @@
         "b1 title does not put the search first"
       ],
       "indexnow_at": "2026-12-07",
-      "inspected_at": "2026-12-20",
+      "inspected_at": "2026-12-21",
       "indexed": false
     },
     {

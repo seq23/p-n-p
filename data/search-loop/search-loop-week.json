@@ -1,20 +1,20 @@
 {
   "schema": "search-loop-week-v1",
-  "week": "2026-W51",
+  "week": "2026-W52",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-20T17:52:34.269Z",
+  "generated_at": "2026-12-21T21:47:46.019Z",
   "state": "running",
   "published": 4,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 274,
+  "ai_bot_hits": 305,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 66,
+  "held_by_cap": 76,
   "redirected": [
     {
       "query": "first birthday party planner near me",
@@ -36,14 +36,18 @@
     }
   ],
   "cap": {
-    "max_live_pages": 43,
+    "max_live_pages": 38,
     "live": 43,
     "room": 0,
-    "why": "up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before"
+    "why": "down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before"
   },
   "notes": [
-    "BUILD held by the cap: 43 live engine page(s), cap 43 (up from 39 to 43: Google impressions 168 in the last 28 days beat 152 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued",
-    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 7 page(s) due, 1 checked, 0 changed"
+    "FIND relevance_screen: not read: every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried (lexical floor only)",
+    "cap: down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before",
+    "BUILD held by the cap: 43 live engine page(s), cap 38 (down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued",
+    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 7 page(s) due, 1 checked, 0 changed",
+    "CHECK learning: can-be-#1 weight \"neighbour\" 35 -> 31.5 (0% of 5 can-be-#1 pages picked on it reached the top 3)",
+    "CHECK learning: can-be-#1 weight \"unanswered\" 30 -> 27 (0% of 5 can-be-#1 pages picked on it reached the top 3)"
   ],
   "lanes": {
     "ratio": {
@@ -63,12 +67,27 @@
       "hit_rate": 0
     },
     "weights": {
-      "neighbour": 35,
-      "unanswered": 30,
+      "neighbour": 31.5,
+      "unanswered": 27,
       "weak_top10": 40,
       "demand": 10
     },
-    "weight_changes": [],
+    "weight_changes": [
+      {
+        "week": "2026-W52",
+        "signal": "neighbour",
+        "from": 35,
+        "to": 31.5,
+        "why": "0% of 5 can-be-#1 pages picked on it reached the top 3"
+      },
+      {
+        "week": "2026-W52",
+        "signal": "unanswered",
+        "from": 30,
+        "to": 27,
+        "why": "0% of 5 can-be-#1 pages picked on it reached the top 3"
+      }
+    ],
     "competition": "ok: 15 top-10 read(s) via brave"
   },
   "ai_misses": {
@@ -97,7 +116,7 @@
   "comparison": {
     "pulled": "ok: 0 row(s)",
     "candidates": 0,
-    "confirmed": 0,
+    "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried); no comparison priority this run",
     "queued": []
   },
   "seeds": {
@@ -114,9 +133,9 @@
     "queued": [
       {
         "query": "balloon garland setup for baby shower at home southaven ms",
-        "reason": "FIND has not read this seed yet"
+        "reason": "not built this run: the free-model relevance screen was not read (every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried)"
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/50659346411"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/50906712892"
 }

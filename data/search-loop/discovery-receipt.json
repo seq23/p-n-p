@@ -1,8 +1,8 @@
 {
   "schema": "search-loop-discovery-v1",
   "site": "porchandparty901.com",
-  "week": "2026-W51",
-  "generated_at": "2026-12-15T10:55:10.869Z",
+  "week": "2026-W52",
+  "generated_at": "2026-12-21T21:47:46.019Z",
   "paid_calls": 0,
   "cost_usd": 0,
   "hosts": {
@@ -19,15 +19,15 @@
       "cost_usd": 0
     },
     "suggestqueries.google.com": {
-      "calls": 77,
-      "ok": 77,
+      "calls": 40,
+      "ok": 40,
       "failed": 0,
       "cost_usd": 0
     },
     "api.bing.com": {
-      "calls": 3,
-      "ok": 0,
-      "failed": 3,
+      "calls": 40,
+      "ok": 40,
+      "failed": 0,
       "cost_usd": 0
     },
     "api.search.brave.com": {
@@ -38,31 +38,31 @@
     }
   },
   "sources": {
-    "search_console": "ok: 45 rows",
+    "search_console": "ok: 44 rows",
     "comparison_pull": "ok: 0 row(s)",
-    "bing_webmaster": "ok: 20 rows",
-    "easy_wins": "ok: 25 easy win(s) in Search Console",
+    "bing_webmaster": "ok: 21 rows",
+    "easy_wins": "ok: 22 easy win(s) in Search Console",
     "suggestqueries.google.com": "ok",
-    "api.bing.com": "not read: unavailable after 3 failures (last http 204)",
-    "relevance_screen": "ok: kept 96 of 150 (free model)",
+    "api.bing.com": "ok",
+    "relevance_screen": "not read: every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried (lexical floor only)",
     "top10": "ok: 15 top-10 read(s) via brave"
   },
   "seeds": {
-    "planned": 819,
-    "asked": 77,
+    "planned": 826,
+    "asked": 40,
     "topics": 13,
     "topics_asked": 13,
     "priority_topics": 0,
     "priority_targets": 0
   },
   "notes": [
-    "autocomplete stopped at its budget of 80 calls (77 of 819 planned questions asked)"
+    "autocomplete stopped at its budget of 80 calls (40 of 826 planned questions asked)"
   ],
   "competition": "ok: 15 top-10 read(s) via brave",
   "comparison": {
     "pulled": "ok: 0 row(s)",
     "candidates": 0,
-    "confirmed": 0,
+    "confirmed": "not read: free-model screen (every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried); no comparison priority this run",
     "queued": []
   },
   "lanes": {
@@ -70,8 +70,8 @@
       "can_be_one": 2,
       "striking": 1
     },
-    "can_be_one": 49,
-    "striking": 47,
+    "can_be_one": 210,
+    "striking": 143,
     "weights": {
       "neighbour": 35,
       "unanswered": 30,
@@ -80,13 +80,13 @@
     }
   },
   "counts": {
-    "candidates": 183,
-    "targets": 96,
-    "strengthen_candidates": 2,
+    "candidates": 393,
+    "targets": 353,
+    "strengthen_candidates": 5,
     "dropped_shared_audience": 0
   },
   "seeds_given": {
-    "configured": 1,
+    "configured": 2,
     "queued": 0
   }
 }
