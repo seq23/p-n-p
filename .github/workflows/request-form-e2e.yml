@@ -1,6 +1,6 @@
 # The request form end to end in real browsers (owner, 9 Dec 2026: "i want no more failrues with
 # that form"). scripts/validators/validate_request_form_e2e.mjs: every service path (porch, party
-# with inspiration photos, grazing, rentals with the hold and the already-booked refusal, several
+# with inspiration photos, party at home, rentals with the hold and the already-booked refusal, several
 # services, business, friend link), HEIC and 12 MB photos, an empty send, Back/Forward, a page open
 # 3 days, a double tap, slow 3G, the autofilled trap box and JavaScript off, on WebKit (iPhone 13
 # profile), Chromium (Pixel 7), desktop Chromium and desktop Firefox, headed under xvfb.

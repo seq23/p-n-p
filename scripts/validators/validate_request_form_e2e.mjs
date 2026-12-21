@@ -73,7 +73,7 @@ const DEVICES = [
 // Real pictures the browsers can decode (the site's own), plus bytes they cannot (HEIC).
 const JPG = fs.readFileSync(path.join(ROOT, 'assets/img/form/party-email.jpg'));
 const PNG = fs.readFileSync(path.join(ROOT, 'assets/img/icons/icon-192.png'));
-const BIG_JPG = Buffer.concat([fs.readFileSync(path.join(ROOT, 'assets/img/grazing/grazing-table-corporate.jpg')), Buffer.alloc(12 * 1024 * 1024, 7)]);
+const BIG_JPG = Buffer.concat([JPG, Buffer.alloc(12 * 1024 * 1024, 7)]);
 const HEIC = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypheic'), Buffer.from([0, 0, 0, 0]), Buffer.from('mif1heic'), crypto.randomBytes(4000)]);
 const file = (name, mimeType, buffer) => ({ name, mimeType, buffer });
 
@@ -112,9 +112,9 @@ async function porch(page, { pick = true } = {}) {
   await radio(page, 'porch_size', 'A standard front porch');
   await radio(page, 'porch_steps', '1 to 3');
 }
-async function grazingAnswers(page, dev) {
-  await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-  await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
+async function partyAnswers(page, dev) {
+  await tile(page, 'party'); await radio(page, 'party_event', 'Birthday'); await radio(page, 'party_where', 'Home');
+  await eventBits(page, dev);
 }
 async function eventBits(page, dev, { location = 'TEST venue' } = {}) {
   await page.fill('input[name=event_date]', devDay(dev, 3));
@@ -215,9 +215,10 @@ const CASES = [
     const row = await expectSaved(page, await send(page), who.email);
     if (row) must(JSON.parse(row.inspo_objects || '[]').length === 2, `saved ${JSON.parse(row.inspo_objects || '[]').length} inspiration photos, expected 2`);
   } },
-  { id: 'grazing', title: 'Grazing table', run: async (page, dev, who) => {
-    await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Graduation'); await radio(page, 'grazing_guests', '15–40');
-    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
+  { id: 'party-home', title: 'Party at home (no grazing tile is offered any more)', run: async (page, dev, who) => {
+    await open(page);
+    must(await page.locator('input[name=service][value=grazing]').count() === 0, 'the retired grazing tile is still on the form');
+    await tile(page, 'party'); await radio(page, 'party_event', 'Graduation'); await radio(page, 'party_where', 'Home'); await eventBits(page, dev);
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     await expectSaved(page, await send(page), who.email);
   } },
@@ -253,8 +254,7 @@ const CASES = [
   { id: 'referral', title: 'Friend link (?ref=) credits the friend', local: true, run: async (page, dev, who) => {
     const friend = one("SELECT referral_code FROM requests WHERE referral_code IS NOT NULL AND name LIKE 'TEST%' ORDER BY submitted_at DESC LIMIT 1");
     must(friend && friend.referral_code, 'no earlier TEST request to refer from');
-    await open(page, `/request?ref=${friend.referral_code}`); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
+    await open(page, `/request?ref=${friend.referral_code}`); await partyAnswers(page, dev);
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     const row = await expectSaved(page, await send(page), who.email);
     must(row.referred_by === friend.referral_code, `referred_by is ${row.referred_by}`);
@@ -281,7 +281,7 @@ const CASES = [
     must(await page.locator('.rq-bad').count() >= 1, 'no question was marked to fix');
   } },
   { id: 'back-forward', title: 'Refused, Back, Forward, Back, fix, send', run: async (page, dev, who) => {
-    await open(page); await grazingAnswers(page, dev); await contact(page, who); await agree(page); await settle(page);
+    await open(page); await partyAnswers(page, dev); await contact(page, who); await agree(page); await settle(page);
     // No ID photo and the browser check skipped (an old phone): the server refuses it.
     await page.evaluate(() => { document.querySelector('input[name=id_photo]').removeAttribute('required'); });
     await expectRefused(page, await send(page), who.email, 'id_photo');
@@ -291,13 +291,13 @@ const CASES = [
     await page.goForward({ waitUntil: 'domcontentloaded' }).catch(() => {}); await page.waitForTimeout(800);
     await page.goBack({ waitUntil: 'domcontentloaded' }).catch(() => {}); await page.waitForTimeout(800);
     if (!(await page.locator('form.rq-form').count().catch(() => 0))) await open(page);
-    if (!(await page.locator('input[name=service][value=grazing]').isChecked())) await grazingAnswers(page, dev);
+    if (!(await page.locator('input[name=service][value=party]').isChecked())) await partyAnswers(page, dev);
     if (!(await page.inputValue('input[name=name]'))) await contact(page, who);
     await idPhoto(page); if (!(await page.locator('input[name=agree]').isChecked())) await agree(page); await settle(page);
     await expectSaved(page, await send(page), who.email);
   } },
   { id: 'quick-fix', title: 'Refused for one box, ticked and sent again within a second', run: async (page, dev, who) => {
-    await open(page); await grazingAnswers(page, dev); await contact(page, who); await idPhoto(page); await settle(page);
+    await open(page); await partyAnswers(page, dev); await contact(page, who); await idPhoto(page); await settle(page);
     await page.evaluate(() => { document.querySelector('input[name=agree]').removeAttribute('required'); });
     await expectRefused(page, await send(page), who.email, 'agree');
     // A person who only has to tick the box does it at once, on the page that just loaded.
@@ -306,8 +306,7 @@ const CASES = [
     await expectSaved(page, await send(page), who.email);
   } },
   { id: 'back-after-send', title: 'Back from the confirmation, then send again', run: async (page, dev, who) => {
-    await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
+    await open(page); await partyAnswers(page, dev);
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     await expectSaved(page, await send(page), who.email);
     await page.goBack({ waitUntil: 'domcontentloaded' });
@@ -326,8 +325,7 @@ const CASES = [
     await expectSaved(page, await send(page), who.email);
   } },
   { id: 'double-tap', title: 'Double tap on Send', run: async (page, dev, who) => {
-    await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
+    await open(page); await partyAnswers(page, dev);
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     await expectSaved(page, await send(page, { taps: 2 }), who.email);
   } },
@@ -340,15 +338,14 @@ const CASES = [
     await expectSaved(page, await send(page), who.email);
   } },
   { id: 'autofill-trap', title: 'Autofill fills the hidden trap box: kept, not dropped', run: async (page, dev, who) => {
-    await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check(); await eventBits(page, dev);
+    await open(page); await partyAnswers(page, dev);
     await contact(page, who); await page.evaluate(() => { document.querySelector('input[name=rq_hush_9]').value = 'Xk29!autofilled'; });
     await idPhoto(page); await agree(page); await settle(page);
     await expectSaved(page, await send(page), who.email, { heldBack: true });
   } },
   { id: 'no-javascript', title: 'JavaScript off', nojs: true, run: async (page, dev, who) => {
-    await open(page); await page.check('input[name=service][value=grazing]'); await page.check('input[name=grazing_event][value=Birthday]');
-    await page.check('input[name=grazing_guests][value="Under 15"]'); await page.locator('input[name=grazing_food]').first().check();
+    await open(page); await page.check('input[name=service][value=party]'); await page.check('input[name=party_event][value=Birthday]');
+    await page.check('input[name=party_where][value=Home]');
     await page.fill('input[name=event_date]', devDay(dev, 3));
     await contact(page, who); await page.setInputFiles('input[name=id_photo]', file('id.jpg', 'image/jpeg', JPG)); await page.check('input[name=agree]');
     await page.waitForTimeout(3600);
@@ -358,7 +355,7 @@ const CASES = [
   } },
 ];
 
-// Production: GET checks on every device, then at most ONE TEST send (grazing: no hold, no booking).
+// Production: GET checks on every device, then at most ONE TEST send (party: no hold, no booking).
 const PROD_CASES = [
   { id: 'live-form-loads', title: 'Live form loads with the robot check', run: async (page) => {
     const res = await open(page); must(res && res.status() === 200, `GET /request answered ${res && res.status()}`);
@@ -404,8 +401,7 @@ if (PROD && SUBMIT_ONE) {
   const who = { name: 'TEST Formproof', email: TEST_EMAIL };
   let verdict = 'pass'; let why = ''; let receipt = '';
   try {
-    await open(page); await tile(page, 'grazing'); await radio(page, 'grazing_event', 'Birthday'); await radio(page, 'grazing_guests', 'Under 15');
-    await page.locator('input[name=grazing_food]').first().check();
+    await open(page); await tile(page, 'party'); await radio(page, 'party_event', 'Birthday'); await radio(page, 'party_where', 'Home');
     await page.fill('input[name=event_date]', day(60)); await page.fill('textarea[name=notes]', 'TEST automated form check, please ignore. This request is removed right after.');
     await contact(page, who); await idPhoto(page); await agree(page); await settle(page);
     const status = await send(page);
