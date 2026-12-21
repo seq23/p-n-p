@@ -1788,7 +1788,6 @@
       "model": "free-route",
       "facts": [
         "https://porchandparty901.com/pricing",
-        "https://porchandparty901.com/services/grazing-tables-memphis",
         "https://porchandparty901.com/areas/"
       ],
       "linked_from": [],
@@ -2119,7 +2118,6 @@
       "model": "free-route",
       "facts": [
         "https://porchandparty901.com/pricing",
-        "https://porchandparty901.com/services/grazing-tables-memphis",
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
@@ -2534,55 +2532,6 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-16"
-    },
-    {
-      "slug": "grazing-table-for-birthday-party",
-      "query": "grazing table for birthday party",
-      "lane": "can_be_one",
-      "score": 57.5,
-      "scores": {
-        "striking": 25,
-        "can_be_one": 57.5
-      },
-      "reasons": [
-        "easy-win neighbour of \"birthday party planner\" (top 1 with 4 impressions)",
-        "no site page answers this 4-word question, and the site holds its parts at position 1",
-        "people search it (autocomplete or impressions)"
-      ],
-      "signals": {
-        "words": 5,
-        "question": false,
-        "google_suggest": true,
-        "neighbour": {
-          "sim": 0.5,
-          "of": "birthday party planner",
-          "why": "top 1 with 4 impressions"
-        },
-        "unanswered": {
-          "words": 4,
-          "covered": 0.25,
-          "parts_best_position": 1,
-          "parts_rows": 3
-        },
-        "top10": "not read: outside this run's top-10 budget"
-      },
-      "rel": "questions/grazing-table-for-birthday-party.html",
-      "route": "/questions/grazing-table-for-birthday-party",
-      "url": "https://porchandparty901.com/questions/grazing-table-for-birthday-party",
-      "published_at": "2026-12-15",
-      "status": "live",
-      "hash": "ab9c936c32db48ccc5e98a366fc8f03f0e6bd79a41b0978d7bcdedb3748eb73f",
-      "model": "free-route",
-      "facts": [
-        "https://porchandparty901.com/services/grazing-tables-memphis",
-        "https://porchandparty901.com/areas/"
-      ],
-      "linked_from": [],
-      "checks": {},
-      "extra_queries": [
-        "grazing table for engagement party"
-      ],
       "indexnow_at": "2026-12-16"
     },
     {

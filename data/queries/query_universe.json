@@ -143,42 +143,6 @@
     "nextStep": "Submit the quote form with the date, city, age, and the area of the home you want styled so Porch & Party can recommend the right setup level."
   },
   {
-    "slug": "grazing-tables-memphis",
-    "folder": "local",
-    "eyebrow": "Grazing Table Styling",
-    "title": "Grazing Tables in Memphis | Porch & Party",
-    "h1": "Grazing tables in Memphis",
-    "description": "Styled grazing table setups in Memphis for showers, corporate events, and smaller gatherings that need a stronger visual presentation.",
-    "serviceKey": "grazing",
-    "intent": "commercial",
-    "intro": "A grazing table should feel styled, balanced, and event-appropriate rather than improvised or visually messy.",
-    "quickAnswer": "Porch & Party offers grazing-table styling in Memphis for showers, corporate gatherings, and small events that need a cleaner, more elevated presentation. Base pricing starts at $250+ for styling only.",
-    "forWho": "This page is for Memphis-area hosts and organizers who want the grazing-table presentation handled professionally and need the option to add food sourcing separately.",
-    "includes": [
-      "Table styling and layout",
-      "Decor coordination for grazing presentation",
-      "Optional food-sourcing request in the quote process"
-    ],
-    "practical": "The table usually lands best when the styling supports the event instead of becoming a separate theme that competes with everything else in the room. Scale, guest count, and layout matter more than just adding more items.",
-    "authority": "This page exists to answer the direct local-intent phrase “grazing tables Memphis” with a clear explanation of what Porch & Party actually offers and what it does not include by default.",
-    "faqQuestion": "Is this better for corporate events or personal events?",
-    "faqAnswer": "It works for both. The main difference is tone, guest count, and whether the setup needs to feel more intimate or more polished for a professional environment.",
-    "cities": [
-      "Memphis, TN",
-      "Germantown, TN",
-      "Arlington, TN"
-    ],
-    "related": [
-      "/services/grazing-and-event-styling.html",
-      "/faq/do-grazing-tables-include-food.html",
-      "/faq/how-much-does-grazing-tables-cost.html",
-      "/contact.html"
-    ],
-    "localContext": "In Memphis and surrounding areas, grazing-table requests often come from showers, brunches, work events, and milestone gatherings where visual presentation matters as much as practicality.",
-    "beforeBook": "Before booking, think through guest count, venue type, whether the table is the main visual feature, and whether you want styling only or food sourcing added.",
-    "nextStep": "Use the quote form to share event type, guest count, city, and whether food sourcing is needed so Porch & Party can quote the right level of support."
-  },
-  {
     "slug": "romantic-room-decorations-memphis",
     "folder": "local",
     "eyebrow": "Romantic Room Decor",
@@ -287,42 +251,6 @@
     "nextStep": "Use the quote form with the date, city, age group, and notes about the part of the home being styled so Porch & Party can quote the right level of setup."
   },
   {
-    "slug": "how-much-does-grazing-tables-cost",
-    "folder": "faq",
-    "eyebrow": "Grazing Table Pricing",
-    "title": "How Much Do Grazing Tables Cost in Memphis? | Porch & Party",
-    "h1": "How much do grazing tables cost?",
-    "description": "A direct answer on Memphis grazing-table pricing, what styling-only covers, and when food sourcing changes the quote you are given.",
-    "serviceKey": "grazing",
-    "intent": "informational",
-    "intro": "Grazing-table pricing can be confusing because some businesses price styling only while others bundle in food, labor, or both.",
-    "quickAnswer": "For Porch & Party, grazing-table and styled table setups start at $250+ for styling only. Food is not included by default and can be quoted separately when requested.",
-    "forWho": "This page is for hosts and organizers who need a straight answer on what the base grazing-table price actually covers.",
-    "includes": [
-      "Starting-price guidance for styling-only grazing setups",
-      "Clarification that food is separate by default",
-      "A quote path based on guest count and event type"
-    ],
-    "practical": "The total can change quickly when guest count increases or when food sourcing is added. That is why a styling-only floor and a custom quote structure are clearer than pretending every event fits a flat menu.",
-    "authority": "This page exists because “how much do grazing tables cost” is a common pre-qualification question, and the answer has to be explicit about whether food is included or not.",
-    "faqQuestion": "Does the starting price include food?",
-    "faqAnswer": "No. The starting price covers styling only. Food can be sourced for an additional fee if requested during the quote process.",
-    "cities": [
-      "Memphis, TN",
-      "Germantown, TN",
-      "Arlington, TN"
-    ],
-    "related": [
-      "/local/grazing-tables-memphis.html",
-      "/services/grazing-and-event-styling.html",
-      "/pricing.html",
-      "/contact.html"
-    ],
-    "localContext": "In the Memphis metro area, grazing-table requests vary widely depending on guest count, venue type, and whether the visual table is the feature or only one part of the event.",
-    "beforeBook": "Before booking, estimate guest count, decide whether you want styling only or food added, and think through how central the table is to the event.",
-    "nextStep": "Use the quote form with the date, city, event type, guest count, and whether food sourcing is needed so Porch & Party can quote accurately."
-  },
-  {
     "slug": "do-party-decorators-come-to-your-house",
     "folder": "faq",
     "eyebrow": "Home Setup FAQ",
@@ -356,41 +284,6 @@
     "localContext": "Porch & Party serves homes across Memphis and nearby suburbs where clients want the celebration space styled before guests arrive.",
     "beforeBook": "Before booking, know which part of the home matters most, how much setup visibility you want, and whether the event needs one focal setup or a fuller transformation.",
     "nextStep": "Submit the quote form with the date, city, event type, and notes about the home layout so Porch & Party can confirm fit and pricing direction."
-  },
-  {
-    "slug": "do-grazing-tables-include-food",
-    "folder": "faq",
-    "eyebrow": "Grazing FAQ",
-    "title": "Do Grazing Tables Include Food? | Porch & Party",
-    "h1": "Do grazing tables include food?",
-    "description": "A direct answer on whether Porch & Party grazing-table pricing in Memphis includes food, and how food sourcing is handled when you want it.",
-    "serviceKey": "grazing",
-    "intent": "informational",
-    "intro": "Grazing-table pricing can sound straightforward until people realize some businesses are quoting styling only while others are quoting food, styling, and labor together.",
-    "quickAnswer": "No. Porch & Party grazing-table starting pricing covers styling only. Food is not included by default, but food sourcing can be requested for an additional fee.",
-    "forWho": "This page is for hosts and organizers who need to know whether the visible grazing-table price includes food before they submit a quote request.",
-    "includes": [
-      "A clear distinction between styling and food sourcing",
-      "A quote path for adding food when needed",
-      "Pricing clarity before the lead reaches the form"
-    ],
-    "practical": "This distinction protects expectations. Styling-only covers the visual presentation and setup support, while food sourcing changes cost, logistics, and overall event planning needs.",
-    "authority": "This page exists because unclear food language is one of the fastest ways to create confusion and bad-fit leads for grazing-table inquiries.",
-    "faqQuestion": "Can food be added later?",
-    "faqAnswer": "Yes. If food is needed, that can be requested in the quote process and priced separately from the base styling setup.",
-    "cities": [
-      "Memphis, TN",
-      "Germantown, TN",
-      "Arlington, TN"
-    ],
-    "related": [
-      "/local/grazing-tables-memphis.html",
-      "/services/grazing-and-event-styling.html",
-      "/contact.html"
-    ],
-    "localContext": "In Memphis-area grazing-table requests, food inclusion is one of the biggest variables separating a simple styling request from a more complex event quote.",
-    "beforeBook": "Before booking, decide whether you only need the table styled or whether food sourcing should be included as part of the request.",
-    "nextStep": "Use the quote form and select whether food is needed so Porch & Party can quote the right version of the service."
   },
   {
     "slug": "how-far-in-advance-should-i-book-party-decor",
@@ -841,41 +734,6 @@
     "nextStep": "Use the quote form with the date, city, venue type, and event goal so Porch & Party can recommend the right corporate decor scope."
   },
   {
-    "slug": "corporate-grazing-tables-memphis",
-    "folder": "corporate",
-    "eyebrow": "Corporate Grazing Tables",
-    "title": "Corporate Grazing Tables in Memphis | Porch & Party",
-    "h1": "Corporate grazing tables in Memphis",
-    "description": "Corporate grazing table styling in Memphis for hosted gatherings, internal events, and client-facing spaces that need a more polished food-presentation setup.",
-    "serviceKey": "grazing",
-    "intent": "commercial",
-    "intro": "A corporate grazing table needs to feel organized, clean, and aligned with the setting. It should read as intentional hospitality, not as a messy food display.",
-    "quickAnswer": "Porch & Party offers corporate grazing-table styling in Memphis for businesses and hosts who want a stronger presentation for a work event, hosted gathering, or client-facing setup.",
-    "forWho": "This page is for Memphis-area businesses and organizers who want grazing-table presentation support and need clarity on what styling-only versus food-included requests actually mean.",
-    "includes": [
-      "Corporate grazing-table styling",
-      "Layout and decor coordination for a more polished setup",
-      "Optional food-sourcing request through the quote process"
-    ],
-    "practical": "For corporate events, table styling usually works best when it supports the room and the guest flow rather than trying to become a separate visual production.",
-    "authority": "This page exists because corporate grazing is a commercially useful expansion of the core grazing service, and it needs its own page to clarify the use case and fit.",
-    "faqQuestion": "Is food included in the base corporate grazing quote?",
-    "faqAnswer": "No. Base grazing pricing covers styling only. Food sourcing can be added separately when requested.",
-    "cities": [
-      "Memphis, TN",
-      "Germantown, TN",
-      "Southaven, MS"
-    ],
-    "related": [
-      "/local/grazing-tables-memphis.html",
-      "/corporate/corporate-event-decor-memphis.html",
-      "/contact.html"
-    ],
-    "localContext": "In Memphis-area business events, grazing-table styling often works best when the setup supports hospitality without looking overdone or overly decorative for the room.",
-    "beforeBook": "Before booking, estimate guest count, venue type, and whether the table is mainly a hospitality feature or a central branded visual moment.",
-    "nextStep": "Submit the quote form with the date, city, guest count, and whether food sourcing is needed so Porch & Party can quote the corporate grazing request correctly."
-  },
-  {
     "slug": "memphis-celebration-setups",
     "folder": "hubs",
     "eyebrow": "Celebration Hub",
@@ -1279,91 +1137,6 @@
     "localContext": "Porch & Party styles bridal showers in homes, hotel and venue rooms, and private event spaces across Memphis, Germantown, Collierville, and Bartlett. Venue-hosted showers are the ones where the setup access window needs pinning down early.",
     "beforeBook": "Before requesting a decor quote, have the venue confirmed, the guest count settled, the palette agreed with the bride, and the setup access window known.",
     "nextStep": "Send the quote form the date, the venue type, the guest count, the palette, and the access window, and say what kind of look you want."
-  },
-  {
-    "slug": "grazing-table-vs-charcuterie-board",
-    "folder": "comparisons",
-    "conversionEvents": true,
-    "eyebrow": "Grazing Comparison",
-    "title": "Grazing Table vs Charcuterie Board | Porch & Party",
-    "h1": "Grazing table vs charcuterie board: what is the difference?",
-    "description": "The difference between a grazing table and a charcuterie board, in scale, contents, setup and cost basis, and how to decide which one an event needs.",
-    "serviceKey": "grazing",
-    "intent": "commercial",
-    "intro": "The two words get used interchangeably, and they describe different things. A charcuterie board is a serving board. A grazing table is a styled spread that takes over a table, and the difference changes who builds it, how many people it serves, and what you are actually paying for.",
-    "quickAnswer": "A charcuterie board is a single board of cured meats, cheeses and accompaniments that a few people share. A grazing table is a whole table styled with food laid directly across it, built on site to feed and anchor a larger gathering. Choose a board for a small group; choose a grazing table when the food is also part of the room's decor.",
-    "forWho": "Hosts planning a shower, birthday, corporate gathering or small event in the Memphis area who are deciding between a board and a full grazing table.",
-    "definition": {
-      "term": "Grazing table, defined",
-      "text": "A grazing table is a food display that covers a table surface rather than a board, laid out and styled on site so guests serve themselves over the course of an event. Because it is built in place and sized to the table and the guest count, the setup and styling are as much a part of it as the food."
-    },
-    "includes": [
-      "A side-by-side comparison of scale, contents, setup and cost basis",
-      "A simple way to decide which one an event needs",
-      "What Porch & Party provides and what it does not include by default"
-    ],
-    "costTable": {
-      "title": "Grazing table vs charcuterie board, side by side",
-      "caption": "How the two formats differ for a hosted event.",
-      "columns": [
-        "Factor",
-        "Charcuterie board",
-        "Grazing table"
-      ],
-      "rows": [
-        [
-          "What it is",
-          "A single serving board or platter",
-          "A whole table styled with food laid across it"
-        ],
-        [
-          "Who it suits",
-          "A small group sharing one board",
-          "A larger gathering serving itself over the event"
-        ],
-        [
-          "Where it is built",
-          "Usually assembled ahead and carried in",
-          "Built and styled on site, on the table it is served from"
-        ],
-        [
-          "Role in the room",
-          "A dish on the table",
-          "A focal point that doubles as decor"
-        ],
-        [
-          "What you pay for",
-          "Mostly the food on the board",
-          "The styling and setup, plus the food"
-        ]
-      ],
-      "note": "Porch & Party grazing table styling starts at $250+. Base pricing covers styling and table presentation; food is not included by default and can be sourced for an additional fee. Porch & Party does not sell individual boards."
-    },
-    "practical": "The practical test is the guest count and the table. If a few people are sharing food at a coffee table, a board is the right tool and a grazing table is overkill. Once the food has to feed a room and hold the eye for the length of an event, a board gets picked over in the first half hour and a styled table is the better purchase.",
-    "authority": "This page exists because the two terms are used as synonyms in most search results, which leaves a host unable to tell what they are being quoted for. Porch & Party styles grazing tables, so it states plainly what that service covers and what it does not.",
-    "trust": {
-      "author": "Porch &amp; Party",
-      "credential": "a Memphis-based company for porch decorating, party planning &amp; decor, grazing tables, and party game rentals",
-      "basis": "Pricing on this page is Porch & Party’s own published starting price for grazing table styling, not a market average."
-    },
-    "faqQuestion": "Does a Porch & Party grazing table include the food?",
-    "faqAnswer": "Not by default. The base price covers styling and table presentation. Food can be sourced for an additional fee, so say in the quote form whether you are supplying it or want it arranged.",
-    "cities": [
-      "Memphis, TN",
-      "Germantown, TN",
-      "Collierville, TN",
-      "Bartlett, TN"
-    ],
-    "related": [
-      "/services/grazing-tables-memphis.html",
-      "/faq/do-grazing-tables-include-food.html",
-      "/faq/how-much-does-grazing-tables-cost.html",
-      "/services/grazing-and-event-styling.html",
-      "/contact.html"
-    ],
-    "localContext": "Porch & Party styles grazing tables for showers, birthdays, corporate gatherings and small events across Memphis, Germantown, Collierville, and Bartlett, in homes, offices and venue rooms.",
-    "beforeBook": "Before requesting a grazing quote, know the guest count, the table size or the space it will sit in, the event length, and whether you are supplying the food.",
-    "nextStep": "Use the quote form with the date, guest count, venue, table space, and whether food should be sourced."
   },
   {
     "slug": "how-much-does-gender-reveal-decor-cost-in-memphis",

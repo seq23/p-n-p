@@ -17,7 +17,7 @@
       },
       {
         "q": "How much does it cost to decorate for a gender reveal party in Memphis?",
-        "a": "A styled and installed gender reveal setup from Porch & Party starts at $300, the published starting price for celebration setups. The final quote depends on how much of the space is decorated, the venue and access window, and whether a grazing table is added, which starts at $250+ for styling. Buying and assembling decor yourself costs less and takes your own time.",
+        "a": "A styled and installed gender reveal setup from Porch & Party starts at $450+, the published starting price for celebration setups. The final quote depends on how much of the space is decorated, the venue and access window. Buying and assembling decor yourself costs less and takes your own time.",
         "from": "/faq/how-much-does-gender-reveal-decor-cost-in-memphis"
       },
       {
@@ -69,7 +69,7 @@
       },
       {
         "q": "How much does a balloon garland cost in Memphis?",
-        "a": "A balloon garland delivered and installed as part of a Porch & Party celebration setup starts at $300, the published starting price for celebration setups. A self-assembly balloon kit bought retail costs far less and takes a few hours of your own time to inflate and build. The two are not the same purchase, and comparing them by price alone hides the difference.",
+        "a": "A balloon garland delivered and installed as part of a Porch & Party celebration setup starts at $450+, the published starting price for celebration setups. A self-assembly balloon kit bought retail costs far less and takes a few hours of your own time to inflate and build. The two are not the same purchase, and comparing them by price alone hides the difference.",
         "from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis"
       },
       {
@@ -91,7 +91,7 @@
       },
       {
         "q": "Party planner in Memphis",
-        "a": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, porch installations, and grazing-table presentation.",
+        "a": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, and porch installations.",
         "from": "/answers/party-planner-memphis"
       },
       {
@@ -125,11 +125,6 @@
         "q": "Can Porch & Party style the table area too?",
         "a": "Yes. Depending on the event, the quote can include decor styling for the table presentation, the focal area, or both.",
         "from": "/answers/bridal-shower-decorations-memphis"
-      },
-      {
-        "q": "What are good grazing table ideas for bridal showers, birthdays, and small events?",
-        "a": "Good grazing table ideas combine a clean layout, layered serving pieces, color direction, small floral or decor accents, signage when useful, and enough negative space for the table to look styled instead of crowded.",
-        "from": "/answers/grazing-table-ideas-bridal-showers-birthdays-small-events"
       }
     ],
     "/services/budget-party-decor-memphis": [
@@ -261,12 +256,12 @@
       },
       {
         "q": "What can change the final quote for Seasonal Porch Decorating?",
-        "a": "Seasonal Porch Decorating starts at $350+. Takedown starts at $75, quoted with your setup. {{takedownChristmas}} Final pricing depends on scale, material choice, and setup complexity.",
+        "a": "Seasonal Porch Decorating starts at $350+. Takedown starts at $75+, quoted with your setup. {{takedownChristmas}} Final pricing depends on scale, material choice, and setup complexity.",
         "from": "/answers/halloween-porch-decorating-memphis"
       },
       {
         "q": "Do you offer take-down for seasonal porch decorating?",
-        "a": "Yes. Takedown starts at $75, quoted with your setup. {{takedownChristmas}}",
+        "a": "Yes. Takedown starts at $75+, quoted with your setup. {{takedownChristmas}}",
         "from": "/answers/halloween-porch-decorating-memphis"
       }
     ],

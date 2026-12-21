@@ -9,10 +9,6 @@
       "label": "Party decor",
       "short": "party decor and celebration setups"
     },
-    "grazing-tables": {
-      "label": "Grazing tables",
-      "short": "grazing tables"
-    },
     "party-game-rentals": {
       "label": "Party game rentals",
       "short": "party game rentals"
@@ -33,11 +29,6 @@
           "href": "/areas/east-memphis-tn-porch-styling",
           "label": "East Memphis porch styling",
           "for": "porch-decorating"
-        },
-        {
-          "href": "/local/grazing-tables-memphis",
-          "label": "Grazing tables in Memphis",
-          "for": "grazing-tables"
         },
         {
           "href": "/local/hotel-room-decorations-memphis",

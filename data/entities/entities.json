@@ -28,23 +28,10 @@
       ]
     },
     {
-      "id": "grazing",
-      "name": "Grazing Tables & Styled Setups",
-      "category": "Local Service",
-      "definition": "Styling for grazing tables, showers, retreats, and event setups that need a cleaner, warmer, and more elevated presentation.",
-      "service_area": "Memphis, TN and nearby towns only",
-      "canonical_page": "/services/grazing-and-event-styling.html",
-      "not": [
-        "full-service event planning",
-        "national delivery",
-        "unscoped vendor coordination"
-      ]
-    },
-    {
       "id": "porch-and-party",
       "name": "Porch & Party",
       "category": "Local Event Decor Brand",
-      "definition": "A Memphis-area decor, styling, celebration setup, porch decorating, and grazing-table presentation business.",
+      "definition": "A Memphis-area decor, styling, celebration setup, and porch decorating business.",
       "service_area": "Memphis metro area",
       "canonical_page": "/"
     }
