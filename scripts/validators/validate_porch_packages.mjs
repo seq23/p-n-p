@@ -198,7 +198,7 @@ else {
   const home = text((await s.get('/admin/')).text);
   const want = `Porch: ${PP.cardLine(pk, { season: 'Fall / Halloween', decor: pk.tiers.classic.formAnswer, both: true })}`;
   if (!home.includes(want)) fail(`the card does not read "${want}"`);
-  if (!home.includes(`Fall · picturing a full porch (Classic, from ${money(PP.priceOf(pk, 'fall', 'classic'))})`)) fail('the card does not read "Fall · picturing a full porch (Classic, from $…)"');
+  if (!home.includes(`Fall · picturing a full porch (Classic, from ${PP.fromMoney(PP.priceOf(pk, 'fall', 'classic'))})`)) fail('the card does not read "Fall · picturing a full porch (Classic, from $…+)"');
   if (!home.includes('Add-ons: Lanterns or lit accents, A lamp post')) fail('the card does not list the add-ons');
   const inv = (await s.get(`/admin/invoices/new?r=${s.rk(sent.row.request_key)}`)).text;
   const descs = [...inv.matchAll(/name="line_desc" value="([^"]*)"/g)].map((m) => m[1]);

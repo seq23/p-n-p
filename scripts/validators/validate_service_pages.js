@@ -2,11 +2,11 @@
 'use strict';
 const { softMin, softMax } = require('../lib/soft_limit.js');
 /**
- * validate:service-pages - exactly four services, one strong page each (owner ruling 21 Oct 2026),
+ * validate:service-pages - exactly three services (grazing retired 21 Dec 2026), one strong page each (owner ruling 21 Oct 2026),
  * with "Book online" above the fold everywhere (owner ruling 21 Oct 2026).
  *
- * Registry (scripts/lib/service_pages.js PAGES) is exactly porch, party, grazing, rentals, and the
- * header nav names exactly those four service pages (no fifth service). For each service page:
+ * Registry (scripts/lib/service_pages.js PAGES) is exactly porch, party, rentals, and the
+ * header nav names exactly those three service pages (no fourth service). For each service page:
  *   - published, in sitemap.xml at its served URL, canonical to it;
  *   - above the first <h2>: the direct answer with the "from" price from the data files and a
  *     "Book online" link to /request?service=<key>; "Book online" again after the FAQ;
@@ -50,7 +50,7 @@ const aboveH2 = (h) => { const m = mainOf(h); const i = m.indexOf('<h2'); return
 const AVAILABLE = new Set([...(rentals.games || []), ...(rentals.extras || [])].filter((g) => g.availableNow).map((g) => g.slug));
 const sitemap = read('sitemap.xml');
 
-const KEYS = ['porch', 'party', 'grazing', 'rentals'];
+const KEYS = ['porch', 'party', 'rentals'];
 
 /** Every problem on one service page's HTML. */
 function checkPage(p, html) {
@@ -115,12 +115,12 @@ let checks = 0;
 let probeCount = 0;
 const ok = (cond, msg) => { checks += 1; if (!cond) errors.push(msg); };
 
-// ---- registry: exactly four.
-ok(SP.PAGES.length === 4 && JSON.stringify(SP.PAGES.map((p) => p.key)) === JSON.stringify(KEYS), `service registry is [${SP.PAGES.map((p) => p.key).join(', ')}], ruled exactly [${KEYS.join(', ')}]`);
+// ---- registry: exactly three.
+ok(SP.PAGES.length === 3 && JSON.stringify(SP.PAGES.map((p) => p.key)) === JSON.stringify(KEYS), `service registry is [${SP.PAGES.map((p) => p.key).join(', ')}], ruled exactly [${KEYS.join(', ')}]`);
 if (!SP.PAGES.length) { console.error('SERVICE PAGES FAILED: zero service pages enforces nothing.'); process.exit(1); }
 const urls = SP.PAGES.map((p) => p.url);
 const navServices = chrome.NAV_ITEMS.filter((i) => i.href.startsWith('/services/') || i.href.startsWith('/rentals'));
-ok(JSON.stringify(navServices.map((i) => i.href)) === JSON.stringify(urls), `header nav names services [${navServices.map((i) => i.href).join(', ')}], ruled exactly the four pages [${urls.join(', ')}]`);
+ok(JSON.stringify(navServices.map((i) => i.href)) === JSON.stringify(urls), `header nav names services [${navServices.map((i) => i.href).join(', ')}], ruled exactly the three pages [${urls.join(', ')}]`);
 
 // ---- each service page.
 let pages = 0;
@@ -291,7 +291,7 @@ for (const rel of OP.PAGES) {
 }
 // Retired pictures stay off every page.
 for (const gone of ['ai-anniversary-dinner', 'ai-baby-shower-setup', 'ai-birthday-balloon-arch', 'ai-hotel-room-rose-petals', 'ai-brunch-grazing', 'ai-charcuterie-table', 'ai-hotel-anniversary-suite', 'ai-hotel-proposal-candles', 'ai-hotel-birthday-balloons', 'ai-hotel-rose-heart-bed']) {
-  for (const rel of ['services/celebration-setups.html', 'services/grazing-and-event-styling.html', 'services/hotel-room-decor-memphis.html', ...OP.PAGES]) ok(!read(rel).includes(`${gone}.webp`), `${rel}: still shows the retired picture ${gone}`);
+  for (const rel of ['services/celebration-setups.html', 'services/hotel-room-decor-memphis.html', ...OP.PAGES]) ok(!read(rel).includes(`${gone}.webp`), `${rel}: still shows the retired picture ${gone}`);
 }
 
 // ---- self-test: each broken copy must fail.

@@ -136,7 +136,8 @@ must(exp('Movie Night bundle, weekend: Inflatable Movie Screen, Giant Uno, Grab 
 {
   const brand = fs.readFileSync(path.join(ROOT, 'scripts/lib/brand.js'), 'utf8');
   const keys = [...brand.matchAll(/key: '([a-z]+)'/g)].map((m) => m[1]);
-  must(keys.length === 4, `brand.js SERVICES has ${keys.length} keys, expected 4`);
+  must(keys.length === 3 && !keys.includes('grazing'), `brand.js SERVICES has ${keys.length} keys (${keys.join(',')}), expected the three we offer`);
+  must(K.SERVICE_KINDS.grazing && K.SERVICE_KINDS.grazing.kinds.includes('grazing_setup'), 'the retired grazing service lost its kinds, so old bookings would stop showing');
   for (const k of keys) must(K.SERVICE_KINDS[k] && K.SERVICE_KINDS[k].kinds.length >= 1, `service ${k} has no booking kind`);
   const colours = new Set(Object.values(K.SERVICE_KINDS).map((s) => s.color));
   must(colours.size === 4 && ['orange', 'purple', 'green', 'blue'].every((c) => colours.has(c)), 'the four service colours are not orange/purple/green/blue');
@@ -441,7 +442,11 @@ let invA;
   // days its bookings are "tomorrow" too (red on 24 Oct 2026 with no commit behind it). Count
   // them in, by id, instead of assuming tomorrow holds only the two bookings made here.
   const pre = (await R.tomorrowsBookings(s.db)).filter((b) => R.hasEmail(b.reminder_email) && !b.email_reminded_at);
-  await s.post('/admin/calendar/bookings', { kind: 'grazing_setup', date: tmr, time: '14:00', customer_name: 'Gia Graze', phone: '901-555-0123', email: 'gia@example.com', place: '12 Oak St', items: 'Grazing table' });
+  // Grazing is retired: a new grazing booking by phone is refused and stores nothing...
+  const refused = await s.post('/admin/calendar/bookings', { kind: 'grazing_setup', date: tmr, time: '14:00', customer_name: 'Gia Graze', phone: '901-555-0123', email: 'gia@example.com', place: '12 Oak St', items: 'Grazing table' });
+  must(!(await s.one("SELECT id FROM bookings WHERE customer_name = 'Gia Graze'")) && /no longer offer grazing/i.test(decodeURIComponent(refused.location || '') + (refused.text || '')), `a new grazing phone booking was not refused plainly (${refused.status} ${refused.location})`);
+  // ...but one made BEFORE the retirement still sits on the calendar and still gets its reminder, so it goes in directly.
+  await s.db.prepare("INSERT INTO bookings (kind, date, time, customer_name, phone, email, place, items) VALUES ('grazing_setup', ?1, '14:00', 'Gia Graze', '901-555-0123', 'gia@example.com', '12 Oak St', 'Grazing table')").bind(tmr).run();
   await s.post('/admin/calendar/bookings', { kind: 'porch_install', date: tmr, customer_name: 'No Phone', phone: '', email: 'np@example.com', place: '', items: '' });
   const dash = (await s.get('/admin/')).text;
   must(dash.includes('Gia Graze') && dash.includes('sms:9015550123?&amp;body=Hi%20Gia'), 'tomorrow reminders box wrong');

@@ -70,7 +70,7 @@ must(/<label class="rq-more rq-service"><input type="radio" name="service" value
 const multi = q1.slice(q1.indexOf('data-multi'));
 const ticks = [...multi.matchAll(/<label class="rq-tile rq-sq[^"]*" data-tile="([a-z]+)"[^>]*><input type="checkbox" name="multi" value="([a-z]+)">(<img [^>]*>)/g)];
 must(ticks.map((m) => m[2]).join(',') === F.SERVICE_KEYS.join(',') && ticks.every((m) => m[1] === m[2]), 'the "more than one" tick tiles are not the four services (name=multi)');
-must(ticks.length === 4 && ticks.every((m) => / loading="lazy"/.test(m[3]) && / alt="[^"]{16,}"/.test(m[3])), 'the tick-tile pictures are not lazy with alt text');
+must(ticks.length === 3 && ticks.every((m) => / loading="lazy"/.test(m[3]) && / alt="[^"]{16,}"/.test(m[3])), 'the tick-tile pictures are not lazy with alt text');
 must(/<p class="rq-help">Tick every picture you want\.<\/p>/.test(multi) && /<button type="button" class="rq-back1" data-one>Go back to one choice<\/button>/.test(multi), 'the tick tiles lack "Tick every picture you want." or "Go back to one choice"');
 must(q1.includes(`<p class="rq-help" id="help-service">${F.SERVICE_HELP}</p>`) && F.SERVICE_HELP === 'Tap the picture that looks like what you want.', 'the help line is not "Tap the picture that looks like what you want."');
 must(/<p class="rq-echo" data-echo aria-live="polite" hidden><\/p>/.test(q1), 'no green "You picked" line (aria-live)');
@@ -91,9 +91,9 @@ must(/\.rq-tile input,\.rq-more input\{position:absolute;top:10px;right:10px;wid
 // After an error the picked tile stays picked; multi keeps its ticks.
 const back = q1Of(F.renderForm({ offers, table: PRICE_TABLE, values: { service: 'party' } }));
 must(/class="rq-tile rq-service rq-on" data-tile="party"[^>]*><input type="radio" name="service" value="party" checked/.test(back), 'a picked tile is not kept after a failed send');
-const backM = q1Of(F.renderForm({ offers, table: PRICE_TABLE, values: { service: 'multi', multi: ['grazing', 'party'] } }));
-must(/value="multi" checked/.test(backM) && /data-tile="party"[^>]*><input type="checkbox" name="multi" value="party" checked>/.test(backM) && /data-tile="grazing"[^>]*><input type="checkbox" name="multi" value="grazing" checked>/.test(backM), 'the "more than one" ticks are not kept after a failed send');
-must(F.chosenServices({ service: 'multi', multi: ['grazing', 'party'] }).join(',') === 'party,grazing' && F.chosenServices({ service: 'rentals' }).join(',') === 'rentals', 'what a submission asks for changed');
+const backM = q1Of(F.renderForm({ offers, table: PRICE_TABLE, values: { service: 'multi', multi: ['rentals', 'party'] } }));
+must(/value="multi" checked/.test(backM) && /data-tile="party"[^>]*><input type="checkbox" name="multi" value="party" checked>/.test(backM) && /data-tile="rentals"[^>]*><input type="checkbox" name="multi" value="rentals" checked>/.test(backM), 'the "more than one" ticks are not kept after a failed send');
+must(F.chosenServices({ service: 'multi', multi: ['rentals', 'party'] }).join(',') === 'party,rentals' && !F.chosenServices({ service: 'multi', multi: ['grazing', 'party'] }).includes('grazing') && F.chosenServices({ service: 'rentals' }).join(',') === 'rentals', 'what a submission asks for changed');
 
 // 6. The published page carries the same first question.
 const page = fs.readFileSync(path.join(ROOT, 'request.html'), 'utf8');

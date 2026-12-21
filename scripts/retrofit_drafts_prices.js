@@ -11,6 +11,10 @@ const ROOT = path.join(__dirname, '..');
 const DIR = path.join(ROOT, 'data/search-loop/drafts');
 const CHECK = process.argv.includes('--check');
 const GRAZE = /graz/i;
+// The current starting prices come from the data files (never typed here).
+const PP = require('./lib/porch_packages.js');
+const PK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/offers/porch_packages.json'), 'utf8'));
+const NOW = { stoop: PP.fromMoney(PP.priceOf(PK, 'fall', 'stoop')), showstopper: PP.fromMoney(PP.priceOf(PK, 'fall', 'showstopper')) };
 
 // Old price -> current starting price, only where the sentence says what it is.
 const RULES = [
@@ -21,8 +25,8 @@ const RULES = [
   [/(start(?:s|ing)? at|from) \$1,000\b(?!\+)/gi, (m, a) => `${a} $1,500+`],
   [/\$450 to \$750\b(?!\+)/g, () => '$450+ to $750+'],
   // fall porch: Stoop 600 ... Showstopper 1,450
-  [/Stoop package at \$350\b/g, () => 'Stoop package at $600+'],
-  [/Showstopper package at \$1,200\b/g, () => 'Showstopper package at $1,450+'],
+  [/Stoop package at \$350\b/g, () => `Stoop package at ${NOW.stoop}`],
+  [/Showstopper package at \$1,200\b/g, () => `Showstopper package at ${NOW.showstopper}`],
   [/(start(?:s|ing)? at|from) \$350\b(?!\+)/gi, (m, a) => `${a} $600+`],
   [/(start(?:s|ing)? at|from) \$450\b(?!\+)/gi, (m, a) => `${a} $450+`],
 ];

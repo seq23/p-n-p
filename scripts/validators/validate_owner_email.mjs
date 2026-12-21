@@ -89,11 +89,11 @@ for (const t of templates) {
 await s.db.prepare("INSERT INTO settings (key, value) VALUES ('day_list_email', 'valerie.day@example.com') ON CONFLICT(key) DO UPDATE SET value = excluded.value").run();
 const today = F.chicagoToday();
 const plus = (n) => { const d = new Date(`${today}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-// Answer EVERY question of every path (all four services at once), from the form's own list.
+// Answer EVERY question of every path (all three services at once), from the form's own list.
 const Q = F.questions(offers, PRICE_TABLE);
-const fields = { service: 'multi', multi: ['porch', 'party', 'grazing', 'rentals'] };
+const fields = { service: 'multi', multi: ['porch', 'party', 'rentals'] };
 let textN = 0;
-for (const sec of ['porch', 'party', 'grazing', 'rentals', 'event', 'contact']) {
+for (const sec of ['porch', 'party', 'rentals', 'event', 'contact']) {
   for (const q of Q[sec]) {
     if (q.type === 'games') fields.games = ['giant-uno', 'cornhole'];
     else if (q.type === 'radio') { const c = q.choices[q.choices.length > 1 ? 1 : 0]; fields[q.name] = Array.isArray(c) ? c[0] : c; }
@@ -113,7 +113,7 @@ must(answers.length >= asked, `only ${answers.length} of ${asked} grouped answer
 const toVal = env.sent.filter((m) => m.to === 'valerie.day@example.com' && /^New request: /.test(m.subject));
 must(toVal.length === 1, `expected one New-request email to the day-list address, got ${toVal.length}`);
 const mail = toVal[0] || { subject: '', html: '', text: '' };
-const svc = 'Porch decorating + Party planning & decor + Grazing tables + Party game rentals';
+const svc = 'Porch decorating + Party planning & decor + Party game rentals';
 must(mail.subject === `New request: Casey A. · ${svc} · ${O.plainDate(plus(20))}`, `subject is "${mail.subject}"`);
 const escAll = (v) => U.esc(O.plainDate(v));
 for (const a of answers) {

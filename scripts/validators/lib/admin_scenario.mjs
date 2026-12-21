@@ -67,7 +67,9 @@ export async function session({ db = makeDb() } = {}) {
     if (pure) {
       answers = answers.filter((a) => !GRAZING_DROP.includes(a.label));
       const gi = answers.findIndex((a) => a.label === 'How many guests?');
-      answers.splice(gi < 0 ? answers.length : gi + 1, 0, { group: 'decor', label: 'Should we source the food?', value: fields.grazing_food || 'Yes, include food in my quote' });
+      const extra = [{ group: 'decor', label: 'Should we source the food?', value: fields.grazing_food || 'Yes, include food in my quote' }];
+      if (fields.grazing_budget) extra.unshift({ group: 'decor', label: 'Budget', value: fields.grazing_budget });
+      answers.splice(gi < 0 ? answers.length : gi + 1, 0, ...extra);
       services = ['grazing'];
     } else {
       const order = [].concat(fields.multi);
@@ -75,6 +77,14 @@ export async function session({ db = makeDb() } = {}) {
       answers.push({ group: 'decor', label: 'Should we source the food?', value: fields.grazing_food || 'Yes, include food in my quote' });
     }
     await db.prepare('UPDATE requests SET services = ?1, answers = ?2 WHERE request_key = ?3').bind(JSON.stringify(services), JSON.stringify(answers), r.row.request_key).run();
+    // The draft the old form would have made is the grazing one: drop the party draft made above and draft again from the old shape.
+    const AD = await mod('functions/_lib/auto-draft.mjs');
+    for (const inv of await all('SELECT id FROM invoices WHERE request_key = ?1', r.row.request_key)) {
+      await db.prepare('DELETE FROM invoice_lines WHERE invoice_id = ?1').bind(inv.id).run();
+      await db.prepare('DELETE FROM invoices WHERE id = ?1').bind(inv.id).run();
+    }
+    await db.prepare('UPDATE request_status SET invoice_id = NULL WHERE request_key = ?1').bind(r.row.request_key).run();
+    await AD.makeAutoDraft(env, r.row.request_key);
     return { ...r, row: await db.prepare('SELECT * FROM requests WHERE request_key = ?1').bind(r.row.request_key).first() };
   }
   async function siteRequestLive(fields, { file = new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, 2, 0xff, 0xd9]), cookie: c = '' } = {}) {

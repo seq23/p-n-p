@@ -80,7 +80,7 @@ for (const [old, x] of Object.entries(PLACEHOLDERS)) {
 // 5. The thank-you email's service pictures.
 const msgs = fs.readFileSync(path.join(ROOT, 'functions/_lib/messages.mjs'), 'utf8');
 const refImgs = [...msgs.slice(msgs.indexOf('REFERRAL_SERVICES = ['), msgs.indexOf('];', msgs.indexOf('REFERRAL_SERVICES = ['))).matchAll(/img: '\/([^']+)'/g)].map((m) => m[1]);
-must(refImgs.length === 4, `the thank-you email has ${refImgs.length} service pictures, not 4`);
+must(refImgs.length === 3, `the thank-you email has ${refImgs.length} service pictures, not 3 (porch, party, games)`);
 for (const p of refImgs) must(fs.existsSync(path.join(ROOT, p)) && fs.statSync(path.join(ROOT, p)).size < 40000, `thank-you email picture ${p} is missing or too heavy for an email`);
 
 // 6. AI pictures: approved one by one, by hash.
