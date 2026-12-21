@@ -344,3 +344,27 @@ a.card-media { display: block; }
 .compare-table, .search-loop-page table { width: 100%; border-collapse: collapse; text-align: left; margin: 12px 0; }
 .compare-table th, .compare-table td, .search-loop-page th, .search-loop-page td { padding: 10px 8px; border-bottom: 1px solid rgba(42, 26, 40, 0.15); vertical-align: top; text-align: left; }
 .compare-table thead th, .search-loop-page thead th { border-bottom: 2px solid var(--plum); }
+
+/* ---------- calm home page (21 Dec 2026, owner: "feels jumbled") ----------
+   One headline, one sentence, a three-line list of what we do (each a link, each 52 px tall),
+   ONE marigold button, one quiet link. The Memphis search words sit in the eyebrow above the
+   headline and in the first section below it. */
+.hero-sentence { margin: 0 0 16px; font-size: 18px; line-height: 1.45; color: var(--plum); max-width: 34ch; }
+.hero-offers { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; max-width: 460px; }
+.hero-offers a {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 14px;
+  border-radius: var(--radius-md); background: var(--haint); color: var(--plum); text-decoration: none; font: 700 17px/1.25 var(--font-body);
+}
+.hero-offers a:hover { background: var(--cotton-deep); }
+.hero-offers .offer-name { flex: 1 1 auto; min-width: 0; }
+.hero-offers .offer-price { flex: none; font-weight: 600; white-space: nowrap; }
+.hero-minimal-inner .hero-centered-cta { margin: 0; }
+.hero-quiet { margin: 8px 0 0; }
+.hero-quiet a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--plum); font: 600 16px/1.2 var(--font-body); text-decoration: underline; text-underline-offset: 3px; }
+.answer-block .hero-definition { max-width: 68ch; margin: 0 auto 0.75rem; font-size: 16px; line-height: 1.55; color: var(--plum-muted); }
+.more-list { list-style: none; margin: 0 auto; padding: 0; display: grid; gap: 6px; max-width: 760px; text-align: left; }
+.more-list li { padding: 10px 0; border-top: 1px solid var(--line); }
+.more-list a { display: inline-flex; align-items: center; min-height: 44px; font: 700 18px/1.25 var(--font-body); color: var(--plum); }
+.more-list .muted { display: block; font-size: 15px; line-height: 1.45; }
+main > .page-dates { margin: 28px 0 4px; text-align: center; font-size: 14px; color: var(--plum-muted); }
+main > .page-dates + .page-byline { margin: 0 0 28px; text-align: center; font-size: 14px; }

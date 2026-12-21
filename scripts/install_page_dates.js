@@ -83,7 +83,7 @@ function human(iso) {
 const BLOCK_RE = /<p class="page-dates" data-page-dates>[\s\S]*?<\/p>/;
 // The byline itself, and where it goes, are defined once in scripts/lib/page_provenance.js,
 // which the generators also read so a re-render puts it back instead of stripping it.
-const { installByline } = require(path.join(ROOT, 'scripts/lib/page_provenance.js'));
+const { installByline, placeDates } = require(path.join(ROOT, 'scripts/lib/page_provenance.js'));
 
 /** datePublished / dateModified as they stand in this page's JSON-LD. */
 function schemaDates(html) {
@@ -143,15 +143,10 @@ for (const rel of files) {
     // No schema date, so no date line - but the byline below still goes on.
     noDate += 1;
   } else {
-    const h1 = /<h1[^>]*>[\s\S]*?<\/h1>/i.exec(html);
-    if (!h1) {
+    if (!/<h1[^>]*>/i.test(html)) {
       problems.push(`${rel}: states a schema date but has no <h1> to put the date line after`);
     } else {
-      const afterH1 = h1.index + h1[0].length;
-      // after the lead paragraph, if the h1 is immediately followed by one
-      const lead = /^\s*<p[^>]*>[\s\S]*?<\/p>/i.exec(html.slice(afterH1));
-      const at = afterH1 + (lead ? lead[0].length : 0);
-      html = html.slice(0, at) + line + html.slice(at);
+      html = placeDates(html, line, rel);
     }
   }
 
