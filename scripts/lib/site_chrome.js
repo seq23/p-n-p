@@ -108,7 +108,10 @@ const PRICE_TOOLS = Object.freeze({
 });
 function priceToolsFor(rel) {
   const r = String(rel).replace(/\\/g, '/');
-  const home = ['index.html', 'faq/index.html', 'request.html', 'services/index.html'];
+  // The home page carries its own quiet "Price my porch" link in the hero (21 Dec 2026, "feels
+  // jumbled"): a second "want a price first?" row under it was part of the clutter.
+  if (r === 'index.html') return [];
+  const home = ['faq/index.html', 'request.html', 'services/index.html'];
   if (!home.includes(r) && !r.startsWith('services/')) return [];
   if (/porch|front-door/.test(r)) return ['porch'];
   if (r.startsWith('services/') && r !== 'services/index.html') return ['party'];

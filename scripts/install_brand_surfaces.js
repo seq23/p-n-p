@@ -5,11 +5,12 @@
  * 2026-10-18: the four services everywhere a summary is drawn from).
  *
  *   index.html     <title>, meta / og / twitter descriptions, og / twitter
- *                  titles, H1, the definition paragraph's first sentence, the
- *                  Quick Answer's first sentence, the business + WebPage
- *                  JSON-LD descriptions, the fourth service card and pricing
- *                  card (Party Game Rentals) and the rentals FAQ (visible +
- *                  FAQPage JSON-LD);
+ *                  titles, H1, the definition paragraph's first sentence (now
+ *                  the first section's, since the 21 Dec 2026 calm home page),
+ *                  the business + WebPage JSON-LD descriptions, the third
+ *                  service card (Party Game Rentals) and the rentals FAQ
+ *                  (visible + FAQPage JSON-LD); the home page has no pricing
+ *                  grid any more, the hero list carries the prices;
  *   pricing.html, contact.html, how-it-works.html   meta + og + twitter
  *                  descriptions and the WebPage JSON-LD description;
  *                  pricing.html also the fourth pricing card (Party Game
@@ -47,7 +48,9 @@ const HOME = Object.freeze({
   title: 'Memphis Porch Decor, Party Decor & Game Rentals | Porch & Party',
   description: `Memphis porch decorating from $${PRICES.porch}+, party planning & decor from $${PRICES.party}+, and party game rentals at $${PRICES.gameDay} a game per day, for homes and hotels.`,
   socialTitle: `Porch & Party · ${SERVICE_SENTENCE}`,
-  h1: SERVICE_SENTENCE.replace(/\.$/, ' for homes, hotels and porches.'),
+  // Calm home page (21 Dec 2026, owner: "feels jumbled"): the H1 is the brand line; the Memphis
+  // search words live in the eyebrow above it, the title, the description and the first section.
+  h1: 'Memphis porches & parties, set up for you.',
   orgDescription: `${IDENTITY_SENTENCE} Serving ${cityList} across the Memphis metro area.`,
   webPageDescription: `${IDENTITY_SENTENCE} Porch decor from $${PRICES.porch}+, party and hotel-room setups from $${PRICES.party}+, and giant yard games at $${PRICES.gameDay} a game per day across the Memphis metro area.`,
   rentalsQ: 'Do you rent party games?',
@@ -90,7 +93,6 @@ function setLd(html, pick, edit, label) {
 }
 
 const rentalsCard = () => `<article class="card" data-brand="rentals-card"><a class="card-media" href="/rentals/" tabindex="-1" aria-hidden="true"><img alt="${esc(games.hero.alt)}" src="${games.hero.file}"/></a><div class="card-body"><h3><a class="card-title-link" href="/rentals/">Party Game Rentals</a></h3><p>${RENTALS_LIST} for backyard parties, birthdays, reunions and school events, picked up and returned at ${esc(PICKUP)}.</p><p class="muted">$${PRICES.gameDay} a game per day. Bundles from $${PRICES.bundleFrom}+.</p><p><a href="/rentals/"><strong>See party game rentals</strong></a></p></div></article>`;
-const rentalsPrice = () => `<div class="pricing-card" data-brand="rentals-price"><h3>Party Game Rentals</h3><span class="price">$${PRICES.gameDay}</span><p>A game per day, $${games.rates.weekend} for a weekend. Bundles from $${PRICES.bundleFrom}+.</p><p class="muted">Pick up and return at ${esc(PICKUP)}. $${games.damageDeposit} refundable damage deposit.</p></div>`;
 /** pricing.html variant: the page's cards use <h2> and each carries its own next-step link. */
 const rentalsPricingPage = () => `<div class="pricing-card" data-brand="rentals-price"><h2>Party Game Rentals</h2><span class="price">$${PRICES.gameDay}</span><p>$${PRICES.gameDay} a game per day, $${games.rates.weekend} for a weekend. Bundles from $${PRICES.bundleFrom}+.</p><p class="muted">Pick up and return at ${esc(PICKUP)}. $${games.damageDeposit} refundable damage deposit.</p><p class="pricing-tool"><a class="btn-secondary" href="/rentals/">See party game rentals</a></p></div>`;
 const rentalsFaq = () => `<article class="faq-item" data-brand="rentals-faq"><h3>${esc(HOME.rentalsQ)}</h3><p>${esc(HOME.rentalsA)}</p></article>`;
@@ -117,7 +119,6 @@ function home(html) {
   for (const [attr, key] of [['property', 'og:title'], ['name', 'twitter:title']]) out = setMeta(out, attr, key, HOME.socialTitle, f);
   out = sub(out, /(<h1 class="hero-lead">)[\s\S]*?(<\/h1>)/, (w, a, b) => a + esc(HOME.h1) + b, `${f} H1`);
   out = sub(out, /(<p class="hero-definition" id="what-is-porch-and-party">)[\s\S]*?\.\s/, (w, a) => `${a}${esc(IDENTITY_SENTENCE)} `, `${f} definition paragraph`);
-  out = sub(out, /(<span class="eyebrow">Quick Answer<\/span>\s*<h2>[^<]*<\/h2>\s*<p>)[\s\S]*?\.\s/, (w, a) => `${a}${esc(IDENTITY_SENTENCE)} `, `${f} Quick Answer`);
   out = setLd(out, (n) => n['@id'] === `${DOMAIN}/#business`, (n) => { n.description = HOME.orgDescription; }, `${f} business JSON-LD`);
   out = setLd(out, (n) => n['@type'] === 'WebPage', (n) => { n.description = HOME.webPageDescription; }, `${f} WebPage JSON-LD`);
   out = setLd(out, (n) => n['@type'] === 'FAQPage', (n) => {
@@ -126,8 +127,6 @@ function home(html) {
   }, `${f} FAQPage JSON-LD`);
   out = out.replace(/<div class="cards-grid(?: cards-grid--(?:three|four))?">(?=\s*<article class="card">\s*<div class="card-media">\s*<img alt="Seasonal porch decorating)/, '<div class="cards-grid cards-grid--three">');
   out = ownLastChild(out, /<div class="cards-grid cards-grid--three">/, 'rentals-card', rentalsCard(), 'article', `${f} service cards`);
-  out = out.replace(/<div class="pricing-grid(?: pricing-grid--(?:three|four))?">/, '<div class="pricing-grid pricing-grid--three">');
-  out = ownLastChild(out, /<div class="pricing-grid pricing-grid--three">/, 'rentals-price', rentalsPrice(), 'div', `${f} pricing cards`);
   out = ownLastChild(out, /<section class="section" id="faq">[\s\S]*?<div class="faq-list">/, 'rentals-faq', rentalsFaq(), 'article', `${f} FAQ list`);
   return out;
 }

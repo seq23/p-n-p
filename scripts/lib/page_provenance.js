@@ -65,8 +65,23 @@ function installByline(html) {
   return { html: stripped.slice(0, at) + BYLINE + stripped.slice(at), ok: true };
 }
 
-/** The date line goes after the lead paragraph under the h1, as install_page_dates puts it. */
-function placeDates(html, line) {
+/**
+ * Pages whose date line sits at the foot, beside the byline, because the top of the
+ * page is the first screen a person reads (the home page, 21 Dec 2026: "feels
+ * jumbled"). The structured-data dates are unchanged; only where the visible line
+ * sits moves, and validate_page_dates still checks it matches them.
+ */
+const DATES_AT_FOOT = new Set(['index.html']);
+
+/** The date line goes after the lead paragraph under the h1, as install_page_dates puts it
+ * (or, for a page in DATES_AT_FOOT, just before the byline at the end of <main>). */
+function placeDates(html, line, rel) {
+  if (rel && DATES_AT_FOOT.has(rel)) {
+    const by = BYLINE_RE.exec(html);
+    const at = by ? by.index : html.lastIndexOf('</main>');
+    if (at < 0) return html;
+    return html.slice(0, at) + line + html.slice(at);
+  }
   const h1 = /<h1[^>]*>[\s\S]*?<\/h1>/i.exec(html);
   if (!h1) return html;
   const afterH1 = h1.index + h1[0].length;
@@ -83,8 +98,8 @@ function placeDates(html, line) {
 function carry(fresh, before, rel) {
   let html = applyPageDates(String(fresh), rel);
   const dates = before && String(before).match(DATES_RE);
-  if (dates && !DATES_RE.test(html)) html = placeDates(html, dates[0]);
+  if (dates && !DATES_RE.test(html)) html = placeDates(html, dates[0], rel);
   return installByline(html).html;
 }
 
-module.exports = { BYLINE, BYLINE_RE, DATES_RE, installByline, placeDates, carry };
+module.exports = { BYLINE, BYLINE_RE, DATES_RE, installByline, placeDates, DATES_AT_FOOT, carry };
