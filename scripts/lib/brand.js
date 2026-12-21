@@ -1,7 +1,7 @@
 'use strict';
 /**
  * The one definition of what Porch & Party is, in words (owner-approved
- * 2026-10-18): four services, one service sentence, one identity sentence.
+ * 2026-10-18): three services, one service sentence, one identity sentence.
  *
  * Every summary surface is written from this module, never retyped:
  *   - scripts/install_brand_surfaces.js stamps the homepage <title>, meta /
@@ -14,7 +14,7 @@
  *     surfaces lacks one of the four SERVICES.
  *
  * Prices are never written here: they come from data/offers/services.json
- * (porch, celebration, grazing) and data/rentals/games.json (games), through
+ * (porch, celebration) and data/rentals/games.json (games), through
  * PRICES below.
  */
 const path = require('path');
@@ -26,11 +26,10 @@ const games = INV.resolve(require(path.join(__dirname, '../../data/rentals/games
 const SERVICES = Object.freeze([
   Object.freeze({ key: 'porch', label: 'porch decorating', aliases: Object.freeze(['porch decorating', 'porch decorator', 'porch styling', 'porch decor']) }),
   Object.freeze({ key: 'party', label: 'party planning & decor', aliases: Object.freeze(['party planning', 'party planner', 'party decor', 'celebration setups']) }),
-  Object.freeze({ key: 'grazing', label: 'grazing tables', aliases: Object.freeze(['grazing table', 'grazing tables']) }),
   Object.freeze({ key: 'rentals', label: 'party game rentals', aliases: Object.freeze(['party game rentals', 'party game rental', 'game rentals', 'game rental']) })
 ]);
 
-/** "porch decorating, party planning & decor, grazing tables, and party game rentals" */
+/** "porch decorating, party planning & decor, and party game rentals" */
 const SERVICE_LIST = `${SERVICES.slice(0, -1).map((s) => s.label).join(', ')}, and ${SERVICES[SERVICES.length - 1].label}`;
 const SERVICE_SENTENCE = `Memphis ${SERVICE_LIST}.`;
 const IDENTITY_SENTENCE = `Porch & Party is a Memphis-based company for ${SERVICE_LIST}.`;
@@ -45,7 +44,10 @@ const CITY_LINE = 'Memphis, TN · by appointment';
  */
 const STALE_IDENTITIES = Object.freeze([
   'Porch & Party is a Memphis-based porch decorating and celebration styling company offering seasonal front porch decorating, hotel-room decor, party decor, and grazing table setups in the Memphis metro area.',
-  'Memphis porch decorating, party decor, hotel-room decor, celebration setups, and grazing table styling.'
+  'Memphis porch decorating, party decor, hotel-room decor, celebration setups, and grazing table styling.',
+  // Retired 21 Dec 2026 (owner): grazing tables are no longer offered. The installer rewrites these to the current sentences.
+  'Memphis porch decorating, party planning & decor, grazing tables, and party game rentals.',
+  'Porch & Party is a Memphis-based company for porch decorating, party planning & decor, grazing tables, and party game rentals.'
 ]);
 const STALE_IDENTITY_PHRASES = Object.freeze(['celebration styling company', 'styled event tables']);
 
@@ -54,7 +56,6 @@ const dollars = (p) => Number(String(p).replace(/[^0-9.]/g, ''));
 const PRICES = Object.freeze({
   porch: dollars(offers.services.porch.price),
   party: dollars(offers.services.celebration.price),
-  grazing: dollars(offers.services.grazing.price),
   gameDay: games.rates.day,
   bundleFrom: Math.min(...INV.offeredBundles(games).map((b) => b.dayPrice))
 });

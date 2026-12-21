@@ -3,8 +3,8 @@
  * The one definition of the site header (desktop row + mobile menu panel), the
  * footer Rentals link and the nav stylesheet link, for every published page.
  *
- * Owner ruling 2026-10-13: the nav is Porch · Celebrations · Grazing Tables (was Grazing & Events until
- * the four-services ruling of 2026-10-21) ·
+ * Owner ruling 2026-10-13: the nav is Porch · Celebrations · Rentals (Grazing Tables was in it from the
+ * four-services ruling of 2026-10-21 until the owner retired grazing on 21 Dec 2026) ·
  * Rentals · Pricing · How It Works · FAQ (FAQ added by owner ruling 2026-10-17), then "Book online" (was
  * "Request a Quote" until 2026-10-21; also visible beside the menu button on phones) and
  * "Call or text 901-355-1518", identical on EVERY page, frozen ones included.
@@ -43,7 +43,6 @@ const C = offers.contact;
 const NAV_ITEMS = Object.freeze([
   { href: '/services/porch-decorating', label: 'Porch' },
   { href: '/services/celebration-setups', label: 'Celebrations' },
-  { href: '/services/grazing-and-event-styling', label: 'Grazing Tables' },
   { href: '/rentals/', label: 'Rentals' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/how-it-works', label: 'How It Works' },
@@ -99,12 +98,11 @@ const FOOTER_GUIDES_RE = /<div data-site-chrome="footer-guides"><div class="foot
  * The two price tools on /pricing (owner, 6 Nov 2026: "the modules that help people the most"),
  * linked from every page where a person is thinking about price: the home page, the services
  * index and every service page, the FAQ and the request form intro. Porch pages link the porch
- * tool, grazing pages the grazing tool, party and hotel pages the party-room block, the rest all three. One line under the page's first
+ * tool, party and hotel pages the party-room block, the rest both. One line under the page's first
  * call-to-action row (or its dates line when it has none).
  */
 const PRICE_TOOLS = Object.freeze({
   porch: { href: '/pricing#price-my-porch', label: 'Price my porch' },
-  grazing: { href: '/pricing#price-my-grazing-table', label: 'Price my grazing table' },
   party: { href: '/request?service=party#request-form', label: 'Request a quote' }
 });
 function priceToolsFor(rel) {
@@ -112,9 +110,8 @@ function priceToolsFor(rel) {
   const home = ['index.html', 'faq/index.html', 'request.html', 'services/index.html'];
   if (!home.includes(r) && !r.startsWith('services/')) return [];
   if (/porch|front-door/.test(r)) return ['porch'];
-  if (/grazing/.test(r)) return ['grazing'];
   if (r.startsWith('services/') && r !== 'services/index.html') return ['party'];
-  return ['porch', 'grazing', 'party'];
+  return ['porch', 'party'];
 }
 const priceToolsLine = (keys) => `<p class="price-tools-line" ${MARK.priceTools}><span>Want a price first?</span> ${keys.map((k) => `<a class="price-tool-link" href="${PRICE_TOOLS[k].href}">${PRICE_TOOLS[k].label} &rsaquo;</a>`).join(' ')}</p>`;
 const PRICE_TOOLS_RE = /<p class="price-tools-line" data-site-chrome="price-tools">[\s\S]*?<\/p>/g;

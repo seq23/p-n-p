@@ -23,7 +23,7 @@
  */
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const money = (n) => `$${Number(n).toLocaleString('en-US')}`;
+const { money, fromMoney, fromRange } = require('./money.js');
 
 const tierKeys = (pk) => pk.tierOrder.slice();
 const seasonOf = (pk, key) => pk.seasons.find((s) => s.key === key) || null;
@@ -36,11 +36,11 @@ const lowHigh = (season, pk) => {
   return [Math.min(...prices), Math.max(...prices)];
 };
 
-/** "from $LOW (most fall porches $LOW–$HIGH)" */
+/** "from $LOW+ (most fall porches $LOW to $HIGH+)": every price is a starting price, so the plus sits on the from-price and the top end. */
 function rangeLine(pk, seasonKey) {
   const s = seasonOf(pk, seasonKey);
   const [lo, hi] = lowHigh(s, pk);
-  return `from ${money(lo)} (most ${s.rangeNoun} ${money(lo)}–${money(hi)})`;
+  return `from ${fromMoney(lo)} (most ${s.rangeNoun} ${fromRange(lo, hi)})`;
 }
 /** ["Fall / Halloween: from $LOW (most fall porches $LOW–$HIGH)", ...] */
 const formRangeLines = (pk) => pk.seasons.map((s) => `${s.name}: ${rangeLine(pk, s.key)}`);
@@ -80,7 +80,7 @@ function cardLine(pk, { season: seasonAnswer, decor: decorAnswer, both } = {}) {
   if (!label) return '';
   let out = label;
   if (tk) {
-    const from = sk ? `, from ${money(priceOf(pk, sk, tk))}` : '';
+    const from = sk ? `, from ${fromMoney(priceOf(pk, sk, tk))}` : '';
     out += ` · picturing ${pk.tiers[tk].picturing} (${pk.tiers[tk].name}${from})`;
   } else if (decorAnswer) out += ' · not sure yet how much decor';
   if (both) out += ` · ${pk.bundle.checkbox.toLowerCase()}: ${pk.bundle.percentOff}% off the ${seasonOf(pk, pk.bundle.appliesTo).short} package`;
@@ -138,7 +138,7 @@ const requestHref = (pk, seasonKey, tierKey) => `/request?service=porch&season=$
 function seasonHtml(pk, seasonKey, { links = false, heading = 'h3' } = {}) {
   const s = seasonOf(pk, seasonKey);
   const H = heading; const T = heading === 'h2' ? 'h3' : 'h4';
-  const tiers = tierKeys(pk).map((t) => `<article class="pkg-tier" data-tier="${t}"><${T}>${esc(pk.tiers[t].name)}</${T}><p class="pkg-price">${esc(money(s.tiers[t].from))}+</p><p class="pkg-incl">${esc(s.tiers[t].includes)}</p>${links ? `<a class="pkg-request" href="${requestHref(pk, s.key, t)}" data-quote-cta="porch-package">Request this package</a>` : ''}</article>`).join('');
+  const tiers = tierKeys(pk).map((t) => `<article class="pkg-tier" data-tier="${t}"><${T}>${esc(pk.tiers[t].name)}</${T}><p class="pkg-price">${esc(fromMoney(s.tiers[t].from))}</p><p class="pkg-incl">${esc(s.tiers[t].includes)}</p>${links ? `<a class="pkg-request" href="${requestHref(pk, s.key, t)}" data-quote-cta="porch-package">Request this package</a>` : ''}</article>`).join('');
   return `<div class="pkg-season" data-season="${s.key}"><${H}>${esc(s.name)} porch packages</${H}><p class="pkg-covers">${esc(s.covers)}. Prices are from-prices.</p><div class="pkg-tiers">${tiers}</div><p class="pkg-custom">${esc(s.customLine)}</p></div>`;
 }
 
@@ -199,8 +199,8 @@ const tierPriceStrings = (pk) => [...new Set(pk.seasons.flatMap((s) => tierKeys(
 // Article drafts in data/queries/query_universe.json never type a price. They carry
 // {{tokens}} filled from this data file at render time (templates/page-shell.js), so a
 // price change is still one edit in data/offers/porch_packages.json.
-//   {{from:fall.classic}} "$N" (the tier price)   {{includes:fall.classic}}   {{request:fall.classic}} the preselecting link
-//   {{low:fall}} {{high:fall}}     {{range:fall}} "from $LOW (most fall porches $LOW–$HIGH)"
+//   {{from:fall.classic}} "$N+" (the tier starting price)   {{includes:fall.classic}}   {{request:fall.classic}} the preselecting link
+//   {{low:fall}} {{high:fall}} (both starting prices, so "$600+")  {{span:fall}} "$600 to $1,450+"  {{range:fall}} "from $LOW (most fall porches $LOW–$HIGH)"
 //   {{custom:fall}} {{season:fall}} {{covers:fall}} {{tier:classic}}
 //   {{bundle}} {{bundlePct}} {{addOns}} {{estimate}} {{finalQuote}} {{sizeHint}}
 // An unknown or malformed token throws: a page never ships with a raw {{...}} in it.
@@ -209,11 +209,12 @@ function fillTokens(str, pk) {
     const s = a ? seasonOf(pk, a) : null;
     const tierOk = (k) => Boolean(k && pk.tiers[k]);
     switch (name) {
-      case 'from': if (s && tierOk(b)) return money(s.tiers[b].from); break;
+      case 'from': if (s && tierOk(b)) return fromMoney(s.tiers[b].from); break;
       case 'includes': if (s && tierOk(b)) return s.tiers[b].includes; break;
       case 'request': if (s && tierOk(b)) return requestHref(pk, s.key, b); break;
-      case 'low': if (s && !b) return money(lowHigh(s, pk)[0]); break;
-      case 'high': if (s && !b) return money(lowHigh(s, pk)[1]); break;
+      case 'low': if (s && !b) return fromMoney(lowHigh(s, pk)[0]); break;
+      case 'high': if (s && !b) return fromMoney(lowHigh(s, pk)[1]); break;
+      case 'span': if (s && !b) return fromRange(...lowHigh(s, pk)); break;
       case 'range': if (s && !b) return rangeLine(pk, s.key); break;
       case 'custom': if (s && !b) return s.customLine; break;
       case 'season': if (s && !b) return s.name; break;
@@ -250,7 +251,7 @@ function comparisonTable(pk) {
     title: 'Porch packages compared',
     caption: `Porch &amp; Party porch packages by size of look and season. From-prices in USD. ${esc(pk.bundle.line)}`,
     columns: ['Package', 'What you are picturing', `${esc(first.name)} from`, `${esc(second.name)} from`, 'Usually fits'],
-    rows: tierKeys(pk).map((t) => [esc(pk.tiers[t].name), esc(cap(pk.tiers[t].picturing)), `${money(first.tiers[t].from)}+`, `${money(second.tiers[t].from)}+`, esc(pk.tiers[t].sizeHint ? `A ${pk.tiers[t].sizeHint.charAt(0).toLowerCase()}${pk.tiers[t].sizeHint.slice(1)}` : 'A porch with steps and a walkway')]),
+    rows: tierKeys(pk).map((t) => [esc(pk.tiers[t].name), esc(cap(pk.tiers[t].picturing)), fromMoney(first.tiers[t].from), fromMoney(second.tiers[t].from), esc(pk.tiers[t].sizeHint ? `A ${pk.tiers[t].sizeHint.charAt(0).toLowerCase()}${pk.tiers[t].sizeHint.slice(1)}` : 'A porch with steps and a walkway')]),
     note: `${esc(pk.estimateLine)} ${esc(pk.addOns.line)}`,
   };
 }
@@ -267,7 +268,7 @@ function articleLinksHtml(pk, publishedRels, selfRel, { wrap = true } = {}) {
 }
 
 module.exports = {
-  esc, money, tierKeys, seasonOf, priceOf, rangeLine, formRangeLines, decorChoices, tierFromAnswer, seasonFromAnswer,
+  esc, money, fromMoney, fromRange, tierKeys, seasonOf, priceOf, rangeLine, formRangeLines, decorChoices, tierFromAnswer, seasonFromAnswer,
   cardLine, invoiceLines, seasonHtml, gridHtml, pageBlockHtml, calculatorHtml, schemaNode, requestHref, tierPriceStrings, GRID_CSS,
   fillTokens, fillEntry, comparisonTable, articleLinksHtml,
 };
