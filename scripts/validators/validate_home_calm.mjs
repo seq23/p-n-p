@@ -6,7 +6,7 @@
  * link of the sections that were merged) is lost.
  *
  *   FIRST SCREEN: one <h1> (the brand line), one sentence, a list of exactly three links each with its
- *     price ("from $600+", "from $450+", "$40 a game"), ONE marigold button (the Book online button) and
+ *     price ("$600+", "$450+", "$40 a game"), ONE marigold button (the Book online button) and
  *     one quiet "Price my porch" link; none of the retired clutter (second price row, "Want a price
  *     first?" row, brand line, long subtle paragraph, secondary button, "Quick Answer", "Who This Is
  *     For", the Starting Pricing grid).
@@ -29,8 +29,8 @@ const MERGED_LINKS = [
   '/areas/', '/faq/', '/rentals/'
 ];
 const OFFERS = [
-  ['/services/porch-decorating', 'Porch decorating', 'from $600+'],
-  ['/services/celebration-setups', 'Party &amp; hotel room decor', 'from $450+'],
+  ['/services/porch-decorating', 'Porch decorating', '$600+'],
+  ['/services/celebration-setups', 'Party &amp; hotel room decor', '$450+'],
   ['/rentals/', 'Party game rentals', '$40 a game']
 ];
 const GONE = [
@@ -102,7 +102,7 @@ function selfTest(html) {
   const cases = [
     ['a second <h1>', (h) => h.replace('</h1>', '</h1><h1>x</h1>'), /<h1>/],
     ['the old long headline', (h) => h.replace('Memphis porches &amp; parties, set up for you.</h1>', 'Memphis porch decorating, party planning &amp; decor, and party game rentals for homes, hotels and porches.</h1>'), /not "Memphis porches/],
-    ['a missing plus on the porch price', (h) => h.replace('<span class="offer-price">from $600+', '<span class="offer-price">from $600'), /hero list item 1/],
+    ['a missing plus on the porch price', (h) => h.replace('<span class="offer-price">$600+', '<span class="offer-price">$600'), /hero list item 1/],
     ['a fourth list item', (h) => h.replace('</ul><div class="btn-row hero-centered-cta">', '<li><a href="/faq/"><span class="offer-name">x</span><span class="offer-price">y</span></a></li></ul><div class="btn-row hero-centered-cta">'), /item\(s\)/],
     ['a second button', (h) => h.replace('Book online</a></div>', 'Book online</a><a class="btn-secondary" href="#services">Explore Services</a></div>'), /button/],
     ['the Quick Answer label back', (h) => h.replace('<div class="answer-block"><h2>Memphis porch', '<div class="answer-block"><span class="eyebrow">Quick Answer</span><h2>Memphis porch'), /Quick Answer/],
