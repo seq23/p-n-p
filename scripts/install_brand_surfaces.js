@@ -44,12 +44,12 @@ const cityList = `${CITIES.slice(0, -1).join(', ')}, and ${CITIES[CITIES.length 
 const PICKUP = games.pickup.place;
 
 const HOME = Object.freeze({
-  title: 'Memphis Porch Decor, Party Decor & Grazing Tables | Porch & Party',
-  description: `Memphis porch decorating from $${PRICES.porch}, party planning & decor, grazing tables, and party game rentals at $${PRICES.gameDay} a game per day, for homes and hotels.`,
+  title: 'Memphis Porch Decor, Party Decor & Game Rentals | Porch & Party',
+  description: `Memphis porch decorating from $${PRICES.porch}+, party planning & decor from $${PRICES.party}+, and party game rentals at $${PRICES.gameDay} a game per day, for homes and hotels.`,
   socialTitle: `Porch & Party · ${SERVICE_SENTENCE}`,
   h1: SERVICE_SENTENCE.replace(/\.$/, ' for homes, hotels and porches.'),
   orgDescription: `${IDENTITY_SENTENCE} Serving ${cityList} across the Memphis metro area.`,
-  webPageDescription: `${IDENTITY_SENTENCE} Porch decor from $${PRICES.porch}, party and hotel-room setups from $${PRICES.party}, grazing table styling from $${PRICES.grazing}, and giant yard games at $${PRICES.gameDay} a game per day across the Memphis metro area.`,
+  webPageDescription: `${IDENTITY_SENTENCE} Porch decor from $${PRICES.porch}+, party and hotel-room setups from $${PRICES.party}+, and giant yard games at $${PRICES.gameDay} a game per day across the Memphis metro area.`,
   rentalsQ: 'Do you rent party games?',
   rentalsA: `Yes. Giant yard games are $${PRICES.gameDay} a game per day, with bundles from $${PRICES.bundleFrom}. You pick up and return them at ${PICKUP}, a safe exchange zone.`
 });
@@ -175,12 +175,12 @@ function llms(text, file) {
   if (file === 'llms-entities.txt') {
     out = sub(out, /^- Porch & Party: .*$/m, () => `- Porch & Party: ${IDENTITY_SENTENCE} URL: ${DOMAIN}/`, `${file} identity line`);
     out = out.replace(/^- Party Game Rentals: .*\n/m, '');
-    out = sub(out, /^(- Grazing Tables & Styled Setups: .*\n)/m, (w, a) => `${a}${RENTALS_ENTITY}\n`, `${file} grazing entity line`);
+    out = sub(out, /^(- Party Decor: .*\n)/m, (w, a) => `${a}${RENTALS_ENTITY}\n`, `${file} party decor entity line`);
   }
   if (file === 'llms-answers.txt') {
     out = sub(out, /(^Q: What is Porch & Party\?\nA: ).*$/m, (w, a) => a + IDENTITY_SENTENCE, `${file} identity answer`);
     out = out.replace(/^Q: Does Porch & Party rent party games\?\n.*\n.*\n\n/m, '');
-    out = sub(out, /(^Q: Does Porch & Party do grazing table setups\?\n.*\n.*\n\n)/m, (w, a) => `${a}${RENTALS_QA}\n\n`, `${file} grazing Q&A`);
+    out = sub(out, /(^Q: Does Porch & Party do hotel decor and party decor\?\n.*\n.*\n\n)/m, (w, a) => `${a}${RENTALS_QA}\n\n`, `${file} party decor Q&A`);
   }
   return out;
 }

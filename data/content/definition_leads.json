@@ -1,6 +1,6 @@
 {
   "_why": "The opening paragraph of each page that has NO generator. Her Search Readiness Checklist item b4 wants a 40-60 word \"X is ...\" definition under the h1, and item d1 the answer to the page's own question inside the first 100 words; the weekly quality sample on 3 Nov 2026 failed 87 of the 99 published pages on b4 and named it on all five pages it sampled. Every page whose markup a generator produces was fixed in that generator. These are the pages the admission registry records as source: legacy_public_authority_baseline - published by the 29 Apr / 23 May 2026 baseline, frozen, and re-rendered by nothing - so the page is its own source and scripts/retrofit_definition_leads.js installs the lead, keeping the page's own opening sentence as the paragraph after it.",
-  "_rules": "NO PRICE IS TYPED HERE. Prices live only in data/offers/services.json, data/offers/porch_packages.json and data/rentals/games.json (CLAUDE.md, docs/OPERATIONS.md), so a lead names one with a token the installer resolves from those files: {porchFrom} {fallFrom} {christmasFrom} {celebFrom} {grazeFrom} {rentalDay} {rentalWeekend}. A price that moves in the data moves here on the next build and cannot drift. Only services on record (porch decorating, celebration setups, grazing-table styling, party game rentals) - no \"insured\", no guarantees, no reviews, counts or ratings, and prices only as the published starting points.",
+  "_rules": "NO PRICE IS TYPED HERE. Prices live only in data/offers/services.json, data/offers/porch_packages.json and data/rentals/games.json (CLAUDE.md, docs/OPERATIONS.md), so a lead names one with a token the installer resolves from those files: {porchFrom} {fallFrom} {christmasFrom} {celebFrom} {rentalDay} {rentalWeekend}. A price that moves in the data moves here on the next build and cannot drift. Only services on record (porch decorating, celebration setups, party game rentals) - no \"insured\", no guarantees, no reviews, counts or ratings, and prices only as the published starting points.",
   "_shape": "Each lead is checked by scripts/lib/page_shape.js at install time: 40-60 words AFTER the tokens are resolved, with a standalone \"is\" or \"are\". A lead out of shape fails the build and names the page.",
   "leads": {
     "services/baby-shower-decor-memphis.html": "Baby shower decor in Memphis is the styling Porch &amp; Party brings and sets up for a home shower or a brunch: a balloon display, a backdrop, a styled gift or cake table and soft colour direction. Setups start at {celebFrom}, quoted on the date and the scope.",
@@ -76,7 +76,6 @@
         ]
       ]
     },
-    "services/grazing-tables-memphis.html": "Grazing tables in Memphis are styled spreads of cheeses, meats, fruit and bread that Porch &amp; Party lays out and arranges on site, on your own table or a venue's. Styling starts at {grazeFrom} for a board, and the food itself is quoted separately from it.",
     "services/luxury-party-decor-memphis.html": "Luxury party decor in Memphis is a fuller version of the same service: Porch &amp; Party styles more of the room, with a stronger focal setup, a richer balloon direction and more layered tables. Elevated setups are quoted on their scope and start at {celebFrom}.",
     "services/party-decor-memphis.html": "Memphis party decor is balloon work, a backdrop and styled tables that Porch &amp; Party designs, brings and sets up for birthdays, showers, hotel-room surprises and home celebrations. Setups start at {celebFrom} and are quoted on the date, the occasion and how much of the room is styled.",
     "services/small-porch-decorating.html": {
@@ -95,7 +94,7 @@
     },
     "pricing.html": {
       "service": true,
-      "lead": "Porch &amp; Party's starting prices are the lowest each service begins at: porch decorating from {porchFrom}, celebration setups from {celebFrom}, grazing-table styling from {grazeFrom} and party games at {rentalDay} a day. Every final quote depends on the date, the city and how much is being styled.",
+      "lead": "Porch &amp; Party's starting prices are the lowest each service begins at: porch decorating from {porchFrom}, celebration setups from {celebFrom} and party games at {rentalDay} a day. Every final quote depends on the date, the city and how much is being styled.",
       "replace": [
         [
           "<p class=\"muted\">Final pricing depends on location, setup size, and visual complexity.</p><p class=\"muted\">Takedown starts at $75, quoted with your setup.</p>",
@@ -121,7 +120,7 @@
     },
     "how-it-works.html": {
       "service": true,
-      "lead": "Working with Porch &amp; Party is four steps: you send the date and what you are planning, we quote it, a deposit holds the date, and we bring everything and set it up on the day. Decor and grazing tables are quoted; party games are booked online at {rentalDay} a day.",
+      "lead": "Working with Porch &amp; Party is four steps: you send the date and what you are planning, we quote it, a deposit holds the date, and we bring everything and set it up on the day. Decor is quoted; party games are booked online at {rentalDay} a day.",
       "replace": [
         [
           "Takedown starts at $75, quoted with your setup.\"}}",
@@ -150,7 +149,7 @@
       }
     },
     "contact.html": {
-      "lead": "Contacting Porch &amp; Party is a short request: tell us the date, the place and what you are planning, whether that is a seasonal porch install, a celebration setup, a grazing table or party game rentals. We review it and follow up with next steps and pricing, and you can also call, text or email us.",
+      "lead": "Contacting Porch &amp; Party is a short request: tell us the date, the place and what you are planning, whether that is a seasonal porch install, a celebration setup or party game rentals. We review it and follow up with next steps and pricing, and you can also call, text or email us.",
       "replace": [
         [
           "Takedown starts at $75, quoted with your setup.\"}}",
@@ -166,7 +165,7 @@
       "lead": "This Privacy Policy is the notice in which Kerseta LLC (\"Porch &amp; Party\", \"we\", \"us\") explains what information it collects on this website and through our quote and rental request forms, why it collects it, how it is used and kept, and the choices you have about it."
     },
     "terms-and-conditions.html": {
-      "lead": "These Terms &amp; Conditions are an agreement between you and Kerseta LLC (\"Porch &amp; Party\", \"we\", \"us\"). They cover this website, quote requests, decor and grazing bookings, and party game rentals in the Memphis metro area. The short, plain-English version of the same rules is our Rules &amp; Responsibilities page.",
+      "lead": "These Terms &amp; Conditions are an agreement between you and Kerseta LLC (\"Porch &amp; Party\", \"we\", \"us\"). They cover this website, quote requests, decor bookings, and party game rentals in the Memphis metro area. The short, plain-English version of the same rules is our Rules &amp; Responsibilities page.",
       "headings": {
         "Services and quotes": "How do services and quotes work?",
         "Deposits and payment": "How do deposits and payment work?",

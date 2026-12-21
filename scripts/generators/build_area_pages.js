@@ -4,10 +4,9 @@
  * City x service pages under areas/ (owner-approved 21 Oct 2026: "a page for each suburb for
  * every service", to match competitors that publish one page per suburb).
  *
- * Every city in data/service_areas/areas.json gets four pages, one per service:
+ * Every city in data/service_areas/areas.json gets three pages, one per service (grazing tables retired 21 Dec 2026):
  *   areas/<city>-<st>-porch-decorating.html
  *   areas/<city>-<st>-party-decor.html
- *   areas/<city>-<st>-grazing-tables.html
  *   areas/<city>-<st>-party-game-rentals.html
  *
  * Fourteen of those (party decor for all 8 cities, porch decorating for 6) were published by
@@ -15,14 +14,14 @@
  * generator does not re-render them (LEGACY below); it stamps the sibling-services block and
  * the definition lead (stampLead) into them, and keeps their own opening sentence after it. Every other city x service page is rendered here, from data only:
  *   - prices and games: data/rentals/games.json (availableNow items only, via scripts/lib/inventory.js),
- *     data/offers/services.json (grazing tiers, travel, renter photo ID line, takedown),
+ *     data/offers/services.json (travel, renter photo ID line, takedown),
  *     data/offers/porch_packages.json (porch packages, via scripts/lib/porch_packages.js);
  *   - city facts: data/service_areas/city_profiles.json (county, state, which side of Memphis,
  *     the pickup direction, and pages this repo already publishes for the city).
  * No reviews, ratings, counts, testimonials, "insured" claims or review asks: none exist on record.
  *
  * Every city page (legacy and generated) carries the <!--area-siblings--> block: links to the
- * other three services in the same city, back to /areas/, to /request and to /pricing.
+ * other two services in the same city, back to /areas/, to /request and to /pricing.
  *
  * Re-rendering keeps the related-pages block scripts/build_related_navigation.js wrote (it is
  * not in build:all), so build:all never strips it. The other post-generation passes
@@ -54,8 +53,9 @@ const DOMAIN = offers.domain;
 const RENTALS = INV.resolve(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rentals/games.json'), 'utf8')));
 const PK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/offers/porch_packages.json'), 'utf8'));
 const money = INV.money;
+const { fromMoney } = require('../lib/money.js');
 
-const SERVICE_KEYS = ['porch-decorating', 'party-decor', 'grazing-tables', 'party-game-rentals'];
+const SERVICE_KEYS = ['porch-decorating', 'party-decor', 'party-game-rentals'];
 /** The baseline pages this generator does not render (frozen; it only stamps siblings into them). */
 const LEGACY = new Set([
   ...['memphis-tn', 'germantown-tn', 'collierville-tn', 'bartlett-tn', 'lakeland-tn', 'arlington-tn', 'southaven-ms', 'olive-branch-ms'].map((c) => `${c}-party-decor`),
@@ -73,31 +73,27 @@ const extras = INV.publicExtras(RENTALS);
 const bundles = INV.offeredBundles(RENTALS);
 const RATE = RENTALS.rates;
 const PICK = RENTALS.pickup;
-const GRAZE = offers.services.grazing;
 const PORCH = offers.services.porch;
 const CELEB = offers.services.celebration;
 const TRAVEL = offers.travel;
 const SAFETY = offers.renterSafety.line;
 const TAKEDOWN = offers.addOns.takedown.line;
 const porchFrom = Math.min(...PK.seasons.flatMap((s) => Object.values(s.tiers).map((t) => t.from)));
-const grazeFrom = Math.min(...GRAZE.tiers.map((t) => t.from));
 const bundleFrom = Math.min(...bundles.map((b) => b.dayPrice));
 
 /** The /request ?service= key per area service (Book online preselects it; owner ruling 21 Oct 2026). */
-const REQUEST_KEY = { 'porch-decorating': 'porch', 'party-decor': 'party', 'grazing-tables': 'grazing', 'party-game-rentals': 'rentals' };
+const REQUEST_KEY = { 'porch-decorating': 'porch', 'party-decor': 'party', 'party-game-rentals': 'rentals' };
 /** The one service page per service (scripts/lib/service_pages.js), plus its named sub-section. */
 const SERVICE_PAGE = {
   'porch-decorating': { href: '/services/porch-decorating', label: 'Porch decorating' },
   'party-decor': { href: '/services/celebration-setups', label: 'Party planning and decor', sub: { href: '/services/hotel-room-decor-memphis', label: 'Hotel Room Setups' } },
-  'grazing-tables': { href: '/services/grazing-and-event-styling', label: 'Grazing tables' },
   'party-game-rentals': { href: '/rentals/', label: 'Party game rentals', sub: { href: '/rentals/giant-lawn-games-memphis', label: 'Giant Lawn Games' } },
 };
 
 /** "From" price per service, as the sibling block and validate:area-pages state it. */
 const FROM = {
-  'porch-decorating': `from ${money(porchFrom)}`,
-  'party-decor': `from ${CELEB.price.replace('+', '')}`,
-  'grazing-tables': `from ${money(grazeFrom)}`,
+  'porch-decorating': `from ${fromMoney(porchFrom)}`,
+  'party-decor': `from ${CELEB.price}`,
   'party-game-rentals': `${money(RATE.day)} a game per day`,
 };
 
@@ -237,42 +233,6 @@ function rentalsContent(city, i) {
   };
 }
 
-function grazingContent(city, i) {
-  const rows = GRAZE.tiers.map((t) => [esc(t.name), `${money(t.from)}`, `${t.feedsSnack[0]}${t.feedsSnack[1] !== t.feedsSnack[0] ? `&ndash;${t.feedsSnack[1]}` : ''} guests`, `${t.feedsMeal[0]}${t.feedsMeal[1] !== t.feedsMeal[0] ? `&ndash;${t.feedsMeal[1]}` : ''} guests`]);
-  const table = `<div class="table-scroll" style="overflow-x:auto;"><table><caption>Grazing table styling prices for ${esc(city.name)}</caption><thead><tr><th scope="col">Size</th><th scope="col">Styling from</th><th scope="col">Feeds as a snack</th><th scope="col">Feeds as a meal</th></tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="muted" style="margin-top:16px;">${esc(GRAZE.notes.join(' '))} Food runs about ${money(GRAZE.foodPerHead.low)}&ndash;${money(GRAZE.foodPerHead.high)} a guest. ${esc(GRAZE.foodPerHead.line)}</p>`;
-  const local = localLinks(city, 'grazing-tables');
-  const panels = [
-    panel(`Grazing table prices in ${esc(city.name)}`, table, ' data-area-prices="grazing-tables"'),
-    panel('What does styling include?', list(GRAZE.includes.map(esc))),
-    panel(`Travel to ${esc(city.name)}`, `<p>${travelSentence(city)}</p>`),
-  ];
-  return {
-    eyebrow: 'Grazing Tables',
-    h1: pick([`Grazing tables in ${city.name}, ${city.state}`, `${city.name} grazing tables and styled boards`, `Grazing table styling for ${city.name}, ${city.state}`], i),
-    title: `${city.name}, ${city.state} Grazing Tables | From ${money(grazeFrom)} | Porch & Party`,
-    description: `Grazing tables in ${city.name}, ${city.state}: styled boards from ${money(grazeFrom)} and full tables from ${money(GRAZE.tiers[2].from)}, food quoted separately, ${travelClause(city)}.`,
-    lead: SHAPE.assertLead(
-      `Grazing tables in ${esc(city.name)}, ${city.state} are styled spreads of cheeses, meats, fruit and bread that Porch &amp; Party lays out and arranges on your own table, on site. Styling for a ${esc(city.name)} shower, birthday or office gathering starts at ${money(grazeFrom)} for a board.`,
-      `${relOf(city, 'grazing-tables')} lead`),
-    second: `${esc(city.name)} is ${esc(city.where)}. ${esc(GRAZE.notes[0])} ${esc(GRAZE.notes[1])}${local.length ? ` In Memphis, see also ${local.join(' and ')}.` : ''}`,
-    primary: { href: '/request?service=grazing', label: 'Request a Quote' },
-    secondary: { href: '/pricing', label: 'View Pricing' },
-    panels: rotate(panels, i + 1),
-    aside: [photoCard('/assets/img/grazing/grazing-table-corporate.jpg', `Styled grazing table setup for a ${city.name} event`, `Boards from ${money(grazeFrom)}`, `Small tables from ${money(GRAZE.tiers[1].from)}, full tables from ${money(GRAZE.tiers[2].from)}, each additional table ${money(GRAZE.tiers[3].from)}.`)],
-    image: '/assets/img/grazing/grazing-table-corporate.jpg',
-    imageAlt: `Styled grazing table setup for a ${city.name} event`,
-    faqs: [
-      [`Do you set up grazing tables in ${city.name}?`, travelAnswer(city)],
-      ['Is food included in the grazing table price?', `${GRAZE.notes[0]} ${GRAZE.notes[1]} Food is estimated at about ${money(GRAZE.foodPerHead.low)}–${money(GRAZE.foodPerHead.high)} a guest and quoted once the menu and headcount are set.`],
-      ['How many guests does a board feed?', `A board feeds ${GRAZE.tiers[0].feedsSnack[0]}–${GRAZE.tiers[0].feedsSnack[1]} guests as a snack or ${GRAZE.tiers[0].feedsMeal[0]}–${GRAZE.tiers[0].feedsMeal[1]} as a meal. A full table feeds ${GRAZE.tiers[2].feedsSnack[0]}–${GRAZE.tiers[2].feedsSnack[1]} as a snack.`],
-    ],
-    serviceName: `Grazing tables in ${city.area}`,
-    offers: GRAZE.tiers.map((t) => ({ '@type': 'Offer', name: `${t.name} grazing styling`, price: t.from, priceCurrency: 'USD' })),
-    ctaH: `Planning a ${city.name} grazing table?`,
-    ctaP: 'Share the date, headcount, venue or home, and whether you want food sourced, so we can quote the styling and the food separately.',
-  };
-}
-
 function porchContent(city, i) {
   const grid = `<style>${PP.GRID_CSS}</style>${PP.gridHtml(PK, { links: true, heading: 'h3' })}`;
   const panels = [
@@ -283,21 +243,21 @@ function porchContent(city, i) {
   return {
     eyebrow: 'Porch Decorating',
     h1: pick([`${city.name} porch decorating and seasonal front-entry styling`, `Porch decorating in ${city.name}, ${city.state}`], i),
-    title: `${city.name}, ${city.state} Porch Decorating | From ${money(porchFrom)} | Porch & Party`,
-    description: `${city.name}, ${city.state} porch decorating for fall and Christmas: Stoop, Classic, Grand and Showstopper packages from ${money(porchFrom)}, ${travelClause(city)}.`,
+    title: `${city.name}, ${city.state} Porch Decorating | From ${fromMoney(porchFrom)} | Porch & Party`,
+    description: `${city.name}, ${city.state} porch decorating for fall and Christmas: Stoop, Classic, Grand and Showstopper packages from ${fromMoney(porchFrom)}, ${travelClause(city)}.`,
     lead: SHAPE.assertLead(
-      `Porch decorating in ${esc(city.name)}, ${esc(city.stateName)} is a seasonal front-entry setup Porch &amp; Party designs, brings and installs for you: a wreath, planters, pumpkins or greenery, lanterns and lights, across the porch, the steps and the walkway. Fall and Christmas packages start at ${money(porchFrom)}.`,
+      `Porch decorating in ${esc(city.name)}, ${esc(city.stateName)} is a seasonal front-entry setup Porch &amp; Party designs, brings and installs for you: a wreath, planters, pumpkins or greenery, lanterns and lights, across the porch, the steps and the walkway. Fall and Christmas packages start at ${fromMoney(porchFrom)}.`,
       `${relOf(city, 'porch-decorating')} lead`),
     second: `${esc(city.name)} is ${esc(city.where)}. ${esc(PK.estimateLine)}`,
     primary: { href: '/request?service=porch#request-form', label: 'Request a porch quote' },
     secondary: { href: '/pricing', label: 'View Pricing' },
     panels: rotate(panels, i),
-    aside: [photoCard(pick(['/assets/img/porch/memphis-fall-front-porch-decorating-germantown.jpg', '/assets/img/porch/collierville-christmas-porch-decorating-front-door.jpg'], i), `Seasonal front porch decorating for a ${city.name} home`, `Packages from ${money(porchFrom)}`, esc(PK.finalQuoteLine))],
+    aside: [photoCard(pick(['/assets/img/porch/memphis-fall-front-porch-decorating-germantown.jpg', '/assets/img/porch/collierville-christmas-porch-decorating-front-door.jpg'], i), `Seasonal front porch decorating for a ${city.name} home`, `Packages from ${fromMoney(porchFrom)}`, esc(PK.finalQuoteLine))],
     image: pick(['/assets/img/porch/memphis-fall-front-porch-decorating-germantown.jpg', '/assets/img/porch/collierville-christmas-porch-decorating-front-door.jpg'], i),
     imageAlt: `Seasonal front porch decorating for a ${city.name} home`,
     faqs: [
       [`Does Porch & Party decorate porches in ${city.name}?`, travelAnswer(city)],
-      ['How much does porch decorating cost?', `Fall and Christmas packages start at ${money(porchFrom)} for the Stoop package. ${PK.finalQuoteLine}`],
+      ['How much does porch decorating cost?', `Fall and Christmas packages start at ${fromMoney(porchFrom)} for the Stoop package. ${PK.finalQuoteLine}`],
       ['Is takedown included?', TAKEDOWN],
       ['Is there a discount for booking fall and Christmas?', PK.bundle.line],
     ],
@@ -333,7 +293,7 @@ function partyContent(city, i) {
     panel('What does styling include?', list(CELEB.includes.map(esc))),
     panel(`Travel to ${esc(city.name)}`, `<p>${travelSentence(city)}</p>`),
   ];
-  const presetFrom = money(Math.min(...presets.map((x) => x.total)));
+  const presetFrom = fromMoney(Math.min(...presets.map((x) => x.total)));
   return {
     eyebrow: 'Party Decor',
     h1: pick([
@@ -373,7 +333,6 @@ function partyContent(city, i) {
 const CONTENT = {
   'porch-decorating': porchContent,
   'party-decor': partyContent,
-  'grazing-tables': grazingContent,
   'party-game-rentals': rentalsContent,
 };
 
@@ -531,4 +490,4 @@ if (require.main === module) {
   console.log(`area pages: ${work.length - LLMS_FILES.length} distinct pages planned, ${cities().length * SERVICE_KEYS.length} city/service intents covered by the directory and hub redirects, ${changed.length} file(s) written`);
 }
 
-module.exports = { SERVICE_KEYS, REQUEST_KEY, SERVICE_PAGE, LEGACY, FROM, cities, slugOf, relOf, urlOf, siblingsBlock, plan, games, bundles, RATE, GRAZE, porchFrom, grazeFrom, PICK, SAFETY };
+module.exports = { SERVICE_KEYS, REQUEST_KEY, SERVICE_PAGE, LEGACY, FROM, cities, slugOf, relOf, urlOf, siblingsBlock, plan, games, bundles, RATE, porchFrom, PICK, SAFETY };

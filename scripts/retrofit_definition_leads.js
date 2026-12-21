@@ -25,7 +25,7 @@
  * already use on these same pages.
  *
  * NO PRICE IS TYPED IN THE DATA FILE. A lead names a price with a token
- * ({celebFrom}, {grazeFrom}, {fallFrom}, {christmasFrom}, {christmasFromNumber}, {porchFrom},
+ * ({celebFrom}, {fallFrom}, {christmasFrom}, {christmasFromNumber}, {porchFrom},
  * {rentalDay}, {rentalWeekend}) resolved here from data/offers/services.json,
  * data/offers/porch_packages.json and data/rentals/games.json - the only places
  * prices live (CLAUDE.md). A price that moves in the data moves on the next
@@ -55,7 +55,7 @@ const DATA = path.join(ROOT, 'data/content/definition_leads.json');
 
 const HC = require('./lib/hub_consolidation');
 const CHECK = process.argv.includes('--check');
-const money = (n) => `$${Number(n).toLocaleString('en-US')}`;
+const { money, fromMoney } = require('./lib/money.js');
 const seasonFrom = (short) => {
   const s = PK.seasons.find((x) => (x.short || x.name || '').toLowerCase().startsWith(short));
   if (!s) throw new Error(`data/offers/porch_packages.json has no "${short}" season to price a lead from`);
@@ -66,12 +66,12 @@ const seasonFrom = (short) => {
 function prices() {
   const porchFrom = Math.min(...PK.seasons.flatMap((s) => Object.values(s.tiers).map((t) => t.from)));
   return {
-    porchFrom: money(porchFrom),
-    fallFrom: money(seasonFrom('fall')),
-    christmasFrom: money(seasonFrom('christmas')),
+    // A starting price always prints with its plus (owner, 21 Dec 2026): "$600+".
+    porchFrom: fromMoney(porchFrom),
+    fallFrom: fromMoney(seasonFrom('fall')),
+    christmasFrom: fromMoney(seasonFrom('christmas')),
     christmasFromNumber: String(seasonFrom('christmas')), // a schema.org Offer price
-    celebFrom: money(Number(String(offers.services.celebration.price).replace(/[^0-9]/g, ''))),
-    grazeFrom: money(Math.min(...offers.services.grazing.tiers.map((t) => t.from))),
+    celebFrom: fromMoney(Number(String(offers.services.celebration.price).replace(/[^0-9]/g, ''))),
     rentalDay: money(RENTALS.rates.day),
     rentalWeekend: money(RENTALS.rates.weekend),
     // Not a price: the Christmas takedown sentence (owner, 16 Nov 2026), said beside every
