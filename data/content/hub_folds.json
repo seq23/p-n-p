@@ -49,7 +49,7 @@
       },
       {
         "q": "How much does birthday decoration at home cost?",
-        "a": "For Porch & Party, at-home celebration setups start at $300+. The final quote depends on the age group, focal areas being styled, materials, timing, and how full the setup needs to feel.",
+        "a": "For Porch & Party, at-home celebration setups start at $450+. The final quote depends on the age group, focal areas being styled, materials, timing, and how full the setup needs to feel.",
         "from": "/answers/how-much-does-birthday-decoration-at-home-cost"
       },
       {
@@ -182,7 +182,7 @@
       },
       {
         "q": "How much does party decor cost in Memphis?",
-        "a": "Party decor in Memphis with Porch & Party starts at $300+ for celebration setups.",
+        "a": "Party decor in Memphis with Porch & Party starts at $450+ for celebration setups.",
         "from": "/answers/how-much-does-party-decor-cost-in-memphis"
       },
       {
@@ -256,7 +256,7 @@
       },
       {
         "q": "What can change the final quote for Seasonal Porch Decorating?",
-        "a": "Seasonal Porch Decorating starts at $350+. Takedown starts at $75+, quoted with your setup. {{takedownChristmas}} Final pricing depends on scale, material choice, and setup complexity.",
+        "a": "Seasonal Porch Decorating starts at $600+. Takedown starts at $75+, quoted with your setup. {{takedownChristmas}} Final pricing depends on scale, material choice, and setup complexity.",
         "from": "/answers/halloween-porch-decorating-memphis"
       },
       {
@@ -298,7 +298,7 @@
       },
       {
         "q": "How much does hotel room decor cost in Memphis?",
-        "a": "For Porch & Party, hotel-room celebration setups start at $300+. Smaller installs may stay close to that floor, while fuller setups increase based on materials, complexity, timing, and room access.",
+        "a": "For Porch & Party, hotel-room celebration setups start at $450+. Smaller installs may stay close to that floor, while fuller setups increase based on materials, complexity, timing, and room access.",
         "from": "/answers/how-much-does-hotel-room-decor-cost-in-memphis"
       },
       {
@@ -345,12 +345,12 @@
       },
       {
         "q": "How much does porch decorating cost in Memphis?",
-        "a": "Most Memphis porch decorating projects from Porch & Party start at $350+.",
+        "a": "Most Memphis porch decorating projects from Porch & Party start at $600+.",
         "from": "/answers/how-much-does-porch-decorating-cost-in-memphis"
       },
       {
-        "q": "Can you get porch decorating under $500 in Memphis?",
-        "a": "Yes, some Memphis porch decorating requests can fit under $500 when the scope is focused: a smaller entry, one seasonal theme, controlled materials, and no oversized custom install.",
+        "q": "Can you get porch decorating for a small porch in Memphis?",
+        "a": "Yes. The Stoop package is made for a smaller entry: one seasonal theme and a simple touch, from $600+ for fall and $700+ for Christmas. The final quote depends on the size of the entry and the materials.",
         "from": "/answers/porch-decorating-under-500-memphis"
       },
       {

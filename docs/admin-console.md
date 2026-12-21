@@ -2,6 +2,16 @@
 
 Phone-first invoicing console for Valerie (bookings). Owner-approved 14 Oct 2026.
 
+## Grazing is retired (21 Dec 2026)
+- Porch & Party no longer offers grazing tables. **Nobody can start a new grazing request**: the
+  website form refuses a stale `service=grazing` post kindly (other services offered, typed input kept),
+  the "Add a booking" and "What they want" pickers no longer list it, and `/admin/pricing` has no
+  Grazing block.
+- **Every past grazing request, card, invoice and calendar row still opens, reads and edits.** The
+  reading code and stored prices stay under the retired entry `retiredServices.grazing` in
+  `data/offers/services.json`. No data was deleted and there is no migration.
+- Where this page below says "grazing", it describes how those OLD jobs still behave.
+
 ## What it does
 - **Requests**: read from D1 (`requests`, migration 0006; `functions/_lib/requests.mjs`), newest
   first. The site form at porchandparty901.com/request writes there; the one real Google Form
@@ -113,7 +123,7 @@ Phone-first invoicing console for Valerie (bookings). Owner-approved 14 Oct 2026
 - **Guard**: `npm run validate:porch-packages` (in validate:admin).
 
 ## Quick Pricing Summary (owner-approved mock-up, 20 Oct 2026)
-- **`/admin/pricing`**, the last menu button: jump chips Rentals · Porch · Party & decor · Grazing,
+- **`/admin/pricing`**, the last menu button: jump chips Rentals · Porch · Party & decor,
   one block per service in its service colour. Every number comes from the files the website
   renders from (`data/rentals/games.json` through the live inventory, `porch_packages.json`,
   `services.json`) via `functions/_lib/price-summary.mjs`; nothing types a price.
@@ -280,8 +290,8 @@ scheduling links).
   (was "Change anything on this request"): "← Back to main page", the name line (Customer N · now:
   step · sent day), a **Jump to:** line (one link per section, History last), then two parts, one
   Save per section. Laptop (≥ 960 px): the parts side by side; phone: one column.
-  - **What they sent**: 1 **What they want** (four tick boxes Porch · Party & decor · Grazing · Game
-    rentals, "The form said: …", Save what they want; at least one tick, checked on the phone and
+  - **What they sent**: 1 **What they want** (three tick boxes Porch · Party & decor · Game
+    rentals, an old grazing request keeps its tick, "The form said: …", Save what they want; at least one tick, checked on the phone and
     on the server). It writes `requests.services` (canonical order) and keeps the form's original
     once in `details_edits.services_sent`. When bookings exist a yellow heads-up shows **before**
     saving; on save a porch install/takedown becomes a party setup/takedown (and back) at the same
@@ -321,8 +331,8 @@ scheduling links).
 ## Phone requests (owner-approved 18 Oct 2026, migration 0012)
 Valerie added a phone-call booking with "Add a booking" and it never reached Requests: a
 hand-added booking had `request_key` NULL and no request. Now (`functions/_lib/phone-requests.mjs`):
-- **Add a booking** (no request) asks **Which service?**: Porch · Party & decor · Grazing · Game
-  rentals (the four service colours, words shown), plus name, phone and email (optional). Saving
+- **Add a booking** (no request) asks **Which service?**: Porch · Party & decor · Game
+  rentals (the three service colours, words shown), plus name, phone and email (optional). Saving
   makes a request with `source = 'phone'` (migration 0012 rebuilt the `requests` CHECK to allow
   it, every row and index kept) and books it with `saveRequestBooking`, so it is Scheduled and a
   rental keeps its pickup + return pair. It lands on Requests as a normal card with a **From a

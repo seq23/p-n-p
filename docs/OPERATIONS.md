@@ -52,8 +52,7 @@ Settings rows can be written directly:
 
 ## Public pages beyond the menu
 
-- **Four service pages:** `/services/porch-decorating`, `/services/celebration-setups`,
-  `/services/grazing-and-event-styling` and `/rentals/`. Prices live only in
+- **Three service pages:** `/services/porch-decorating`, `/services/celebration-setups` and `/rentals/`. Grazing tables are retired (21 Dec 2026): `scripts/lib/retire_grazing.js`, its retired URLs 301 in `_redirects`, and admin keeps reading past grazing requests. Prices live only in
   `data/offers/services.json`; rental games only in `data/rentals/games.json`.
 - **Two search pages kept out of the menu:** `/services/hotel-room-decor-memphis` and
   `/rentals/giant-lawn-games-memphis`. They are not in the header or footer, but they are in the

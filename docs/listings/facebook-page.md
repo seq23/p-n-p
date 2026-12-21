@@ -17,7 +17,7 @@ Memphis party planning, decor and party rentals: giant yard games $40 a day, a m
 Live bio (18 Oct 2026; the phone went back on the Page bio and Contact info on 15 Oct, never on the cover or Marketplace) ends with its own line `Reserve online: porchandparty901.com/request`.
 
 ## About (long description)
-Porch and Party is a Memphis party planning and decor company, and now a party rental service. We plan and install parties for kids and adults, hotel-room surprises, baby and bridal showers, grazing tables and seasonal porch decorating across the Memphis metro.
+Porch and Party is a Memphis party planning and decor company, and now a party rental service. We plan and install parties for kids and adults, hotel-room surprises, baby and bridal showers and seasonal porch decorating across the Memphis metro.
 
 Our party rentals bring giant yard games, an inflatable movie screen and a card table to backyard parties, birthdays, family reunions, church and school events: Giant Connect Four, cornhole, Giant Color Stack (two sets), Giant Uno, Grab the Mic, the Inflatable Movie Screen and the Card Table with Cup Holders. Every game is $40 a day or $60 for a weekend, with no minimum order; the movie screen is $50 a day ($75 a weekend) and the card table $15 a day ($25 a weekend). Bundles: Pick 3 for $110, Pick 5 for $175, the Whole Yard (all 6 games) for $195, Movie Night (screen + 2 games) for $110, Game Night (card table + 2 games) for $85, or The Whole Party (all 8 items) for $235 a day or $350 a weekend.
 

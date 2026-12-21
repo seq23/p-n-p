@@ -51,7 +51,7 @@ Two guards now exist:
 ## Site navigation (header + footer Rentals link)
 
 One definition: `scripts/lib/site_chrome.js` (owner ruling 2026-10-13: Porch ·
-Celebrations · Grazing & Events · Rentals · Pricing · How It Works, then Request a
+Celebrations · Rentals · Pricing · How It Works, then Request a
 Quote and Call or text; no Party Planning in the header). Styles:
 `assets/css/site-nav.css`. `templates/page-shell.js` renders it natively;
 `npm run chrome:install` (in `build:all`) puts it on every published page,
