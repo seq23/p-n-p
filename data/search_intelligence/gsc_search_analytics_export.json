@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-21",
-  "end_date": "2026-12-18",
-  "collected_at": "2026-12-21T22:49:32.692266+00:00",
+  "start_date": "2026-11-22",
+  "end_date": "2026-12-19",
+  "collected_at": "2026-12-22T21:13:19.443608+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -37,9 +37,9 @@
         "bachelorette party"
       ],
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 5,
       "ctr": 0,
-      "position": 8.333333333333332
+      "position": 7.4
     },
     {
       "keys": [
@@ -205,15 +205,6 @@
     },
     {
       "keys": [
-        "party"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 10
-    },
-    {
-      "keys": [
         "party event planning"
       ],
       "clicks": 0,
@@ -244,7 +235,7 @@
         "party planner"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
       "position": 1
     },
@@ -331,6 +322,15 @@
     },
     {
       "keys": [
+        "partyplanner"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 4
+    },
+    {
+      "keys": [
         "pary"
       ],
       "clicks": 0,
@@ -364,6 +364,15 @@
       "impressions": 1,
       "ctr": 0,
       "position": 8
+    },
+    {
+      "keys": [
+        "where to have a birthday party"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 25
     }
   ],
   "by_page": [
@@ -371,10 +380,10 @@
       "keys": [
         "https://porchandparty901.com/"
       ],
-      "clicks": 11,
-      "impressions": 125,
-      "ctr": 0.088,
-      "position": 8.776
+      "clicks": 10,
+      "impressions": 123,
+      "ctr": 0.08130081300813008,
+      "position": 8.910569105691057
     },
     {
       "keys": [
@@ -413,9 +422,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 5,
       "ctr": 0,
-      "position": 8.333333333333332
+      "position": 7.4
     },
     {
       "keys": [
@@ -599,16 +608,6 @@
     },
     {
       "keys": [
-        "party",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 10
-    },
-    {
-      "keys": [
         "party event planning",
         "https://porchandparty901.com/"
       ],
@@ -643,7 +642,7 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
       "position": 1
     },
@@ -759,6 +758,16 @@
     },
     {
       "keys": [
+        "partyplanner",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 4
+    },
+    {
+      "keys": [
         "pary",
         "https://porchandparty901.com/"
       ],
@@ -796,12 +805,22 @@
       "impressions": 1,
       "ctr": 0,
       "position": 8
+    },
+    {
+      "keys": [
+        "where to have a birthday party",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 25
     }
   ],
   "counts": {
-    "by_query": 39,
+    "by_query": 40,
     "by_page": 2,
-    "by_query_page": 41
+    "by_query_page": 42
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
