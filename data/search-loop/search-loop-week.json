@@ -3,51 +3,32 @@
   "week": "2026-W52",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-21T21:47:46.019Z",
+  "generated_at": "2026-12-22T19:58:22.970Z",
   "state": "running",
-  "published": 4,
+  "published": 0,
   "indexed": 0,
   "pace": 10,
   "ai_visitors": 0,
-  "ai_bot_hits": 305,
+  "ai_bot_hits": 325,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 0,
-  "held_by_cap": 76,
-  "redirected": [
-    {
-      "query": "first birthday party planner near me",
-      "strengthen": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-15"
-    },
-    {
-      "query": "fall porch package near me",
-      "strengthen": "https://porchandparty901.com/services/fall-porch-decorating",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-15"
-    },
-    {
-      "query": "grazing table for engagement party",
-      "strengthen": "https://porchandparty901.com/questions/grazing-table-for-birthday-party",
-      "matched_by": "high token overlap (0.60 >= 0.6)",
-      "at": "2026-12-15"
-    }
-  ],
+  "held_by_cap": 80,
+  "redirected": [],
   "cap": {
     "max_live_pages": 38,
-    "live": 43,
+    "live": 42,
     "room": 0,
     "why": "down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before"
   },
   "notes": [
-    "FIND relevance_screen: not read: every $0 lane of kind 4 is out — workers_ai_cf2: Workers AI daily allowance used (AiError: AiError: you have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare's Workers ) (openrouter_free:nemotron-3-ultra-550b-a55b:free:http_404, openrouter_free:nemotron-3.5-super-vl:free:empty, workers_ai_cf2:llama-3.3-70b-instruct-fp8-fast:allowance used); nothing was generated and no paid model was tried (lexical floor only)",
-    "cap: down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before",
-    "BUILD held by the cap: 43 live engine page(s), cap 38 (down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued",
-    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 7 page(s) due, 1 checked, 0 changed",
-    "CHECK learning: can-be-#1 weight \"neighbour\" 35 -> 31.5 (0% of 5 can-be-#1 pages picked on it reached the top 3)",
-    "CHECK learning: can-be-#1 weight \"unanswered\" 30 -> 27 (0% of 5 can-be-#1 pages picked on it reached the top 3)"
+    "BUILD held by the cap: 42 live engine page(s), cap 38 (down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued",
+    "strengthen of /questions/local-event-planning-companies: the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"food is often the centerpiece of any get together they invite guests t...\", the page does not)",
+    "strengthen of /questions/local-party-planners-near-me: the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"porch party brings every item and does the setup for memphis area fami...\", the page does not)",
+    "strengthen of /questions/party-decor-services: the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"a party decor service is a team that brings the decorations to your pa...\", the page does not)",
+    "REFRESH: /questions/birthday-party-organisers-near-me the page was edited after its draft was saved, so a re-render would undo that edit; left as it is",
+    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 6 page(s) due, 1 checked, 0 changed"
   ],
   "lanes": {
     "ratio": {
@@ -55,8 +36,8 @@
       "striking": 1
     },
     "can_be_one": {
-      "pages": 29,
-      "measured": 5,
+      "pages": 28,
+      "measured": 15,
       "top3": 0,
       "hit_rate": 0
     },
@@ -92,7 +73,7 @@
   },
   "ai_misses": {
     "read": "ok",
-    "week": "2026-W51",
+    "week": "2026-W52",
     "misses": 3,
     "strengthened": [],
     "new_candidates": [],
@@ -108,10 +89,22 @@
       {
         "id": "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0",
         "reason": "failed the gate, left as it was: product claim: \"Please note that there is no rental delivery for these items, so you can easily swing by to grab your chosen games on the way to your venue.\" is not in the site's product facts (Contradicts the 'does NOT' list and fact 14, which state businesses can have them delivered for $20.); say only what product.facts says about Porch & Party; product claim: \"Because we do not provide delivery services for these specific rental items, you can easily grab them on your schedule and bring them along to your party venue \" is not in the site's product facts (Contradicts the 'does NOT' list and fact 14, which state businesses can have them delivered for $20.); say only what product.facts says about Porch & Party"
+      },
+      {
+        "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
+        "reason": "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"food is often the centerpiece of any get together they invite guests t...\", the page does not)"
+      },
+      {
+        "id": "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0",
+        "reason": "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"porch party brings every item and does the setup for memphis area fami...\", the page does not)"
+      },
+      {
+        "id": "af22753796548c4ce92b6b7ae6b59b01c5c62974",
+        "reason": "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"a party decor service is a team that brings the decorations to your pa...\", the page does not)"
       }
     ],
     "rejected": [],
-    "could_not_tell": 4
+    "could_not_tell": 3
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -137,5 +130,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/50906712892"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/51155447764"
 }

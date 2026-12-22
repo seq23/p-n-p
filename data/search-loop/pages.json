@@ -309,7 +309,14 @@
       "indexnow_at": "2026-11-07",
       "inspected_at": "2026-12-18",
       "indexed": false,
-      "modified_at": "2026-11-20"
+      "modified_at": "2026-11-20",
+      "refreshed": {
+        "at": "2026-12-22",
+        "changes": [],
+        "left": [
+          "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"birthday party organisers near me are local celebration experts who ta...\", the page does not)"
+        ]
+      }
     },
     {
       "slug": "birthday-party-games",
@@ -804,7 +811,7 @@
       },
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-21",
+      "inspected_at": "2026-12-22",
       "indexed": false
     },
     {
@@ -877,7 +884,7 @@
       ],
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-21",
+      "inspected_at": "2026-12-22",
       "indexed": false
     },
     {
@@ -979,7 +986,7 @@
           "week": "2026-W51"
         }
       },
-      "inspected_at": "2026-12-21",
+      "inspected_at": "2026-12-22",
       "indexed": false
     },
     {
@@ -1053,7 +1060,7 @@
         "christmas decor rentals virginia"
       ],
       "indexnow_at": "2026-12-06",
-      "inspected_at": "2026-12-21",
+      "inspected_at": "2026-12-22",
       "indexed": false
     },
     {
@@ -1131,7 +1138,7 @@
         "b1 title does not put the search first"
       ],
       "indexnow_at": "2026-12-07",
-      "inspected_at": "2026-12-21",
+      "inspected_at": "2026-12-22",
       "indexed": false
     },
     {
@@ -1194,8 +1201,23 @@
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
-      "checks": {},
-      "indexnow_at": "2026-12-09"
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "birthday-party-coordinator-near-me",
@@ -1247,8 +1269,23 @@
           "after_hash": "d51108afd52c99a67f8bbc42a80741b7e781b3045645fd03ba9f986f97388839"
         }
       ],
-      "checks": {},
-      "indexnow_at": "2026-12-09"
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "rent-christmas-decorations-outdoor",
@@ -1293,7 +1330,20 @@
         "https://porchandparty901.com/services/christmas-porch-decorating"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "extra_queries": [
         "rent christmas decorations dubai",
         "rent christmas decorations uk",
@@ -1301,7 +1351,9 @@
         "outdoor christmas decoration rentals near me",
         "christmas decorations for rent"
       ],
-      "indexnow_at": "2026-12-09"
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "party-planner-school-near-me",
@@ -1346,11 +1398,26 @@
         "https://porchandparty901.com/faq/"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b1 title does not put the search first"
       ],
-      "indexnow_at": "2026-12-09"
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "birthday-party-planner-template-free",
@@ -1396,12 +1463,27 @@
         "https://porchandparty901.com/areas/"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "extra_queries": [
         "birthday party planner online free",
         "birthday party planner template"
       ],
-      "indexnow_at": "2026-12-09"
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "artificial-christmas-tree-rental-near-me",
@@ -1446,14 +1528,29 @@
         "https://porchandparty901.com/areas/"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b2 meta description is 162 chars (aim 120-160)"
       ],
       "extra_queries": [
         "potted christmas tree rental near me"
       ],
-      "indexnow_at": "2026-12-09"
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "where-can-i-find-christmas-decor-rentals",
@@ -1499,8 +1596,23 @@
         "https://porchandparty901.com/areas/"
       ],
       "linked_from": [],
-      "checks": {},
-      "indexnow_at": "2026-12-09"
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "event-management-near-me-for-birthday-party",
@@ -1546,11 +1658,26 @@
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "extra_queries": [
         "birthday event planners near me"
       ],
-      "indexnow_at": "2026-12-09"
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "event-management-near-me-for-baby-shower",
@@ -1603,8 +1730,23 @@
           "after_hash": "4b7ca45a55b67889cc959c271d06d9e7488900dc32c35667f137a8f20fe516ef"
         }
       ],
-      "checks": {},
-      "indexnow_at": "2026-12-09"
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "party-planning-business-name-ideas",
@@ -1657,8 +1799,23 @@
           "after_hash": "5dcdb1c2b940b4ecd48aa99cfc97626dc32e854b016ecfdff276031548836206"
         }
       ],
-      "checks": {},
-      "indexnow_at": "2026-12-09"
+      "checks": {
+        "w2": {
+          "at": "2026-12-22",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-09",
+      "inspected_at": "2026-12-22",
+      "indexed": false
     },
     {
       "slug": "virtual-event-planning-services-for-parties",
