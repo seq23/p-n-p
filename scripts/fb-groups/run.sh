@@ -33,7 +33,9 @@ log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 say() { echo "$*"; echo "$(date '+%F %T') $*" >> "$LOG"; }
 G() { node "$HERE/groups.mjs" "$@"; }
 cfg() { node -e 'const c=require(process.argv[1]); const v=c[process.argv[2]]; console.log(v === undefined ? process.argv[3] : Array.isArray(v) ? v.join(" ") : v)' "$PNP_GROUPS_CONFIG" "$1" "${2:-}"; }
-open_chrome() { [ -n "${PNP_GROUPS_NO_OPEN:-}" ] || { open -ga "Google Chrome"; sleep 20; }; }
+# Her seq.taylor profile by name (22 Dec 2026): plain "open Chrome" never opened that profile when its window was closed,
+# so the Claude extension was not connected and the job stopped. -n hands the request to her running Chrome.
+open_chrome() { [ -n "${PNP_GROUPS_NO_OPEN:-}" ] || { open -gna "Google Chrome" --args --profile-directory="${FB_CHROME_PROFILE:-Default}"; sleep 20; }; }
 
 notify_her() { # subject, body — Camille's email to her (the one real to-do: a browser only she can open)
   if [ -n "${PNP_GROUPS_NOTIFY_CMD:-}" ]; then "$PNP_GROUPS_NOTIFY_CMD" "$1" "$2"
