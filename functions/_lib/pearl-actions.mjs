@@ -51,6 +51,7 @@ export const ACT_SAY = {
   noUndo: 'There is nothing to undo on that card.',
   noteWords: 'I only save your words whole, as you typed them. Put the name first, like: add a note to Dana: the gate code is on the side.',
   textWords: 'I only use your words whole, as you typed them, so I made no card. Put the name first, like: text Dana: we are running late.',
+  textWho: 'I could not tell for sure who that text is for, so I made no card. Put the name first, like: send Dana the running late text.',
   tooLong: 'That is longer than I can take in one go, so I made no card. Make it shorter and ask again.',
 };
 
@@ -84,23 +85,68 @@ const straight = (s) => String(s).replace(/[‘’‛′ʼ]/g, "'").replace(/[�
 // For comparing only: quote shapes, spacing, capitals, outer quotes and the closing stop made equal.
 const plain = (s) => straight(s || '').replace(/\s+/g, ' ').trim().replace(/^["']+|["'.!?\s]+$/g, '').toLowerCase();
 const RECIPIENT = new Set(['her', 'him', 'them']);
-// "her", "him" or "them" is the customer only where the command puts it, at the very start:
-// "text her", "note for them". Anywhere later it is part of the message and names nobody.
-const TO_THEM = /^\s*(?:please\s+)?(?:add\s+(?:a\s+)?note\s+(?:to|for)|send\s+(?:a\s+|the\s+)?(?:\w+\s+){0,2}?(?:text|message|note|reminder)\s+to|note(?:\s+(?:to|for))?|text|tell|message|remind|send)\s+(?:her|him|them)\b/i;
+// The customer, by name or as "her", "him" or "them", counts only where the command puts them, at
+// the very start: "text Omar", "can you text her", "let them know". A name or a "her" found later
+// is part of the message: taking it for the customer would cut off the start of her words.
+const ASKING = String.raw`^\s*(?:(?:hey|hi|ok|okay)[\s,]+)?(?:pearl[\s,:]+)?(?:(?:please|pls|plz)[\s,]+)?(?:(?:can|could|would|will)\s+(?:you|u)\s+(?:(?:please|pls|plz)\s+)?|i\s+(?:need|want)\s+(?:you\s+)?to\s+)?(?:just\s+)?`;
+const VERB = String.raw`(?:(?:(?:add|leave|make|write|save|put)\s+(?:a\s+)?)?(?:(?:quick|new)\s+)?note(?:\s+(?:to|for|on))?|add\s+(?:this\s+)?to|send\s+(?:a\s+|the\s+)?(?:(?:quick|short|text|payment)\s+){0,2}?(?:text|message|note|reminder)(?:\s+to)?|(?:a\s+)?(?:quick\s+)?(?:text|message|txt|msg)(?:\s+(?:to|for|back))?|send|shoot|write(?:\s+to)?|reply(?:\s+to)?|tell|remind|ask)`;
+const TO_THEM = new RegExp(String.raw`${ASKING}(?:${VERB}\s+(?:her|him|them)\b|let\s+(?:her|him|them)\s+know\b)`, 'i');
+const BEFORE_NAME = new RegExp(String.raw`${ASKING}(?:(?:${VERB}|let)[\s,:\-–—]+)?(?:(?:the|mr\.?|mrs\.?|ms\.?|miss|dr\.?)\s+)?$`, 'i');
+// What follows the customer may still be the command. "send Omar a text …": "a text" is skipped.
+// "ask Omar for the gate code" is not a message she wrote, so only a colon, comma, dash or quote
+// marks after "ask" say where her own words start. Returns where they start, or 0 for none.
+function commandEnd(text, before, end) {
+  const rest = text.slice(end);
+  if (/\bask\b\W*(?:(?:her|him|them|the|mr|mrs|ms|miss|dr)\b\W*)?$/i.test(before)) return /^\s*(?:[:,–—"“]|-\s)/.test(rest) ? end : 0;
+  const aText = /\b(?:send|shoot)\b\W*(?:(?:her|him|them|the|mr|mrs|ms|miss|dr)\b\W*)?$/i.test(before)
+    && /^\s+a\s+(?:quick\s+)?(?:text\s+message|text|message)\b/i.exec(rest);
+  return aText ? end + aText[0].length : end;
+}
 // Her sentence word by word, split as the finder splits a name, so "Omar:we" is two words.
 const WORD = /[\p{L}\p{M}\p{N}]+(?:'s(?![\p{L}\p{N}])|(?<=s)'(?![\p{L}\p{N}]))?/giu;
 const NAME_ENDS = /[:,–—]|\s-|-\s/;
 
-// Where the customer's name ends in her sentence, found the way the finder found the customer:
-// its own words (accents, 's and plurals), and the one-letter slip she confirmed on a name button.
-function nameEnd(text, name, who) {
+const namedIn = (who) => {
   const named = words(who).filter((w) => w.length > 1);
   if (named.length > 1 && named[0] === 'the') named.shift();
-  if (!named.length || named.every((w) => POINTING.has(w))) return (text.match(TO_THEM) || [''])[0].length;
+  return named;
+};
+const pointing = (named) => named.every((w) => POINTING.has(w)); // no name at all, or only "her"
+
+// The customer's name where the command puts it, found the way the finder found the customer: its
+// own words (accents, 's and plurals), and the one-letter slip she confirmed on a name button.
+function atCommand(text, name, named) {
   const said = [...text.matchAll(WORD)].map((m) => ({ w: words(m[0])[0], own: m[0].includes("'"), start: m.index, end: m.index + m[0].length }));
   let i = said.findIndex((t) => named.some((w) => same(t.w, w) || same(w, t.w)));
-  if (i < 0) return 0;
+  if (i < 0) return null;
   const full = words(name);
+  // Back over the rest of the name ("Omar Lane" when only "Lane" was picked), then only a command.
+  let first = i;
+  while (first > 0 && full.some((n) => same(said[first - 1].w, n) || near(said[first - 1].w || '', n))) first -= 1;
+  const before = text.slice(0, said[first].start);
+  return BEFORE_NAME.test(before) ? { said, i, full, before } : null;
+}
+
+// A saved text has none of her words to check, so this is what ties it to a customer: her sentence
+// names them where the command puts them, or says "her", "him" or "them" there. Never whoever was
+// opened last because the model left the name out, and never a name found inside her message.
+function meantFor(sentence, name, who) {
+  const text = straight(sentence);
+  const named = namedIn(who);
+  return pointing(named) ? TO_THEM.test(text) : Boolean(atCommand(text, name, named));
+}
+
+// Where the customer's name ends in her sentence, or 0 when the command does not put them there.
+function nameEnd(text, name, who) {
+  const named = namedIn(who);
+  if (pointing(named)) {
+    const to = (text.match(TO_THEM) || [''])[0];
+    return to && commandEnd(text, to.replace(/\s+know$/i, ''), to.length);
+  }
+  const found = atCommand(text, name, named);
+  if (!found) return 0;
+  const { said, full, before } = found;
+  let { i } = found;
   let j = full.findIndex((n) => same(said[i].w, n) || near(said[i].w || '', n));
   let k = named.indexOf(said[i].w);
   // "Omar Lane" and "Omar L." are one name; a colon, comma or dash ends it.
@@ -114,7 +160,11 @@ function nameEnd(text, name, who) {
   }
   // "Omar's job: the gate code" names the job, not the start of her words.
   if (said[i].own && said[i + 1]?.w === 'job' && /^\s*[:,\-–—]/.test(text.slice(said[i + 1].end))) i += 1;
-  return text[said[i].end] === '.' ? said[i].end + 1 : said[i].end;
+  const end = text[said[i].end] === '.' ? said[i].end + 1 : said[i].end;
+  // "let Omar know we are late": "know" belongs to the command. "let Omar" without it asks nothing.
+  if (!/\blet\s+(?:\S+\s+)?$/i.test(before)) return commandEnd(text, before, end);
+  const know = /^\s+know\b/i.exec(text.slice(end));
+  return know ? end + know[0].length : 0;
 }
 
 // Everything after the name (or the command's "her", "him", "them") in what she typed.
@@ -199,7 +249,6 @@ const PLAN = {
   },
 
   async draft_text({ env, inputs, ctx, job, d }) {
-    if (phoneDigits(d.r.phone).length !== 10) return say(`There is no phone number on file for ${shortName(d.r.name)}, so I can't start a text.`, [cardLink(job.key)]);
     const facts = await textFacts(env.DB, job.key, d);
     const c = quickCtx(facts);
     const menu = menuFor({ services: d.services, current: d.st.archived_at || gone(d) ? 'finished' : d.s.current });
@@ -207,6 +256,10 @@ const PLAN = {
     const own = inputs.words ? typedBy(inputs, 'words', ctx, d.r.name) : '';
     // Words of hers that could not be copied whole never turn into a saved text: she is asked again.
     if (inputs.words && !own && !inputs.quick) return again(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.textWords);
+    // A tap on "Which text?" carries no sentence: it was checked before that was asked.
+    const sentence = ctx.tapped ? inputs.said : ctx.question;
+    if (!own && sentence && !meantFor(sentence, d.r.name, inputs.who)) return again(ACT_SAY.textWho);
+    if (phoneDigits(d.r.phone).length !== 10) return say(`There is no phone number on file for ${shortName(d.r.name)}, so I can't start a text.`, [cardLink(job.key)]);
     const q = inputs.words && !own ? null : items.find((x) => x.id === inputs.quick);
     const words = q ? '' : own;
     if (!q && !words) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id } })));
@@ -264,8 +317,9 @@ export async function propose(env, tool, inputs, ctx, copy) {
     if (own && inputs[own] && !plain(ctx.question).endsWith(plain(inputs[own]))) return again(own === 'note' ? ACT_SAY.noteWords : ACT_SAY.textWords).answer;
     const keep = {};
     for (const k of ['step', 'quick', own]) if (k && inputs[k]) keep[k] = inputs[k];
-    if (own && keep[own]) Object.assign(keep, { said: ctx.question, who: inputs.who });
-    return { ...found.answer, buttons: found.answer.buttons?.map((b) => (b.tool === tool ? { ...b, inputs: { ...b.inputs, ...keep } } : b)) };
+    if (tool === 'draft_text' || (own && keep[own])) Object.assign(keep, { said: ctx.question, who: inputs.who });
+    // "Which customer?" and "I can't find" offer nothing to tap, so her sentence goes back in the box.
+    return { ...found.answer, ...(own && !found.answer.buttons ? { again: true } : {}), buttons: found.answer.buttons?.map((b) => (b.tool === tool ? { ...b, inputs: { ...b.inputs, ...keep } } : b)) };
   }
   const { job } = found;
   // Anything cut off on this job is read back first, and the new card says what happened.
