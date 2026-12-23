@@ -22,10 +22,12 @@
 // needs: playwright (CI installs it: .github/workflows/header-fit.yml)
 import fs from 'node:fs';
 import http from 'node:http';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const { serviceOf } = createRequire(import.meta.url)('../lib/site_chrome.js');
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : null; };
 const PHONES = [320, 360, 375, 390, 414];
 const DESKTOP = [768, 1366];
@@ -187,7 +189,7 @@ function measure() {
   };
 }
 
-function check(m, where) {
+function check(m, where, p) {
   const e = [];
   if (m.error) return [`${where}: ${m.error}`];
   // A page that scrolls sideways on a phone fails, naming its widest element; on wider screens it is reported.
@@ -220,7 +222,9 @@ function check(m, where) {
     if (by.book && by.book.text !== 'Book online') e.push(`${where}: desktop Book reads "${by.book.text}"`);
     if (by.call && by.call.href !== TEL) e.push(`${where}: call dials ${by.call.href}, not ${TEL}`);
   }
-  if (by.book && by.book.href !== '/request') e.push(`${where}: Book opens ${by.book.href}, not /request`);
+  // On a service page Book opens the form with that service chosen.
+  const bookHref = serviceOf(p) ? `/request?service=${serviceOf(p)}#request-form` : '/request';
+  if (by.book && by.book.href !== bookHref) e.push(`${where}: Book opens ${by.book.href}, not ${bookHref}`);
   return e;
 }
 
@@ -312,7 +316,7 @@ try {
             await page.screenshot({ path: path.join(SHOTS, `header-${vw}-${scheme}.png`), clip: { x: 0, y: 0, width: vw, height: 120 } });
           }
           await page.close();
-          const e = check(m, where);
+          const e = check(m, where, p);
           errors.push(...e);
           if (!m.error) measured += 1;
           if (p === pages[0] || e.length) rows.push(`${where}: row ${m.controls?.map((c) => c.missing ? `${c.name}=MISSING` : `${c.name} ${c.left.toFixed(0)}-${c.right.toFixed(0)}`).join(', ')}; header ${m.headerScroll}px; 901 badge ${m.plaquePx}px`);
