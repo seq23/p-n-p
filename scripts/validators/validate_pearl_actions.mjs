@@ -209,23 +209,67 @@ const { SIGN_OFF } = await mod('functions/_lib/quick-texts.mjs');
 base = await world();
 const ask = (q, who, more = {}) => typed(q, { tool: 'draft_text', who, ...more });
 let x = await ask('text Omar we are running late', 'Omar', { words: 'we are running late' });
-must(x.card?.quote === `We are running late\n${SIGN_OFF}`, `her own words are not the text: ${all(x)}`);
+must(x.card?.quote === `we are running late\n${SIGN_OFF}`, `her own words are not the text, exactly: ${all(x)}`);
 must(/your words, as you typed them/.test(x.card.warning) && /Nothing is sent until you press Send/.test(x.card.warning), `the card does not say whose words: ${x.card?.warning}`);
 done = await yes(x);
-must(done.buttons?.[0]?.href.startsWith('sms:') && decodeURIComponent(done.buttons[0].href).includes('We are running late') && !done.undo && mails.length === 0 && (await world()) === base, `the text was not handed to Messages only: ${all(done)}`);
-// Reworded, invented, or cut short of what she typed: a saved text, and the card says so.
+must(done.buttons?.[0]?.href.startsWith('sms:') && decodeURIComponent(done.buttons[0].href).includes('we are running late') && !done.undo && mails.length === 0 && (await world()) === base, `the text was not handed to Messages only: ${all(done)}`);
+// Her words are the whole of what she typed after the name, or there is no card: never a part of
+// it, never the model's writing, and never a saved text in its place.
+const noCard = (got, said) => !got.card && got.say === said && !got.buttons;
 for (const [q, words] of [
+  ['text Omar do not pay until we call', 'pay until we call'],
+  ['text Omar that comes to two hundred fifty dollars', 'fifty dollars'],
+  ['text Omar tell him that we moved it', 'we moved it'],
   ['text Omar we are running late', 'Hi {first}, we are running a little late.'],
   ['text Omar what he owes', 'You owe $7,777. Pay now.'],
   ['text Omar what he owes', 'You owe seven thousand dollars'],
   ['text Omar you owe 50', 'you owe 5'],
-  ['text Omar that comes to 250 dollars', '50 dollars'],
   ['text Omar pay nothing until we call', 'pay nothing'],
+  ['text Omar’s wife we are late', 'we are late'],
 ]) {
   x = await ask(q, 'Omar', { words });
-  must(Boolean(x.card) && /I used the saved text\. I don't write texts of my own/.test(x.card.warning), `the model's words were taken: ${words} ${all(x)}`);
-  must(!x.card?.quote.includes(words) && !/7,777|seven thousand|a little late/.test(all(x)), `the model's words are on the card: ${words} ${all(x)}`);
+  must(noCard(x, A.ACT_SAY.textWords), `a text that is not all of what she typed got a card: ${q} / ${words} ${all(x)}`);
 }
+// Curly and straight marks are the same words, and the card keeps the ones she typed.
+for (const [mine, model] of [
+  ['we’re running late', "we're running late"],
+  ["we're running late", 'we’re running late'],
+  ['the “side” gate is open', 'the "side" gate is open'],
+]) {
+  x = await ask(`text Omar ${mine}`, 'Omar', { words: model });
+  must(x.card?.quote === `${mine}\n${SIGN_OFF}`, `marks that differ lost her words: ${mine} / ${model} ${all(x)}`);
+}
+// The ways a name is written before the words.
+for (const [q, who, mine] of [
+  ['text Omar Lane: do not come Saturday', 'Omar Lane', 'do not come Saturday'],
+  ['text Omar L. we are here', 'Omar', 'we are here'],
+  ['send a text to Omar - please do not park in front', 'Omar', 'please do not park in front'],
+  ['text Omar "see you soon"', 'Omar', 'see you soon'],
+  ['text Omar: Omar, we are outside', 'Omar', 'Omar, we are outside'],
+]) {
+  x = await ask(q, who, { words: mine });
+  must(x.card?.quote === `${mine}\n${SIGN_OFF}`, `her words after the name: ${q} ${all(x)}`);
+}
+x = await ask('text him we are on our way now', 'him', { words: 'we are on our way now' });
+must(x.card?.quote === `we are on our way now\n${SIGN_OFF}`, `her words after "him": ${all(x)}`);
+// More than the box holds would arrive short, so it is refused rather than cut.
+const long = `text Omar ${'we are running late and '.repeat(14)}do not wait`;
+x = await ask(long, 'Omar', { words: long.slice(10, 300).trim() });
+must(long.length > 300 && noCard(x, A.ACT_SAY.tooLong), `a cut off sentence got a card: ${all(x)}`);
+// A saved text named beside words that are not hers whole: she picks, Pearl does not.
+x = await ask('text Omar do not pay until we call', 'Omar', { words: 'pay until we call', quick: 'got' });
+must(!x.card && x.say === 'Which text?' && (x.buttons || []).every((b) => b.inputs?.quick), `a saved text stood in for her words: ${all(x)}`);
+x = await ask('text Omar thanks', 'Omar', { words: 'thanks', quick: 'got' });
+must(Boolean(x.card) && !/your words/.test(x.card.warning), `a saved text she asked for was not used: ${all(x)}`);
+// Through "which Dana?" the same rule holds, whichever Dana she taps.
+x = await ask('text Dana do not ring the bell', 'Dana', { words: 'do not ring the bell' });
+let pick = await tap({ tool: 'draft_text', ...x.buttons[0].inputs });
+must(!x.card && pick.card?.quote === `do not ring the bell\n${SIGN_OFF}`, `her words did not survive the name pick: ${all(x)} ${all(pick)}`);
+x = await ask('text Dana do not ring the bell', 'Dana', { words: 'ring the bell' });
+pick = await tap({ tool: 'draft_text', ...(x.buttons?.[0]?.inputs || {}) });
+must(noCard(pick, A.ACT_SAY.textWords), `the start was dropped after the name pick: ${all(x)} ${all(pick)}`);
+x = await ask('text Dana do not ring the bell', 'Dana', { words: 'You owe seven dollars' });
+must(noCard(x, A.ACT_SAY.textWords), `the model's words were kept for the name pick: ${all(x)}`);
 // A blank is named on the card, before she can open Messages, and again after.
 x = await ask('text Omar we are on the way', 'Omar', { quick: 'omw' });
 must(/Fill in the blank before you send: "We're on our way, about __ minutes out\."/.test(x.card?.warning || ''), `the blank is not named: ${all(x)}`);
@@ -262,6 +306,7 @@ env.MAILER = { fetch: async () => { throw new Error('the line dropped'); } };
 a = await yes(m);
 env.MAILER = mailer;
 must(/could not tell/.test(a.say) && !a.undo, `an unknown send reads as sent or failed: ${all(a)}`);
+must(a.buttons?.[0]?.href === `/admin/invoices/${omarInv}` && a.buttons[0].label === 'Open the invoice', `an unsure email does not open the invoice: ${all(a)}`);
 m = await typed('email Omar his invoice again', { tool: 'send_invoice_copy', who: 'Omar' });
 must(lastLine(m).includes(A.NOT_SURE_SENT) && !/No extra copy emailed yet|Last copy emailed/.test(lastLine(m)), `after an unknown send the card forgets it: ${all(m)}`);
 await run("DELETE FROM invoice_copy_sends WHERE state != 'sent'");
@@ -281,6 +326,8 @@ must((a.buttons || []).length > 0 && a.buttons.every((b) => ['takedown', 'pickup
 
 
 must(V.pearlSheet({ who: 'x' }).includes('.pearlsheet:has(.pearlcard) .pearlbtns{display:none}'), 'the quick buttons stay over the card, pushing Yes off a small screen');
+// The box lets one more character in than Pearl takes, so a long paste is refused, never quietly cut.
+must(V.pearlSheet({ who: 'x' }).includes('maxlength="301"'), 'the box cuts a long sentence before Pearl can see it was long');
 
 // ---- 8. two people with one name ----------------------------------------------------------------
 base = await world();
@@ -289,7 +336,17 @@ must(!a.card && (a.buttons || []).filter((b) => b.tool === 'add_note' && b.input
 let p = await tap({ tool: 'add_note', ...a.buttons[0].inputs });
 must(Boolean(p.card) && p.card.quote === 'the dog is friendly', `the pick did not make the card: ${all(p)}`);
 a = await typed('add a note to Dana: x', { tool: 'add_note', who: 'Dana', note: 'Customer says she paid in full' });
-must((a.buttons || []).every((b) => !b.inputs?.note), `the model wrote a note of its own: ${all(a)}`);
+must(!a.card && !a.buttons && a.say === A.ACT_SAY.noteWords, `the model wrote a note of its own: ${all(a)}`);
+// A note is her whole sentence too: the start is never dropped, and her marks are kept.
+a = await note('Omar', 'do not use the side gate');
+must(a.card?.quote === 'do not use the side gate', `her whole note: ${all(a)}`);
+a = await typed('add a note to Omar: do not use the side gate', { tool: 'add_note', who: 'Omar', note: 'use the side gate' });
+must(!a.card && a.say === A.ACT_SAY.noteWords, `a note lost its "do not": ${all(a)}`);
+a = await typed('add a note to Omar: the dog’s in the yard', { tool: 'add_note', who: 'Omar', note: "the dog's in the yard" });
+must(a.card?.quote === 'the dog’s in the yard', `a curly mark lost her note: ${all(a)}`);
+a = await typed('add a note to Dana: do not ring the bell', { tool: 'add_note', who: 'Dana', note: 'ring the bell' });
+p = await tap({ tool: 'add_note', ...(a.buttons?.[0]?.inputs || {}) });
+must(!p.card && p.say === A.ACT_SAY.noteWords, `a note lost its "do not" after the name pick: ${all(a)} ${all(p)}`);
 a = await typed('note for Kit please', { tool: 'add_note', who: 'Kit', note: 'Customer says she paid in full' });
 must(!a.card && a.say === A.ACT_SAY.noteWords, `a note she never typed got a card: ${all(a)}`);
 
@@ -374,6 +431,19 @@ must(a.say === A.ACT_SAY.cantSee && a.retry === true && (await statusOf(c3)) ===
 // Asking again on that job says it too.
 a = await note('Kit', 'asking again');
 must(all(a.card?.rows || []).includes('Earlier') && all(a.card.rows).includes('I got cut off') && (await statusOf(c3)) === 'cut', `a new card says nothing about the cut one: ${all(a)}`);
+const wrote = await note('Kit', 'this one was saved');
+await yes(wrote);
+const lost = await note('Kit', 'this one was not');
+await cut(wrote, { ago: A.STUCK_MS + 2000 });
+await cut(lost);
+a = await note('Kit', 'asking after two');
+must(all(a.card?.rows || []).includes('The note is on the job.') && all(a.card?.rows || []).includes('The note is not on the job.'), `only one of two cut cards is reported: ${all(a)}`);
+let words = await ask('text Omar do not come yet', 'Omar', { words: 'do not come yet' });
+await cut(words);
+a = await yes(words);
+must(Boolean(again(a)), `no fresh text card offered: ${all(a)}`);
+fresh = await tap({ tool: again(a).tool, ...again(a).inputs });
+must(fresh.card?.quote === words.card.quote, `the fresh text card changed her words: ${all(fresh)}`);
 // An undo cut off: read back, and still undoable if the note is there.
 c3 = await note('Kit', 'undo me');
 done = await yes(c3);
@@ -406,6 +476,7 @@ await cut(m);
 await run("UPDATE invoice_copy_sends SET state = 'sending' WHERE send_key = ?1", m.card.id);
 a = await yes(m);
 must(a.say.includes(A.NOT_SURE_SENT) && !/No email went|was emailed/.test(a.say) && mails.length === sentBefore, `a cut email that may have gone: ${all(a)}`);
+must((a.buttons || []).some((b) => /^\/admin\/invoices\//.test(b.href || '')) && !(a.buttons || []).some((b) => b.label === 'Open the card'), `a cut unsure email does not open the invoice: ${all(a)}`);
 if (again(a)) must(all((await tap({ tool: again(a).tool, ...again(a).inputs })).card?.rows || []).includes(A.NOT_SURE_SENT) && mails.length === sentBefore, 'the fresh card after an unsure email forgets it');
 await run("DELETE FROM invoice_copy_sends");
 
@@ -486,6 +557,12 @@ must(ui.sent.at(-1)[0] === '/admin/pearl/undo' && all(ui.sent.at(-1)[1]) === '{"
   const read = await oldAsk({ q: 'who owes money' });
   must(read.status === 200 && Boolean(read.say) && read.say !== A.ACT_SAY.notYet, `Pearl cannot even read without the migration: ${all(read)}`);
 }
+
+// ---- 16. half of the migration ---------------------------------------------------------------------
+await run('ALTER TABLE booking_notes DROP COLUMN hidden_at');
+reply = { tool: 'add_note', who: 'Omar', note: 'bring a ladder' };
+const half = await typed('add a note to Omar: bring a ladder', reply);
+must(half.status === 200 && !half.card && half.say === A.ACT_SAY.notYet, `half a migration: ${all(half)}`);
 
 if (bad.length) { console.error(`validate_pearl_actions: ${bad.length} of ${checks} failed\n- ${bad.join('\n- ')}`); process.exit(1); }
 console.log(`validate_pearl_actions: ${checks} checks passed`);

@@ -49,7 +49,9 @@ export const ACT_SAY = {
   changed: 'This changed after I did it. Open the card.',
   notNow: 'Okay, I did nothing.',
   noUndo: 'There is nothing to undo on that card.',
-  noteWords: 'What should the note say? Type it like: add a note to Dana: the gate code is on the side.',
+  noteWords: 'I only save your words whole, as you typed them. Put the name first, like: add a note to Dana: the gate code is on the side.',
+  textWords: 'I only use your words whole, as you typed them, so I made no card. Put the name first, like: text Dana: we are running late.',
+  tooLong: 'That is longer than I can take in one go, so I made no card. Make it shorter and ask again.',
 };
 
 const cardLink = (key, label = 'Open the card') => ({ label, href: `/admin/#c-${b64urlText(key)}` });
@@ -73,23 +75,39 @@ async function fingerprint(db, key, d) {
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// The note must be words the person typed: the model may point at them, never write them.
-function herWords(note, question) {
-  const tokens = String(note || '').trim().replace(/^["'“‘]+|["'”’.!?]+$/g, '').split(/\s+/).filter(Boolean);
-  if (!tokens.length) return '';
-  const m = String(question).match(new RegExp(tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+') + '[.!?]*', 'i'));
-  return m ? m[0].slice(0, NOTE_MAX) : '';
+// A note, or a text she words herself, is what she typed after the customer's name: all of it,
+// character for character. The model writes none of it. Its copy is only compared with that, and
+// any difference means no card: she is asked to type it again.
+const straight = (s) => String(s).replace(/[‘’‛′ʼ]/g, "'").replace(/[“”„‟″]/g, '"');
+// For comparing only: quote shapes, spacing, capitals, outer quotes and the closing stop made equal.
+const plain = (s) => straight(s || '').replace(/\s+/g, ' ').trim().replace(/^["']+|["'.!?\s]+$/g, '').toLowerCase();
+const RECIPIENT = new Set(['her', 'him', 'them']);
+
+// Everything after the first place the name (or "her", "him", "them") stands in what she typed.
+function afterName(question, name, who) {
+  const bare = (t) => straight(t).toLowerCase().replace(/[:,.\-–—]+$/, '');
+  const pointed = bare(String(who || '').trim());
+  const parts = RECIPIENT.has(pointed) ? [pointed] : String(name || '').split(/\s+/).map(bare).filter(Boolean);
+  const tokens = [...String(question).matchAll(/\S+/g)];
+  let i = tokens.findIndex((t) => parts.includes(bare(t[0])));
+  if (i < 0) return '';
+  let j = parts.indexOf(bare(tokens[i][0]));
+  // "Omar Lane" and "Omar L." are one name; a colon, comma or dash ends it.
+  while (tokens[i + 1] && !/[:,\-–—]$/.test(tokens[i][0])) {
+    const next = bare(tokens[i + 1][0]);
+    const last = parts[j + 1];
+    if (!last || !(next === last || (next === last[0] && tokens[i + 1][0].includes('.')))) break;
+    i += 1;
+    j += 1;
+  }
+  const rest = String(question).slice(tokens[i].index + tokens[i][0].length).replace(/^[\s:,\-–—]+/, '').trim();
+  return rest.replace(/^(?:"(.*)"|“(.*)”)$/s, (all, a, b) => a ?? b);
 }
 
-// A text is a saved quick text (code fills any amount) or words the person typed herself. The model
-// writes none of it: it may only point at where her message starts, and the message then runs to the
-// end of what she typed, so no amount can be shortened.
-function herMessage(words, question) {
-  const tokens = String(words || '').trim().replace(/^["'“‘]+|["'”’.!?]+$/g, '').split(/\s+/).filter(Boolean);
-  if (!tokens.length) return '';
-  const body = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
-  const m = String(question).match(new RegExp(`(?<![\\p{L}\\p{N}\\p{Sc}.,])${body}[.!?"'”’\\s]*$`, 'iu'));
-  return m ? m[0].trim() : '';
+function herWhole(copy, question, name, who) {
+  if (!plain(copy)) return '';
+  const rest = afterName(question, name, who);
+  return plain(rest) === plain(copy) ? rest : '';
 }
 
 // Which blank she still has to fill, shown as the sentence it sits in.
@@ -108,9 +126,9 @@ async function textFacts(db, key, d) {
 
 // One builder per tool -> { answer } (nothing to confirm) or the card's words and the payload.
 const PLAN = {
-  async add_note({ env, inputs, ctx, job }) {
-    const note = ctx.tapped ? String(inputs.note || '').trim().slice(0, NOTE_MAX) : herWords(inputs.note, ctx.question);
-    if (!note) return say(ACT_SAY.noteWords);
+  async add_note({ env, inputs, ctx, job, d }) {
+    const note = typedBy(inputs, 'note', ctx, d.r.name).slice(0, NOTE_MAX);
+    if (!note) return say(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.noteWords);
     const n = (await jobNotes(env.DB, job.key)).filter((x) => !x.hidden_at).length;
     return { title: 'Add this note', before: n ? `${n} note${n === 1 ? '' : 's'} on this job` : 'No notes yet', after: 'This note is added', quote: note, payload: { note } };
   },
@@ -164,18 +182,15 @@ const PLAN = {
     const c = quickCtx(facts);
     const menu = menuFor({ services: d.services, current: d.st.archived_at || gone(d) ? 'finished' : d.s.current });
     const items = [...menu.best.items, ...menu.groups.flatMap((g) => g.items)];
-    let q = items.find((x) => x.id === inputs.quick);
-    const own = q ? '' : (ctx.tapped ? String(inputs.words || '').trim() : herMessage(inputs.words, ctx.question));
-    let extra = '';
-    if (own) extra = 'These are your words, as you typed them. Read it before you send.';
-    else if (!q && inputs.words) {
-      q = menu.best.items[0];
-      extra = "I used the saved text. I don't write texts of my own. Read it before you send.";
-    }
-    if (!q && !own) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id } })));
-    const body = own ? `${own[0].toUpperCase()}${own.slice(1)}\n${SIGN_OFF}` : fullText(q, c);
-    const warning = [blankNote(body), 'Nothing is sent until you press Send in Messages.', extra].filter(Boolean).join(' ');
-    return { title: 'Get this text ready', before: 'No text', after: 'It opens in your Messages', quote: body, warning, payload: { body, ...(own ? { words: own } : { quick: q.id }) } };
+    const own = inputs.words ? typedBy(inputs, 'words', ctx, d.r.name) : '';
+    // Words of hers that could not be copied whole never turn into a saved text: she is asked again.
+    if (inputs.words && !own && !inputs.quick) return say(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.textWords);
+    const q = inputs.words && !own ? null : items.find((x) => x.id === inputs.quick);
+    const words = q ? '' : own;
+    if (!q && !words) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id } })));
+    const body = words ? `${words}\n${SIGN_OFF}` : fullText(q, c);
+    const warning = [blankNote(body), 'Nothing is sent until you press Send in Messages.', words && 'These are your words, as you typed them. Read it before you send.'].filter(Boolean).join(' ');
+    return { title: 'Get this text ready', before: 'No text', after: 'It opens in your Messages', quote: body, warning, payload: { body, ...(words ? { words } : { quick: q.id }) } };
   },
 
   async send_invoice_copy({ env, job, d, copy }) {
@@ -199,31 +214,40 @@ const PLAN = {
 
 const draftSig = (d) => JSON.stringify([d.lines, d.depositCents, d.dueDate]);
 
+// Her own words for a card. A tap carries either what she already saw on a card, or (after "which
+// Dana?") the model's copy with her sentence, checked here against the customer she picked.
+function typedBy(inputs, field, ctx, name) {
+  if (ctx.tapped && !inputs.said) return String(inputs[field] || '').trim();
+  if (ctx.cut) return '';
+  return herWhole(inputs[field], ctx.tapped ? inputs.said : ctx.question, name, inputs.who);
+}
+
 // The typed (or chosen) ask -> a card to confirm, or a plain answer. Writes only the pending card.
 export async function propose(env, tool, inputs, ctx, copy) {
   if (!ctx.device) return { say: ACT_SAY.who, buttons: [{ label: 'Choose who I am', href: '/admin/pearl' }] };
   const db = env.DB;
   // Code can arrive before migration 0037: then there is nowhere to keep a card, so none is offered.
-  const ready = await db.prepare('SELECT id FROM pearl_actions LIMIT 1').first().then(() => true, (e) => { if (/no such table/i.test(String(e && e.message))) return false; throw e; });
+  const ready = await db.prepare('SELECT 1 FROM pearl_actions UNION ALL SELECT hidden_at FROM booking_notes LIMIT 1').first().then(() => true, (e) => { if (/no such (table|column)/i.test(String(e && e.message))) return false; throw e; });
   if (!ready) return { say: ACT_SAY.notYet, buttons: [{ label: 'Open the home page', href: '/admin/' }] };
   const found = await findJob(db, tool, { who: inputs.who, pick: inputs.pick }, ctx);
   if (found.answer) {
-    // "Which Dana?" keeps what was asked for, so one tap on a name is enough.
+    // "Which Dana?" keeps what was asked for, so one tap on a name is enough. A copy that is not how
+    // her sentence ends cannot be hers whole, whoever she picks, so she is asked to type it again.
+    const own = tool === 'add_note' ? 'note' : (tool === 'draft_text' ? 'words' : '');
+    if (own && inputs[own] && ctx.cut) return { say: ACT_SAY.tooLong };
+    if (own && inputs[own] && !plain(ctx.question).endsWith(plain(inputs[own]))) return { say: own === 'note' ? ACT_SAY.noteWords : ACT_SAY.textWords };
     const keep = {};
-    for (const k of ['note', 'step', 'quick', 'words']) {
-      let v = inputs[k];
-      if (!ctx.tapped && k === 'note') v = herWords(v, ctx.question);
-      if (!ctx.tapped && k === 'words') v = herMessage(v, ctx.question);
-      if (v) keep[k] = v;
-    }
+    for (const k of ['step', 'quick', own]) if (k && inputs[k]) keep[k] = inputs[k];
+    if (own && keep[own]) keep.said = ctx.question;
     return { ...found.answer, buttons: found.answer.buttons?.map((b) => (b.tool === tool ? { ...b, inputs: { ...b.inputs, ...keep } } : b)) };
   }
   const { job } = found;
   // Anything cut off on this job is read back first, and the new card says what happened.
   const left = (await db.prepare("SELECT * FROM pearl_actions WHERE request_key = ?1 AND status IN ('doing', 'undoing') AND claimed_at <= ?2 ORDER BY claimed_at DESC")
     .bind(job.key, iso(ctx.nowMs - STUCK_MS)).all()).results || [];
-  let earlier = '';
-  for (const row of left) earlier = (await recover(env, row, ctx)).say || earlier;
+  const cut = [];
+  for (const row of left) cut.push((await recover(env, row, ctx)).say);
+  const earlier = [...new Set(cut)].join(' ');
   const d = await loadEdit(env, job.key);
   if (!d) return { say: SAY.dontHave };
   const plan = await PLAN[tool]({ env, inputs, ctx, job, d, copy });
@@ -382,8 +406,11 @@ async function recover(env, row, ctx) {
   if (undoing) return { say, buttons: [cardLink(key)], ...(found ? { undo: row.id } : {}) };
   const again = { pick: b64urlText(key) };
   for (const k of ['note', 'step', 'quick', 'words']) if (payload[k]) again[k] = payload[k];
-  return { say, buttons: [...(found === true ? [] : [{ label: 'Make a new card', tool: row.tool, inputs: again }]), cardLink(key)] };
+  return { say, buttons: [...(found === true ? [] : [{ label: 'Make a new card', tool: row.tool, inputs: again }]), found === null ? lookAt(row, payload) : cardLink(key)] };
 }
+
+// Where she looks when Pearl is not sure: "Sent copies" is on the invoice, everything else on the card.
+const lookAt = (row, payload) => (row.tool === 'send_invoice_copy' ? invoiceLink(payload.invoiceId) : cardLink(row.request_key));
 
 const stuck = (row, nowMs) => row.claimed_at <= iso(nowMs - STUCK_MS);
 
@@ -420,7 +447,7 @@ export async function confirm(env, id, ctx, copy) {
     started = true;
     const out = await DO[row.tool]({ env, id, key, payload, d, copy, who: ctx.who });
     if (out.refused) return await refuse(out.refused);
-    if (out.unsure) { await setStatus(db, id, 'unsure'); return { say: out.unsure, buttons: [cardLink(key)] }; }
+    if (out.unsure) { await setStatus(db, id, 'unsure'); return { say: out.unsure, buttons: [lookAt(row, payload)] }; }
     const after = await loadEdit(env, key);
     await db.prepare("UPDATE pearl_actions SET status = 'done', before_json = ?2, after_json = ?3, after_fingerprint = ?4, confirmed_by = ?5, done_at = ?6 WHERE id = ?1")
       .bind(id, JSON.stringify(out.before), JSON.stringify(out.after), after ? await fingerprint(db, key, after) : null, ctx.who, iso(ctx.nowMs)).run();
@@ -429,7 +456,7 @@ export async function confirm(env, id, ctx, copy) {
   } catch (e) {
     console.error('pearl action', row.tool, e && e.message);
     await setStatus(db, id, started ? 'unsure' : 'pending').catch(() => {});
-    return started ? { say: ACT_SAY.unsure, buttons: [cardLink(key)] } : { say: "I couldn't read that job, so I did nothing. Try Yes again.", retry: true };
+    return started ? { say: ACT_SAY.unsure, buttons: [lookAt(row, payload)] } : { say: "I couldn't read that job, so I did nothing. Try Yes again.", retry: true };
   }
 }
 
