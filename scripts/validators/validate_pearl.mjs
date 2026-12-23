@@ -343,42 +343,114 @@ must(!(await s.one("SELECT 1 AS x FROM pearl_log WHERE question = 'old'")) && (a
 must(/purgePearl\(env\.DB, nowMs\)/.test(fs.readFileSync(path.join(ROOT, 'functions/_lib/request-watch.mjs'), 'utf8')), 'the hourly watch does not delete old questions');
 
 // ---- 11. the screen: a double tap, text never markup -------------------------------------------
-function screen() {
-  const node = (attrs = {}) => ({ attrs, children: [], hidden: false, _text: '', className: '', value: '',
+// A small stand-in for the page: enough of the DOM for the very script the phone runs.
+function screen({ width = 390, keyboard = 0 } = {}) {
+  const log = { focus: [], keys: null, view: {} };
+  const node = (attrs = {}, name = '') => ({ name, attrs, children: [], hidden: false, _text: '', className: '', value: '', offsetTop: 0, scrollHeight: 999, scrollTop: 0, css: {}, classes: new Set(),
     get textContent() { return this._text; }, set textContent(v) { this._text = String(v); this.children = []; },
-    classList: { add() {}, remove() {} }, appendChild(c) { this.children.push(c); c.parentNode = this; return c; }, setAttribute(k, v) { this.attrs[k] = v; },
-    getAttribute(k) { return this.attrs[k] ?? null; }, blur() {}, remove() {}, querySelector: () => null, querySelectorAll: () => [] });
-  const parts = { '[data-pearl-sheet]': node(), '[data-pearl-out]': node(), '[data-pearl-q]': node(), '[data-pearl-open]': node(), '[data-pearl-close]': node(), '[data-pearl-more]': node(), '[data-pearl-form]': node() };
+    get style() { return { setProperty: (k, v) => { this.css[k] = v; } }; },
+    get classList() { return { add: (c) => this.classes.add(c), remove: (c) => this.classes.delete(c), toggle: (c, on) => (on ? this.classes.add(c) : this.classes.delete(c)) }; },
+    appendChild(c) { this.children.push(c); c.parentNode = this; return c; }, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; },
+    getAttribute(k) { return this.attrs[k] ?? null; }, blur() {}, focus() { log.focus.push(this.name); }, querySelector: () => null, querySelectorAll: () => [] });
+  const parts = Object.fromEntries(['sheet', 'out', 'mid', 'shade', 'q', 'open', 'close', 'more', 'form'].map((k) => [`[data-pearl-${k}]`, node({}, k)]));
+  parts['[data-pearl-sheet]'].hidden = true;
+  parts['[data-pearl-shade]'].hidden = true;
   parts['[data-pearl-more]'].parentNode = node();
   const tools = [node({ 'data-tool': 'who_owes' })];
-  const root = { querySelector: (q) => parts[q] || null, querySelectorAll: () => tools };
+  tools[0].textContent = 'Who owes me';
+  const root = { querySelector: (q) => parts[q] || null, querySelectorAll: () => tools, contains: (n) => Object.values(parts).includes(n) };
   const sent = [];
-  let answer;
-  const doc = { querySelector: () => root, createElement: () => node(), body: node() };
-  const net = (url, init) => { sent.push(init.body); return new Promise((res) => { answer = (a) => res({ status: 200, json: async () => a }); }); };
-  new Function('document', 'fetch', 'navigator', 'URLSearchParams', V.PEARL_JS)(doc, net, { onLine: true }, URLSearchParams);
-  return { parts, tools, sent, answer: (a) => answer(a) };
+  let answer; let fail;
+  const body = node();
+  const doc = { querySelector: () => root, createElement: () => node(), body, addEventListener: (type, fn) => { if (type === 'keydown') log.keys = fn; } };
+  const net = (url, init) => { sent.push(init.body); return new Promise((ok, ko) => { answer = (a) => ok({ status: 200, json: async () => a }); fail = () => ko(new TypeError('offline')); }); };
+  const vv = { height: 800 - keyboard, offsetTop: 0, scale: 1, addEventListener: (type, fn) => { log.view[type] = fn; } };
+  const win = { innerHeight: 800, visualViewport: vv, matchMedia: () => ({ matches: width < 700 }) };
+  new Function('document', 'window', 'fetch', 'navigator', 'URLSearchParams', V.PEARL_JS)(doc, win, net, { onLine: true }, URLSearchParams);
+  const click = (k) => parts[`[data-pearl-${k}]`].onclick();
+  return { parts, tools, sent, log, body, click, vv, answer: (a) => answer(a), fail: () => fail(), out: parts['[data-pearl-out]'], sheet: parts['[data-pearl-sheet]'] };
 }
+const flatText = (n) => [n.textContent, ...n.children.map(flatText)].filter(Boolean).join(' / ');
+const settled = () => new Promise((r) => setTimeout(r, 0));
 const ui = screen();
 ui.tools[0].onclick();
 ui.tools[0].onclick();
 must(ui.sent.length === 1, `a double tap sent ${ui.sent.length} questions`);
-must(ui.parts['[data-pearl-out]'].children[0].textContent === 'Looking...', 'no "Looking..." while waiting');
+must(ui.out.children[0].className === 'pearlme' && flatText(ui.out.children[0]) === 'Who owes me', `her question is not on the thread: ${flatText(ui.out)}`);
+must(ui.out.children[1].className === 'pearlher' && flatText(ui.out.children[1]) === 'Looking...', 'no "Looking..." while waiting');
 ui.answer({ say: '<img src=x onerror=alert(1)>', items: [{ t: '<b>Dana</b>', href: '/admin/' }] });
 await new Promise((r) => setTimeout(r, 0));
-must(ui.parts['[data-pearl-out]'].children[0].textContent === '<img src=x onerror=alert(1)>', 'the answer was not drawn');
+must(ui.out.children[1].children[0].textContent === '<img src=x onerror=alert(1)>', 'the answer was not drawn');
 ui.tools[0].onclick();
 must(ui.sent.length === 2, 'the buttons stayed stuck after an answer');
 must(!/innerHTML|insertAdjacentHTML|document\.write/.test(V.PEARL_JS), 'data can reach the page as markup');
 // A refusal over her words puts the sentence back in the box; any other answer leaves it empty.
 const form = screen();
 const input = form.parts['[data-pearl-q]'];
-const submit = async (q, a) => { input.value = q; form.parts['[data-pearl-form]'].onsubmit({ preventDefault() {} }); const sent = input.value; form.answer(a); await new Promise((r) => setTimeout(r, 0)); return sent; };
+const submit = async (q, a) => { input.value = q; form.parts['[data-pearl-form]'].onsubmit({ preventDefault() {} }); const sent = input.value; form.answer(a); await settled(); return sent; };
 must(await submit('text Omar do not', { say: 'no card', again: true }) === '' && input.value === 'text Omar do not', `the refused sentence was not put back: "${input.value}"`);
 await submit('who owes me?', { say: 'Nothing.' });
 must(input.value === '', `an answered question stayed in the box: "${input.value}"`);
+must(form.out.children.map((n) => n.className).join() === 'pearlme,pearlher,pearlme,pearlher' && flatText(form.out.children[2]) === 'who owes me?', `the thread is not newest at the bottom: ${flatText(form.out)}`);
+
+// The window: the hello once, the thread and a half-typed message kept, focus back on the button.
+for (const width of [390, 1280]) {
+  const w = screen({ width });
+  w.click('open');
+  must(!w.sheet.hidden && w.body.classes.has('pearlon') && w.sent.length === 1 && /tool=today/.test(w.sent[0]), `${width}: the first open did not say hello once`);
+  must((w.sheet.attrs['aria-modal'] === 'true') === (width < 700), `${width}: aria-modal is ${w.sheet.attrs['aria-modal']}`);
+  must(w.log.focus.at(-1) === (width < 700 ? 'sheet' : 'q'), `${width}: focus went to ${w.log.focus.at(-1)}`);
+  w.answer({ say: 'Good morning.' });
+  await settled();
+  w.parts['[data-pearl-q]'].value = 'did Dana pa';
+  w.click('close');
+  must(w.sheet.hidden && w.parts['[data-pearl-shade]'].hidden && !w.body.classes.has('pearlon') && w.log.focus.at(-1) === 'open', `${width}: Close did not close and hand focus back`);
+  w.click('open');
+  must(w.sent.length === 1 && flatText(w.out) === 'Good morning.' && w.parts['[data-pearl-q]'].value === 'did Dana pa', `${width}: reopening lost the thread, the half-typed words, or asked again: ${w.sent.length} ${flatText(w.out)}`);
+  w.log.keys({ key: 'Escape', target: w.parts['[data-pearl-q]'] });
+  must(w.sheet.hidden && w.log.focus.at(-1) === 'open', `${width}: Escape did not close`);
+  w.click('open');
+  w.log.keys({ key: 'Escape', target: {} });
+  must(w.sheet.hidden === (width < 700), `${width}: Escape typed into the page behind ${w.sheet.hidden ? 'closed' : 'did not close'} Pearl`);
+}
+const veil = screen();
+veil.click('open');
+veil.parts['[data-pearl-shade]'].onclick();
+must(veil.sheet.hidden, 'a tap on the strip above the sheet did not close it');
+veil.fail();
+await settled();
+veil.click('open');
+must(veil.sent.length === 2 && /No internet/.test(flatText(veil.out)), `a hello that never arrived was not asked again: ${veil.sent.length}`);
+const keys = screen({ keyboard: 340 });
+keys.click('open');
+must(keys.sheet.css['--pearlkb'] === '340px' && keys.sheet.css['--pearlvh'] === '460px' && keys.sheet.classes.has('kb'), `the keyboard is not stepped over: ${JSON.stringify(keys.sheet.css)}`);
+keys.vv.height = 800;
+keys.log.view.resize();
+must(keys.sheet.css['--pearlkb'] === '0px' && !keys.sheet.classes.has('kb'), 'the sheet stayed lifted after the keyboard went');
+const zoomed = screen({ keyboard: 340 });
+zoomed.vv.scale = 2;
+zoomed.click('open');
+must(!zoomed.sheet.css['--pearlkb'] && !zoomed.sheet.classes.has('kb'), `a pinch zoom was read as the keyboard: ${JSON.stringify(zoomed.sheet.css)}`);
+// The newest turn is brought into view: the top of an answer, or the whole card so Yes is on screen.
+const seen = screen();
+seen.tools[0].onclick();
+seen.out.children[0].offsetTop = 500;
+seen.answer({ say: 'Nothing.' });
+await settled();
+must(seen.parts['[data-pearl-mid]'].scrollTop === 488, `the newest turn was not scrolled into view: ${seen.parts['[data-pearl-mid]'].scrollTop}`);
+seen.tools[0].onclick();
+seen.answer({ card: { id: 'c1', title: 'TEST card', rows: [] } });
+await settled();
+must(seen.parts['[data-pearl-mid]'].scrollTop === 999, `the card's buttons were not scrolled into view: ${seen.parts['[data-pearl-mid]'].scrollTop}`);
 const sheet = V.pearlSheet({ who: 'owner' });
+must(/@media \(min-width:700px\)[^]*?body:has\(\.undo-slot>\*\) \.pearlsheet\{bottom:calc\(96px/.test(sheet), 'the Undo bar no longer lifts the computer window clear of itself');
 must(V.PEARL_BUTTONS.every(([label]) => sheet.includes(`>${label}</button>`)) && !sheet.includes('<div data-pearl-who'), 'the six buttons are not all there');
+must(/<button type="button" class="pearlpill" data-pearl-open aria-haspopup="dialog" aria-label="Ask Pearl"><svg [^]*?<span>Pearl<\/span><\/button>/.test(sheet), 'the corner button is not a chat bubble named Pearl');
+must(/\.pearlpill\{position:fixed;right:14px;bottom:[^}]*width:60px;height:60px[^}]*border-radius:50%/.test(sheet), 'the corner button is not round, bottom right and at least 56px');
+must(!sheet.includes('aria-modal="true"') && /@media \(max-width:699px\)\{body\.pearlon\{overflow:hidden\}/.test(sheet) && sheet.split('overflow:hidden}').length === 2, 'the page behind the window is locked on a computer');
+must(/@media \(min-width:700px\)[^]*?width:380px;height:min\(600px,80vh,calc/.test(sheet) && sheet.includes('height:calc(var(--pearlvh,100dvh) - 56px)'), 'the window or the sheet has the wrong size');
+must(/:focus,textarea:focus,select:focus[^{]*\.undo-slot>\*\) \.pearlpill,body\.pearlon \.pearlpill\{display:none\}/.test(sheet) && /@media print\{\.pearlroot\{display:none\}/.test(sheet), 'the button no longer steps aside for typing, undo or print');
+must(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(V.PEARL_JS), 'the thread is being stored');
 
 // ---- 12. what Pearl may never touch ------------------------------------------------------------
 // Every import by name. Anything that records, changes or sends must never appear here.
