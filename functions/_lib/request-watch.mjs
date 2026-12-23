@@ -34,6 +34,7 @@ export const PAD_MS = 2 * 60000;
 export const KEEP_DAYS = 30;
 export const WATCH_CRON = '20 * * * *';
 import { whyWords, eventDateWords, purgeOld } from './form-failures.mjs';
+import { purgePearl } from './pearl.mjs';
 
 const HOUR_MS = 3600000;
 const DAY_MS = 24 * HOUR_MS;
@@ -220,6 +221,8 @@ export async function runRequestWatch(env, { nowMs = Date.now(), fetchFn = fetch
   // The 30-day delete of failed tries (and their details) runs every hour here too, so the privacy
   // page's "kept 30 days, then deleted" holds even when nobody sends the form or opens /admin.
   try { if (env.DB) await purgeOld(env.DB, nowMs); } catch (e) { log(`FORM_FAILURES_NOT_PURGED: ${String((e && e.message) || e).slice(0, 120)}`); }
+  // Ask Pearl's typed questions are kept 30 days, asked or not.
+  try { if (env.DB) await purgePearl(env.DB, nowMs); } catch (e) { log(`PEARL_LOG_NOT_PURGED: ${String((e && e.message) || e).slice(0, 120)}`); }
   let stop = null; // the first named stop; D1-only alerts still go out after a Cloudflare stop
   try {
     let cf = [];
