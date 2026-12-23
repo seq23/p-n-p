@@ -117,7 +117,7 @@
         "how much balloon garland cost",
         "how much is a balloon garland set up"
       ],
-      "covered_by": "/services/birthday-party-decor-memphis.html",
+      "covered_by": "/services/birthday-party-planner-memphis.html",
       "folded_from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis.html"
     },
     {
@@ -220,7 +220,7 @@
         "how much does event decor cost"
       ],
       "build": {
-        "covered_by": "/services/celebration-setups-memphis.html",
+        "covered_by": "/services/party-decor-memphis.html",
         "why": "Folded on 26 Oct 2026 from /answers/how-much-does-party-decor-cost-in-memphis into this hub (data/search_intelligence/hub_consolidation.json): the hub now carries that page's question and answer at #how-much-does-party-decor-cost-in-memphis.",
         "folded_from": "/answers/how-much-does-party-decor-cost-in-memphis.html"
       }
