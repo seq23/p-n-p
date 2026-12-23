@@ -1,5 +1,6 @@
 // The Ask Pearl button and sheet (panel screens 1-4). Everything from the database reaches the
-// page as text (textContent), never as markup. No mic button: the iPhone keyboard has one.
+// page as text (textContent), never as markup. No mic button: the iPhone keyboard has one. A change
+// Pearl offers (part B, screen 5) is a card with Yes, do it and Not now.
 const CSS = `
 .pearlpill{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;min-height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 17px/1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,30,20,.28)}
 body:has(.pearlroot){padding-bottom:80px}
@@ -27,6 +28,16 @@ a.pearlrow::after{content:"\\203A";position:absolute;right:4px;top:10px;color:va
 .pearlsheet .pearlfoot form button{width:auto;background:var(--ink);color:#fff;border-color:var(--ink)}
 @media (max-width:359px){.pearlbtns{grid-template-columns:1fr}.pearlbtns .pearlx{display:none}.pearlsheet .pearlbtns .pearlmore{display:flex}.pearlbtns.all .pearlx{display:flex}.pearlsheet .pearlbtns.all .pearlmore{display:none}}
 @media (max-height:520px){.pearlsheet .pearlbtns{display:none}}
+/* The card (panel screen 5) and its buttons. */
+.pearlcard{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px}
+.pearlmid .pearlcard h3{margin:0 0 8px;color:var(--ink)}
+.pearlcard small{display:block;color:var(--muted);font-size:15px}
+.pearlquote{white-space:pre-wrap;margin:8px 0;padding:6px 12px;border-left:4px solid var(--accent)}
+.pearlwarn{font-weight:700}
+.pearlwarn:empty{display:none}
+.pearlsheet .pearlacts .pearlyes{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media (prefers-color-scheme:dark){.pearlsheet{--cream:#1b1917;--ink:#f3eee6;--card:#26231f;--line:#4a443c;--muted:#bdb4a7;--accent:#e6ad92}
+.pearlsheet .pearlacts .pearlyes,.pearlsheet .pearlfoot form button{background:#f3eee6;color:#1b1917;border-color:#f3eee6}}
 @media print{.pearlroot{display:none}body:has(.pearlroot){padding-bottom:0}}`;
 
 export const PEARL_BUTTONS = [
@@ -43,16 +54,32 @@ function show(nodes){out.textContent='';nodes.forEach(function(n){out.appendChil
 function row(x){var n=el(x.href?'a':'div','pearlrow',x.t);if(x.href)n.setAttribute('href',x.href);if(x.d)n.appendChild(el('small',null,x.d));return n;}
 function button(b){if(b.href){var a=el('a','pbtn',b.label);a.setAttribute('href',b.href);return a;}
   var n=el('button',null,b.label);n.setAttribute('type','button');n.onclick=function(){var p={tool:b.tool};for(var k in (b.inputs||{}))p[k]=b.inputs[k];send(p);};return n;}
-function draw(a){var nodes=[el('p',null,a.say||'')],held=[];
+function post(path,params){return fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params).toString()})
+  .then(function(r){if(r.redirected||r.status===401)throw new Error('signin');return r.json();});}
+/* Yes, Not now and Undo send the card's id only. A lost answer leaves the buttons: the server acts once. */
+function act(step,id,note,lost){if(busy)return;busy=true;note.textContent='Working...';
+  post('/admin/pearl/'+step,{id:id}).then(function(a){busy=false;if(a.retry)note.textContent=a.say;else draw(a);},
+  function(e){busy=false;note.textContent=e&&e.message==='signin'?'Please sign in again.':lost;});}
+function tap(label,cls,go){var n=el('button',cls,label);n.setAttribute('type','button');n.onclick=go;return n;}
+function card(c){var w=el('div','pearlcard');w.appendChild(el('h3',null,c.title));
+  c.rows.forEach(function(r){var p=el('p');p.appendChild(el('small',null,r[0]));p.appendChild(el('span',null,r[1]));w.appendChild(p);});
+  if(c.quote)w.appendChild(el('blockquote','pearlquote',c.quote));
+  if(c.warning)w.appendChild(el('p','pearlwarn',c.warning));
+  var note=el('p','pearlwarn',''),acts=el('div','pearlacts');note.setAttribute('role','status');w.appendChild(note);
+  acts.appendChild(tap('Yes, do it','pearlyes',function(){act('do',c.id,note,"I couldn't hear back. Tap Yes again: it will only happen once.");}));
+  acts.appendChild(tap('Not now',null,function(){act('no',c.id,note,"I couldn't hear back. Nothing happens unless you tap Yes.");}));
+  w.appendChild(acts);return w;}
+function draw(a){if(a.card){show([card(a.card)]);return;}
+  var nodes=[el('p',null,a.say||'')],held=[];
   if(a.notThis){var no=el('button',null,'Not this one');no.setAttribute('type','button');no.onclick=function(){send({forget:'1'});};nodes.push(no);}
   (a.items||[]).forEach(function(x){nodes.push(row(x));});
   (a.blocks||[]).forEach(function(b){var w=el('div');w.appendChild(el('h3',null,b.title));b.items.forEach(function(x){w.appendChild(row(x));});if(b.more){w.hidden=true;held.push(w);}nodes.push(w);});
   var acts=el('div','pearlacts');(a.buttons||[]).forEach(function(b){acts.appendChild(button(b));});
+  if(a.undo){var note=el('p','pearlwarn','');note.setAttribute('role','status');nodes.push(note);acts.appendChild(tap('Undo',null,function(){act('undo',a.undo,note,"I couldn't hear back. Tap Undo again.");}));}
   if(held.length){var all=el('button',null,'See the whole list');all.setAttribute('type','button');all.onclick=function(){held.forEach(function(w){w.hidden=false;});all.hidden=true;};acts.appendChild(all);}
   nodes.push(acts);show(nodes);}
 function send(params){if(busy)return;busy=true;show([el('p',null,'Looking...')]);
-  fetch('/admin/pearl/ask',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params).toString()})
-  .then(function(r){if(r.redirected||r.status===401)throw new Error('signin');return r.json();})
+  post('/admin/pearl/ask',params)
   .then(function(a){busy=false;draw(a);},function(e){busy=false;show([el('p',null,e&&e.message==='signin'?'Please sign in again.':(navigator.onLine===false||(e&&e.name==='TypeError')?'No internet. Try again.':"That didn't work. Try again."))]);});}
 function open(){sheet.hidden=false;document.body.classList.add('pearlon');if(!opened&&!who){opened=true;send({tool:'today'});}}
 function close(){sheet.hidden=true;document.body.classList.remove('pearlon');opened=false;}

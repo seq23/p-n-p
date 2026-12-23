@@ -225,6 +225,13 @@ export function tickHow(s, key) {
   if (b) return { kind: 'booking', bookingId: b.id };
   return HAND_STEPS.includes(key) ? { kind: 'hand' } : { kind: 'none' };
 }
+// The write one tick makes (the steps list's tap, and Pearl's "Yes, do it"); how = tickHow().
+export async function applyTick(db, key, step, how) {
+  if (how.kind === 'stored' && step === 'called') await markCalled(db, key, { how: 'steps list' });
+  else if (how.kind === 'stored') await markJobDone(db, key);
+  else if (how.kind === 'booking') await db.prepare("UPDATE bookings SET done_at = COALESCE(done_at, datetime('now')) WHERE id = ?1 AND request_key = ?2").bind(how.bookingId, key).run();
+  else await setHandTick(db, key, step, true);
+}
 
 // request_steps rows by request, each with .ticks { step: done_at } (hand ticks). A failed read of
 // the hand ticks leaves them out (the step shows open, never done).

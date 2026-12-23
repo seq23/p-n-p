@@ -321,14 +321,14 @@ export async function deleteBooking(db, id) {
 // ---- Notes (internal only) ---------------------------------------------------------------
 
 export async function notesFor(db, booking) {
-  const { results } = await db.prepare(`SELECT * FROM booking_notes WHERE booking_id = ?1 OR (?2 IS NOT NULL AND request_key = ?2)
+  const { results } = await db.prepare(`SELECT * FROM booking_notes WHERE (booking_id = ?1 OR (?2 IS NOT NULL AND request_key = ?2)) AND hidden_at IS NULL
     ORDER BY created_at DESC, id DESC`).bind(booking.id, booking.request_key || null).all();
   return results || [];
 }
 
 // Latest note per booking id, for lists (calendar cells, day sheet, ICS).
 export async function notesByBooking(db, bookings) {
-  const { results } = await db.prepare('SELECT * FROM booking_notes ORDER BY created_at DESC, id DESC').all();
+  const { results } = await db.prepare('SELECT * FROM booking_notes WHERE hidden_at IS NULL ORDER BY created_at DESC, id DESC').all();
   const out = {};
   for (const b of bookings) {
     out[b.id] = (results || []).filter((n) => n.booking_id === b.id || (b.request_key && n.request_key === b.request_key));

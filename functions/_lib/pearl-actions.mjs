@@ -1,0 +1,384 @@
+// Pearl part B (22 Dec 2026): six small actions, each done only after a tap on its own card.
+// The model names one tool and one customer. Code finds the job, builds the card and keeps the
+// pending action; the tap sends back nothing but the card's id, and the job is read again before
+// anything is written. Money is whole cents worked out here, never by the model.
+// The writes are the ones the admin's own pages use; no rule is copied.
+import { b64urlText, money, lineTotal, invoiceTotal, needsPrice } from './util.mjs';
+import { loadEdit } from './admin-edit.mjs';
+import { previewAutoDraft, makeAutoDraft, hasInvoice } from './auto-draft.mjs';
+import { tickHow, applyTick, setHandTick, markCalled, stepLabel, MONEY_STEPS } from './steps.mjs';
+import { addNote } from './calendar.mjs';
+import { logEvent } from './requests.mjs';
+import { shortName } from './requested.mjs';
+import { serviceWords } from './callback-list.mjs';
+import { normalizePhone, chicagoDate } from './reminders.mjs';
+import { menuFor, fullText, quickCtx, smsHref, dayWords, SIGN_OFF } from './quick-texts.mjs';
+import { currentHolds } from './holds.mjs';
+import { rentalDates } from './phone-requests.mjs';
+import { findJob, SAY } from './pearl-tools.mjs';
+
+export const ACTIONS = ['add_note', 'mark_called', 'tick_step', 'draft_invoice', 'draft_text', 'send_invoice_copy'];
+export const CARD_MINUTES = 10;
+export const KEEP_DAYS = 30;
+// The only steps Pearl ticks. Not money steps, and not "setup": that one emails the customer a
+// thank-you the next morning.
+export const TICKABLE = ['takedown', 'pickup', 'picked'];
+const NOTE_MAX = 2000;
+const WHAT = {
+  add_note: 'note added', mark_called: 'marked called', tick_step: 'step ticked',
+  draft_invoice: 'invoice draft made (not sent)', draft_text: 'text made ready for Messages', send_invoice_copy: 'invoice copy emailed',
+};
+export const ACT_SAY = {
+  who: 'Before I change anything, tell me who is holding this phone: Valerie or Owner.',
+  noCard: "I don't have that card. Ask me again.",
+  already: 'Already done.',
+  old: 'That card is more than 10 minutes old. Ask me again.',
+  newDay: 'It is a new day since I made that card. Ask me again.',
+  moved: 'This job changed since I made that card, so I did not do it. Ask me again.',
+  busy: 'Another change to this job is still saving. Try again in a moment.',
+  unsure: "I'm not sure that saved. Open the card and look before you try again.",
+  changed: 'This changed after I did it. Open the card.',
+  notNow: 'Okay, I did nothing.',
+  noUndo: 'There is nothing to undo on that card.',
+  noteWords: 'What should the note say? Type it like: add a note to Dana: the gate code is on the side.',
+};
+
+const cardLink = (key, label = 'Open the card') => ({ label, href: `/admin/#c-${b64urlText(key)}` });
+const invoiceLink = (id) => ({ label: 'Open the invoice', href: `/admin/invoices/${id}` });
+const say = (text, buttons) => ({ answer: { say: text, ...(buttons ? { buttons } : {}) } });
+const iso = (ms) => new Date(ms).toISOString();
+const phoneDigits = (p) => normalizePhone(p).replace(/\D/g, '');
+const gone = (d) => Boolean(d.pr.void || d.st.status === 'void' || (d.inv && d.inv.status === 'void'));
+function closed(d, job) {
+  if (gone(d)) return say(`${shortName(d.r.name)}'s job is cancelled, so I left it alone.`, [cardLink(job.key)]);
+  if (d.st.archived_at) return say('That card is put away. Bring it back first.', [cardLink(job.key)]);
+  return null;
+}
+const jobNotes = async (db, key) => (await db.prepare('SELECT id, booking_id, body, hidden_at, updated_at FROM booking_notes WHERE request_key = ?1 OR booking_id IN (SELECT id FROM bookings WHERE request_key = ?1) ORDER BY id').bind(key).all()).results || [];
+
+// Everything on the job a card could be out of date about. Any difference refuses the tap or undo.
+async function fingerprint(db, key, d) {
+  const copies = d.inv ? (await db.prepare('SELECT send_key, state FROM invoice_copy_sends WHERE invoice_id = ?1 ORDER BY send_key').bind(d.inv.id).all()).results || [] : [];
+  const all = JSON.stringify([d.r, d.st, d.inv, d.lines, d.payments, d.bookings, d.ret, d.stored, await jobNotes(db, key), copies]);
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(all));
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// The note must be words the person typed: the model may point at them, never write them.
+function herWords(note, question) {
+  const tokens = String(note || '').trim().replace(/^["'“‘]+|["'”’.!?]+$/g, '').split(/\s+/).filter(Boolean);
+  if (!tokens.length) return '';
+  const m = String(question).match(new RegExp(tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+') + '[.!?]*', 'i'));
+  return m ? m[0].slice(0, NOTE_MAX) : '';
+}
+
+// Words the model drafted: any figure or money word it wrote itself drops the whole draft.
+function ownText(words, c) {
+  const raw = String(words || '').trim().slice(0, 400);
+  if (!raw || /[\p{Nd}\p{Sc}]|\b(dollars?|bucks?|cents?|hundred|thousand)\b/iu.test(raw)) return '';
+  const filled = raw.replace(/\{first\}/g, c.first).replace(/\{amount\}/g, c.amount || '{amount}');
+  return /[{}[\]]/.test(filled) ? '' : `${filled}\n${SIGN_OFF}`;
+}
+
+async function textFacts(db, key, d) {
+  const hold = (await currentHolds(db)).find((h) => h.request_key === key) || null;
+  return {
+    r: d.r, bookings: d.bookings, inv: d.inv ? { ...d.inv, balance: d.balance } : null, hold,
+    dates: d.services.includes('rentals') ? rentalDates(d.r, d.bookings) : {},
+  };
+}
+
+// One builder per tool -> { answer } (nothing to confirm) or the card's words and the payload.
+const PLAN = {
+  async add_note({ env, inputs, ctx, job }) {
+    const note = ctx.tapped ? String(inputs.note || '').trim().slice(0, NOTE_MAX) : herWords(inputs.note, ctx.question);
+    if (!note) return say(ACT_SAY.noteWords);
+    const n = (await jobNotes(env.DB, job.key)).filter((x) => !x.hidden_at).length;
+    return { title: 'Add this note', before: n ? `${n} note${n === 1 ? '' : 's'} on this job` : 'No notes yet', after: 'This note is added', quote: note, payload: { note } };
+  },
+
+  async mark_called({ job, d }) {
+    const no = closed(d, job);
+    if (no) return no;
+    const step = d.s.steps.find((s) => s.key === 'called');
+    if (!step || step.done) return say(`${shortName(d.r.name)} is already marked called.`, [cardLink(job.key)]);
+    return { title: 'Mark the call done', before: 'Called: not yet', after: 'Called: yes', payload: {} };
+  },
+
+  async tick_step(args) {
+    const { inputs, job, d } = args;
+    const wanted = String(inputs.step || '');
+    if (wanted === 'called') return PLAN.mark_called(args);
+    if (MONEY_STEPS.includes(wanted)) return say("I can't tick money steps. Open the card.", [cardLink(job.key)]);
+    if (wanted === 'setup') return say("I can't tick Setup done: it emails them a thank-you the next morning. You can do it on the card.", [cardLink(job.key)]);
+    if (wanted === 'returned') return say('Returns are checked in on the Returns page.', [{ label: 'Open Returns', href: `/admin/returns?k=${b64urlText(job.key)}` }]);
+    const no = closed(d, job);
+    if (no) return no;
+    if (!TICKABLE.includes(wanted)) {
+      const open = d.s.steps.filter((s) => !s.done && TICKABLE.includes(s.key));
+      if (!open.length) return say("There's no step I can tick on this job. Open the card.", [cardLink(job.key)]);
+      return say('Which step?', open.map((s) => ({ label: s.label, tool: 'tick_step', inputs: { pick: b64urlText(job.key), step: s.key } })));
+    }
+    const step = d.s.steps.find((s) => s.key === wanted);
+    if (!step) return say(`This job has no "${stepLabel(wanted, d.services)}" step.`, [cardLink(job.key)]);
+    if (step.done) return say(`"${step.label}" is ticked already.`, [cardLink(job.key)]);
+    const how = tickHow(d.s, wanted);
+    if (how.kind !== 'booking' && how.kind !== 'hand') return say('That step ticks itself. Nothing to tick here.', [cardLink(job.key)]);
+    return { title: 'Tick this step', before: `${step.label}: not done`, after: `${step.label}: done`, payload: { step: wanted, how, label: step.label } };
+  },
+
+  async draft_invoice({ env, job, d }) {
+    const no = closed(d, job);
+    if (no) return no;
+    if (await hasInvoice(env.DB, job.key)) return say('There is already an invoice for this job.', d.inv ? [invoiceLink(d.inv.id)] : [cardLink(job.key)]);
+    const draft = await previewAutoDraft(env.DB, job.key);
+    if (!draft) return say("I don't have enough on this request to make a draft.", [cardLink(job.key)]);
+    const list = draft.lines.map((l) => `${l.description}: ${needsPrice(l) ? 'price to type' : money(lineTotal(l))}`);
+    const unpriced = draft.lines.some(needsPrice);
+    list.push(`Total: ${money(invoiceTotal(draft.lines))}${unpriced ? ' before the missing prices' : ''}`);
+    return { title: 'Make a draft invoice', before: 'No invoice', after: 'A draft with these lines. Nothing is sent.', quote: list.join('\n'), payload: { sig: draftSig(draft) } };
+  },
+
+  async draft_text({ env, inputs, job, d }) {
+    if (phoneDigits(d.r.phone).length !== 10) return say(`There is no phone number on file for ${shortName(d.r.name)}, so I can't start a text.`, [cardLink(job.key)]);
+    const facts = await textFacts(env.DB, job.key, d);
+    const c = quickCtx(facts);
+    const menu = menuFor({ services: d.services, current: d.st.archived_at || gone(d) ? 'finished' : d.s.current });
+    const items = [...menu.best.items, ...menu.groups.flatMap((g) => g.items)];
+    let q = items.find((x) => x.id === inputs.quick);
+    let body = q ? fullText(q, c) : ownText(inputs.words, c);
+    let extra = '';
+    if (!body && inputs.words) {
+      q = menu.best.items[0];
+      body = fullText(q, c);
+      extra = ' I used the saved text instead of writing my own. Read it before you send.';
+    }
+    if (!body) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id } })));
+    return { title: 'Get this text ready', before: 'No text', after: 'It opens in your Messages', quote: body, warning: `Nothing is sent until you press Send in Messages.${extra}`, payload: { body } };
+  },
+
+  async send_invoice_copy({ env, job, d, copy }) {
+    if (!d.inv) return say('There is no invoice for this job yet.', [cardLink(job.key)]);
+    const to = copy.address(d.inv.customer_email);
+    if (!to) return say('There is no email address on this invoice, so there is nowhere to send it.', [invoiceLink(d.inv.id)]);
+    const blocked = copy.blocker(d.inv, d.lines);
+    if (blocked) return say(blocked, [invoiceLink(d.inv.id)]);
+    const last = await env.DB.prepare("SELECT at FROM invoice_copy_sends WHERE invoice_id = ?1 AND state = 'sent' ORDER BY at DESC LIMIT 1").bind(d.inv.id).first();
+    return {
+      title: 'Email a copy of the invoice',
+      more: [['To', to], ['Invoice', d.inv.number], ['Total', money(invoiceTotal(d.lines))]],
+      before: last ? `Last copy emailed ${dayWords(chicagoDate(new Date(last.at)))}` : 'No extra copy emailed yet',
+      after: 'One email goes to this address',
+      warning: "This sends an email. It can't be taken back.",
+      payload: { invoiceId: d.inv.id, to },
+    };
+  },
+};
+
+const draftSig = (d) => JSON.stringify([d.lines, d.depositCents, d.dueDate]);
+
+// The typed (or chosen) ask -> a card to confirm, or a plain answer. Writes only the pending card.
+export async function propose(env, tool, inputs, ctx, copy) {
+  if (!ctx.device) return { say: ACT_SAY.who, buttons: [{ label: 'Choose who I am', href: '/admin/pearl' }] };
+  const db = env.DB;
+  const found = await findJob(db, tool, { who: inputs.who, pick: inputs.pick }, ctx);
+  if (found.answer) {
+    // "Which Dana?" keeps what was asked for, so one tap on a name is enough.
+    const keep = {};
+    for (const k of ['note', 'step', 'quick', 'words']) {
+      const v = k === 'note' && !ctx.tapped ? herWords(inputs.note, ctx.question) : inputs[k];
+      if (v) keep[k] = v;
+    }
+    return { ...found.answer, buttons: found.answer.buttons?.map((b) => (b.tool === tool ? { ...b, inputs: { ...b.inputs, ...keep } } : b)) };
+  }
+  const { job } = found;
+  const d = await loadEdit(env, job.key);
+  if (!d) return { say: SAY.dontHave };
+  const plan = await PLAN[tool]({ env, inputs, ctx, job, d, copy });
+  if (plan.answer) return plan.answer;
+  const id = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const digits = phoneDigits(d.r.phone);
+  const card = {
+    id,
+    title: `${plan.title}: ${shortName(d.r.name)}`,
+    rows: [
+      ['Customer', `${d.r.name || 'No name'} · ${digits.length >= 4 ? `phone ends ${digits.slice(-4)}` : 'no phone on file'}`],
+      ['Job', serviceWords(d.services)],
+      ['Day', job.day ? dayWords(job.day) : 'No day yet'],
+      ...(plan.more || []),
+      ['Before', plan.before],
+      ['After', plan.after],
+    ],
+    quote: plan.quote || '',
+    warning: plan.warning || '',
+  };
+  await db.prepare('INSERT INTO pearl_actions (id, device, who, tool, request_key, payload, card, fingerprint, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)')
+    .bind(id, ctx.device, ctx.who, tool, job.key, JSON.stringify({ ...plan.payload, today: ctx.today }), JSON.stringify(card), await fingerprint(db, job.key, d), iso(ctx.nowMs), iso(ctx.nowMs + CARD_MINUTES * 60000)).run();
+  await db.prepare('INSERT INTO pearl_last (device, request_key, at) VALUES (?1, ?2, datetime(?3)) ON CONFLICT(device) DO UPDATE SET request_key = excluded.request_key, at = excluded.at')
+    .bind(ctx.device, job.key, iso(ctx.nowMs)).run();
+  return { say: '', card };
+}
+
+// The write each tool makes -> { before, after, say, buttons?, undo? } or { refused } / { unsure }.
+const DO = {
+  async add_note({ env, key, payload }) {
+    const noteId = await addNote(env.DB, { id: null, request_key: key }, payload.note);
+    return { before: {}, after: { noteId, note: payload.note }, say: 'Note added', undo: true };
+  },
+  async mark_called({ env, key }) {
+    const row = await env.DB.prepare('SELECT called_at, confirmed_at, how, updated_at FROM request_steps WHERE request_key = ?1').bind(key).first();
+    await markCalled(env.DB, key, { how: 'called' });
+    return { before: { row: row || null }, after: { called: true }, say: 'Marked called', undo: true };
+  },
+  async tick_step({ env, key, payload }) {
+    await applyTick(env.DB, key, payload.step, payload.how);
+    return { before: { done: false }, after: { done: true, step: payload.step, how: payload.how }, say: `${payload.label} ticked`, undo: true };
+  },
+  async draft_invoice({ env, key, payload, who }) {
+    const db = env.DB;
+    const draft = await previewAutoDraft(db, key);
+    if (!draft || draftSig(draft) !== payload.sig) return { refused: 'The prices changed since I made that card. Ask me again.' };
+    const status = await db.prepare('SELECT invoice_id, updated_at FROM request_status WHERE request_key = ?1').bind(key).first();
+    const { results } = await db.prepare('SELECT id FROM bookings WHERE request_key = ?1 AND invoice_id IS NULL').bind(key).all();
+    const invoiceId = await makeAutoDraft(env, key, { who });
+    if (!invoiceId) return { refused: 'There is already an invoice for this job.' };
+    return { before: { status: status || null, bookings: (results || []).map((b) => b.id) }, after: { invoiceId }, say: 'Draft invoice made, not sent', buttons: [invoiceLink(invoiceId)], undo: true };
+  },
+  async draft_text({ d, payload }) {
+    return { before: {}, after: { text: payload.body }, say: 'Ready. Open it in Messages and press Send', buttons: [{ label: 'Open in Messages', href: smsHref(d.r.phone, payload.body) }] };
+  },
+  async send_invoice_copy({ env, id, payload, copy }) {
+    // The card's id is the send key: the same yes can never email twice.
+    const sent = await copy.send(env, { invoiceId: payload.invoiceId, to: payload.to, key: id });
+    if (!sent.ok) return sent.unsure ? { unsure: sent.error } : { refused: sent.error };
+    return { before: {}, after: { to: payload.to }, say: sent.message };
+  },
+};
+
+const UNDO = {
+  async add_note({ env, key, after, now }) {
+    await env.DB.prepare('UPDATE booking_notes SET hidden_at = ?1 WHERE id = ?2 AND request_key = ?3').bind(now, after.noteId, key).run();
+  },
+  // Put the row back as it was; with none before, the one Pearl made goes.
+  async mark_called({ env, key, before }) {
+    const row = before.row;
+    if (!row) await env.DB.prepare('DELETE FROM request_steps WHERE request_key = ?1').bind(key).run();
+    else await env.DB.prepare('UPDATE request_steps SET called_at = ?2, confirmed_at = ?3, how = ?4, updated_at = ?5 WHERE request_key = ?1').bind(key, row.called_at, row.confirmed_at, row.how, row.updated_at).run();
+  },
+  async tick_step({ env, key, after }) {
+    if (after.how.kind === 'booking') await env.DB.prepare('UPDATE bookings SET done_at = NULL WHERE id = ?1 AND request_key = ?2').bind(after.how.bookingId, key).run();
+    else await setHandTick(env.DB, key, after.step, false);
+  },
+  // Not the invoice page's Void button: that one cancels the whole job. Only Pearl's own draft is
+  // voided and unhooked, and only while it is still a draft.
+  async draft_invoice({ env, key, before, after }) {
+    const db = env.DB;
+    const voided = (await db.prepare("UPDATE invoices SET status = 'void', request_key = NULL WHERE id = ?1 AND status = 'draft' AND sent_at IS NULL").bind(after.invoiceId).run()).meta.changes === 1;
+    if (!voided) return false;
+    for (const bookingId of before.bookings) await db.prepare('UPDATE bookings SET invoice_id = NULL WHERE id = ?1 AND invoice_id = ?2').bind(bookingId, after.invoiceId).run();
+    if (!before.status) await db.prepare('DELETE FROM request_status WHERE request_key = ?1 AND invoice_id = ?2').bind(key, after.invoiceId).run();
+    else await db.prepare('UPDATE request_status SET invoice_id = ?3, updated_at = ?4 WHERE request_key = ?1 AND invoice_id = ?2').bind(key, after.invoiceId, before.status.invoice_id, before.status.updated_at).run();
+    return true;
+  },
+};
+
+// A history line that will not save never turns a finished change into "not sure".
+const history = (db, key, what, who) => logEvent(db, key, what, who).catch((e) => console.error('pearl history', e && e.message));
+
+const rowFor = async (db, id, device) => {
+  if (!/^[0-9a-f]{32}$/.test(String(id || '')) || !device) return null;
+  const row = await db.prepare('SELECT * FROM pearl_actions WHERE id = ?1').bind(id).first();
+  return row && row.device === device ? row : null;
+};
+
+const SETTLED = {
+  done: ACT_SAY.already,
+  doing: "I'm already doing that one.",
+  undoing: "I'm undoing that one.",
+  undone: 'That was undone. Ask me again if you still want it.',
+  cancelled: 'You said Not now on that card. Ask me again.',
+  refused: "I didn't do that one. Ask me again.",
+  unsure: ACT_SAY.unsure,
+};
+
+// One claim per card, and one change at a time per job: two taps or two phones cannot both write.
+const claim = async (db, row, from, to, nowMs, extra = '') => (await db.prepare(`UPDATE pearl_actions SET status = ?3, claimed_at = ?4 WHERE id = ?1 AND status = ?2 ${extra}
+  AND NOT EXISTS (SELECT 1 FROM pearl_actions o WHERE o.request_key = ?5 AND o.id <> ?1 AND o.status IN ('doing', 'undoing') AND o.claimed_at > ?6)`)
+  .bind(row.id, from, to, iso(nowMs), row.request_key, iso(nowMs - 120000)).run()).meta.changes === 1;
+const setStatus = (db, id, status) => db.prepare('UPDATE pearl_actions SET status = ?2 WHERE id = ?1').bind(id, status).run();
+
+// "Yes, do it". The tap carries the card id and nothing else.
+export async function confirm(env, id, ctx, copy) {
+  const db = env.DB;
+  const row = await rowFor(db, id, ctx.device);
+  if (!row) return { say: ACT_SAY.noCard };
+  // A second tap after a lost answer still gets its Undo.
+  if (row.status !== 'pending') return { say: SETTLED[row.status] || ACT_SAY.noCard, buttons: [cardLink(row.request_key)], ...(row.status === 'done' && UNDO[row.tool] ? { undo: id } : {}) };
+  if (row.expires_at <= iso(ctx.nowMs)) return { say: ACT_SAY.old };
+  const payload = JSON.parse(row.payload);
+  if (payload.today !== ctx.today) return { say: ACT_SAY.newDay };
+  if (!(await claim(db, row, 'pending', 'doing', ctx.nowMs))) {
+    const nowRow = await rowFor(db, id, ctx.device);
+    return { say: nowRow.status === 'pending' ? ACT_SAY.busy : SETTLED[nowRow.status], ...(nowRow.status === 'pending' ? { retry: true } : {}) };
+  }
+  const key = row.request_key;
+  const refuse = async (text) => { await setStatus(db, id, 'refused'); return { say: text, buttons: [cardLink(key)] }; };
+  let started = false;
+  try {
+    const d = await loadEdit(env, key);
+    if (!d) return await refuse(SAY.dontHave);
+    if (d.r.isTest && !ctx.testMode) return await refuse('That is a TEST customer, and Pearl is not in test mode.');
+    if ((await fingerprint(db, key, d)) !== row.fingerprint) return await refuse(ACT_SAY.moved);
+    started = true;
+    const out = await DO[row.tool]({ env, id, key, payload, d, copy, who: ctx.who });
+    if (out.refused) return await refuse(out.refused);
+    if (out.unsure) { await setStatus(db, id, 'unsure'); return { say: out.unsure, buttons: [cardLink(key)] }; }
+    const after = await loadEdit(env, key);
+    await db.prepare("UPDATE pearl_actions SET status = 'done', before_json = ?2, after_json = ?3, after_fingerprint = ?4, confirmed_by = ?5, done_at = ?6 WHERE id = ?1")
+      .bind(id, JSON.stringify(out.before), JSON.stringify(out.after), after ? await fingerprint(db, key, after) : null, ctx.who, iso(ctx.nowMs)).run();
+    await history(db, key, `Pearl: ${WHAT[row.tool]}`, ctx.who);
+    return { say: `Done. ${out.say} for ${shortName(d.r.name)}.`, buttons: [...(out.buttons || []), cardLink(key)], ...(out.undo ? { undo: id } : {}) };
+  } catch (e) {
+    console.error('pearl action', row.tool, e && e.message);
+    await setStatus(db, id, started ? 'unsure' : 'pending').catch(() => {});
+    return started ? { say: ACT_SAY.unsure, buttons: [cardLink(key)] } : { say: "I couldn't read that job, so I did nothing. Try Yes again.", retry: true };
+  }
+}
+
+// "Not now".
+export async function cancel(env, id, ctx) {
+  const row = await rowFor(env.DB, id, ctx.device);
+  if (!row) return { say: ACT_SAY.noCard };
+  const done = await env.DB.prepare("UPDATE pearl_actions SET status = 'cancelled' WHERE id = ?1 AND status = 'pending'").bind(id).run();
+  return { say: done.meta.changes === 1 ? ACT_SAY.notNow : (SETTLED[row.status] || ACT_SAY.noCard) };
+}
+
+export async function undo(env, id, ctx) {
+  const db = env.DB;
+  const row = await rowFor(db, id, ctx.device);
+  if (!row) return { say: ACT_SAY.noCard };
+  if (row.status === 'undone') return { say: 'Already undone.' };
+  if (row.status !== 'done' || !UNDO[row.tool]) return { say: ACT_SAY.noUndo };
+  const key = row.request_key;
+  if (!(await claim(db, row, 'done', 'undoing', ctx.nowMs))) return { say: ACT_SAY.busy, undo: id };
+  let started = false;
+  try {
+    const d = await loadEdit(env, key);
+    if (!d || (await fingerprint(db, key, d)) !== row.after_fingerprint) {
+      await setStatus(db, id, 'done');
+      return { say: ACT_SAY.changed, buttons: [cardLink(key)] };
+    }
+    started = true;
+    const ok = await UNDO[row.tool]({ env, key, before: JSON.parse(row.before_json), after: JSON.parse(row.after_json), now: iso(ctx.nowMs) });
+    if (ok === false) { await setStatus(db, id, 'done'); return { say: ACT_SAY.changed, buttons: [cardLink(key)] }; }
+    await db.prepare("UPDATE pearl_actions SET status = 'undone', undone_by = ?2, undone_at = ?3 WHERE id = ?1").bind(id, ctx.who, iso(ctx.nowMs)).run();
+    await history(db, key, `Pearl: undone (${WHAT[row.tool]})`, ctx.who);
+    return { say: `Undone. It is how it was before for ${shortName(d.r.name)}.`, buttons: [cardLink(key)] };
+  } catch (e) {
+    console.error('pearl undo', row.tool, e && e.message);
+    await setStatus(db, id, started ? 'unsure' : 'done').catch(() => {});
+    return { say: started ? ACT_SAY.unsure : "I couldn't read that job, so I did not undo it. Try again.", buttons: [cardLink(key)], ...(started ? {} : { undo: id }) };
+  }
+}
+
+export const purgeActions = (db, nowMs) => db.prepare('DELETE FROM pearl_actions WHERE created_at < ?1').bind(iso(nowMs - KEEP_DAYS * 86400000)).run();

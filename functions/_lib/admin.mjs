@@ -264,7 +264,7 @@ async function dashboard(env, url) {
   const { results: evRows } = await env.DB.prepare('SELECT request_key, at, what, who FROM request_events ORDER BY id').all();
   for (const e of evRows || []) (events[e.request_key] = events[e.request_key] || []).push(e);
   const notes = {};
-  const { results: noteRows } = await env.DB.prepare('SELECT id, request_key, body, created_at FROM booking_notes WHERE request_key IS NOT NULL ORDER BY id').all();
+  const { results: noteRows } = await env.DB.prepare('SELECT id, request_key, body, created_at FROM booking_notes WHERE request_key IS NOT NULL AND hidden_at IS NULL ORDER BY id').all();
   for (const n of noteRows || []) (notes[n.request_key] = notes[n.request_key] || []).push(n);
   const { reminders, tomorrowLabel } = await AC.remindersAndOverdue(env.DB);
   // Missed jobs (missed.mjs, owner-approved mock-up panel 7): the thin red strip on top (late
@@ -1239,7 +1239,7 @@ async function routeAdmin(context) {
   // Put away left the main nav (JOB B): it is the collapsed section at the bottom of Requests.
   if (segs[0] === 'archive' && segs.length === 1 && method === 'GET') return redirect(`/admin/?pa=1${url.searchParams.get('m') ? `&m=${encodeURIComponent(url.searchParams.get('m'))}` : ''}#put-away`);
   if (segs[0] === 'search' && method === 'GET') return AC.searchRoute(env, url);
-  if (segs[0] === 'pearl') return pearlRoute(env, request, segs, method);
+  if (segs[0] === 'pearl') return pearlRoute(env, request, segs, method, { copy: { send: sendInvoiceCopy, address: copyAddress, blocker: copyBlocker } });
   if (segs[0] === 'day' && segs[1]) {
     if (segs.length === 2 && method === 'GET') return AC.dayPage(env, url, segs[1]);
     if (segs[2] === 'email' && method === 'POST') return AC.emailDay(env, url, segs[1]);
