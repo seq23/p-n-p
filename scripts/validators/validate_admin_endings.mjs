@@ -75,8 +75,11 @@ for (const [o, want] of [
 }
 must(K.endedMoneyWords('done', { bal: bal({ refundable: 0, total: 11000, paid: 11000, paidDeposit: 0 }) }) === 'Paid $110', 'done words without a deposit');
 must(Boolean(K.endedMoneyWords('done', { bal: null, status: 'paid' })) && !/\$/.test(K.endedMoneyWords('done', { bal: null, status: 'paid' })), 'done words with no invoice');
-must(K.endedMoneyWords('cancelled', { bal: bal({ void: true }) }) === 'Nothing owed · invoice voided', 'cancelled words');
-must(K.endedMoneyWords('cancelled', { bal: bal({ void: true }), out: { refunded: 10000, kept: 5000 } }) === 'Nothing owed · invoice voided · $100 refunded · $50 kept', 'cancelled words with money');
+must(K.endedMoneyWords('cancelled', { bal: bal({ void: true, paid: 0 }) }) === 'Nothing owed · invoice voided', 'cancelled words');
+// Money received on a cancelled invoice is never hidden, and what came back is said.
+must(K.endedMoneyWords('cancelled', { bal: bal({ void: true, paid: 9000 }) }) === 'Invoice cancelled. $90 received, not returned.', 'money received on a cancelled invoice is hidden');
+must(K.endedMoneyWords('cancelled', { bal: bal({ void: true }), out: { refunded: 10000, kept: 5000 } }) === 'Invoice cancelled. $160 received, $100 returned, $60 not returned.', 'cancelled words with money');
+must(K.endedMoneyWords('cancelled', { bal: bal({ void: true }), out: { refunded: 16000, kept: 0 } }) === 'Nothing owed · invoice voided · $160 refunded', 'all returned keeps the recorded words');
 must(K.endedMoneyWords('cancelled', { bal: null }) === 'Nothing owed', 'cancelled words with no invoice');
 
 // ---- 3. the rendered main page -----------------------------------------------------------------

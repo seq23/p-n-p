@@ -265,6 +265,22 @@ for (const bad of ['a@example.com\r\nBcc: x@example.net', 'a@example.com\nx@exam
   must(!(await find('Zzyzx')).includes('data-found-invoice'), 'search shows invoices for a name nobody has');
 }
 
+// A cancelled invoice with money on it says so in words, keeps Open invoice, and the money stays counted.
+{
+  const gone = await invoice('Cass Gone', 'cass@example.com', '555-0188', { pay: 'deposit_paid' });
+  await s.post(`/admin/invoices/${gone.id}/status`, { action: 'void', confirm: 'yes' });
+  must((await s.one('SELECT status FROM invoices WHERE id = ?1', gone.id)).status === 'void', 'the fixture invoice was not cancelled');
+  const words = 'Invoice cancelled. $130 received, not returned.';
+  await s.db.prepare("INSERT INTO bookings (kind, date, customer_name, phone, email, items, invoice_id, name_norm, phone_digits) VALUES ('porch_install', '2026-11-14', 'Cass Gone', '555-0188', 'cass@example.com', 'Porch', ?1, 'cass gone', '5550188')").bind(gone.id).run();
+  const found = decode((await s.get('/admin/search?q=Cass')).text);
+  const row = (found.split(`data-found-invoice="${gone.id}"`)[1] || '').split('</a>')[0];
+  must(row.includes(words) && row.includes('Open invoice'), `search row for a cancelled invoice: ${row}`);
+  must(/1 booking · \$130\.00 paid/.test(found), 'the customer total hides money received on a cancelled invoice');
+  must(decode((await s.get(`/admin/invoices/${gone.id}`)).text).includes(words), 'the invoice page hides money received on a cancelled invoice');
+  must(found.split(words).length === 3, 'the booking line under the customer does not say the cancelled state');
+  must(decode((await s.get('/admin/day/2026-11-14')).text).includes(words), 'the day card says there is no invoice for a cancelled one');
+}
+
 // Paid in full: the texted words and the PDF ask for nothing. Anything still owed (a deposit too): they do.
 await U.putSetting(s.db, 'zelle', 'pay@example.com');
 await U.putSetting(s.db, 'cashapp', '$ExamplePay');

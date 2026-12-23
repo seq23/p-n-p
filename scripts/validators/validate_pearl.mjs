@@ -345,7 +345,7 @@ must(V.PEARL_BUTTONS.every(([label]) => sheet.includes(`>${label}</button>`)) &&
 // ---- 12. what Pearl may never touch ------------------------------------------------------------
 // Every import by name. Anything that records, changes or sends must never appear here.
 const MAY_IMPORT = new Set(['calendar#addDays', 'calendar#listBookings', 'calendar#loadReturns', 'calendar#daySort', 'calendar#rentalWindows',
-  'pearl-model#askModel', 'pearl-model#reserve', 'pearl-model#utcDay', 'ledger#balances', 'ledger#linesByInvoice', 'ledger#dueWords', 'ledger#owes',
+  'pearl-model#askModel', 'pearl-model#reserve', 'pearl-model#utcDay', 'ledger#balances', 'ledger#linesByInvoice', 'ledger#dueWords', 'ledger#owes', 'ledger#cancelledInvoiceWords',
   'reminders#chicagoDate', 'reminders#chicagoHour', 'reminders#dayWords', 'reminders#timeWords', 'reminders#smsLink', 'reminders#normalizePhone',
   'holds#currentHolds', 'deposit-paid#depositReceived', 'util#esc', 'util#getSettings', 'util#putSetting', 'util#redirect', 'util#htmlResponse',
   'util#b64urlText', 'util#money', 'util#isEnded', 'missed#isLiveBooking', 'missed#JOB_WORDS', 'views#layout', 'money#loadMoneyData',
@@ -373,6 +373,21 @@ for (const f of files) {
   must(!reaches(src).length, `${f} may not import: ${reaches(src).join()}`);
   const writes = [...src.matchAll(/(?:INSERT(?: OR IGNORE)? INTO|UPDATE|DELETE FROM)\s+([a-z_]+)\b/g)].map((m) => m[1]).filter((t) => t !== 'set' && !t.startsWith('pearl_'));
   must(!writes.length, `${f} writes to ${writes.join()}`);
+}
+
+// A cancelled invoice with money on it: the words say it, never "No invoice.", and Money counts it.
+{
+  await run('DELETE FROM payments');
+  await run("UPDATE invoices SET status = 'void' WHERE id = ?1", await inv('omar'));
+  await run("UPDATE request_status SET status = 'void' WHERE request_key = 'omar'");
+  await run("INSERT INTO payments (invoice_id, amount_cents, received_on) VALUES (?1, 9000, '2027-01-08')", await inv('omar'));
+  const gone = await typed('what does Omar owe?', { tool: 'job_money', who: 'Omar' });
+  must(all(gone).includes('Invoice cancelled. $90 received, not returned.') && !all(gone).includes('No invoice.'), `cancelled invoice answer: ${all(gone).slice(0, 300)}`);
+  await run("INSERT INTO payments (invoice_id, amount_cents, received_on, kind) VALUES (?1, 4000, '2027-01-08', 'refund')", await inv('omar'));
+  const back = await typed('what does Omar owe?', { tool: 'job_money', who: 'Omar' });
+  must(all(back).includes('$90 received, $40 returned, $50 not returned.'), `a returned part is not said: ${all(back).slice(0, 300)}`);
+  const came = await ask({ tool: 'money_in' });
+  must(came.say.startsWith('$90.00 came in'), `money received on a cancelled invoice is not in Money: ${came.say}`);
 }
 
 if (bad.length) { console.error(`validate_pearl: ${bad.length} of ${checks} failed\n- ${bad.join('\n- ')}`); process.exit(1); }

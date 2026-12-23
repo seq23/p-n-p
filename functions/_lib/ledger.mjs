@@ -106,11 +106,13 @@ export async function linesByInvoice(db) {
 // the card, the missed jobs and the 7 AM email never count an unsent auto draft. The invoice's
 // own page and editor still show its full numbers (payStepsOf in pay-steps.mjs).
 export async function balances(db) {
-  const [{ results: invoices }, lines, paid] = await Promise.all([db.prepare('SELECT * FROM invoices').all(), linesByInvoice(db), paidByInvoice(db)]);
+  const [{ results: invoices }, lines, paid, { results: refunds }] = await Promise.all([db.prepare('SELECT * FROM invoices').all(), linesByInvoice(db), paidByInvoice(db),
+    db.prepare("SELECT invoice_id, SUM(amount_cents) AS back FROM payments WHERE voided_at IS NULL AND kind = 'refund' GROUP BY invoice_id").all()]);
+  const back = Object.fromEntries((refunds || []).map((r) => [r.invoice_id, r.back || 0]));
   const out = {};
   for (const inv of invoices || []) {
     const b = balanceOf(inv, lines[inv.id] || [], paid[inv.id] || 0);
-    out[inv.id] = { invoice: inv, ...b, ...(inv.status === 'draft' ? { draft: true, owed: 0 } : {}) };
+    out[inv.id] = { invoice: inv, ...b, refunded: back[inv.id] || 0, ...(inv.status === 'draft' ? { draft: true, owed: 0 } : {}) };
   }
   return out;
 }
@@ -170,6 +172,17 @@ export async function recordDepositOutcome(db, invoice, lines, kind, amountCents
 // The refundable damage deposit still held: collected (balanceOf paidDeposit) less what was
 // already refunded or kept (depositOutcomes / depositHeld). The ONE number "✓ Mark as done" asks
 // about. out: { refunded, kept }.
+// A cancelled invoice in words. Money that came in is never hidden behind "void": it says what
+// was received and what went back (out.refunded: the refunds recorded on the invoice).
+export function cancelledInvoiceWords(bal) {
+  const paid = (bal && bal.paid) || 0;
+  if (!paid) return 'Invoice cancelled. Nothing received.';
+  const back = Math.min(paid, (bal && bal.refunded) || 0);
+  const got = `Invoice cancelled. ${dollars(paid)} received`;
+  if (!back) return `${got}, not returned.`;
+  if (back === paid) return `${got}, all returned.`;
+  return `${got}, ${dollars(back)} returned, ${dollars(paid - back)} not returned.`;
+}
 export const depositHeldCents = (bal, out = null) => (!bal || bal.void ? 0 : Math.max(0, (bal.paidDeposit || 0) - ((out && out.refunded) || 0) - ((out && out.kept) || 0)));
 // Money still held on a job being cancelled: every payment in, less refunds and kept money.
 export const cancelHeldCents = (bal, out = null) => (!bal ? 0 : Math.max(0, (bal.paid || 0) - ((out && out.refunded) || 0) - ((out && out.kept) || 0)));

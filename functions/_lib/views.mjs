@@ -12,7 +12,7 @@ import { reserveLongerControl, reservedWords, RESERVED_BY_HAND, HOLD_CSS } from 
 import { deriveSteps, undoFor, undoStep, tickHow, handWords, MONEY_STEPS, waitingDays, waitingWords, sentMs, WAIT_HIGHLIGHT_DAYS } from './steps.mjs';
 import { eventDateOf } from './event-date.mjs';
 import { parseFormDate, deliveryAddress, PICKUP_CHOICES, RETURN_CHOICES } from './calendar.mjs';
-import { dueWords, dueCents, balanceWords, standingWords, depositHeldCents, cancelHeldCents } from './ledger.mjs';
+import { dueWords, dueCents, balanceWords, standingWords, depositHeldCents, cancelHeldCents, cancelledInvoiceWords } from './ledger.mjs';
 import { DELIVERY_LINE } from './invoice-note.mjs';
 import { invoiceView, parseRow, parsePriceList } from './invoice-view.mjs';
 import { roomPresetPlan } from './pricing.mjs';
@@ -2384,7 +2384,7 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   else if (invoice.status === 'draft') main = `<div class="actions">${act(sendForm(`Send invoice to ${esc(who)}`, 'primary', 'iv.send'), 'iv.send')}${act(textBtn('ghost'), 'iv.text')}${act(status('texted', 'Mark as sent by text', 'iv.texted'), 'iv.texted')}</div>`;
   else main = `<div class="actions">${act(`<a class="btn ghost" href="/admin/invoices/${id}/copy"${tip('iv.copy')}>Send a copy</a>`, 'iv.copy')}${act(textBtn('ghost'), 'iv.text')}</div>`;
   const payment = paymentBox({ who: invoice.customer_name || 'this customer', status: invoice.status, plan, rest: balance && !balance.draft ? balance.remaining : ps.rest, number: invoice.number,
-    balanceLine: balance && !balance.void ? esc([balanceWords(balance), balance.paid ? `${money(balance.paid)} received` : '', balance.refundable ? `Damage deposit ${money(balance.refundable)}, refundable` : ''].filter(Boolean).join(' · ')) : '',
+    balanceLine: balance && balance.void ? esc(cancelledInvoiceWords(balance)) : balance ? esc([balanceWords(balance), balance.paid ? `${money(balance.paid)} received` : '', balance.refundable ? `Damage deposit ${money(balance.refundable)}, refundable` : ''].filter(Boolean).join(' · ')) : '',
     target: { action: `/admin/invoices/${id}/status`, field: 'action', extra: {} } });
   const preview = emailHtml && !voided ? `<div class="card" style="padding:0;overflow:hidden"><div class="muted" style="padding:10px 14px;border-bottom:1px solid var(--line)">The email the customer gets</div>
     <iframe class="emailframe" title="Invoice email" srcdoc="${esc(emailHtml)}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+24)+'px'}catch(e){}"></iframe></div>` : '';

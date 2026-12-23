@@ -74,7 +74,7 @@ export function yearRows(data, year) {
     ['Gross money received', d(t.received)], ['Income (charges)', d(t.revenue)], ['Damage deposits kept for damage (income)', d(t.kept)],
     ['Refunds issued', d(t.refunds)], ['Damage deposits held at year end (not income)', d(s.depositsHeld)], ['Jobs', String(t.jobs)], ['Expenses', d(t.expenses)], [],
     ['Invoice number', 'Date', 'Customer', 'Total', 'Paid'], ...s.list.map((i) => [i.number, i.date, i.customer, d(i.total), d(i.paid)]), [],
-    ['Voided invoices', 'Date', 'Customer'], ...s.voided.map((v) => [v.number, v.date, v.customer]), [],
+    ['Cancelled invoices', 'Date', 'Customer', 'Money'], ...s.voided.map((v) => [v.number, v.date, v.customer, v.words]), [],
     ['Expense date', 'Vendor', 'Category', 'Amount', 'Tax'], ...t.expenseList.map((e) => [e.date, e.vendor, e.category, d(e.total_cents), d(e.tax_cents)]), [],
     ["Prepared from Porch & Party's admin records for your tax preparer. This is a summary, not tax advice."],
   ];

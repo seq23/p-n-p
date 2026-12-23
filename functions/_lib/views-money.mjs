@@ -259,9 +259,9 @@ export function tipForm({ tip: x, jobs = [], picked = '', jobValue, back = '/adm
 
 export function detailPage({ month, what, t, byInv, all = false, back = '', owedRows = null, includeDeposits = false }) {
   let title = ''; let rows = '';
-  const payRow = (p) => { const x = byInv[p.invoice_id]; return `<tr><td>${esc(shortDate(p.received_on))} · ${esc(x ? x.inv.customer_name : '')} <span class="muted">${esc(x ? x.inv.number : '')}</span><div class="muted">${esc(p.kind === 'payment' ? (METHOD_LABELS[p.method] || p.method || 'Not recorded') : p.note)}</div></td><td class="amt">${esc(money(p.amount_cents))}</td></tr>`; };
+  const payRow = (p) => { const x = byInv[p.invoice_id]; return `<tr><td>${esc(shortDate(p.received_on))} · ${esc(x ? x.inv.customer_name : '')} <span class="muted">${esc(x ? x.inv.number : '')}${p.cancelled ? ' · cancelled invoice' : ''}</span><div class="muted">${esc(p.kind === 'payment' ? (METHOD_LABELS[p.method] || p.method || 'Not recorded') : p.note)}</div></td><td class="amt">${esc(money(p.amount_cents))}</td></tr>`; };
   if (what === 'received') { title = 'Money received'; rows = t.payments.filter((p) => p.kind === 'payment').map(payRow).join(''); }
-  else if (what === 'deposits') { title = 'Damage deposits'; rows = t.payments.filter((p) => p.deposit > 0 || p.kind !== 'payment').map(payRow).join(''); }
+  else if (what === 'deposits') { title = 'Damage deposits'; rows = t.payments.filter((p) => !p.cancelled && (p.deposit > 0 || p.kind !== 'payment')).map(payRow).join(''); }
   // The same rows the Still owed figure adds up (money.mjs moneySummary owedRows): every sent
   // invoice still owing, confirmed or not.
   else if (what === 'owed' && owedRows) { title = all ? 'Still owed on sent invoices' : "Still owed for this month's jobs"; rows = owedRows.map((r) => `<tr data-owed-row><td>${r.invoiceId ? `<a href="/admin/invoices/${r.invoiceId}"${tip('card.openInvoice')}>${esc(r.name)}</a>` : esc(r.name)}${r.date ? ` · ${esc(shortDate(r.date))}` : ''}${r.number ? ` <span class="muted">${esc(r.number)}</span>` : ''}</td><td class="amt">${esc(money(rowOwed(r, includeDeposits)))}</td></tr>`).join(''); }
@@ -271,7 +271,7 @@ export function detailPage({ month, what, t, byInv, all = false, back = '', owed
   else if (what === 'expenses') { title = 'Expenses'; rows = t.expenseList.map((e) => `<tr><td><a href="/admin/money/expenses/${e.id}"${tip('exp.open')}>${esc(e.vendor || 'Expense')}</a> · ${esc(shortDate(e.date))} · ${esc(e.category)}</td><td class="amt">${esc(money(e.total_cents))}</td></tr>`).join(''); }
   else if (what.startsWith('category:')) {
     const k = what.slice(9); title = CATEGORY_LABELS[k] || 'Category';
-    rows = t.payments.filter((p) => p.cats && p.cats[k]).map((p) => { const x = byInv[p.invoice_id]; return `<tr><td>${esc(shortDate(p.received_on))} · ${esc(x ? x.inv.customer_name : '')}</td><td class="amt">${esc(money(p.cats[k]))}</td></tr>`; }).join('');
+    rows = t.payments.filter((p) => p.cats && p.cats[k]).map((p) => { const x = byInv[p.invoice_id]; return `<tr><td>${esc(shortDate(p.received_on))} · ${esc(x ? x.inv.customer_name : '')}${p.cancelled ? ' <span class="muted">cancelled invoice</span>' : ''}</td><td class="amt">${esc(money(p.cats[k]))}</td></tr>`; }).join('');
   }
   const backHref = /^\/admin\/money(\?[^#\s]*)?$/.test(back) ? back : (all ? '/admin/money?view=all' : `/admin/money?month=${month}`);
   return layout(title || 'Money', `<style>${MONEY_CSS}</style><h1>${esc(title)}: ${esc(all ? 'all time' : monthName(month))}</h1><div class="card"><table class="sumlines" data-detail>${rows || `<tr><td>Nothing ${all ? 'yet' : 'this month'}.</td><td></td></tr>`}</table></div>`,
@@ -333,6 +333,6 @@ export function yearPage({ year, sum, flash = '', error = '' }) {
     <section class="card"><h2>Expenses</h2><table class="sumlines">${row('Total expenses', money(t.expenses))}${Object.entries(t.expenseByCategory).map(([k, v]) => row(k, money(v))).join('')}</table>
       <table class="sumlines">${t.expenseList.map((e) => row(`${e.date} · ${e.vendor} · ${e.category}${e.receipt_key ? ' · receipt saved in admin' : ''}`, `${money(e.total_cents)} (tax ${money(e.tax_cents)})`)).join('')}</table></section>
     <section class="card"><h2>Invoices</h2><table class="sumlines">${sum.list.map((i) => row(`${i.number} · ${prettyDate(i.date)} · ${i.customer}`, `${money(i.total)} total · ${money(i.paid)} paid`)).join('') || row('No invoices', '')}</table>
-      ${sum.voided.length ? `<h3>Voided invoices (for the record, $0)</h3><table class="sumlines">${sum.voided.map((v) => row(`${v.number} · ${prettyDate(v.date)} · ${v.customer}`, '$0.00')).join('')}</table>` : ''}</section>
+      ${sum.voided.length ? `<h3>Cancelled invoices</h3><table class="sumlines">${sum.voided.map((v) => row(`${v.number} · ${prettyDate(v.date)} · ${v.customer} · ${v.words}`, money(v.paid))).join('')}</table>` : ''}</section>
     <p class="muted" data-footer>${esc(FOOTER)}</p>`, { screen: 'year', back: { href: '/admin/money', label: 'Back to Money' } });
 }

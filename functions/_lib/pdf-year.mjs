@@ -51,8 +51,8 @@ export async function renderYearPdf(sum, { business = 'Porch & Party', legal = '
   for (const i of sum.list) line(`${i.number}  ${i.date}  ${i.customer}`, { size: 9.5, right: `${usd(i.total)} / ${usd(i.paid)}` });
   if (sum.voided.length) {
     gap();
-    line('Voided invoices (for the record, $0)', { font: bold, size: 12 });
-    for (const v of sum.voided) line(`${v.number}  ${v.date}  ${v.customer}`, { size: 9.5, right: '$0.00' });
+    line('Cancelled invoices (number, date, customer — money received)', { font: bold, size: 12 });
+    for (const v of sum.voided) { line(`${v.number}  ${v.date}  ${v.customer}`, { size: 9.5, right: usd(v.paid) }); line(v.words, { size: 8.5 }); }
   }
   if (t.expenseList.length) {
     gap();

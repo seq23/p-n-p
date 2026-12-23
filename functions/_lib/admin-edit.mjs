@@ -27,7 +27,7 @@ import { esc, money, redirect, htmlResponse, b64urlText, fromB64urlText, shortDa
 import { loadRequests, logEvent, eventsFor, DETAIL_FIELDS, ADDRESS_RE, NOTES_RE, DELIVERY_LABELS, detailAnswer, deliveryOf } from './requests.mjs';
 import { chicagoDate } from './reminders.mjs';
 import * as C from './calendar.mjs';
-import { balanceOf, paidByInvoice, linesFromForm, saveLines, syncMoneyStatus, recordPayment, dueWords } from './ledger.mjs';
+import { cancelledInvoiceWords, balanceOf, paidByInvoice, linesFromForm, saveLines, syncMoneyStatus, recordPayment, dueWords } from './ledger.mjs';
 import { servicesOf, TAKEDOWN_PLANS, CARD_SERVICES } from './cards.mjs';
 import { rebuildAutoDraft } from './auto-draft.mjs';
 import { serviceOfKind } from './kinds.mjs';
@@ -104,6 +104,7 @@ export async function loadEdit(env, key) {
   // The card's steps (steps.mjs), for "Steps" on this page and the any-order tick route.
   const stored = (await loadStored(db))[key] || null;
   const depositOut = inv ? ((await depositOutcomes(db))[inv.id] || null) : null;
+  if (balance) balance.refunded = (depositOut && depositOut.refunded) || 0;
   const s = deriveSteps({ r, services, pr, inv: inv ? { ...inv, balance } : null, st, bookings, ret, tdS: td, stored, depositOut, today });
   return { r, st, inv, lines, payments, balance, bookings, notes, ret, events, services, today, td, pr, num, stored, s };
 }
@@ -204,7 +205,7 @@ function datesSection(d, rk) {
 function invoiceSection(d, rk) {
   const { inv, lines, balance } = d;
   if (!inv) return `<section class="card yours" id="invoice" data-edit-section="invoice"><h2>7. Invoice</h2><p>No invoice yet.</p><p><a class="btn ghost" href="/admin/invoices/new?r=${esc(rk)}"${tip('card.createInvoice')}>Create invoice</a></p></section>`;
-  if (inv.status === 'void') return `<section class="card yours" id="invoice" data-edit-section="invoice"><h2>7. Invoice ${esc(inv.number)}</h2><div class="notice warn">This invoice is void. Choose a step under Status to bring it back, then change it here.</div></section>`;
+  if (inv.status === 'void') return `<section class="card yours" id="invoice" data-edit-section="invoice"><h2>7. Invoice ${esc(inv.number)}</h2><div class="notice warn">${esc(cancelledInvoiceWords(balance))} Choose a step under Status to bring it back, then change it here.</div></section>`;
   const paidNote = balance && balance.paid > 0 ? `<div class="notice warn" data-owe-note><strong>Changing this changes what they owe.</strong> Nothing is sent to the customer by itself.</div>` : '<p class="muted">Nothing is sent to the customer by itself.</p>';
   const blank = { description: '', qty: 1, unit_cents: 0, note: '', refundable: 0 };
   return `<section class="card yours" id="invoice" data-edit-section="invoice"><h2>7. Invoice ${esc(inv.number)}</h2>${paidNote}
