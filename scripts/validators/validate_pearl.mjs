@@ -102,6 +102,31 @@ must((await post('/admin/pearl', { mode: 'on' }, { auth: false })).status !== 20
 must((await post('/admin/pearl/ask', { tool: 'who_owes' }, { headers: { Cookie: PHONE, Origin: 'https://porchandparty901.com' }, auth: false })).status !== 200, 'the phone cookie alone signed someone in');
 must(calls.length === before, 'an unsigned request reached a model');
 
+// A family by its plural, and a porch booking deposit.
+{
+  for (const [key, name] of [['beth', 'Beth Miller'], ['al', 'Al Jones']]) {
+    await customer(key, name, ['porch'], '9015557777');
+    await booking(key, 'porch_install', '2027-01-16', name);
+    await invoiced(key, '2027-01-04 18:00:00');
+  }
+  const mine = async (key) => (await s.one('SELECT id, deposit_due_cents AS due FROM invoices WHERE request_key = ?1', key));
+  for (const [q, who, name] of [['when are the millers?', 'the Millers', 'Beth Miller'], ['when is the Miller porch?', 'the Miller', 'Beth Miller'], ['when are the Joneses?', 'the Joneses', 'Al Jones'], ['when are the joneses?', 'Jones', 'Al Jones']]) {
+    const a = await typed(q, { tool: 'find_job', who });
+    must(a.say.startsWith(`${name} · `), `"${who}" did not find ${name}: ${a.say}`);
+  }
+  const beth = await mine('beth');
+  must(beth.due > 0, 'the porch invoice has no booking deposit to test with');
+  const before = await typed('did Beth Miller pay her deposit?', { tool: 'job_money', who: 'Beth Miller' });
+  must(all(before).includes('Deposit not paid yet.'), `porch deposit not in: ${all(before).slice(0, 300)}`);
+  await run("INSERT INTO payments (invoice_id, amount_cents, received_on) VALUES (?1, ?2, '2027-01-05')", beth.id, beth.due);
+  const after = await typed('did Beth Miller pay her deposit?', { tool: 'job_money', who: 'Beth Miller' });
+  must(all(after).includes('Deposit paid ✓'), `porch deposit paid: ${all(after).slice(0, 300)}`);
+  await run("DELETE FROM payments WHERE invoice_id = ?1", beth.id);
+  for (const key of ['beth', 'al']) {
+    for (const [t, col] of [['bookings', 'request_key'], ['request_status', 'request_key'], ['invoices', 'request_key'], ['requests', 'request_key']]) await run(`DELETE FROM ${t} WHERE ${col} = ?1`, key);
+  }
+}
+
 // ---- 2. off, test, on --------------------------------------------------------------------------
 must((await P.pearlMode(db)) === 'test', 'with no setting Pearl is not in test');
 must(!(await get('/admin/')).text.includes('data-pearl'), 'test mode showed the button on a phone that was not turned on');
@@ -272,6 +297,12 @@ await none('model down', new Error('boom'));
 must(calls.join() === 'workers_ai_cf2,workers_ai_main', `lane order: ${calls.join()}`);
 await none('model slow', 'hang', { timeoutMs: 20 });
 await none('model talks instead of JSON', 'Sure! Dana owes $5.');
+// Two hung accounts: one limit for the question, not one each.
+calls.length = 0;
+const began = Date.now();
+await none('both accounts hung', 'hang', { timeoutMs: 600 });
+const waited = Date.now() - began;
+must(calls.join() === 'workers_ai_cf2,workers_ai_main' && waited < 1000, `two hung accounts: asked ${calls.join()}, waited ${waited} ms for a 600 ms limit`);
 plan = null;
 await none('plan unreadable', { tool: 'who_owes' });
 plan = { kinds: { private_free: { order: [...PLAN.kinds.private_free.order, { lane: 'openrouter_free', model: '@cf/x', neuronsPerM: RATE }] } } };
@@ -279,7 +310,7 @@ calls.length = 0;
 await none('a lane Pearl does not know', { tool: 'who_owes' });
 must(calls.length === 0, `an unknown lane in the plan still called ${calls.join()}`);
 plan = PLAN;
-must((await s.one("SELECT SUM(n) AS n FROM pearl_usage WHERE lane = 'no_model'")).n === 5, 'questions with no model are not counted');
+must((await s.one("SELECT SUM(n) AS n FROM pearl_usage WHERE lane = 'no_model'")).n === 6, 'questions with no model are not counted');
 must((await ask({ tool: 'who_owes' })).say.includes('not paid'), 'the buttons stopped working with no model');
 for (const [main, why] of [['second-account', 'used the main account'], [undefined, 'was open with no way to tell which account is the main one']]) {
   env.CLOUDFLARE_ACCOUNT_ID = main;
