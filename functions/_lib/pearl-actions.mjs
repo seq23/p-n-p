@@ -167,19 +167,39 @@ function nameEnd(text, name, who) {
   return know ? end + know[0].length : 0;
 }
 
-// Everything after the name (or the command's "her", "him", "them") in what she typed.
-function afterName(question, name, who) {
+const trimmed = (s) => s.replace(/^[\s:,\-–—]+/, '').trim().replace(/^(?:"(.*)"|“(.*)”)$/s, (all, a, b) => a ?? b);
+// Everything after the name (or the command's "her", "him", "them"), exactly as she typed it.
+function tailAfter(question, name, who) {
   // straight() swaps one mark for one mark, so a place in the copy is the same place in hers.
   const end = nameEnd(straight(question), name, who);
-  if (!end) return '';
-  const rest = String(question).slice(end).replace(/^[\s:,\-–—]+/, '').trim();
-  return rest.replace(/^(?:"(.*)"|“(.*)”)$/s, (all, a, b) => a ?? b);
+  return end ? String(question).slice(end) : '';
+}
+const afterName = (question, name, who) => trimmed(tailAfter(question, name, who));
+
+// "text Dana and say we are on our way": "and say" is still the command, and the rest is the text.
+// Only straight after the name: after a colon or a quote mark every word is hers. The free model
+// often picks a ready-made text for these, so its pick and its copy are not asked.
+const SAY_THIS = /^(?:[\s,]|[-–—]\s*(?=and\s))*(?:and\s+(?:say|tell\s+(?:her|him|them)|let\s+(?:her|him|them)\s+know)|saying|to\s+say|to\s+tell\s+(?:her|him|them)|that\s+says)(?![\p{L}\p{N}'’])/iu;
+function dictated(sentence, name, who) {
+  const tail = tailAfter(sentence, name, who);
+  const lead = SAY_THIS.exec(tail);
+  return lead ? trimmed(tail.slice(lead[0].length)) : '';
 }
 
 function herWhole(copy, question, name, who) {
   if (!plain(copy)) return '';
   const rest = afterName(question, name, who);
   return plain(rest) === plain(copy) ? rest : '';
+}
+
+// The "__ minutes" in a ready-made text is never left for her to fill when her sentence says how
+// long: "10 minutes", "forty minutes", "15 out", "an hour". Two times, or none, leave the blank to her.
+const HOW_LONG = /(?<![\p{L}\p{N}:.$/])(?:(\d{1,3}(?:\s*(?:-|to)\s*\d{1,3})?|(?:twenty|thirty|forty|fifty)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|sixty|ninety)(?:\s*(?:minutes?|mins?)|(?<=\d)(?=\s+(?:late|behind|out|away)(?![\p{L}\p{N}])))|((?:half\s+an|an?|one|two|\d)\s+(?:and\s+a\s+half\s+)?(?:hours?|hrs?)(?:\s+and\s+a\s+half)?))(?![\p{L}\p{N}])/giu;
+function timed(body, said) {
+  const found = [...said.matchAll(HOW_LONG)];
+  if (found.length !== 1) return body;
+  const [, n, hours] = found[0];
+  return body.replace(`${BLANK} minutes`, () => hours || `${n} minute${n === '1' ? '' : 's'}`);
 }
 
 // Which blank she still has to fill, shown as the sentence it sits in.
@@ -253,17 +273,23 @@ const PLAN = {
     const c = quickCtx(facts);
     const menu = menuFor({ services: d.services, current: d.st.archived_at || gone(d) ? 'finished' : d.s.current });
     const items = [...menu.best.items, ...menu.groups.flatMap((g) => g.items)];
-    const own = inputs.words ? typedBy(inputs, 'words', ctx, d.r.name) : '';
+    // A tap on "Which text?" carries no model words: her sentence comes back with it.
+    const sentence = ctx.tapped ? inputs.said : ctx.question;
+    const told = sentence ? dictated(sentence, d.r.name, inputs.who) : '';
+    // Cut off at the limit: part of what she dictated is missing.
+    if (told && ctx.cut) return again(ACT_SAY.tooLong);
+    const own = told || (inputs.words ? typedBy(inputs, 'words', ctx, d.r.name) : '');
     // Words of hers that could not be copied whole never turn into a saved text: she is asked again.
     if (inputs.words && !own && !inputs.quick) return again(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.textWords);
-    // A tap on "Which text?" carries no sentence: it was checked before that was asked.
-    const sentence = ctx.tapped ? inputs.said : ctx.question;
     if (!own && sentence && !meantFor(sentence, d.r.name, inputs.who)) return again(ACT_SAY.textWho);
     if (phoneDigits(d.r.phone).length !== 10) return say(`There is no phone number on file for ${shortName(d.r.name)}, so I can't start a text.`, [cardLink(job.key)]);
-    const q = inputs.words && !own ? null : items.find((x) => x.id === inputs.quick);
+    let q = told || (inputs.words && !own) ? null : items.find((x) => x.id === inputs.quick);
+    // A ready-made text with a blank never takes the place of words she typed herself.
+    if (q && own && fullText(q, c).includes(BLANK)) q = null;
     const words = q ? '' : own;
-    if (!q && !words) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id } })));
-    const body = words ? `${words}\n${SIGN_OFF}` : fullText(q, c);
+    const asked = sentence ? { said: sentence, who: inputs.who || '' } : {};
+    if (!q && !words) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id, ...asked } })));
+    const body = words ? `${words}\n${SIGN_OFF}` : timed(fullText(q, c), sentence ? afterName(sentence, d.r.name, inputs.who) : '');
     const warning = [blankNote(body), 'Nothing is sent until you press Send in Messages.', words && 'These are your words, as you typed them. Read it before you send.'].filter(Boolean).join(' ');
     return { title: 'Get this text ready', before: 'No text', after: 'It opens in your Messages', quote: body, warning, payload: { body, ...(words ? { words } : { quick: q.id }) } };
   },
@@ -313,7 +339,7 @@ export async function propose(env, tool, inputs, ctx, copy) {
   if (found.answer) {
     // "Which Dana?" keeps what was asked for, so one tap on a name is enough. A copy that is not how
     // her sentence ends cannot be hers whole, whoever she picks, so she is asked to type it again.
-    if (own && inputs[own] && ctx.cut) return again(ACT_SAY.tooLong).answer;
+    if (own && ctx.cut) return again(ACT_SAY.tooLong).answer;
     if (own && inputs[own] && !plain(ctx.question).endsWith(plain(inputs[own]))) return again(own === 'note' ? ACT_SAY.noteWords : ACT_SAY.textWords).answer;
     const keep = {};
     for (const k of ['step', 'quick', own]) if (k && inputs[k]) keep[k] = inputs[k];

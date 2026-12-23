@@ -25,6 +25,7 @@ import { TRACK_TABLE as PRICE_TABLE } from './prices.mjs';
 export const SAY = {
   notSure: "I'm not sure what you mean. Try one of these.",
   notAllowed: "I can't do that one. You can do it here.",
+  onePerson: 'I do one person at a time, so I made no card. Type it for one person, then the next.',
   dontHave: "I don't have that.",
   noModel: "I can't reach Pearl right now. Nothing was changed. The buttons still work.",
   whichCustomer: 'Which customer?',
