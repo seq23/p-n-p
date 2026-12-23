@@ -15,7 +15,7 @@ import { calendarBack } from './admin-steps.mjs';
 import { requestedChips, gamesAskedOn, askedDate } from './requested.mjs';
 import * as C from './calendar.mjs';
 import { notPaidYet } from './notpaid.mjs';
-import { balances, balanceWords, depositWords, dueWords } from './ledger.mjs';
+import { balances, balanceWords, depositWords, dueWords, standingWords } from './ledger.mjs';
 import { tomorrowsBookings, tomorrowChicago, chicagoDate } from './reminders.mjs';
 import * as V from './views.mjs';
 import * as VC from './views-calendar.mjs';
@@ -703,7 +703,18 @@ export async function searchData(env, q) {
     const g = n ? groups.get(keyOf(r.name, r.phone)) : null;
     if (g) g.sent = (g.sent || 0) + n;
   }
-  return { groups: [...groups.values()], capped };
+  // Every invoice that matches, with or without a booking, so she can send a copy from here.
+  const inGroup = new Map();
+  for (const g of groups.values()) for (const id of g.invoices) inGroup.set(id, g);
+  const all = (await env.DB.prepare('SELECT id, number, status, customer_name, customer_email, customer_phone, issue_date FROM invoices ORDER BY id DESC').all()).results || [];
+  const found = all.filter((i) => inGroup.has(i.id) || C.normName(i.customer_name).includes(needle) || String(i.customer_email || '').toLowerCase().includes(needle)
+    || (digits.length >= 3 && C.digitsOf(i.customer_phone).includes(digits)));
+  const bal = found.length ? await balances(env.DB) : {};
+  for (const i of found.slice(0, 50)) {
+    const g = inGroup.get(i.id) || group(i.customer_name, i.customer_phone, i.customer_email);
+    (g.bills = g.bills || []).push({ id: i.id, number: i.number, status: i.status, issued: i.issue_date, words: standingWords(bal[i.id]) });
+  }
+  return { groups: [...groups.values()], capped: capped || found.length > 50 };
 }
 
 export async function searchRoute(env, url) {

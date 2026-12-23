@@ -276,7 +276,8 @@ let invA;
   const got = rows.map((r) => `${r.kind}@${r.date}`).join(' ');
   must(got === 'party_setup@2026-10-24 party_takedown@2026-10-25 rental_pickup@2026-10-24 rental_return@2026-10-25', `bookings from the invoice: ${got}`);
   await s.post(`/admin/invoices/${invA.id}/send`, { confirm: 'yes' });
-  await s.post(`/admin/invoices/${invA.id}/send`, { confirm: 'yes' });
+  // Sending it again is Send a copy (22 Dec 2026).
+  await s.post(`/admin/invoices/${invA.id}/copy`, { to: reqA.email, confirm: 'yes', key: 'calendar-resend-0001' });
   rows = await s.all('SELECT id FROM bookings WHERE request_key = ?1', reqA.key);
   must(rows.length === 4, `re-sending duplicated bookings (${rows.length})`);
   must(s.env.sent.filter((m) => m.to === reqA.email).length === 2, 'invoice emails not sent');

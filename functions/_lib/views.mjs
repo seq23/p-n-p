@@ -12,7 +12,7 @@ import { reserveLongerControl, reservedWords, RESERVED_BY_HAND, HOLD_CSS } from 
 import { deriveSteps, undoFor, undoStep, tickHow, handWords, MONEY_STEPS, waitingDays, waitingWords, sentMs, WAIT_HIGHLIGHT_DAYS } from './steps.mjs';
 import { eventDateOf } from './event-date.mjs';
 import { parseFormDate, deliveryAddress, PICKUP_CHOICES, RETURN_CHOICES } from './calendar.mjs';
-import { dueWords, dueCents, balanceWords, depositHeldCents, cancelHeldCents } from './ledger.mjs';
+import { dueWords, dueCents, balanceWords, standingWords, depositHeldCents, cancelHeldCents } from './ledger.mjs';
 import { DELIVERY_LINE } from './invoice-note.mjs';
 import { invoiceView, parseRow, parsePriceList } from './invoice-view.mjs';
 import { roomPresetPlan } from './pricing.mjs';
@@ -2068,11 +2068,13 @@ const SHARE_JS = `
 (function(){
   document.addEventListener('click',async function(e){
     var b=e.target.closest('[data-share-pdf]');
-    if(b){e.preventDefault();var url=b.getAttribute('data-share-pdf'),name=b.getAttribute('data-name'),text=b.getAttribute('data-text'),was=b.textContent;b.disabled=true;b.textContent='Getting the PDF...';
-      try{var r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw new Error('pdf');var f=new File([await r.blob()],name,{type:'application/pdf'});
+    if(b){e.preventDefault();var url=b.getAttribute('data-share-pdf'),name=b.getAttribute('data-name'),text=b.getAttribute('data-text'),was=b.textContent,log=b.getAttribute('data-log'),got=false;b.disabled=true;b.textContent='Getting the PDF...';
+      var noted=function(){if(log&&got)fetch(log,{method:'POST',credentials:'same-origin',keepalive:true,body:new URLSearchParams({channel:'text'})}).catch(function(){});};
+      try{var r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw new Error('pdf');var f=new File([await r.blob()],name,{type:'application/pdf'});got=true;
         if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name,text:text});}
         else{var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();}
-      }catch(err){if(!(err&&err.name==='AbortError'))location.href=url+'?dl=1';}
+        noted();
+      }catch(err){if(!(err&&err.name==='AbortError')){noted();location.href=url+'?dl=1';}}
       b.disabled=false;b.textContent=was;return;}
     var c=e.target.closest('[data-copy]');
     if(c){var t=document.getElementById(c.getAttribute('data-copy'));try{await navigator.clipboard.writeText(t.value);c.textContent='Copied';setTimeout(function(){c.textContent='Copy the message';},1500);}catch(err){t.select();}}
@@ -2290,10 +2292,65 @@ export function noteRowsHtml(rows) {
   return `<div class="nrows">${rows.map((r) => (r.item ? `<div class="nrow"><span>${esc(r.item)}</span><span class="p">${esc(r.price)}</span></div>` : (r.text ? `<div class="nrow"><span>${esc(r.text)}</span></div>` : '<div class="ngap"></div>'))).join('')}</div>`;
 }
 
-// "What we sent ✉ Sat 25 Oct, 1:43 PM": each stored copy of an invoice email (sent-copies.mjs).
+// "What we sent ✉ Sat 25 Oct, 1:43 PM": each invoice email kept, and each copy sent again
+// (sent-copies.mjs). A text only ever says it was opened: nothing tells us more.
 function sentCopiesHtml(id, copies = []) {
   if (!copies.length) return '';
-  return `<ul class="sentcopies" data-sent-copies>${copies.map((c) => `<li><a href="/admin/invoices/${id}/sent/${c.id}"${tip('iv.sentCopy')}>What we sent ✉ ${esc(c.when)}</a> <span class="muted">to ${esc(c.to_email)}</span></li>`).join('')}</ul>`;
+  const line = (c) => {
+    if (c.channel === 'text') return `<li data-copy-text>Copy by text: opened ${esc(c.when)} <span class="muted">(we cannot see who got it or if it sent)</span></li>`;
+    if (c.state === 'sending') return `<li data-copy-unsure>Copy to ${esc(c.to_email)}, ${esc(c.when)} <span class="muted">(not confirmed as sent)</span></li>`;
+    const to = `<span class="muted">${c.copy ? 'copy ' : ''}to ${esc(c.to_email)}</span>`;
+    return c.id ? `<li><a href="/admin/invoices/${id}/sent/${c.id}"${tip('iv.sentCopy')}>What we sent ✉ ${esc(c.when)}</a> ${to}</li>` : `<li>Sent ✉ ${esc(c.when)} ${to}</li>`;
+  };
+  return `<ul class="sentcopies" data-sent-copies>${copies.map(line).join('')}</ul>`;
+}
+
+// The share-menu button. log: the address that records a copy was opened for texting ('' = a first
+// send, which has its own Mark as sent by text).
+function textPdfButton(invoice, smsText, cls, { log = false } = {}) {
+  const name = `Porch-and-Party-Invoice-${invoice.number}.pdf`;
+  return `<button type="button" class="btn ${cls}" data-share-pdf="/admin/invoices/${invoice.id}/invoice.pdf" data-name="${esc(name)}" data-text="${esc(smsText)}"${log ? ` data-log="/admin/invoices/${invoice.id}/copy"` : ''}${tip('iv.text')}>Text the invoice (PDF)</button>`;
+}
+
+// ---- Send a copy -----------------------------------------------------------------------------
+
+const COPY_CSS = '.copyto{overflow-wrap:anywhere;word-break:break-word;height:auto;white-space:normal}';
+
+export function copyPage({ invoice, balance, blocked, smsText, onFile, sentCopies = [], error }) {
+  const id = invoice.id;
+  const action = `/admin/invoices/${id}/copy`;
+  const head = `<style>${COPY_CSS}</style><h1 style="margin:0">Send a copy</h1>
+  <p class="muted" style="margin-top:4px">Invoice ${esc(invoice.number)} · ${esc(invoice.customer_name || 'No name')}${blocked ? '' : ` · <strong data-standing>${esc(standingWords(balance))}</strong>`}</p>
+  ${error ? `<div class="notice err">${esc(error)}</div>` : ''}`;
+  const body = blocked ? `<div class="notice warn" data-copy-blocked>${esc(blocked)}</div><a class="btn ghost" href="/admin/invoices/${id}"${tip('iv.copyOpen')}>Open the invoice</a>` : `
+  <div class="card"><h3 style="margin-top:0">By email</h3>
+    ${onFile ? `<form method="post" action="${action}"><input type="hidden" name="to" value="${esc(onFile)}"><button class="btn primary copyto" type="submit"${tip('iv.copyOnFile')}>Email it to ${esc(onFile)}</button></form>`
+    : `<p class="muted" data-no-email>${String(invoice.customer_email || '').trim() ? `The email saved on this invoice (${esc(invoice.customer_email)}) is not one address.` : 'No email on this invoice.'} Type one below, or text it.</p>`}
+    <form method="post" action="${action}" style="margin-top:14px"><label for="copyto">${onFile ? 'A different email (this copy only)' : 'Email (this copy only)'}</label>
+      <input id="copyto" name="to" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="254" required>
+      <button class="btn ghost" type="submit"${tip('iv.copyOther')}>Next: check the email</button></form>
+  </div>
+  <div class="card"><h3 style="margin-top:0">By text</h3>
+    ${invoice.customer_phone ? `<p class="muted" style="margin-top:0">Phone on the invoice: ${esc(invoice.customer_phone)}</p>` : ''}
+    ${act(textPdfButton(invoice, smsText, 'ghost', { log: true }), 'iv.text')}
+  </div>`;
+  return layout('Send a copy', `${head}${body}${sentCopiesHtml(id, sentCopies)}<script>${SHARE_JS}</script>`, { screen: 'invoiceCopy', back: { href: `/admin/invoices/${id}`, label: 'Back to the invoice' } });
+}
+
+export function copyConfirmPage({ invoice, balance, to, sendKey }) {
+  const id = invoice.id;
+  const onFile = String(invoice.customer_email || '').trim();
+  return layout('Send this copy?', `<style>${COPY_CSS}</style><h1>Send this copy?</h1>
+  <div class="card" data-copy-confirm>
+    <p class="muted" style="margin-top:0">Invoice ${esc(invoice.number)} for ${esc(invoice.customer_name || 'No name')}</p>
+    <p style="margin-bottom:0">To</p>
+    <p class="copyto" style="margin-top:2px;font-size:1.3rem;font-weight:700" data-copy-to>${esc(to)}</p>
+    <p>Subject: Copy of your invoice ${esc(invoice.number)}<br>It says: ${esc(standingWords(balance))}</p>
+    ${to === onFile ? '' : `<div class="notice warn" data-this-copy-only>This copy only. The email saved on the invoice ${onFile ? `stays ${esc(onFile)}` : 'stays empty'}.</div>`}
+    <form method="post" action="/admin/invoices/${id}/copy"><input type="hidden" name="to" value="${esc(to)}"><input type="hidden" name="confirm" value="yes"><input type="hidden" name="key" value="${esc(sendKey)}"><button class="btn primary" type="submit" data-once${tip('iv.copyYes')}>Yes, send it</button></form>
+    <a class="btn ghost" href="/admin/invoices/${id}/copy"${tip('iv.copyNo')}>No, go back</a>
+  </div>
+  <script>document.addEventListener('submit',function(e){var b=e.target.querySelector('[data-once]');if(b)setTimeout(function(){b.disabled=true;b.textContent='Sending...';},0);});</script>`, { screen: 'invoiceCopy', back: { href: `/admin/invoices/${id}/copy`, label: 'Back' } });
 }
 
 export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], sentCopies = [] }) {
@@ -2311,22 +2368,22 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   const hasEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(invoice.customer_email || '');
   const pdfUrl = `/admin/invoices/${id}/invoice.pdf`;
   const pdfName = `Porch-and-Party-Invoice-${invoice.number}.pdf`;
-  const textBtn = (cls) => `<button type="button" class="btn ${cls}" data-share-pdf="${pdfUrl}" data-name="${esc(pdfName)}" data-text="${esc(smsText)}"${tip('iv.text')}>Text the invoice (PDF)</button>`;
+  const textBtn = (cls) => textPdfButton(invoice, smsText, cls, { log: invoice.status !== 'draft' });
   let main = '';
   if (voided) main = '';
   else if (invoice.status === 'draft' && !hasEmail) main = `<p class="muted" style="margin:0 0 8px">No email on this invoice, so send the PDF by text. Then tap Mark as sent.</p><div class="actions">${act(textBtn('primary'), 'iv.text')}${act(status('texted', 'Mark as sent by text', 'iv.texted'), 'iv.texted')}</div>`;
   else if (invoice.status === 'draft') main = `<div class="actions">${act(sendForm(`Send invoice to ${esc(who)}`, 'primary', 'iv.send'), 'iv.send')}${act(textBtn('ghost'), 'iv.text')}${act(status('texted', 'Mark as sent by text', 'iv.texted'), 'iv.texted')}</div>`;
-  else main = `<div class="actions">${act(sendForm('Resend', 'ghost', 'iv.resend'), 'iv.resend')}${act(textBtn('ghost'), 'iv.text')}</div>`;
+  else main = `<div class="actions">${act(`<a class="btn ghost" href="/admin/invoices/${id}/copy"${tip('iv.copy')}>Send a copy</a>`, 'iv.copy')}${act(textBtn('ghost'), 'iv.text')}</div>`;
   const payment = paymentBox({ who: invoice.customer_name || 'this customer', status: invoice.status, plan, rest: balance && !balance.draft ? balance.remaining : ps.rest, number: invoice.number,
     balanceLine: balance && !balance.void ? esc([balanceWords(balance), balance.paid ? `${money(balance.paid)} received` : '', balance.refundable ? `Damage deposit ${money(balance.refundable)}, refundable` : ''].filter(Boolean).join(' · ')) : '',
     target: { action: `/admin/invoices/${id}/status`, field: 'action', extra: {} } });
   const preview = emailHtml && !voided ? `<div class="card" style="padding:0;overflow:hidden"><div class="muted" style="padding:10px 14px;border-bottom:1px solid var(--line)">The email the customer gets</div>
     <iframe class="emailframe" title="Invoice email" srcdoc="${esc(emailHtml)}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+24)+'px'}catch(e){}"></iframe></div>` : '';
   return layout(invoice.customer_name || invoice.number, `<div class="spread"><h1 style="margin:0">${esc(invoice.customer_name || 'Invoice')}</h1>${chip(invoice.status)}</div>
-  <p class="muted" style="margin-top:4px">Invoice ${esc(invoice.number)}${invoice.sent_at ? ` · last sent ${esc(prettyDate(invoice.sent_at.slice(0, 10)))}` : ' · not sent yet'}</p>
+  <p class="muted" style="margin-top:4px">Invoice ${esc(invoice.number)}${invoice.sent_at ? ` · sent ${esc(prettyDate(invoice.sent_at.slice(0, 10)))}` : ' · not sent yet'}</p>
+  ${flash ? `<div class="notice ok" style="font-size:1.1rem"><strong>${esc(flash)}</strong></div>` : ''}${error ? `<div class="notice err">${esc(error)}</div>` : ''}
   ${sentCopiesHtml(invoice.id, sentCopies)}
   ${voided ? '<div class="stamp" data-void-stamp aria-label="This invoice is void">VOID</div><div class="notice warn">This invoice is void. It cannot be sent or marked paid, and it is off the calendar. It keeps its number.</div>' : ''}
-  ${flash ? `<div class="notice ok" style="font-size:1.1rem"><strong>${esc(flash)}</strong></div>` : ''}${error ? `<div class="notice err">${esc(error)}</div>` : ''}
   ${!voided && invoice.status === 'draft' ? paymentWarning(pay) : ''}
   <style>${PAY_STEPS_CSS}</style><div class="card" data-invoice-total><table class="sumlines">
     ${view.rows.map((r) => `<tr data-line-row><td>${esc(r.label)}${r.refundable ? '<div class="muted">Given back after the event</div>' : ''}${r.note.length ? `<div data-line-note>${noteRowsHtml(r.note)}</div>` : ''}</td><td class="amt">${r.needsPrice ? '<strong style="color:#8f3427">Price needed</strong>' : esc(r.amount)}</td></tr>`).join('')}
