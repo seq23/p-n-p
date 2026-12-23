@@ -7,9 +7,6 @@
 export const PLAN_URL = 'https://raw.githubusercontent.com/seq23/boss-os/main/src/shared/models/chains.json';
 export const PLAN_KIND = 'private_free';
 export const FREE_LANES = ['workers_ai_cf2', 'workers_ai_main'];
-// The account her sites run on: the "second account" lane is skipped when it names this one,
-// so it can never be the lane that bills.
-const MAIN_ACCOUNT = '8d147e242033699dd37c6f5a451f48d2';
 // The free 10,000 neurons a day are shared with her other sites (pricing page, read 22 Dec 2026):
 // Pearl takes at most this much per lane.
 export const DAY_NEURONS = 1000;
@@ -70,7 +67,9 @@ export function parseReply(out) {
 }
 
 const usable = (env, lane) => (lane.lane === 'workers_ai_main' ? Boolean(env.AI)
-  : Boolean(env.CF2_ACCOUNT_ID && env.CF2_WORKERS_AI_TOKEN && env.CF2_ACCOUNT_ID !== MAIN_ACCOUNT));
+  // The second lane must be a different account. Which one is the main account comes from
+  // CLOUDFLARE_ACCOUNT_ID; without it that cannot be told, so the lane stays closed.
+  : Boolean(env.CF2_ACCOUNT_ID && env.CF2_WORKERS_AI_TOKEN && env.CLOUDFLARE_ACCOUNT_ID && env.CF2_ACCOUNT_ID !== env.CLOUDFLARE_ACCOUNT_ID));
 
 // {reply, lane} or {reply: null}. One try per lane.
 export async function askModel(env, { system, user }, { fetchFn = fetch, now = Date.now(), timeoutMs = TIMEOUT_MS } = {}) {

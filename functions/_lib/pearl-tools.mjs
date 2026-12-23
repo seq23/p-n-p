@@ -14,6 +14,7 @@ import { notPaidRows } from './notpaid.mjs';
 import { depositReceived } from './deposit-paid.mjs';
 import { loadMoneyData, periodTotals } from './money.mjs';
 import { loadRequestsFromDb, idOnFile } from './requests.mjs';
+import { servicesOf } from './cards.mjs';
 import { shortName, askedDate } from './requested.mjs';
 import { serviceOfKind } from './kinds.mjs';
 import { chicagoDate, dayWords, timeWords, smsLink, normalizePhone } from './reminders.mjs';
@@ -84,7 +85,8 @@ async function loadJobs(db, ctx) {
     const f = factsBy[r.key] || null;
     const mine = bookings.filter((b) => b.request_key === r.key).sort((a, b) => String(a.date).localeCompare(String(b.date)) || daySort(a, b));
     const bal = status.invoice_id ? bals[status.invoice_id] || null : null;
-    const services = f ? f.services : [...new Set(mine.map((b) => serviceOfKind(b.kind)))];
+    // No call-back facts for a finished, cancelled or TEST job: the request itself says what it was.
+    const services = f ? f.services : [...new Set([...servicesOf(r), ...mine.map((b) => serviceOfKind(b.kind))])];
     const next = mine.find((b) => b.date >= ctx.today) || mine[mine.length - 1];
     const day = next ? next.date : (services[0] ? askedDate(r, services[0]) : '');
     const state = status.status === 'void' || (bal && bal.void) ? 'cancelled' : status.done_at ? 'done' : status.archived_at ? 'put away' : '';
@@ -97,6 +99,7 @@ const last4 = (p) => { const d = normalizePhone(p).replace(/\D/g, ''); return d.
 const choices = (tool, list) => [...list.slice(0, 5).map((j) => ({ label: `${heading(j)}${last4(j.r.phone)}`, tool, inputs: { pick: b64urlText(j.key) } })), { label: 'None of these', tool: 'today', inputs: {} }];
 
 // One job, or what to say instead. Pearl never picks between two and never takes a near spelling.
+// A finished, put-away or cancelled job with that name is still a choice: money is often owed on it.
 export async function findJob(db, tool, inputs, ctx) {
   const jobs = await loadJobs(db, ctx);
   if (inputs.pick) {
@@ -105,7 +108,8 @@ export async function findJob(db, tool, inputs, ctx) {
   }
   const who = words(inputs.who).filter((w) => w.length > 1);
   if (!who.length || who.every((w) => POINTING.has(w))) {
-    const row = await db.prepare(`SELECT request_key FROM pearl_last WHERE device = ?1 AND at >= datetime(?2, '-${LAST_MINUTES} minutes')`).bind(ctx.device, new Date(ctx.nowMs).toISOString()).first();
+    // A phone that has not said who it is has no memory: it would share it with every other such phone.
+    const row = ctx.device ? await db.prepare(`SELECT request_key FROM pearl_last WHERE device = ?1 AND at >= datetime(?2, '-${LAST_MINUTES} minutes')`).bind(ctx.device, new Date(ctx.nowMs).toISOString()).first() : null;
     const job = row && jobs.find((j) => j.key === row.request_key);
     return job ? { job } : { answer: { say: SAY.whichCustomer } };
   }
@@ -119,14 +123,17 @@ export async function findJob(db, tool, inputs, ctx) {
     if (!close.length) return { answer: { say: `I can't find anyone called ${asked}.` } };
     return { answer: { say: 'Did you mean…?', buttons: choices(tool, close) } };
   }
-  if (hits.some((j) => !j.ended)) hits = hits.filter((j) => !j.ended);
+  hits.sort((a, b) => Number(a.ended) - Number(b.ended)); // live jobs first, none dropped
   const service = SERVICES.includes(inputs.service) ? inputs.service : '';
   if (service && hits.some((j) => j.services.includes(service))) hits = hits.filter((j) => j.services.includes(service));
   const span = range(inputs);
-  const onDay = span ? hits.filter((j) => j.mine.some((b) => b.date >= span.from && b.date <= span.to)) : [];
+  const within = (d) => Boolean(d) && d >= span.from && d <= span.to;
+  // A cancelled job has no bookings left: the day asked for still finds it.
+  const onDay = span ? hits.filter((j) => (j.mine.length ? j.mine.some((b) => within(b.date)) : within(j.day))) : [];
   if (onDay.length) hits = onDay;
   if (hits.length === 1) return { job: hits[0] };
-  return { answer: { say: `I found ${hits.length} jobs for ${asked}. Which one?`, buttons: choices(tool, hits) } };
+  const more = hits.length > 5 ? ' Here are 5. Type the day or the last name for the others.' : '';
+  return { answer: { say: `I found ${hits.length} jobs for ${asked}. Which one?${more}`, buttons: choices(tool, hits) } };
 }
 
 const sentDay = (at) => (at ? chicagoDate(new Date(`${String(at).replace(' ', 'T').replace(/Z$/, '')}Z`)) : '');
@@ -196,8 +203,11 @@ async function whoOwes(db, inputs, ctx) {
   const owed = np.owed.filter((row) => shown(row) && (!onDays || onDays.has(row.requestKey)));
   const total = owed.reduce((s, row) => s + row.remaining, 0);
   const forDays = span ? ` for ${spanWords(span)}` : '';
+  const isTest = (key) => Boolean(byKey[key] && byKey[key].isTest);
+  const mark = (key) => (isTest(key) ? ' (TEST)' : '');
+  const testTotal = owed.filter((row) => isTest(row.requestKey)).reduce((s, row) => s + row.remaining, 0);
   const items = owed.map((row) => ({
-    t: `${shortName(row.name)} · ${dueWords(bals[row.id], money) || `${money(row.remaining)} due`}`,
+    t: `${shortName(row.name)}${mark(row.requestKey)} · ${dueWords(bals[row.id], money) || `${money(row.remaining)} due`}`,
     ...(row.due ? { d: `Due ${dayWords(row.due)}` } : {}),
     href: row.requestKey ? card(row.requestKey) : `/admin/invoices/${row.id}`,
   }));
@@ -206,27 +216,33 @@ async function whoOwes(db, inputs, ctx) {
     const sent = new Set(Object.values(bals).filter((b) => b.invoice && !b.void && !b.draft).map((b) => b.invoice.request_key));
     for (const key of onDays) {
       const r = byKey[key];
-      if (r && (ctx.testMode || !r.isTest) && !sent.has(key)) items.push({ t: `${shortName(r.name)} · no invoice sent`, href: card(key) });
+      if (r && (ctx.testMode || !r.isTest) && !sent.has(key)) items.push({ t: `${shortName(r.name)}${mark(key)} · no invoice sent`, href: card(key) });
     }
   }
   const say = owed.length ? `${owed.length === 1 ? '1 invoice is' : `${owed.length} invoices are`} not paid${forDays}: ${money(total)} in all.` : `No sent invoice is waiting for money${forDays}.`;
-  return { say, items };
+  return { say: testTotal ? `${say} ${money(testTotal)} of that is TEST.` : say, items };
 }
 
 async function moneyIn(db, inputs, ctx) {
-  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(inputs.month || '') ? inputs.month : ctx.today.slice(0, 7);
+  const asked = range(inputs);
+  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(inputs.month || '') ? inputs.month : (asked ? asked.from : ctx.today).slice(0, 7);
+  // A day or part of a month was asked for. "This month so far" is the month.
+  const lastDay = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).toISOString().slice(0, 10);
+  const part = Boolean(asked) && !(asked.from === `${month}-01` && asked.to >= (ctx.today.startsWith(month) ? ctx.today : lastDay) && asked.to <= lastDay);
   const data = await loadMoneyData(db);
-  if (!ctx.testMode) {
-    const { results } = await db.prepare('SELECT request_key FROM requests WHERE is_test = 1').all();
-    const test = new Set((results || []).map((x) => x.request_key));
-    data.payments = data.payments.filter((p) => !(data.byInv[p.invoice_id] && test.has(data.byInv[p.invoice_id].inv.request_key)));
-  }
+  const { results } = await db.prepare('SELECT request_key FROM requests WHERE is_test = 1').all();
+  const testKeys = new Set((results || []).map((x) => x.request_key));
+  const isTest = (p) => Boolean(data.byInv[p.invoice_id] && testKeys.has(data.byInv[p.invoice_id].inv.request_key));
+  if (!ctx.testMode) data.payments = data.payments.filter((p) => !isTest(p));
   const t = periodTotals(data, month);
+  const test = periodTotals({ ...data, payments: data.payments.filter(isTest) }, month);
+  const ofIt = (cents) => (cents ? ` (${money(cents)} TEST)` : '');
   const name = new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const items = [];
-  if (t.depositsIn) items.push({ t: `${money(t.depositsIn)} of it is refundable deposits.` });
-  if (t.refunds) items.push({ t: `${money(t.refunds)} was refunded.` });
-  return { say: `${money(t.received)} came in in ${name}.`, items, buttons: [{ label: 'Open Money', href: '/admin/money' }] };
+  if (t.depositsIn) items.push({ t: `${money(t.depositsIn)} of it is refundable deposits${ofIt(test.depositsIn)}.` });
+  if (t.refunds) items.push({ t: `${money(t.refunds)} was refunded${ofIt(test.refunds)}.` });
+  const say = `${part ? 'I can only do whole months. ' : ''}${money(t.received)} came in in ${name}.${test.received ? ` ${money(test.received)} of that is TEST.` : ''}`;
+  return { say, items, buttons: [{ label: 'Open Money', href: '/admin/money' }] };
 }
 
 async function gamesOut(db, inputs, ctx) {
@@ -277,8 +293,10 @@ export async function runTool(db, tool, inputs, ctx) {
   if (JOB_TOOLS.includes(tool)) {
     const found = await findJob(db, tool, inputs, ctx);
     if (!found.job) return found.answer;
-    await db.prepare('INSERT INTO pearl_last (device, request_key, at) VALUES (?1, ?2, datetime(?3)) ON CONFLICT(device) DO UPDATE SET request_key = excluded.request_key, at = excluded.at')
-      .bind(ctx.device, found.job.key, new Date(ctx.nowMs).toISOString()).run();
+    if (ctx.device) {
+      await db.prepare('INSERT INTO pearl_last (device, request_key, at) VALUES (?1, ?2, datetime(?3)) ON CONFLICT(device) DO UPDATE SET request_key = excluded.request_key, at = excluded.at')
+        .bind(ctx.device, found.job.key, new Date(ctx.nowMs).toISOString()).run();
+    }
     return { ...jobAnswer(tool, found.job), notThis: true };
   }
   if (tool === 'day_list') return dayList(db, range(inputs) || { from: ctx.today, to: ctx.today }, ctx);

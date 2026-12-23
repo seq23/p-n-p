@@ -115,7 +115,7 @@ async function ask(env, request, { mode, device }, { fetchFn, now, timeoutMs }) 
   let lane = '';
   let answer;
   if (q) {
-    const open = await db.prepare("SELECT 1 AS x FROM pearl_last WHERE device = ?1 AND at >= datetime(?2, '-10 minutes')").bind(ctx.device, at.toISOString()).first();
+    const open = ctx.device ? await db.prepare("SELECT 1 AS x FROM pearl_last WHERE device = ?1 AND at >= datetime(?2, '-10 minutes')").bind(ctx.device, at.toISOString()).first() : null;
     const weekday = new Date(`${ctx.today}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
     const got = await askModel(env, { system: SYSTEM(ctx.today, weekday, Boolean(open)), user: q }, { fetchFn, now, timeoutMs });
     lane = got.lane;
