@@ -236,8 +236,13 @@ base = await world();
 for (const step of ['paid', 'deposit', 'invoiced', 'setup']) {
   const r = await typed(`tick ${step} for Omar`, { tool: 'tick_step', who: 'Omar', step });
   must(!r.card && (await world()) === base, `a card to tick "${step}": ${all(r)}`);
+  if (step === 'paid') must(/tick money steps/.test(r.say), `a money step is not named as one: ${all(r)}`);
+  if (step === 'setup') must(/emails them/.test(r.say), `it does not say why Setup is not ticked: ${all(r)}`);
 }
 for (const step of ['paid', 'setup']) must(!(await tap({ tool: 'tick_step', pick: Buffer.from('omar').toString('base64url'), step })).card, `a button can tick "${step}"`);
+
+a = await typed('tick something for Omar', { tool: 'tick_step', who: 'Omar' });
+must((a.buttons || []).length > 0 && a.buttons.every((b) => ['takedown', 'pickup', 'picked'].includes(b.inputs?.step)), `Which step offers one Pearl may not tick: ${all(a)}`);
 
 // ---- 8. two people with one name ----------------------------------------------------------------
 base = await world();
