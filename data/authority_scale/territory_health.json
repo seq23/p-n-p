@@ -16,7 +16,7 @@
       "status": "STRONG_BASELINE"
     },
     "party_decor": {
-      "public_surface_count": 17,
+      "public_surface_count": 14,
       "sample_routes": [
         "/areas/index.html",
         "/guides/graduation-party-decorations-at-home-memphis.html",
@@ -24,14 +24,11 @@
         "/services/baby-shower-decor-memphis.html",
         "/services/birthday-hotel-room-decorations-for-her-memphis.html",
         "/services/birthday-hotel-room-decorations-for-him-memphis.html",
-        "/services/birthday-party-decor-memphis.html",
         "/services/birthday-party-planner-memphis.html",
         "/services/bridal-shower-decor-memphis.html",
         "/services/budget-party-decor-memphis.html",
-        "/services/celebration-setups-memphis.html",
-        "/services/celebration-setups.html",
-        "/services/grazing-tables-memphis.html",
         "/services/hotel-room-decor-memphis.html",
+        "/services/index.html",
         "/services/luxury-party-decor-memphis.html",
         "/services/party-decor-memphis.html",
         "/services/proposal-hotel-room-setup-memphis.html"
@@ -39,19 +36,14 @@
       "status": "STRONG_BASELINE"
     },
     "hotel_room_decor": {
-      "public_surface_count": 13,
+      "public_surface_count": 8,
       "sample_routes": [
         "/services/anniversary-hotel-room-setup-memphis.html",
         "/services/birthday-hotel-room-decorations-for-her-memphis.html",
         "/services/birthday-hotel-room-decorations-for-him-memphis.html",
-        "/services/birthday-party-decor-memphis.html",
-        "/services/birthday-party-planner-memphis.html",
         "/services/budget-party-decor-memphis.html",
-        "/services/celebration-setups-memphis.html",
-        "/services/celebration-setups.html",
         "/services/hotel-room-decor-memphis.html",
         "/services/luxury-party-decor-memphis.html",
-        "/services/party-decor-memphis.html",
         "/services/proposal-hotel-room-setup-memphis.html",
         "/services/valentines-day-hotel-room-setup-memphis.html"
       ],
