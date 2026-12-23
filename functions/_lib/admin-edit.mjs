@@ -27,7 +27,7 @@ import { esc, money, redirect, htmlResponse, b64urlText, fromB64urlText, shortDa
 import { loadRequests, logEvent, eventsFor, DETAIL_FIELDS, ADDRESS_RE, NOTES_RE, DELIVERY_LABELS, detailAnswer, deliveryOf } from './requests.mjs';
 import { chicagoDate } from './reminders.mjs';
 import * as C from './calendar.mjs';
-import { cancelledInvoiceWords, balanceOf, paidByInvoice, linesFromForm, saveLines, syncMoneyStatus, recordPayment, dueWords } from './ledger.mjs';
+import { cancelledInvoiceWords, balanceOf, paidByInvoice, linesFromForm, saveLines, syncMoneyStatus, recordPayment, dueWords, cancelHeldCents, depositHeld, voidTagged, CANCEL_TAG, bringBackRefusal } from './ledger.mjs';
 import { servicesOf, TAKEDOWN_PLANS, CARD_SERVICES } from './cards.mjs';
 import { rebuildAutoDraft } from './auto-draft.mjs';
 import { serviceOfKind } from './kinds.mjs';
@@ -685,13 +685,23 @@ async function saveStatus({ db, f, d, key, rk }) {
   const inv = d.inv;
   const method = Object.keys(METHOD_WORDS).includes(String(f.get('method') || '')) ? String(f.get('method')) : 'other';
   if ([...STEP_KEYS, 'void'].includes(target) && target !== now) {
+    if (inv && inv.status === 'void' && target !== 'void') {
+      const refusal = await bringBackRefusal(db, inv.id, inv.number);
+      if (refusal) return back(rk, 'status', refusal, true);
+    }
     if (target === 'void') {
+      if (inv && inv.status !== 'void') {
+        // Money in: only the screens that ask what happens to it may void (answerCancelMoney).
+        const held = cancelHeldCents(balanceOf(inv, d.lines, (await paidByInvoice(db, [inv.id]))[inv.id] || 0), await depositHeld(db, inv.id));
+        if (held) return back(rk, 'status', `They paid ${money(held)}. Open the invoice and tap Void there: it asks what happens to the money. Nothing was saved.`, true);
+      }
       if (inv && inv.status !== 'void') { await db.prepare("UPDATE invoices SET status = 'void', updated_at = datetime('now') WHERE id = ?1").bind(inv.id).run(); await C.removeInvoiceBookings(db, inv.id); }
       await setStatusRow(db, key, 'void', inv ? inv.id : null);
     } else {
       const idx = STEP_KEYS.indexOf(target);
       let invStatus = inv ? inv.status : '';
-      if (inv && invStatus === 'void') invStatus = 'draft';
+      // Un-voiding here takes the cancel's money rows off, as the other two ways back do.
+      if (inv && invStatus === 'void') { invStatus = 'draft'; await voidTagged(db, inv.id, CANCEL_TAG); }
       if (inv) {
         // Money: an invoice is sent from step 2; the deposit is in from step 3; paid in full at 6.
         if (idx === 0) invStatus = 'draft';

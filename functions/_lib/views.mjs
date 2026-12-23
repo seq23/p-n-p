@@ -318,7 +318,7 @@ function confirmStep({ key, yesKey, label, question, action, hidden, danger = fa
 }
 const LABEL = { 'dep.refundYes': 'Yes, record the refund', 'dep.keepYes': 'Yes, keep it for damage', 'exp.deleteYes': 'Yes, delete the expense', 'pay.depositYes': 'Yes, mark deposit received', 'pay.paidYes': 'Yes, mark paid in full', 'pay.unpaidYes': 'Yes, mark as not paid', 'pay.voidYes': 'Yes, void it',
   'day.deleteYes': 'Yes, delete it', 'card.idDeleteYes': 'Yes, delete the ID for good', 'hold.releaseYes': 'Yes, release the games', 'hold.depositYes': 'Yes, mark deposit received', 'set.newTokenYes': 'Yes, make a new link', 'td.jobDoneYes': 'Yes, mark job done', 'note.deleteYes': 'Yes, delete the note', 'ret.undoYes': 'Yes, undo returned',
-  'edit.removeBookingYes': 'Yes, remove the booking', 'edit.removePaymentYes': 'Yes, remove this payment', 'tip.deleteYes': 'Yes, remove the tip', 'card.cancelYes': 'Yes, cancel the job' };
+  'edit.removeBookingYes': 'Yes, remove the booking', 'edit.removePaymentYes': 'Yes, remove this payment', 'tip.deleteYes': 'Yes, remove the tip', 'card.cancelYes': 'Yes, cancel the job', 'void.returnYes': 'Yes, record the return', 'void.undoReturnYes': 'Yes, undo the return' };
 
 const hiddenInputs = (obj) => Object.entries(obj).map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('');
 
@@ -335,7 +335,7 @@ export function payWords(status, { rest = 0, hasInvoice = true } = {}) {
 }
 
 // target: { action, field, extra } where field is 'action' (invoice) or 'status' (request).
-export function paymentBox({ who, status, plan = 'half', rest = 0, hasInvoice = true, number = '', target, balanceLine = '', omit = '' }) {
+export function paymentBox({ who, status, plan = 'half', rest = 0, hasInvoice = true, number = '', target, balanceLine = '', omit = '', cancelHeld = 0 }) {
   const send = (value) => hiddenInputs({ ...target.extra, [target.field]: value });
   const isInvoice = target.field === 'action';
   const v = (inv, req) => (isInvoice ? inv : req);
@@ -355,7 +355,13 @@ export function paymentBox({ who, status, plan = 'half', rest = 0, hasInvoice = 
     }
     const voidQ = number ? `Void invoice ${number} for ${who}? The customer is not told. Use this when the job is cancelled or the invoice was a mistake.`
       : `Void the request from ${who}? The customer is not told. Use this when the job is cancelled or the request was a mistake.`;
-    out.push(confirmStep({ key: 'pay.void', yesKey: 'pay.voidYes', label: 'Void', question: voidQ, action: target.action, hidden: send('void'), danger: true }));
+    if (cancelHeld > 0) {
+      const mistake = status === 'deposit_paid' || status === 'paid' ? ' Recorded by mistake? Close this and mark as not paid first.' : '';
+      const box = cancelMoneyChoices({ action: target.action, base: { ...target.extra, [target.field]: 'void' }, held: cancelHeld, id: 'void',
+        lead: `Pick one and invoice ${number} is voided. Your Money page stays right. ${who} is not told.${mistake}`,
+        no: `<button type="button" class="btn ghost" onclick="this.closest('details[data-void-money]').open=false"${tip('pay.no')}>No, go back</button>` });
+      out.push(`<div class="act"><details class="confirm" data-void-money><summary class="btn danger"${tip('pay.void')}>Void</summary><div class="confirmbox">${box}</div></details></div>`);
+    } else out.push(confirmStep({ key: 'pay.void', yesKey: 'pay.voidYes', label: 'Void', question: voidQ, action: target.action, hidden: send('void'), danger: true }));
   }
   return `<section class="paybox" data-payment><h3>Payment</h3><p class="words" data-pay-words>${esc(payWords(status, { rest, hasInvoice }))}</p>${balanceLine ? `<p data-balance>${balanceLine}</p>` : ''}<div class="actions">${out.join('')}</div></section>`;
 }
@@ -671,6 +677,18 @@ function cardPaymentBox(r, st, inv, primary, ctx) {
 // "✕ Cancel this job" (owner, 21 Oct 2026: "all jobs should be able to be cancelled with 2 taps -
 // one tap then a confirmation tap"; mock-up "Cancel In Two Taps"). Its own row at the very bottom
 // of EVERY card face that is not cancelled (new, active, finished, done, put away), never behind
+// Money already received is never voided without saying what happened to it. The one question,
+// used by the card's Cancel and by Void on the invoice page (read by answerCancelMoney).
+function cancelMoneyChoices({ action, base, held, id, lead, no }) {
+  const amt = dollars(held);
+  const sent = { ...base, held };
+  const f = (how, label, key, cls = 'btn ghost') => `<form method="post" action="${esc(action)}">${hiddenInputs({ ...sent, how })}<button class="${cls}" type="submit"${tip(key)}>${esc(label)}</button></form>`;
+  const part = `<details class="cxpart" data-cancel-part><summary class="btn ghost"${tip('card.cancelPart')}>I refunded part of it…</summary><form method="post" action="${esc(action)}">${hiddenInputs({ ...sent, how: 'part' })}<label for="cxa-${esc(id)}">How much did you refund? ($, the rest is kept)</label><input id="cxa-${esc(id)}" name="amount" type="number" step="0.01" min="0.01" max="${esc((held / 100).toFixed(2))}" inputmode="decimal" required><button class="btn" type="submit"${tip('card.cancelPartSave')}>Record it and cancel</button></form></details>`;
+  return `<p><strong>They paid ${esc(amt)}. What happens to it?</strong></p><p class="muted">${esc(lead)}</p><div class="actions cxacts" data-cancel-money>
+      ${f('refund', `I refunded the ${amt} (record it and cancel)`, 'card.cancelRefund', 'btn')}${f('keep', `I'm keeping the ${amt} (record it and cancel)`, 'card.cancelKeep')}${part}
+      ${no}</div>`;
+}
+
 // Show more: a grey outlined button (never red). Tap 1 opens the confirm on the card; tap 2 is
 // "Yes, cancel <First>'s job", or, with money in (ledger.mjs cancelHeldCents), one of refunded /
 // keeping / part. It posts to /admin/requests/cancel (admin-endings.mjs), the same Void underneath.
@@ -690,12 +708,7 @@ export function cancelRow(r, inv, ctx, cancelled = false) {
       <form method="post" action="/admin/requests/cancel">${hiddenInputs(base)}<button class="btn danger" type="submit"${tip('card.cancelYes')}>Yes, cancel ${esc(who)}'s job</button></form>
       ${no('No, keep it')}</div>`;
   } else {
-    const amt = dollars(held);
-    const f = (how, label, key, cls = 'btn ghost') => `<form method="post" action="/admin/requests/cancel">${hiddenInputs({ ...base, how })}<button class="${cls}" type="submit"${tip(key)}>${esc(label)}</button></form>`;
-    const part = `<details class="cxpart" data-cancel-part><summary class="btn ghost"${tip('card.cancelPart')}>I refunded part of it…</summary><form method="post" action="/admin/requests/cancel">${hiddenInputs({ ...base, how: 'part' })}<label for="cxa-${esc(ctx.rk)}">How much did you refund? ($, the rest is kept)</label><input id="cxa-${esc(ctx.rk)}" name="amount" type="number" step="0.01" min="0.01" max="${esc((held / 100).toFixed(2))}" inputmode="decimal" required><button class="btn" type="submit"${tip('card.cancelPartSave')}>Record it and cancel</button></form></details>`;
-    box = `<p><strong>They paid ${esc(amt)}. What happens to it?</strong></p><p class="muted">${esc(`Pick one and the job is cancelled. Your Money page stays right. ${who} is not told.`)}</p><div class="actions cxacts" data-cancel-money>
-      ${f('refund', `I refunded the ${amt} (record it and cancel)`, 'card.cancelRefund', 'btn')}${f('keep', `I'm keeping the ${amt} (record it and cancel)`, 'card.cancelKeep')}${part}
-      ${no('No, keep the job')}</div>`;
+    box = cancelMoneyChoices({ action: '/admin/requests/cancel', base, held, id: ctx.rk, lead: `Pick one and the job is cancelled. Your Money page stays right. ${who} is not told.`, no: no('No, keep the job') });
   }
   return `<div class="cxrow" data-cancel-row="cancel"><details class="confirm cxconfirm" data-cancel-job><summary class="cxbtn"${tip('card.cancelJob')}>✕ Cancel this job</summary>
     <div class="confirmbox cxbox">${box}</div></details></div>`;
@@ -2362,7 +2375,7 @@ export function copyConfirmPage({ eventDate = '', invoice, balance, to, sendKey 
   <script>document.addEventListener('submit',function(e){var b=e.target.querySelector('[data-once]');if(b)setTimeout(function(){b.disabled=true;b.textContent='Sending...';},0);});</script>`, { screen: 'invoiceCopy', back: { href: `/admin/invoices/${id}/copy`, label: 'Back' } });
 }
 
-export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], sentCopies = [], unread = '' }) {
+export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], returned = 0, twice = [], sentCopies = [], unread = '' }) {
   const total = invoiceTotal(lines);
   const view = invoiceView({ invoice, lines });
   const plan = payPlanOf(invoice, total);
@@ -2386,7 +2399,8 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   else main = `<div class="actions">${act(`<a class="btn ghost" href="/admin/invoices/${id}/copy"${tip('iv.copy')}>Send a copy</a>`, 'iv.copy')}${act(textBtn('ghost'), 'iv.text')}</div>`;
   const payment = paymentBox({ who: invoice.customer_name || 'this customer', status: invoice.status, plan, rest: balance && !balance.draft ? balance.remaining : ps.rest, number: invoice.number,
     balanceLine: balance && balance.void ? esc(cancelledInvoiceWords(balance)) : balance ? esc([balanceWords(balance), balance.paid ? `${money(balance.paid)} received` : '', balance.refundable ? `Damage deposit ${money(balance.refundable)}, refundable` : ''].filter(Boolean).join(' · ')) : '',
-    target: { action: `/admin/invoices/${id}/status`, field: 'action', extra: {} } });
+    target: { action: `/admin/invoices/${id}/status`, field: 'action', extra: {} }, cancelHeld: balance && !voided ? cancelHeldCents(balance, balance) : 0 });
+  const twiceHtml = (twice || []).map((t) => `<div class="notice warn" data-twice>${esc(`${money(t.cents)} is recorded on this invoice and also on invoice ${t.number}${t.voided ? ' (voided)' : ''}. If it is the same money, the Money page counts it twice: on the invoice that has it by mistake, open Edit and tap Remove this payment.`)}</div>`).join('');
   const preview = emailHtml && !voided ? `<div class="card" style="padding:0;overflow:hidden"><div class="muted" style="padding:10px 14px;border-bottom:1px solid var(--line)">The email the customer gets</div>
     <iframe class="emailframe" title="Invoice email" srcdoc="${esc(emailHtml)}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+24)+'px'}catch(e){}"></iframe></div>` : '';
   return layout(invoice.customer_name || invoice.number, `<div class="spread"><h1 style="margin:0">${esc(invoice.customer_name || 'Invoice')}</h1>${chip(invoice.status)}</div>
@@ -2408,7 +2422,9 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   </div>
   ${invoice.status === 'draft' ? preview : ''}
   ${main}
+  ${twiceHtml}
   ${payment}
+  ${returnBox(invoice, balance, returned)}
   ${depositBox(invoice, balance)}
   ${invoice.status !== 'draft' ? preview : ''}
   <details class="disclose"><summary${tip('iv.more')}>More options</summary>
@@ -2440,6 +2456,19 @@ function depositBox(invoice, bal) {
       ${confirmStep({ key: 'dep.refund', yesKey: 'dep.refundYes', label: 'Refund the damage deposit', question: `Record a damage-deposit refund to ${who}? Send the money yourself first; this only records it.`, action: `/admin/invoices/${invoice.id}/deposit`, hidden: hiddenInputs({ kind: 'refund' }), extra: amount(`ra-${invoice.id}`) })}
       ${confirmStep({ key: 'dep.keep', yesKey: 'dep.keepYes', label: 'Keep some for damage', question: `Keep part of ${who}'s damage deposit for damage? It counts as income on the Money tab.`, action: `/admin/invoices/${invoice.id}/deposit`, hidden: hiddenInputs({ kind: 'deposit_kept' }), extra: amount(`ka-${invoice.id}`) })}
     </div>` : ''}</section>`;
+}
+
+// A voided invoice with money still with us: record it going back, without bringing the invoice back.
+function returnBox(invoice, bal, returned = 0) {
+  if (invoice.status !== 'void' || !bal) return '';
+  const still = Math.max(0, (bal.paid || 0) - (bal.refunded || 0));
+  if (!still && !returned) return '';
+  const who = invoice.customer_name || 'the customer';
+  return `<section class="paybox" data-return-box><h3>Money sent back later</h3>
+    <p class="words">${esc(still ? `${money(still)} has not been returned.` : 'All of it has been returned.')}${returned ? esc(` Recorded after the void: ${money(returned)}.`) : ''}</p><div class="actions">
+    ${still ? confirmStep({ key: 'void.return', yesKey: 'void.returnYes', label: 'I sent money back', question: `Record money returned to ${who}? Send it yourself first; this only records it.`, action: `/admin/invoices/${invoice.id}/return`, hidden: hiddenInputs({ held: still }), extra: `<label for="ret-amt">Amount ($)</label><input id="ret-amt" name="amount" inputmode="decimal" value="${esc((still / 100).toFixed(2))}">` }) : ''}
+    ${returned ? confirmStep({ key: 'void.undoReturn', yesKey: 'void.undoReturnYes', label: 'That return was a mistake: undo it', question: `Undo the ${money(returned)} recorded as returned after the void?`, action: `/admin/invoices/${invoice.id}/return-undo`, hidden: '' }) : ''}
+    </div></section>`;
 }
 
 // ---- How to use this (/admin/help): printable, every button from the one map --------------
