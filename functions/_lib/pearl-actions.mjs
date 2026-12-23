@@ -84,9 +84,23 @@ const straight = (s) => String(s).replace(/[‘’‛′ʼ]/g, "'").replace(/[�
 // For comparing only: quote shapes, spacing, capitals, outer quotes and the closing stop made equal.
 const plain = (s) => straight(s || '').replace(/\s+/g, ' ').trim().replace(/^["']+|["'.!?\s]+$/g, '').toLowerCase();
 const RECIPIENT = new Set(['her', 'him', 'them']);
-// "her", "him" or "them" is the customer only where the command puts it, at the very start:
-// "text her", "note for them". Anywhere later it is part of the message and names nobody.
-const TO_THEM = /^\s*(?:please\s+)?(?:add\s+(?:a\s+)?note\s+(?:to|for)|send\s+(?:a\s+|the\s+)?(?:\w+\s+){0,2}?(?:text|message|note|reminder)\s+to|note(?:\s+(?:to|for))?|text|tell|message|remind|send)\s+(?:her|him|them)\b/i;
+// The customer, by name or as "her", "him" or "them", counts only where the command puts them, at
+// the very start: "text Omar", "can you text her", "let them know". A name or a "her" found later
+// is part of the message: taking it for the customer would cut off the start of her words.
+const ASKING = String.raw`^\s*(?:(?:hey|hi|ok|okay)[\s,]+)?(?:pearl[\s,:]+)?(?:(?:please|pls|plz)[\s,]+)?(?:(?:can|could|would|will)\s+(?:you|u)\s+(?:(?:please|pls|plz)\s+)?|i\s+(?:need|want)\s+(?:you\s+)?to\s+)?`;
+const VERB = String.raw`(?:(?:(?:add|leave|make|write|save|put)\s+(?:a\s+)?)?note(?:\s+(?:to|for|on))?|add\s+to|send\s+(?:a\s+|the\s+)?(?:\w+\s+){0,2}?(?:text|message|note|reminder)(?:\s+to)?|(?:a\s+)?(?:quick\s+)?(?:text|message|txt|msg)(?:\s+to)?|send|shoot|write(?:\s+to)?|reply(?:\s+to)?|tell|remind|ask)`;
+const TO_THEM = new RegExp(String.raw`${ASKING}(?:${VERB}\s+(?:her|him|them)\b|let\s+(?:her|him|them)\s+know\b)`, 'i');
+const BEFORE_NAME = new RegExp(String.raw`${ASKING}(?:(?:${VERB}|let)[\s,:\-–—]+)?(?:(?:the|mr\.?|mrs\.?|ms\.?|miss|dr\.?)\s+)?$`, 'i');
+// What follows the customer may still be the command. "send Omar a text …": "a text" is skipped.
+// "ask Omar for the gate code" is not a message she wrote, so only a colon, comma, dash or quote
+// marks after "ask" say where her own words start. Returns where they start, or 0 for none.
+function commandEnd(text, before, end) {
+  const rest = text.slice(end);
+  if (/\bask\b\W*(?:(?:her|him|them|the|mr|mrs|ms|miss|dr)\b\W*)?$/i.test(before)) return /^\s*(?:[:,–—"“]|-\s)/.test(rest) ? end : 0;
+  const aText = /\b(?:send|shoot)\b\W*(?:(?:her|him|them|the|mr|mrs|ms|miss|dr)\b\W*)?$/i.test(before)
+    && /^\s+a\s+(?:quick\s+)?(?:text\s+message|text|message)\b/i.exec(rest);
+  return aText ? end + aText[0].length : end;
+}
 // Her sentence word by word, split as the finder splits a name, so "Omar:we" is two words.
 const WORD = /[\p{L}\p{M}\p{N}]+(?:'s(?![\p{L}\p{N}])|(?<=s)'(?![\p{L}\p{N}]))?/giu;
 const NAME_ENDS = /[:,–—]|\s-|-\s/;
@@ -96,11 +110,19 @@ const NAME_ENDS = /[:,–—]|\s-|-\s/;
 function nameEnd(text, name, who) {
   const named = words(who).filter((w) => w.length > 1);
   if (named.length > 1 && named[0] === 'the') named.shift();
-  if (!named.length || named.every((w) => POINTING.has(w))) return (text.match(TO_THEM) || [''])[0].length;
+  if (!named.length || named.every((w) => POINTING.has(w))) {
+    const to = (text.match(TO_THEM) || [''])[0];
+    return to && commandEnd(text, to.replace(/\s+know$/i, ''), to.length);
+  }
   const said = [...text.matchAll(WORD)].map((m) => ({ w: words(m[0])[0], own: m[0].includes("'"), start: m.index, end: m.index + m[0].length }));
   let i = said.findIndex((t) => named.some((w) => same(t.w, w) || same(w, t.w)));
   if (i < 0) return 0;
   const full = words(name);
+  // Back over the rest of the name ("Omar Lane" when only "Lane" was picked), then only a command.
+  let first = i;
+  while (first > 0 && full.some((n) => same(said[first - 1].w, n) || near(said[first - 1].w || '', n))) first -= 1;
+  const before = text.slice(0, said[first].start);
+  if (!BEFORE_NAME.test(before)) return 0;
   let j = full.findIndex((n) => same(said[i].w, n) || near(said[i].w || '', n));
   let k = named.indexOf(said[i].w);
   // "Omar Lane" and "Omar L." are one name; a colon, comma or dash ends it.
@@ -114,7 +136,11 @@ function nameEnd(text, name, who) {
   }
   // "Omar's job: the gate code" names the job, not the start of her words.
   if (said[i].own && said[i + 1]?.w === 'job' && /^\s*[:,\-–—]/.test(text.slice(said[i + 1].end))) i += 1;
-  return text[said[i].end] === '.' ? said[i].end + 1 : said[i].end;
+  const end = text[said[i].end] === '.' ? said[i].end + 1 : said[i].end;
+  // "let Omar know we are late": "know" belongs to the command. "let Omar" without it asks nothing.
+  if (!/\blet\s+(?:\S+\s+)?$/i.test(before)) return commandEnd(text, before, end);
+  const know = /^\s+know\b/i.exec(text.slice(end));
+  return know ? end + know[0].length : 0;
 }
 
 // Everything after the name (or the command's "her", "him", "them") in what she typed.

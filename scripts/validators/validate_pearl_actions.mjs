@@ -324,6 +324,61 @@ for (const [q, who, more] of [
 }
 n = await typed('add a note to Omar: do not call her before noon', { tool: 'add_note', who: 'her', note: 'before noon' });
 must(noCard(n, A.ACT_SAY.noteWords), `a "her" inside the note picked the last customer: ${all(n)}`);
+// The other ways she opens a text. "know" after "let" is part of the command, not of her words.
+for (const [q, who, mine] of [
+  ['let her know we are late', 'her', 'we are late'],
+  ['can you text her we are late', 'her', 'we are late'],
+  ['ask him: what is the gate code', 'him', 'what is the gate code'],
+  ['send her a text we are late', 'her', 'we are late'],
+  ['can you let them know we are late', 'them', 'we are late'],
+  ['let her know we are late', 'her', ''],
+  ['ask him for the gate code', 'him', ''],
+]) {
+  await typed('find Kit', { tool: 'find_job', who: 'Kit' });
+  x = await ask(q, who, mine ? { words: mine } : { quick: 'got' });
+  must(/Kit/.test(x.card?.title || '') && (!mine || x.card.quote === `${mine}\n${SIGN_OFF}`), `an opening with "${who}" was refused: ${q} ${all(x)}`);
+}
+for (const [q, who, mine] of [
+  ['let Omar know we are late', 'Omar', 'we are late'],
+  ['can you let Omar Lane know: we are late', 'Omar Lane', 'we are late'],
+  ['hey Pearl, can you text Omar we are late', 'Omar', 'we are late'],
+  ['ask Omar, what is the gate code', 'Omar', 'what is the gate code'],
+  ['send Omar a text we are late', 'Omar', 'we are late'],
+  ['can u txt Omar we are late', 'Omar', 'we are late'],
+  ['shoot Omar a quick text we are late', 'Omar', 'we are late'],
+  ['text Mr. Lane we are late', 'Omar Lane', 'we are late'],
+  ['text Omar Lane we are late', 'Lane', 'we are late'],
+]) {
+  x = await ask(q, who, { words: mine });
+  must(x.card?.quote === `${mine}\n${SIGN_OFF}`, `an opening with a name was refused: ${q} ${all(x)}`);
+}
+// "ask him for the gate code" is what she wants, not what she would send: a saved text, never a
+// draft made of "for the gate code".
+for (const [q, who, words] of [
+  ['ask him for the gate code', 'him', 'for the gate code'],
+  ['ask Omar for the gate code', 'Omar', 'for the gate code'],
+  ['send Omar a text we are late', 'Omar', 'a text we are late'],
+]) {
+  await typed('find Kit', { tool: 'find_job', who: 'Kit' });
+  x = await ask(q, who, { words });
+  must(noCard(x, A.ACT_SAY.textWords), `words of the command went into the text: ${q} ${all(x)}`);
+}
+// "let" asks for nothing without "know", and a name that is not where the command puts it is a word
+// of her message: a card from there on would lose the start of it.
+for (const [q, who, words] of [
+  ['let her park at the side gate', 'her', 'park at the side gate'],
+  ['let Omar park at the side gate', 'Omar', 'park at the side gate'],
+  ['text Omar do not tell Dana Reed we moved it', 'Dana Reed', 'we moved it'],
+  ['text Omar that Dana Reed is coming', 'Dana Reed', 'is coming'],
+  ['text Omar, Dana Price is ready', 'Dana Price', 'is ready'],
+  ['do not text Omar we are late', 'Omar', 'we are late'],
+]) {
+  await typed('find Kit', { tool: 'find_job', who: 'Kit' });
+  x = await ask(q, who, { words });
+  must(noCard(x, A.ACT_SAY.textWords), `the start of her words was dropped: ${q} / ${who} ${all(x)}`);
+}
+n = await typed('add a note to Omar: call Dana Reed about chairs', { tool: 'add_note', who: 'Dana Reed', note: 'about chairs' });
+must(noCard(n, A.ACT_SAY.noteWords), `a note was cut at a second customer: ${all(n)}`);
 // Every refusal over her words asks the screen to give the sentence back.
 for (const [what, r] of [
   ['text', await ask('text Omar do not pay until we call', 'Omar', { words: 'pay until we call' })],
