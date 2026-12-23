@@ -317,6 +317,7 @@ for (const [q, who, more] of [
   ['text Omar do not let them park at the side gate', 'them', { words: 'park', quick: 'got' }],
   ['text Omar do not let them park at the side gate', '', { words: 'park at the side gate' }],
   ['text Omar tell them to park at the side gate', 'them', { words: 'to park at the side gate' }],
+  ['text Omar tell them to park at the side gate', 'them', { quick: 'got' }],
 ]) {
   x = await ask(q, who, more);
   must(noCard(x, A.ACT_SAY.textWords) && !x.buttons, `a "them" inside the message picked the last customer: ${who} ${all(more)} ${all(x)}`);
