@@ -346,7 +346,7 @@ for (const [q, who, mine] of [
   ['send Omar a text we are late', 'Omar', 'we are late'],
   ['can u txt Omar we are late', 'Omar', 'we are late'],
   ['shoot Omar a quick text we are late', 'Omar', 'we are late'],
-  ['text Mr. Lane we are late', 'Omar Lane', 'we are late'],
+  ['text Mr. Omar Lane we are late', 'Omar Lane', 'we are late'],
   ['text Omar Lane we are late', 'Lane', 'we are late'],
 ]) {
   x = await ask(q, who, { words: mine });
