@@ -380,14 +380,24 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
   r = await voidIt(D.id, { how: 'part', amount: '900', held: '16000' });
   must(await stat(D.id) !== 'void' && (await extra(D.id)).length === 0, 'Void took a refund bigger than what was paid');
   // The edit page's status picker does not ask, so it may not void money either.
-  r = await s.post('/admin/requests/save', { r: D.rk, section: 'status', status: 'void' });
-  must(await stat(D.id) !== 'void', 'the edit page voided an invoice with money held, without asking');
+  r = await s.post('/admin/requests/edit/status', { r: D.rk, step: 'void' });
+  must(await stat(D.id) !== 'void' && /They(\+|%20)paid/.test(r.location), 'the edit page voided an invoice with money held, without asking');
   await voidIt(D.id, { how: 'part', amount: '50', held: '16000' });
   let rows = await extra(D.id);
   must(await stat(D.id) === 'void' && rows.length === 2 && rows.some((x) => x.kind === 'refund' && x.amount_cents === 5000) && rows.some((x) => x.kind === 'deposit_kept' && x.amount_cents === 11000) && await income(D.id) === 11000, `deposit returned on Void is still counted as income (${JSON.stringify(rows)}, ${await income(D.id)})`);
   // Posting the same void again records nothing more.
   await voidIt(D.id, { how: 'keep', held: '16000' });
   must((await extra(D.id)).length === 2, 'a second Void recorded the money twice');
+
+  // Two taps on Void at once record the money once.
+  const V2 = await fixture('Vic Twice', 'vic.twice@example.com', { jobDone: false, booking: addDays(today, 14) });
+  await Promise.all([voidIt(V2.id, { how: 'keep', held: '16000' }), voidIt(V2.id, { how: 'keep', held: '16000' })]);
+  must((await extra(V2.id)).length === 1, `a double tap on Void recorded the money ${(await extra(V2.id)).length} times`);
+
+  // The write itself: two answers that both read the same money record it once.
+  const V3 = await fixture('Val Race', 'val.race@example.com', { jobDone: false, booking: addDays(today, 15) });
+  const both = await Promise.all([L.recordCancelMoney(s.db, V3.id, 'keep'), L.recordCancelMoney(s.db, V3.id, 'keep')]);
+  must((await extra(V3.id)).length === 1 && both.filter((x) => x.stale).length === 1, `two answers at once recorded the money ${(await extra(V3.id)).length} times`);
 
   // Money kept on Void counts as income; a later return is recorded once, even on a double tap.
   const Q = await fixture('Kit Kept', 'kit.kept@example.com', { jobDone: false, booking: addDays(today, 11) });
@@ -404,8 +414,8 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
   // With a return recorded the invoice cannot come back as paid; undoing the return frees it.
   r = await s.post(`/admin/invoices/${Q.id}/status`, { action: 'unvoid' });
   must(await stat(Q.id) === 'void', 'an invoice with a later return was brought back as paid');
-  await s.post('/admin/requests/save', { r: Q.rk, section: 'status', status: 'invoiced' });
-  must(await stat(Q.id) === 'void', 'the edit page brought back an invoice with a later return');
+  r = await s.post('/admin/requests/edit/status', { r: Q.rk, step: 'invoiced' });
+  must(await stat(Q.id) === 'void' && /was(\+|%20)returned/.test(r.location), 'the edit page brought back an invoice with a later return');
   await s.post('/admin/requests/uncancel', { r: Q.rk });
   must(await stat(Q.id) === 'void', '"Not cancelled after all" brought back an invoice with a later return');
   await s.post(`/admin/invoices/${Q.id}/return-undo`, {});
