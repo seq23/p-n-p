@@ -145,6 +145,6 @@ export function pearlSheet({ who = '' } = {}) {
 <div class="pearlhead"><strong>Ask Pearl</strong><button type="button" data-pearl-close>Close</button></div>
 <div class="pearlmid" data-pearl-mid>${ask}<div data-pearl-out aria-live="polite"></div></div>
 <div class="pearlfoot"><div class="pearlbtns">${buttons}<button type="button" class="pearlmore" data-pearl-more>More</button></div>
-<form data-pearl-form><input data-pearl-q type="text" maxlength="301" enterkeyhint="send" autocomplete="off" aria-label="Ask Pearl" placeholder="Type, or tap the keyboard mic"><button type="submit">Ask</button></form></div>
+<form data-pearl-form><input data-pearl-q type="text" maxlength="301" enterkeyhint="send" autocomplete="off" aria-label="Ask Pearl" placeholder="Type, or use the mic"><button type="submit">Ask</button></form></div>
 </div><script>${PEARL_JS}</script></div>`;
 }
