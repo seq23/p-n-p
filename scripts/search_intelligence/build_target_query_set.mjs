@@ -83,7 +83,7 @@ if (gsc && Array.isArray(gsc.by_query)) {
 // Accepted records and the validated backlog are both demand candidates; each still
 // needs a measured volume to become a target.
 for (const r of [...(demand.records || []), ...(demand.backlog_validated_not_yet_built || [])]) {
-  if (r.disposition === 'REJECTED_WRONG_BUSINESS') continue;
+  if (r.disposition === 'REJECTED_WRONG_BUSINESS' || r.disposition === 'RETIRED_SERVICE') continue;
   const volume = Number(r.volume);
   if (!(volume > 0)) {
     dropped.push({ query: r.query, source: 'measured_demand', reason: `no measured volume (source_type ${r.source_type}; autocomplete proves the string is searched, not how often)` });
