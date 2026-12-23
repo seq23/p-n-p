@@ -17,7 +17,7 @@ const list = (dir, ext) => fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.
 const ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&#x27;': "'" };
 const clean = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&(amp|lt|gt|quot|#39|#x27);/g, (m) => ENTITIES[m]).replace(/\s+/g, ' ').trim();
 const visible = (html) => clean(html.replace(/<(script|style|head)\b[\s\S]*?<\/\1>/g, ' '));
-const CUT = /\bMt\.$|^Moriah Station|(?<!\bMt)[.!?] Moriah Station/;
+const CUT = /\bMt\.$|\bMt\. (?!Moriah)[A-Z]|^Moriah Station|(?<!\bMt)[.!?] Moriah Station/;
 
 function nodes(html, rel, errors) {
   const out = [];
