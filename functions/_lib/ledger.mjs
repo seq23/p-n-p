@@ -229,14 +229,40 @@ async function refundsTagged(db, invoiceId, tag) {
 export const returnedAfterCancel = (db, invoiceId) => refundsTagged(db, invoiceId, RETURN_TAG);
 // Why a voided invoice with a later return cannot be brought back as it was.
 export const returnedWords = (cents, number) => `${dollars(cents)} was returned on invoice ${number} after it was voided, so it stays void. Make a new invoice instead. If the return was recorded by mistake, open the invoice and undo it first.`;
-export const refundedWords = (cents, number) => `You recorded ${dollars(cents)} sent back when you voided invoice ${number}, so it stays void. Make a new invoice instead. If you did not send it back, open Edit, tap Remove this payment under the ${dollars(cents)} refund, then bring it back.`;
+// The refund the Void or Cancel question wrote by hand: its tag, and no method. A refund that
+// carries a method (one made through a card system, say) is never offered an undo.
+export const UNDONE_TAG = ' (undone)';
+export const UNDO_REFUND_LABEL = 'That refund was a mistake: undo it';
+export async function voidRefunds(db, invoiceId) {
+  const { results } = await db.prepare(`SELECT id, amount_cents, voided_at FROM payments WHERE invoice_id = ?1 AND kind = 'refund' AND method = ''
+    AND ((voided_at IS NULL AND note LIKE ?2) OR (voided_at IS NOT NULL AND note LIKE ?3)) ORDER BY id`).bind(invoiceId, `%${CANCEL_TAG}`, `%${CANCEL_TAG}${UNDONE_TAG}`).all();
+  const rows = results || [];
+  return { open: rows.filter((r) => !r.voided_at), undone: rows.filter((r) => r.voided_at) };
+}
+// Takes that one record off (kept, marked undone). One statement holds every condition, so a
+// second press, a second tab or a made-up row id changes nothing. -> cents undone (0: nothing).
+export async function undoVoidRefund(db, invoiceId, paymentId) {
+  const r = await db.prepare(`UPDATE payments SET voided_at = datetime('now'), note = note || ?3
+    WHERE id = ?1 AND invoice_id = ?2 AND voided_at IS NULL AND kind = 'refund' AND method = '' AND note LIKE ?4
+      AND EXISTS (SELECT 1 FROM invoices WHERE id = ?2 AND status = 'void')`)
+    .bind(paymentId, invoiceId, UNDONE_TAG, `%${CANCEL_TAG}`).run();
+  if (!r.meta.changes) return 0;
+  return (await db.prepare('SELECT amount_cents FROM payments WHERE id = ?1').bind(paymentId).first()).amount_cents;
+}
+// hasEdit: this invoice has a customer card whose Edit page lists its money.
+export const refundedWords = (cents, number, { hasEdit = false, canUndo = false } = {}) => {
+  const fix = hasEdit ? `open the customer's card, tap Edit, tap Remove this payment under the ${dollars(cents)} refund, then bring it back.`
+    : (canUndo ? `open invoice ${number}, tap ${UNDO_REFUND_LABEL}, then bring it back.` : '');
+  return `You recorded ${dollars(cents)} sent back when you voided invoice ${number}, so it stays void. Make a new invoice instead.${fix ? ` If you did not send it back, ${fix}` : ''}`;
+};
 // Every way back from Void asks here first. Bringing back takes the void's money records off, so
 // money recorded as sent back would count as received again. -> '' or the sentence to show.
-export async function bringBackRefusal(db, invoiceId, number) {
+export async function bringBackRefusal(db, invoiceId, number, { hasEdit = false } = {}) {
   const later = await returnedAfterCancel(db, invoiceId);
   if (later) return returnedWords(later, number);
   const atVoid = await refundsTagged(db, invoiceId, CANCEL_TAG);
-  return atVoid ? refundedWords(atVoid, number) : '';
+  if (!atVoid) return '';
+  return refundedWords(atVoid, number, { hasEdit, canUndo: (await voidRefunds(db, invoiceId)).open.length > 0 });
 }
 // The same money on two invoices of one customer, one of them voided and not all returned, is
 // counted twice on the Money page. -> [{ number, voided, cents }] for this invoice's page.

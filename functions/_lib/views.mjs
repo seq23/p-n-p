@@ -12,7 +12,7 @@ import { reserveLongerControl, reservedWords, RESERVED_BY_HAND, HOLD_CSS } from 
 import { deriveSteps, undoFor, undoStep, tickHow, handWords, MONEY_STEPS, waitingDays, waitingWords, sentMs, WAIT_HIGHLIGHT_DAYS } from './steps.mjs';
 import { eventDateOf } from './event-date.mjs';
 import { parseFormDate, deliveryAddress, PICKUP_CHOICES, RETURN_CHOICES } from './calendar.mjs';
-import { dueWords, dueCents, balanceWords, standingWords, depositHeldCents, cancelHeldCents, cancelledInvoiceWords } from './ledger.mjs';
+import { dueWords, dueCents, balanceWords, standingWords, depositHeldCents, cancelHeldCents, cancelledInvoiceWords, UNDO_REFUND_LABEL } from './ledger.mjs';
 import { DELIVERY_LINE } from './invoice-note.mjs';
 import { invoiceView, parseRow, parsePriceList } from './invoice-view.mjs';
 import { roomPresetPlan } from './pricing.mjs';
@@ -318,7 +318,7 @@ function confirmStep({ key, yesKey, label, question, action, hidden, danger = fa
 }
 const LABEL = { 'dep.refundYes': 'Yes, record the refund', 'dep.keepYes': 'Yes, keep it for damage', 'exp.deleteYes': 'Yes, delete the expense', 'pay.depositYes': 'Yes, mark deposit received', 'pay.paidYes': 'Yes, mark paid in full', 'pay.unpaidYes': 'Yes, mark as not paid', 'pay.voidYes': 'Yes, void it',
   'day.deleteYes': 'Yes, delete it', 'card.idDeleteYes': 'Yes, delete the ID for good', 'hold.releaseYes': 'Yes, release the games', 'hold.depositYes': 'Yes, mark deposit received', 'set.newTokenYes': 'Yes, make a new link', 'td.jobDoneYes': 'Yes, mark job done', 'note.deleteYes': 'Yes, delete the note', 'ret.undoYes': 'Yes, undo returned',
-  'edit.removeBookingYes': 'Yes, remove the booking', 'edit.removePaymentYes': 'Yes, remove this payment', 'tip.deleteYes': 'Yes, remove the tip', 'card.cancelYes': 'Yes, cancel the job', 'void.returnYes': 'Yes, record the return', 'void.undoReturnYes': 'Yes, undo the return' };
+  'edit.removeBookingYes': 'Yes, remove the booking', 'edit.removePaymentYes': 'Yes, remove this payment', 'tip.deleteYes': 'Yes, remove the tip', 'card.cancelYes': 'Yes, cancel the job', 'void.returnYes': 'Yes, record the return', 'void.undoReturnYes': 'Yes, undo the return', 'void.undoRefundYes': 'Yes, undo the refund' };
 
 const hiddenInputs = (obj) => Object.entries(obj).map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('');
 
@@ -2375,7 +2375,7 @@ export function copyConfirmPage({ eventDate = '', invoice, balance, to, sendKey 
   <script>document.addEventListener('submit',function(e){var b=e.target.querySelector('[data-once]');if(b)setTimeout(function(){b.disabled=true;b.textContent='Sending...';},0);});</script>`, { screen: 'invoiceCopy', back: { href: `/admin/invoices/${id}/copy`, label: 'Back' } });
 }
 
-export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], returned = 0, twice = [], sentCopies = [], unread = '' }) {
+export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], returned = 0, atVoid = { open: [], undone: [] }, twice = [], sentCopies = [], unread = '' }) {
   const total = invoiceTotal(lines);
   const view = invoiceView({ invoice, lines });
   const plan = payPlanOf(invoice, total);
@@ -2424,7 +2424,7 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   ${main}
   ${twiceHtml}
   ${payment}
-  ${returnBox(invoice, balance, returned)}
+  ${returnBox(invoice, balance, returned, atVoid)}
   ${depositBox(invoice, balance)}
   ${invoice.status !== 'draft' ? preview : ''}
   <details class="disclose"><summary${tip('iv.more')}>More options</summary>
@@ -2459,15 +2459,16 @@ function depositBox(invoice, bal) {
 }
 
 // A voided invoice with money still with us: record it going back, without bringing the invoice back.
-function returnBox(invoice, bal, returned = 0) {
+function returnBox(invoice, bal, returned = 0, atVoid = { open: [], undone: [] }) {
   if (invoice.status !== 'void' || !bal) return '';
   const still = Math.max(0, (bal.paid || 0) - (bal.refunded || 0));
-  if (!still && !returned) return '';
+  if (!still && !returned && !atVoid.open.length && !atVoid.undone.length) return '';
   const who = invoice.customer_name || 'the customer';
   return `<section class="paybox" data-return-box><h3>Money sent back later</h3>
-    <p class="words">${esc(still ? `${money(still)} has not been returned.` : 'All of it has been returned.')}${returned ? esc(` Recorded after the void: ${money(returned)}.`) : ''}</p><div class="actions">
+    <p class="words">${esc(still ? `${money(still)} has not been returned.` : 'All of it has been returned.')}${returned ? esc(` Recorded after the void: ${money(returned)}.`) : ''}${atVoid.open.map((r) => esc(` Recorded as sent back when you voided: ${money(r.amount_cents)}.`)).join('')}${atVoid.undone.map((r) => esc(` A ${money(r.amount_cents)} refund recorded by mistake was undone.`)).join('')}</p><div class="actions">
     ${still ? confirmStep({ key: 'void.return', yesKey: 'void.returnYes', label: 'I sent money back', question: `Record money returned to ${who}? Send it yourself first; this only records it.`, action: `/admin/invoices/${invoice.id}/return`, hidden: hiddenInputs({ held: still }), extra: `<label for="ret-amt">Amount ($)</label><input id="ret-amt" name="amount" inputmode="decimal" value="${esc((still / 100).toFixed(2))}">` }) : ''}
     ${returned ? confirmStep({ key: 'void.undoReturn', yesKey: 'void.undoReturnYes', label: 'That return was a mistake: undo it', question: `Undo the ${money(returned)} recorded as returned after the void?`, action: `/admin/invoices/${invoice.id}/return-undo`, hidden: '' }) : ''}
+    ${atVoid.open.map((r) => confirmStep({ key: 'void.undoRefund', yesKey: 'void.undoRefundYes', label: UNDO_REFUND_LABEL, question: `Undo the ${money(r.amount_cents)} recorded as sent back when this was voided? Only do this if you did not send it. This changes the record only. It moves no money.`, action: `/admin/invoices/${invoice.id}/refund-undo`, hidden: hiddenInputs({ payment: r.id }) })).join('')}
     </div></section>`;
 }
 

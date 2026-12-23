@@ -312,6 +312,8 @@ export const HELP = {
   'void.returnYes': H('payment', 'Yes, record the return', 'Saves the amount as returned.', '', 'The second tap of I sent money back.'),
   'void.undoReturn': H('payment', 'That return was a mistake: undo it', 'Takes off the returns recorded after the void. They stay in the history.', '', 'The money counts as not returned again.'),
   'void.undoReturnYes': H('payment', 'Yes, undo the return', 'Undoes it now.', '', 'The second tap of the undo.'),
+  'void.undoRefund': H('payment', 'That refund was a mistake: undo it', 'Takes off a refund recorded at Void or Cancel. It changes the record only and moves no money. It stays in the history.', 'You tapped that you refunded, but you did not send the money.', 'The money counts as still with you, and Bring back works again.'),
+  'void.undoRefundYes': H('payment', 'Yes, undo the refund', 'Undoes the record now. No money moves.', '', 'The second tap of the undo.'),
   'pay.no': H('payment', 'No, go back', 'Closes the question without changing anything.', '', 'Every money or delete question has this button. It changes nothing.'),
 
   // Invoices list and invoice screens

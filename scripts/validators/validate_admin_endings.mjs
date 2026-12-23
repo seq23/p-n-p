@@ -466,7 +466,7 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
     for (const [way, press] of WAYS) {
       const res = await press(F);
       must(await stat(F.id) === 'void' && await moneyRows(F.id) === before, `${label}: ${way} brought the invoice back and changed the money rows`);
-      must(said(res).includes(`You recorded ${amount} sent back`) && said(res).includes('Make a new invoice instead'), `${label}: ${way} does not say why it stays void (${said(res).slice(0, 120)})`);
+      must(said(res).includes(`You recorded ${amount} sent back`) && said(res).includes('Make a new invoice instead') && said(res).includes("open the customer's card, tap Edit"), `${label}: ${way} does not say why it stays void (${said(res).slice(0, 120)})`);
     }
     // Recorded by mistake: the edit page's Remove this payment frees it, and the row is kept.
     const refund = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'refund' AND voided_at IS NULL", F.id);
@@ -474,6 +474,109 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
     must(await stat(F.id) === 'void', `${label}: removing the refund un-voided the invoice`);
     await WAYS[0][1](F);
     must(await stat(F.id) !== 'void', `${label}: after Remove this payment the invoice still does not come back`);
+  }
+
+  // A refund recorded by mistake at Void, on a blank invoice (no card, so no Edit page): undo it.
+  {
+    const blank = async (name, more = {}) => {
+      const made = await s.post('/admin/invoices', { customer_name: name, customer_email: '', customer_phone: '901-555-0188', issue_date: today, due_date: addDays(today, 7), go: 'save',
+        line_desc: ['Porch decorating', 'Refundable damage deposit'], line_qty: ['1', '1'], line_price: ['110.00', '50.00'], line_note: ['', ''], line_refundable: ['0', '1'], ...more });
+      const id = Number(made.location.match(/invoices\/(\d+)/)?.[1]);
+      await s.post(`/admin/invoices/${id}/status`, { action: 'paid', method: 'zelle' });
+      return id;
+    };
+    const BUTTON = 'That refund was a mistake: undo it';
+    const moneyPage = async () => (await s.get('/admin/money?view=all')).text;
+    const totals = async (id) => { const d = await M.loadMoneyData(s.db); const t = M.periodTotals({ ...d, payments: d.payments.filter((x) => x.invoice_id === id), bookings: [], expenses: [], tips: [] }, ''); return { revenue: t.revenue, refunds: t.refunds }; };
+    const undo = (id, payment) => s.post(`/admin/invoices/${id}/refund-undo`, { payment: String(payment) });
+    const refundRow = async (id) => ((await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'refund' AND voided_at IS NULL", id)) || {}).id;
+    const logged = async (id) => (await s.one("SELECT COUNT(*) AS n FROM payments WHERE invoice_id = ?1 AND note LIKE '%(on Cancel) (undone)' AND voided_at IS NOT NULL", id)).n;
+
+    const B = await blank('Blank Bea');
+    must(B > 0 && !(await s.one('SELECT request_key FROM invoices WHERE id = ?1', B)).request_key, 'the blank invoice has a customer card, so it proves nothing');
+    await voidIt(B, { how: 'refund', held: '16000' });
+    const row = await refundRow(B);
+    const wrongPage = await moneyPage();
+    let t = await totals(B);
+    must(row > 0 && t.refunds === 16000, `the mistaken refund is not on the books to start with (${JSON.stringify(t)})`);
+    let res = await s.post(`/admin/invoices/${B}/status`, { action: 'unvoid' });
+    must(await stat(B) === 'void' && said(res).includes(BUTTON) && !said(res).includes('tap Edit'), `a blank invoice is sent to an Edit page it does not have (${said(res).slice(0, 200)})`);
+    let page = await view(B);
+    must(page.includes(BUTTON) && page.includes(`action="/admin/invoices/${B}/refund-undo"`) && page.includes('Yes, undo the refund') && page.includes('Undo the $160.00 recorded as sent back') && page.includes('It moves no money.'),
+      'the voided invoice does not offer the undo, ask once, name the amount and say no money moves');
+
+    // Another invoice's row, a row that is not the Void refund, or a live invoice: nothing changes.
+    const B2 = await blank('Blank Bo');
+    await voidIt(B2, { how: 'refund', held: '16000' });
+    const other = await moneyRows(B2);
+    await undo(B, await refundRow(B2));
+    must(await moneyRows(B2) === other && await refundRow(B) === row, 'the undo reached another invoice');
+    const paidRow = (await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment'", B)).id;
+    const before = await moneyRows(B);
+    await undo(B, paidRow);
+    must(await moneyRows(B) === before, 'the undo took off a payment');
+    await s.db.prepare("UPDATE invoices SET status = 'draft' WHERE id = ?1").bind(B2).run();
+    await undo(B2, await refundRow(B2));
+    // The write holds the rule itself: an invoice brought back between the read and the write.
+    must(await L.undoVoidRefund(s.db, B2, await refundRow(B2)) === 0 && await moneyRows(B2) === other, 'the undo worked on an invoice that is not void');
+
+    // Money kept at Void, and a return recorded later, are not refunds recorded at Void.
+    const K2 = await blank('Blank Kit');
+    await voidIt(K2, { how: 'part', amount: '50', held: '16000' });
+    await s.post(`/admin/invoices/${K2}/return`, { held: '11000', amount: '30' });
+    const others = await s.all("SELECT id FROM payments WHERE invoice_id = ?1 AND (kind = 'deposit_kept' OR note LIKE '%(after Cancel)')", K2);
+    const asWas = await moneyRows(K2);
+    for (const x of others) await undo(K2, x.id);
+    must(others.length === 2 && await moneyRows(K2) === asWas, 'the undo took off money kept, or a later return');
+
+    // Two tabs at once, then a third press: the one record changes once, every other row is as it was.
+    const was = await s.all('SELECT * FROM payments ORDER BY id');
+    const both = await Promise.all([undo(B, row), undo(B, row)]);
+    must(both.filter((x) => said(x).includes('No money moved')).length === 1 && both.filter((x) => said(x).includes('Nothing was changed')).length === 1, `two tabs did not undo once (${both.map((x) => said(x)).join(' | ').slice(0, 200)})`);
+    res = await undo(B, row);
+    must(said(res).includes('Nothing was changed'), 'a third press changed something');
+    const now = await s.all('SELECT * FROM payments ORDER BY id');
+    const changed = now.filter((x, i) => JSON.stringify(x) !== JSON.stringify(was[i]));
+    must(now.length === was.length && changed.length === 1 && changed[0].id === row && changed[0].voided_at && changed[0].note.endsWith('(on Cancel) (undone)'), `the undo changed more than the one record (${changed.length})`);
+    must(await logged(B) === 1, 'the undo left no trace');
+    t = await totals(B);
+    must(t.refunds === 0 && t.revenue === 16000 && await moneyPage() !== wrongPage, `the Money page is not right after the undo (${JSON.stringify(t)})`);
+    page = await view(B);
+    must(!page.includes(`/admin/invoices/${B}/refund-undo`) && page.includes('A $160.00 refund recorded by mistake was undone.') && page.includes('I sent money back'), 'after the undo the page still offers it, or shows no trace');
+    res = await s.post(`/admin/invoices/${B}/status`, { action: 'unvoid' });
+    must(await stat(B) !== 'void' && (await totals(B)).revenue === 11000 && (await extra(B)).length === 0, `after the undo Bring back does not work (${said(res).slice(0, 160)})`);
+
+    // A refund that carries a method (made through a card system) is never undone here.
+    const C = await blank('Blank Cy');
+    await voidIt(C, { how: 'refund', held: '16000' });
+    const cardRow = await refundRow(C);
+    await s.db.prepare("UPDATE payments SET method = 'card' WHERE id = ?1").bind(cardRow).run();
+    const kept = await moneyRows(C);
+    await undo(C, cardRow);
+    res = await s.post(`/admin/invoices/${C}/status`, { action: 'unvoid' });
+    must(await moneyRows(C) === kept && !(await view(C)).includes(`/admin/invoices/${C}/refund-undo`) && !said(res).includes(BUTTON) && await stat(C) === 'void', 'a card refund was offered an undo, or undone');
+
+    // A record already taken off another way (Remove this payment) is left exactly as it is.
+    const H1 = await fixture('Hal Removed', 'hal.removed@example.com', { jobDone: false, booking: addDays(today, 16) });
+    await voidIt(H1.id, { how: 'refund', held: '16000' });
+    const gone = await refundRow(H1.id);
+    await s.post('/admin/requests/edit/payment-remove', { r: H1.rk, id: String(gone) });
+    const removed = await moneyRows(H1.id);
+    res = await undo(H1.id, gone);
+    must(await moneyRows(H1.id) === removed && said(res).includes('Nothing was changed'), 'the undo rewrote a record that was already removed');
+
+    // On a customer card the message names its Edit page; an older invoice of that card, which
+    // the Edit page no longer shows, is sent to the undo instead.
+    const G = await fixture('Gail Card', 'gail.card@example.com', { jobDone: false, booking: addDays(today, 15) });
+    await voidIt(G.id, { how: 'refund', held: '16000' });
+    res = await s.post(`/admin/invoices/${G.id}/status`, { action: 'unvoid' });
+    must(said(res).includes("open the customer's card, tap Edit") && !said(res).includes(BUTTON), `a card invoice is not sent to its Edit page (${said(res).slice(0, 200)})`);
+    must((await s.get('/admin/')).text.includes(`/admin/requests/edit?r=${G.rk}`) && (await s.get(`/admin/requests/edit?r=${G.rk}`)).text.includes('Remove this payment'), 'the card has no Edit page with Remove this payment');
+    const newer = await s.post('/admin/invoices', { r: G.rk, customer_name: 'Gail Card', customer_email: 'gail.card@example.com', customer_phone: '901-555-0188', issue_date: today, due_date: addDays(today, 7), go: 'save',
+      line_desc: ['Porch decorating'], line_qty: ['1'], line_price: ['110.00'], line_note: [''], line_refundable: ['0'] });
+    const newId = Number(newer.location.match(/invoices\/(\d+)/)?.[1]);
+    res = await s.post(`/admin/invoices/${G.id}/status`, { action: 'unvoid' });
+    must(newId > 0 && newId !== G.id && said(res).includes(BUTTON) && !said(res).includes('tap Edit'), `an older invoice is sent to an Edit page that shows another (${said(res).slice(0, 200)})`);
   }
 
   // The money answer saves and the void after it fails: plain words, one record, a second press finishes.
