@@ -291,7 +291,7 @@ must(n.card?.quote === 'gate code 5', `a note for "Omar's job" was refused: ${al
 // "Did you mean Omar Lane?" then the tap: her own words, after the name as she typed it.
 for (const [q, who] of [['text Omer we are late', 'Omer'], ['text Omer Lane we are late', 'Omer Lane'], ['text Omer Lane we are late', 'Omer']]) {
   x = await ask(q, who, { words: 'we are late' });
-  must(x.say === 'Did you mean\u2026?' && x.buttons?.length === 1, `no "did you mean": ${all(x)}`);
+  must(x.say === 'Did you mean\u2026?' && /^Omar Lane /.test(x.buttons?.[0]?.label || ''), `no "did you mean": ${all(x)}`);
   const meant = await tap({ tool: 'draft_text', ...x.buttons[0].inputs });
   must(meant.card?.quote === `we are late\n${SIGN_OFF}`, `her words were refused after "did you mean": ${q} ${all(meant)}`);
 }
