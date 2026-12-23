@@ -81,9 +81,9 @@ function draw(a){if(a.card){show([card(a.card)]);return;}
   if(a.undo){var note=el('p','pearlwarn','');note.setAttribute('role','status');nodes.push(note);acts.appendChild(tap('Undo',null,function(){act('undo',a.undo,note,"I couldn't hear back. Tap Undo again.");}));}
   if(held.length){var all=el('button',null,'See the whole list');all.setAttribute('type','button');all.onclick=function(){held.forEach(function(w){w.hidden=false;});all.hidden=true;};acts.appendChild(all);}
   nodes.push(acts);show(nodes);}
-function send(params){if(busy)return;busy=true;show([el('p',null,'Looking...')]);
+function send(params){if(busy)return;busy=true;show([el('p',null,'Looking...')]);var was=params.q||params.said;
   post('/admin/pearl/ask',params)
-  .then(function(a){busy=false;draw(a);},function(e){busy=false;show([el('p',null,e&&e.message==='signin'?'Please sign in again.':(navigator.onLine===false||(e&&e.name==='TypeError')?'No internet. Try again.':"That didn't work. Try again."))]);});}
+  .then(function(a){busy=false;draw(a);if(a.again&&was&&!box.value)box.value=was;},function(e){busy=false;show([el('p',null,e&&e.message==='signin'?'Please sign in again.':(navigator.onLine===false||(e&&e.name==='TypeError')?'No internet. Try again.':"That didn't work. Try again."))]);});}
 function open(){sheet.hidden=false;document.body.classList.add('pearlon');if(!opened&&!who){opened=true;send({tool:'today'});}}
 function close(){sheet.hidden=true;document.body.classList.remove('pearlon');opened=false;}
 root.querySelector('[data-pearl-open]').onclick=open;
@@ -103,6 +103,6 @@ export function pearlSheet({ who = '' } = {}) {
 <div class="pearlhead"><strong>Ask Pearl</strong><button type="button" data-pearl-close>Close</button></div>
 <div class="pearlmid">${ask}<div data-pearl-out aria-live="polite"></div></div>
 <div class="pearlfoot"><div class="pearlbtns">${buttons}<button type="button" class="pearlmore" data-pearl-more>More</button></div>
-<form data-pearl-form><input data-pearl-q type="text" maxlength="300" enterkeyhint="send" autocomplete="off" aria-label="Ask Pearl" placeholder="Type, or tap the keyboard mic"><button type="submit">Ask</button></form></div>
+<form data-pearl-form><input data-pearl-q type="text" maxlength="301" enterkeyhint="send" autocomplete="off" aria-label="Ask Pearl" placeholder="Type, or tap the keyboard mic"><button type="submit">Ask</button></form></div>
 </div><script>${PEARL_JS}</script></div>`;
 }

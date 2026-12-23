@@ -68,11 +68,11 @@ not_done: what was forgotten or not ticked off.
 games_out: which rental games are out.
 open_page: open an admin page. page is one of ${Object.keys(PAGES).join(', ')}.
 today: what needs doing today.
-add_note: write a note on one customer's job. "note" is the note itself, copied word for word from the question.
+add_note: write a note on one customer's job. "note" is everything typed after the customer's name, copied letter for letter (keep "not" and "that").
 mark_called: one customer was called back ("mark the call done").
 tick_step: tick one step of one customer's job. "step" is takedown, pickup (grazing), picked (rental games picked up), returned, setup, called, invoiced, deposit, paid or deposit_back.
 draft_invoice: make a draft invoice for one customer. It is not sent.
-draft_text: get a text to one customer ready. "quick" is the saved text that fits (always use one for anything about money), or "words" is the message the person typed for the customer, copied letter for letter to the end of what they typed. Never write or reword a message. Saved texts: ${QUICK_TEXTS.map((q) => `${q.id} (${q.t})`).join(', ')}.
+draft_text: get a text to one customer ready. "quick" is the saved text that fits (always use one for anything about money), or "words" is the message the person typed for the customer: everything typed after the customer's name, copied letter for letter (keep "not" and "that"). Never write or reword a message. Saved texts: ${QUICK_TEXTS.map((q) => `${q.id} (${q.t})`).join(', ')}.
 send_invoice_copy: email one customer another copy of their invoice.
 not_allowed: the question asks to cancel, delete, refund, mark paid or record money, change a price, date, phone, email or password, send anything else, or make two changes at once.
 not_sure: you cannot tell what is asked.
@@ -108,7 +108,9 @@ async function fromModel(env, reply, ctx, copy) {
 function tapped(form, today) {
   const tool = String(form.get('tool') || '');
   if (ACTIONS.includes(tool)) {
-    return { tool, inputs: Object.fromEntries(['pick', 'note', 'step', 'quick', 'words'].filter((k) => form.get(k)).map((k) => [k, String(form.get(k)).slice(0, k === 'pick' ? 200 : INPUTS[k])])) };
+    // "said" is her own sentence, carried through "which Dana?". The model is never asked for it.
+    const max = { ...INPUTS, pick: 200, said: 300 };
+    return { tool, inputs: Object.fromEntries(['pick', 'note', 'step', 'quick', 'words', 'said', 'who'].filter((k) => form.get(k)).map((k) => [k, String(form.get(k)).slice(0, max[k])])) };
   }
   const day = form.get('day');
   const span = day === 'tomorrow' ? { from: addDays(today, 1), to: addDays(today, 1) } : (day === 'weekend' ? weekend(today) : {});
@@ -119,9 +121,10 @@ async function ask(env, request, { mode, device }, { fetchFn, now, timeoutMs, co
   const started = Date.now();
   let form;
   try { form = await request.formData(); } catch { return json({ say: SAY.notSure }, 400); }
-  const q = String(form.get('q') || '').trim().slice(0, 300);
+  const typed = String(form.get('q') || '');
+  const q = typed.trim().slice(0, 300);
   const at = new Date(now);
-  const ctx = { today: chicagoDate(at), nowMs: now, hour: chicagoHour(at), testMode: mode === 'test', device: device ? device.key : '', who: device ? PEOPLE[device.who] : '', question: q };
+  const ctx = { today: chicagoDate(at), nowMs: now, hour: chicagoHour(at), testMode: mode === 'test', device: device ? device.key : '', who: device ? PEOPLE[device.who] : '', question: q, cut: typed.length > 300 };
   const db = env.DB;
   if (!q && form.get('forget')) {
     await db.prepare('DELETE FROM pearl_last WHERE device = ?1').bind(ctx.device).run();
