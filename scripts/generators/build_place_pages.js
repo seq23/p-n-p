@@ -127,7 +127,7 @@ function neighborhoodEntry(n) {
       { q: 'Can you style a rented space rather than a home?', a: `Yes. Homes, hotel rooms and rented rooms are all settings this service covers. Permission from whoever owns the space is the host's to arrange.` }
     ],
     cities: CITIES,
-    related: ['/services/celebration-setups.html', '/areas/memphis-tn-party-decor.html', '/areas/index.html']
+    related: ['/services/party-decor-memphis.html', '/areas/memphis-tn-party-decor.html', '/areas/index.html']
   };
 }
 
@@ -179,7 +179,7 @@ function anchorEntry(a) {
       { q: 'Is there a travel fee to a downtown Memphis hotel?', a: `No. The hotel is in Memphis, which is on the included list. ${offers.travel.line}` }
     ],
     cities: CITIES,
-    related: ['/services/hotel-room-decor-memphis.html', '/services/celebration-setups.html', '/areas/index.html']
+    related: ['/services/hotel-room-decor-memphis.html', '/services/party-decor-memphis.html', '/areas/index.html']
   };
 }
 

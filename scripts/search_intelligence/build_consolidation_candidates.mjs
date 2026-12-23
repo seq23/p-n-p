@@ -34,8 +34,8 @@ const FOLD_RULES = [
   [/hotel|romantic|anniversary|proposal/, '/services/hotel-room-decor-memphis'],
   [/baby-shower|gender-reveal/, '/services/baby-shower-decor-memphis'],
   [/bridal|bachelorette/, '/services/bridal-shower-decor-memphis'],
-  [/birthday|balloon/, '/services/birthday-party-decor-memphis'],
-  [/charcuterie|corporate/, '/services/celebration-setups'],
+  [/birthday|balloon/, '/services/birthday-party-planner-memphis'],
+  [/charcuterie|corporate/, '/services/party-decor-memphis'],
   [/christmas|holiday/, '/services/christmas-porch-decorating'],
   [/fall|halloween|autumn|thanksgiving|pumpkin/, '/services/fall-porch-decorating'],
   [/small-porch|apartment|townhome/, '/services/small-porch-decorating'],
@@ -43,7 +43,7 @@ const FOLD_RULES = [
   [/porch/, '/services/porch-decorating'],
   [/luxury/, '/services/luxury-party-decor-memphis'],
   [/budget|under-|cheap|diy/, '/services/budget-party-decor-memphis'],
-  [/./, '/services/celebration-setups-memphis']
+  [/./, '/services/party-decor-memphis']
 ];
 const ROOT_FILES = new Set(['index.html', 'contact.html', 'pricing.html', 'how-it-works.html', 'privacy-policy.html', 'terms-and-conditions.html']);
 

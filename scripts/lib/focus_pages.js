@@ -6,7 +6,7 @@
  *   hotel  /services/hotel-room-decor-memphis   hotel room decoration memphis, romantic /
  *          (the existing URL, rebuilt in place)  anniversary / proposal / birthday hotel room
  *                                                setups; parent: party planning & decor
- *                                                (/services/celebration-setups#hotel-room-setups)
+ *                                                (/services/party-decor-memphis#hotel-room-setups)
  *   lawn   /rentals/giant-lawn-games-memphis    lawn game rentals, giant yard games, giant
  *                                                connect four rental, cornhole rental memphis;
  *                                                parent: party game rentals (/rentals/#giant-lawn-games)
@@ -53,7 +53,8 @@ function faq(id, q, as) {
 // The hotel blitz pages (scripts/lib/hotel_pages.js, owner approval 8 Nov 2026) sit under the
 // hotel room setups hub, so their parent is that focused page.
 const HOTEL_HUB = { key: 'hotel', name: 'Hotel room setups', url: SP.FOCUS.hotel, file: 'services/hotel-room-decor-memphis.html' };
-const parentOf = (key) => (key === 'hotel' ? HOTEL_HUB : SP.PAGES.find((p) => p.key === key));
+const SERVICES_INDEX = { key: 'services', name: 'Services', url: '/services/', file: 'services/index.html' };
+const parentOf = (key) => (key === 'hotel' ? HOTEL_HUB : key === 'services' ? SERVICES_INDEX : SP.PAGES.find((p) => p.key === key));
 
 const PAGES = [
   {
@@ -84,7 +85,7 @@ const PAGES = [
         body: `<ul>${HP.ALL().map((x) => `<li><a href="${x.url}">${esc(x.label.replace(/&amp;/g, '&'))}</a></li>`).join('')}</ul>` },
     ],
     faq: () => [
-      ['Can you decorate a hotel room before we arrive?', `Yes. Porch & Party is not affiliated with the hotels and is not one of their vendors or partners. You book your own room; permission to decorate it is yours to arrange with the hotel. ${faq('party', 'Home, hotel or venue?')[1].replace(/^All three\. /, '').replace(/; for a venue[^.]*\./, '.')} ${faq('party', 'How long does setup take?')[1]}`],
+      ['Can you decorate a hotel room before we arrive?', `Yes. Porch & Party is not affiliated with the hotels and is not one of their vendors or partners. You book your own room; permission to decorate it is yours to arrange with the hotel. ${faq('party', 'Home, hotel or venue?')[1].replace(/^All three\. /, '').replace(/; for a venue[\s\S]*$/, '.')} ${faq('party', 'How long does setup take?')[1]}`],
       faq('party', 'How much does party or room decor cost?', 'How much does a hotel room setup cost?'),
       ['What can a hotel room setup include?', 'Rose petals on the bed and a walkway, LED candles (never an open flame), ceiling balloons, a garland or arch, a banner or sign, and florals. Anniversaries, birthdays, proposals, Valentine\'s Day and "just because" are the usual reasons.'],
       ['How far ahead should I book?', 'Two to three weeks ahead is comfortable for most anniversaries and birthdays, and earlier for weekends in spring and December.'],
@@ -126,7 +127,12 @@ const PAGES = [
 
 const imagesFor = (key) => SP.imagesFor(key);
 /** A page's pictures: its own registered files (hotel blitz pages) or its key's set. */
-const imagesOf = (p) => (p.images ? p.images.map((f) => {
+const imagesOf = (p) => {
+  const all = registeredOf(p);
+  // The party pages say which picture leads (scripts/lib/party_pages.js first).
+  return p.first ? [...all].sort((a, b) => (b.file === p.first) - (a.file === p.first)) : all;
+};
+const registeredOf = (p) => (p.images ? p.images.map((f) => {
   const hit = SP.AI.images.find((i) => i.file === f);
   if (!hit) throw new Error(`focus_pages: ${p.file} uses ${f}, which is not registered in data/offers/service_ai_images.json`);
   return hit;
@@ -140,7 +146,10 @@ function serviceJsonLd(p) {
   const C = require(path.join(ROOT, 'scripts/lib/contact_surface.js'));
   const areas = require(path.join(ROOT, 'data/service_areas/areas.json')).areas;
   const parent = parentOf(p.parent);
-  const offer = (p.key === 'hotel' || p.family === 'hotel')
+  const from = (price, name, description) => ({ '@type': 'Offer', ...(name ? { name } : {}), priceCurrency: 'USD', price, priceSpecification: { '@type': 'PriceSpecification', minPrice: price, priceCurrency: 'USD' }, description, url: `${DOMAIN}${p.url}` });
+  const offer = p.party
+    ? [from(p.from, null, `${p.serviceName} from ${fromMoney(p.from)}.`), ...(p.extraOffers || []).map((o) => from(o.price, o.name, o.description))]
+    : (p.key === 'hotel' || p.family === 'hotel')
     ? { '@type': 'Offer', priceCurrency: 'USD', price: p.from, priceSpecification: { '@type': 'PriceSpecification', minPrice: p.from, priceCurrency: 'USD' }, description: `Hotel room setups from ${fromMoney(p.from)}.`, url: `${DOMAIN}${p.url}` }
     : LAWN.map((g) => ({ '@type': 'Offer', name: `${g.name} rental`, price: RATE.day, priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${DOMAIN}/rentals/#${g.slug}`,
       priceSpecification: { '@type': 'UnitPriceSpecification', price: RATE.day, priceCurrency: 'USD', unitCode: 'DAY' } }));
@@ -157,4 +166,4 @@ function breadcrumbJsonLd(p) {
     { '@type': 'ListItem', position: 3, name: p.crumb, item: `${DOMAIN}${p.url}` }] };
 }
 
-module.exports = { PAGES, HOTEL_PAGES: HP.PAGES, HOTEL_HUB, imagesOf, imagesFor, faqJsonLd, serviceJsonLd, breadcrumbJsonLd, parentOf, money, esc, DOMAIN, BUNDLES, LAWN };
+module.exports = { PAGES, HOTEL_PAGES: HP.PAGES, PARTY_PAGES: require(path.join(ROOT, 'scripts/lib/party_pages.js')).PAGES, HOTEL_HUB, imagesOf, imagesFor, faqJsonLd, serviceJsonLd, breadcrumbJsonLd, parentOf, money, esc, DOMAIN, BUNDLES, LAWN };

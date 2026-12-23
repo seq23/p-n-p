@@ -13,6 +13,16 @@
       "label": "Birthday party planner in Memphis"
     },
     {
+      "query": "valentine's hotel room decoration memphis",
+      "href": "/services/valentines-day-hotel-room-setup-memphis",
+      "label": "Valentine's hotel room decoration"
+    },
+    {
+      "query": "proposal setup memphis",
+      "href": "/services/proposal-hotel-room-setup-memphis",
+      "label": "Proposal room setup in Memphis"
+    },
+    {
       "query": "hotel room decor cost Memphis",
       "href": "/services/hotel-room-decor-memphis#how-much-does-hotel-room-decor-cost-in-memphis",
       "label": "How much does hotel room decor cost in Memphis?",
@@ -26,7 +36,7 @@
     },
     {
       "query": "how much does a balloon garland cost",
-      "href": "/services/birthday-party-decor-memphis#how-much-does-a-balloon-garland-cost-in-memphis",
+      "href": "/services/party-decor-memphis#balloon-garland",
       "label": "How much does a balloon garland cost?",
       "folded_from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis"
     },
@@ -38,7 +48,7 @@
     },
     {
       "query": "baby shower planning checklist",
-      "href": "/services/birthday-party-planner-memphis#baby-shower-planning-checklist-memphis",
+      "href": "/services/baby-shower-decor-memphis#baby-shower-planning-checklist-memphis",
       "label": "Baby shower planning checklist",
       "folded_from": "/guides/baby-shower-planning-checklist-memphis"
     }

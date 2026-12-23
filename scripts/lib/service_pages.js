@@ -4,8 +4,9 @@
  * has one strong page that owns its Memphis searches.
  *
  *   porch    /services/porch-decorating            porch decorating memphis, fall/christmas porch decor
- *   party    /services/celebration-setups          party decorations, birthday decor, hotel room
- *                                                  decoration (#hotel-room-setups), balloon arch
+ *   party    /services/party-decor-memphis         party decor, balloon garland, hotel room decoration
+ *                                                  (#hotel-room-setups); /services/celebration-setups
+ *                                                  301s here since the 22 Dec 2026 ranking panel
  *   rentals  /rentals/                             lawn game rentals, giant yard games
  *                                                  (#giant-lawn-games), giant connect four
  *
@@ -27,6 +28,7 @@ const AI = require(path.join(ROOT, 'data/offers/service_ai_images.json'));
 const INV = require(path.join(ROOT, 'scripts/lib/inventory.js'));
 const RENTALS = INV.resolve(require(path.join(ROOT, 'data/rentals/games.json')));
 const SHAPE = require(path.join(ROOT, 'scripts/lib/page_shape.js'));
+const FS1 = require(path.join(ROOT, 'scripts/lib/first_screen.js'));
 
 const { money, fromMoney } = require(path.join(ROOT, 'scripts/lib/money.js'));
 const esc = (s) => String(s).replace(/&(?!#?[a-z0-9]+;)/gi, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -87,16 +89,18 @@ const PAGES = [
     ],
   },
   {
-    key: 'party', file: 'services/celebration-setups.html', url: '/services/celebration-setups', request: 'party', area: 'party-decor',
+    key: 'party', file: 'services/party-decor-memphis.html', url: '/services/party-decor-memphis', request: 'party', area: 'party-decor',
+    // The rest of this page (prices, the garland row, links) is scripts/lib/party_pages.js.
+    generated: 'scripts/generators/build_focus_pages.js',
     name: 'Party planning and decor', from: partyFrom, fromText: `from ${fromMoney(partyFrom)}`,
-    title: 'Party Decorations &amp; Hotel Room Setups in Memphis | Porch &amp; Party',
-    targets: ['party decorations memphis', 'birthday party decor memphis', 'hotel room decoration memphis', 'balloon arch memphis'],
+    title: 'Party Decor &amp; Balloon Garlands in Memphis | Porch &amp; Party',
+    targets: ['party decor memphis', 'party decorations memphis', 'balloon garland memphis', 'balloon arch memphis'],
     answer: SHAPE.assertLead(
-      `A celebration setup in Memphis is party decor Porch &amp; Party designs, brings and installs before your guests arrive: balloon arches and garlands, a backdrop, rose petals and candles and styled tables, in a home, a hotel room or a venue. Setups start at ${fromMoney(partyFrom)}.`,
-      'services/celebration-setups answer'),
+      `Party decor in Memphis is the balloons, the backdrop and the styled tables that Porch &amp; Party designs, brings and sets up before your guests arrive, in a home, a hotel room or a venue. Rooms start at ${fromMoney(partyFrom)}. We do the decor and the setup; we do not cater, book venues or run the event.`,
+      'services/party-decor-memphis answer'),
     sections: () => [
       { id: 'hotel-room-setups', h2: 'Hotel Room Setups',
-        body: `<p>Romantic, anniversary, proposal and birthday hotel room setups in Memphis, from ${fromMoney(partyFrom)}: rose petals and candles, balloons by the bed and a bouquet, ready before your person walks in.</p><p><a href="${FOCUS.hotel}" data-focus-link="hotel">See hotel room setups &rarr;</a></p>` },
+        body: `<p>Romantic, anniversary, proposal and birthday hotel room setups in Memphis, from ${fromMoney(partyFrom)}: rose petals and LED candles, balloons by the bed and a bouquet, ready before your person walks in. You arrange permission with the hotel; most setups happen between 3 and 6 PM.</p><p><a href="${FOCUS.hotel}" data-focus-link="hotel">See hotel room setups &rarr;</a></p>` },
       { id: 'party-decorations', h2: 'Birthday, shower and balloon arch decorations',
         body: `<p>Birthdays for every age, baby and bridal showers, welcome-home surprises and anniversaries at home or at a venue: balloon arches and garlands, backdrops, florals and table styling. To match a theme or colors, send a photo or a Pinterest link with your request. Setups start at ${fromMoney(partyFrom)}; the total depends on the size of the room, the pieces (balloons, backdrop, florals) and how many tables, so tell us your budget range on the form and we design to it.</p>` },
     ],
@@ -150,7 +154,7 @@ function bodyBlock(p) {
 /** The above-the-fold direct answer + Book online for a hand-maintained page's hero. */
 function heroBlock(p) {
   // The answer <p> comes straight after the </h1> (the services hub takes it as the page's lead).
-  return `<p class="service-answer" data-service-answer="${p.key}">${p.answer}</p><!--service-hero--><div class="btn-row">${bookButton(p.request, 'hero')}<a class="btn-secondary" href="/pricing">See Pricing</a></div><p class="muted book-online-line">Request a Quote: pick your date on the booking form and we reply within one business day.</p><!--/service-hero-->`;
+  return `<p class="service-answer" data-service-answer="${p.key}">${p.answer}</p><!--service-hero--><div class="btn-row">${bookButton(p.request, 'hero')}<a class="btn-secondary" href="/pricing">See Pricing</a></div>${FS1.block(p.file)}<p class="muted book-online-line">Request a Quote: pick your date on the booking form and we reply within one business day.</p><!--/service-hero-->`;
 }
 
 function faqJsonLd(p) {

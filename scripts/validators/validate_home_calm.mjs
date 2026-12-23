@@ -25,12 +25,12 @@ const main = (html) => { const a = html.indexOf('<main'); const b = html.lastInd
 // every link the old "Planning Resources", "Memphis Guides" and "Browse The Site" sections carried
 const MERGED_LINKS = [
   '/services/birthday-party-planner-memphis#more-questions', '/services/hotel-room-decor-memphis#more-questions',
-  '/services/birthday-party-decor-memphis#more-questions', '/hotels', '/guides/graduation-party-decorations-at-home-memphis',
+  '/services/birthday-party-planner-memphis#birthday-decorations-at-home-memphis', '/hotels', '/guides/graduation-party-decorations-at-home-memphis',
   '/areas/', '/faq/', '/rentals/'
 ];
 const OFFERS = [
   ['/services/porch-decorating', 'Porch decorating', '$600+'],
-  ['/services/celebration-setups', 'Party &amp; hotel room decor', '$450+'],
+  ['/services/party-decor-memphis', 'Party &amp; hotel room decor', '$450+'],
   ['/rentals/', 'Party game rentals', '$40 a game']
 ];
 const GONE = [

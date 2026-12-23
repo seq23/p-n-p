@@ -49,7 +49,9 @@ const COPY = [
   // The fold list the publisher refuses to republish from (scripts/lib/hub_consolidation.js, 26 Oct 2026).
   'data/search_intelligence/hub_consolidation.json', 'data/content/hub_folds.json',
   // The business entity's sameAs and parent (scripts/lib/contact_surface.js reads it, 30 Oct 2026).
-  'config/entity.json'
+  'config/entity.json',
+  // The first-screen picture list (scripts/lib/first_screen.js, 22 Dec 2026).
+  'data/content/first_screen.json'
 ];
 function sandboxRun({ frozen, measuredRoute, allowance = 5, alsoUnmeasured = false }) {
   const box = fs.mkdtempSync(path.join(os.tmpdir(), 'pnp-freeze-'));

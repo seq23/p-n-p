@@ -24,19 +24,19 @@
         "q": "Can Porch & Party set up a gender reveal in a backyard?",
         "a": "Yes, subject to availability and the space. Outdoor setups need a plan for wind and heat, so say in the quote form that the reveal is outdoors and describe the area the decor will go in.",
         "from": "/faq/how-much-does-gender-reveal-decor-cost-in-memphis"
+      },
+      {
+        "q": "Baby shower planning checklist for Memphis hosts",
+        "a": "Work the checklist in this order: confirm the guest of honour’s date window and guest count first, then the venue, then the date, then invitations, then food, then decor and setup. Decor comes late deliberately — styling decisions depend on the space and the guest count, and locking them earlier is what forces the expensive reversals.",
+        "from": "/guides/baby-shower-planning-checklist-memphis"
+      },
+      {
+        "q": "How far in advance should a baby shower be planned?",
+        "a": "Give yourself enough runway to confirm the venue and send invitations with several weeks of notice for guests. Shorter timelines are workable — the order of the checklist matters more than the total lead time, and decor requests can still be reviewed on short notice subject to availability.",
+        "from": "/guides/baby-shower-planning-checklist-memphis"
       }
     ],
-    "/services/birthday-party-decor-memphis": [
-      {
-        "q": "Balloon garland vs full birthday setup",
-        "a": "A balloon garland works when you need one focal decorative moment. A full birthday setup makes more sense when the event needs a stronger overall look with multiple styled elements or a more finished room transformation.",
-        "from": "/answers/balloon-garland-vs-full-birthday-setup"
-      },
-      {
-        "q": "Which option is better for photos?",
-        "a": "A full setup usually gives stronger photo coverage because more of the space looks intentional, not just one focal corner.",
-        "from": "/answers/balloon-garland-vs-full-birthday-setup"
-      },
+    "/services/birthday-party-planner-memphis": [
       {
         "q": "Birthday decorations at home in Memphis",
         "a": "Porch & Party provides birthday decorations at home in Memphis for families who want a more styled, photo-ready celebration without taking on setup stress themselves.",
@@ -68,17 +68,10 @@
         "from": "/answers/last-minute-birthday-setup-ideas-memphis"
       },
       {
-        "q": "How much does a balloon garland cost in Memphis?",
-        "a": "A balloon garland delivered and installed as part of a Porch & Party celebration setup starts at $450+, the published starting price for celebration setups. A self-assembly balloon kit bought retail costs far less and takes a few hours of your own time to inflate and build. The two are not the same purchase, and comparing them by price alone hides the difference.",
-        "from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis"
+        "q": "Can birthday decor stay under a budget?",
+        "a": "Yes. Put the money into one strong spot, usually the wall behind the cake, instead of a little in every corner. Tell us your budget on the form and we plan to it.",
+        "from": "/services/birthday-party-decor-memphis"
       },
-      {
-        "q": "Can I book just a balloon garland with nothing else?",
-        "a": "You can ask. A garland on its own is a small scope, so whether it works as a standalone booking depends on the date, the venue, and what else is on the schedule. Describe the request in the quote form and Porch & Party will say quickly whether it fits.",
-        "from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis"
-      }
-    ],
-    "/services/birthday-party-planner-memphis": [
       {
         "q": "Can I book decor only without full event planning?",
         "a": "Yes. Porch & Party is built for decor-only help when you need the room, table, porch, or focal setup handled without hiring a full-service event planner.",
@@ -90,29 +83,9 @@
         "from": "/answers/party-decor-vs-event-planning-memphis"
       },
       {
-        "q": "Party planner in Memphis",
+        "q": "Is Porch & Party a party planner?",
         "a": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, and porch installations.",
         "from": "/answers/party-planner-memphis"
-      },
-      {
-        "q": "Baby shower planning checklist for Memphis hosts",
-        "a": "Work the checklist in this order: confirm the guest of honour’s date window and guest count first, then the venue, then the date, then invitations, then food, then decor and setup. Decor comes late deliberately — styling decisions depend on the space and the guest count, and locking them earlier is what forces the expensive reversals.",
-        "from": "/guides/baby-shower-planning-checklist-memphis"
-      },
-      {
-        "q": "How far in advance should a baby shower be planned?",
-        "a": "Give yourself enough runway to confirm the venue and send invitations with several weeks of notice for guests. Shorter timelines are workable — the order of the checklist matters more than the total lead time, and decor requests can still be reviewed on short notice subject to availability.",
-        "from": "/guides/baby-shower-planning-checklist-memphis"
-      },
-      {
-        "q": "Bridal shower planning checklist for Memphis hosts",
-        "a": "Plan a bridal shower in this order: agree who is hosting and the budget, fix the date against the wedding calendar, build the guest list from the wedding guest list, confirm the venue, send invitations, choose the palette, plan the food, then book decor and setup. Decor comes after the venue and the count because both decide what the styling has to fill.",
-        "from": "/guides/bridal-shower-planning-checklist-memphis"
-      },
-      {
-        "q": "Who usually plans and pays for a bridal shower?",
-        "a": "It is commonly hosted by the maid of honour, the bridal party, or a family member, and the hosts usually cover it between them. The only hard rule is to agree it before booking anything, because the budget decides the venue and the scope of decor.",
-        "from": "/guides/bridal-shower-planning-checklist-memphis"
       }
     ],
     "/services/bridal-shower-decor-memphis": [
@@ -125,6 +98,16 @@
         "q": "Can Porch & Party style the table area too?",
         "a": "Yes. Depending on the event, the quote can include decor styling for the table presentation, the focal area, or both.",
         "from": "/answers/bridal-shower-decorations-memphis"
+      },
+      {
+        "q": "Bridal shower planning checklist for Memphis hosts",
+        "a": "Plan a bridal shower in this order: agree who is hosting and the budget, fix the date against the wedding calendar, build the guest list from the wedding guest list, confirm the venue, send invitations, choose the palette, plan the food, then book decor and setup. Decor comes after the venue and the count because both decide what the styling has to fill.",
+        "from": "/guides/bridal-shower-planning-checklist-memphis"
+      },
+      {
+        "q": "Who usually plans and pays for a bridal shower?",
+        "a": "It is commonly hosted by the maid of honour, the bridal party, or a family member, and the hosts usually cover it between them. The only hard rule is to agree it before booking anything, because the budget decides the venue and the scope of decor.",
+        "from": "/guides/bridal-shower-planning-checklist-memphis"
       }
     ],
     "/services/budget-party-decor-memphis": [
@@ -137,73 +120,6 @@
         "q": "When is hiring a decorator most worth it?",
         "a": "It is most worth it when timing is tight, the setup matters emotionally, or the event needs to look polished without you spending the day building it.",
         "from": "/answers/diy-vs-hiring-party-decorator"
-      }
-    ],
-    "/services/celebration-setups-memphis": [
-      {
-        "q": "Do party decorators come to your house?",
-        "a": "Yes. Porch & Party comes to homes in Memphis and the surrounding service area for birthday setups, celebration styling, and other decor-focused requests that fit its setup scope.",
-        "from": "/answers/do-party-decorators-come-to-your-house"
-      },
-      {
-        "q": "Do home setups cost less than venue setups?",
-        "a": "Not always. The quote depends more on the scope, layout, and setup requirements than on the word “home” versus “venue.”",
-        "from": "/answers/do-party-decorators-come-to-your-house"
-      },
-      {
-        "q": "Event decorator in Memphis",
-        "a": "Porch & Party provides event decorating in Memphis for celebrations, showers, corporate gatherings, porch installs, and room setups that need strong visual presentation without bloated planning overhead.",
-        "from": "/answers/event-decorator-memphis"
-      },
-      {
-        "q": "What kinds of events fit Porch & Party best?",
-        "a": "Celebrations, room setups, porch installs, showers, and smaller events where decor and visual setup are a major part of the experience.",
-        "from": "/answers/event-decorator-memphis"
-      },
-      {
-        "q": "How far in advance should I book party decor?",
-        "a": "Earlier is better, especially for seasonal porch installs, weekends, hotel surprises, and dates tied to birthdays or milestone events. Porch & Party can still review shorter-notice requests, but availability is never guaranteed until confirmed.",
-        "from": "/answers/how-far-in-advance-should-i-book-party-decor"
-      },
-      {
-        "q": "What should be booked earliest?",
-        "a": "Seasonal porch installs, holiday dates, hotel surprises, and weekend celebration setups should be requested first because they tend to create the most schedule pressure.",
-        "from": "/answers/how-far-in-advance-should-i-book-party-decor"
-      },
-      {
-        "q": "How long does it take to set up party decor?",
-        "a": "Simple setups can move faster, while fuller room transformations, staircase moments, and multi-area installs naturally take longer. Porch & Party quotes and schedules setup time based on the real design and access conditions.",
-        "from": "/answers/how-long-does-it-take-to-set-up-party-decor"
-      },
-      {
-        "q": "What usually makes setup take longer?",
-        "a": "Multiple focal areas, more materials, tight access windows, and room transformations all increase setup time.",
-        "from": "/answers/how-long-does-it-take-to-set-up-party-decor"
-      },
-      {
-        "q": "How much does party decor cost in Memphis?",
-        "a": "Party decor in Memphis with Porch & Party starts at $450+ for celebration setups.",
-        "from": "/answers/how-much-does-party-decor-cost-in-memphis"
-      },
-      {
-        "q": "Memphis celebration setups",
-        "a": "Porch & Party provides celebration setups in Memphis for home birthdays, hotel room decorations, romantic surprises, and other personal events that need a polished, warm, and photo-ready result.",
-        "from": "/answers/memphis-celebration-setups"
-      },
-      {
-        "q": "Where should someone start?",
-        "a": "Start with the type of celebration you are planning, review the related service and FAQ pages, and then submit the quote form with the date, city, and setup notes.",
-        "from": "/answers/memphis-celebration-setups"
-      },
-      {
-        "q": "What are good small party decor ideas in Memphis?",
-        "a": "The best small party decor ideas in Memphis focus on one strong focal area, a clean color palette, table or entry styling, and a setup that fits the space instead of overcrowding it.",
-        "from": "/answers/small-party-decor-ideas-memphis"
-      },
-      {
-        "q": "What is included in a party decor setup?",
-        "a": "A party decor setup usually includes the approved visual styling for the occasion: a focal area, room presentation, balloon or table accents when included, and on-site setup.",
-        "from": "/answers/what-is-included-in-party-decor-setup"
       }
     ],
     "/services/christmas-porch-decorating": [
@@ -335,6 +251,83 @@
         "q": "Are romantic room setups only for hotels?",
         "a": "No. Romantic setups can work in hotel rooms, private homes, and other personal spaces as long as the setup can be accessed and styled in advance.",
         "from": "/answers/romantic-room-decorations-memphis"
+      }
+    ],
+    "/services/party-decor-memphis": [
+      {
+        "q": "Balloon garland vs full birthday setup",
+        "a": "A balloon garland works when you need one focal decorative moment. A full birthday setup makes more sense when the event needs a stronger overall look with multiple styled elements or a more finished room transformation.",
+        "from": "/answers/balloon-garland-vs-full-birthday-setup"
+      },
+      {
+        "q": "Which option is better for photos?",
+        "a": "A full setup usually gives stronger photo coverage because more of the space looks intentional, not just one focal corner.",
+        "from": "/answers/balloon-garland-vs-full-birthday-setup"
+      },
+      {
+        "q": "How much does a balloon garland cost in Memphis?",
+        "a": "From $400+ installed, for one garland up to 10 feet in your colors, delivered and put up in one spot: a doorway, a mantel or a photo wall. A kit from a store costs far less and takes a few hours of your own time to inflate and build.",
+        "from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis"
+      },
+      {
+        "q": "Can I book just a balloon garland with nothing else?",
+        "a": "Yes. One garland, up to 10 feet, in one spot, from $400+. If you want the ceiling balloons, banner, petals and lights as well, a whole room starts at $450+.",
+        "from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis"
+      },
+      {
+        "q": "Do party decorators come to your house?",
+        "a": "Yes. Porch & Party comes to homes in Memphis and the surrounding service area for birthday setups, celebration styling, and other decor-focused requests that fit its setup scope.",
+        "from": "/answers/do-party-decorators-come-to-your-house"
+      },
+      {
+        "q": "Do home setups cost less than venue setups?",
+        "a": "Not always. The quote depends more on the scope, layout, and setup requirements than on the word “home” versus “venue.”",
+        "from": "/answers/do-party-decorators-come-to-your-house"
+      },
+      {
+        "q": "Event decorator in Memphis",
+        "a": "Porch & Party provides event decorating in Memphis for celebrations, showers, corporate gatherings, porch installs, and room setups that need strong visual presentation without bloated planning overhead.",
+        "from": "/answers/event-decorator-memphis"
+      },
+      {
+        "q": "What kinds of events fit Porch & Party best?",
+        "a": "Celebrations, room setups, porch installs, showers, and smaller events where decor and visual setup are a major part of the experience.",
+        "from": "/answers/event-decorator-memphis"
+      },
+      {
+        "q": "How far in advance should I book party decor?",
+        "a": "Earlier is better, especially for seasonal porch installs, weekends, hotel surprises, and dates tied to birthdays or milestone events. Porch & Party can still review shorter-notice requests, but availability is never guaranteed until confirmed.",
+        "from": "/answers/how-far-in-advance-should-i-book-party-decor"
+      },
+      {
+        "q": "How long does it take to set up party decor?",
+        "a": "Simple setups can move faster, while fuller room transformations, staircase moments, and multi-area installs naturally take longer. Porch & Party quotes and schedules setup time based on the real design and access conditions.",
+        "from": "/answers/how-long-does-it-take-to-set-up-party-decor"
+      },
+      {
+        "q": "How much does party decor cost in Memphis?",
+        "a": "Party decor in Memphis with Porch & Party starts at $450+ for celebration setups.",
+        "from": "/answers/how-much-does-party-decor-cost-in-memphis"
+      },
+      {
+        "q": "What are good small party decor ideas in Memphis?",
+        "a": "The best small party decor ideas in Memphis focus on one strong focal area, a clean color palette, table or entry styling, and a setup that fits the space instead of overcrowding it.",
+        "from": "/answers/small-party-decor-ideas-memphis"
+      },
+      {
+        "q": "What is included in a party decor setup?",
+        "a": "A party decor setup usually includes the approved visual styling for the occasion: a focal area, room presentation, balloon or table accents when included, and on-site setup.",
+        "from": "/answers/what-is-included-in-party-decor-setup"
+      },
+      {
+        "q": "What is a celebration setup?",
+        "a": "It is decor built around one moment: a birthday, an anniversary, a proposal, a shower or a hotel-room surprise. We design it, bring it and set it up.",
+        "from": "/services/celebration-setups-memphis"
+      },
+      {
+        "q": "Do I need to rent a venue?",
+        "a": "No. Most celebration setups happen in private homes or hotel rooms. If it is not your home, you arrange permission with the hotel or host.",
+        "from": "/services/celebration-setups-memphis"
       }
     ],
     "/services/porch-decorating": [

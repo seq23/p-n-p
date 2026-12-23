@@ -286,6 +286,12 @@ a.card-media { display: block; }
   .hero-minimal-inner > .price-tools-line { order: 3; margin: 0 0 10px; }
   .hero-photo-real img { aspect-ratio: 16 / 10; }
 }
+/* The smallest phones (320x568): the first price is on the first screen of home and porch decorating. */
+@media (max-width: 359px) {
+  .hero-minimal { padding-top: 8px; }
+  .hero-photo-real img { aspect-ratio: 16 / 9; }
+  .breadcrumb-bar + .section { padding-top: 24px; }
+}
 
 /* ---------- home service-area section: the bridge banner (the one stock photo, credited) ---------- */
 .area-banner { margin: 22px auto 0; max-width: 1080px; }
@@ -368,3 +374,33 @@ a.card-media { display: block; }
 .more-list .muted { display: block; font-size: 15px; line-height: 1.45; }
 main > .page-dates { margin: 28px 0 4px; text-align: center; font-size: 14px; color: var(--plum-muted); }
 main > .page-dates + .page-byline { margin: 0 0 28px; text-align: center; font-size: 14px; }
+
+/* ---------- first screen of the service pages (22 Dec 2026 ranking panel) ---------- */
+.first-photo { margin: 22px 0 0; }
+.first-photo img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: cover; border-radius: var(--radius-lg); }
+.photo-note { margin: 8px 0 0; font: 400 16px/1.45 var(--font-body); color: var(--plum-muted); text-align: left; }
+.card-media > .photo-note { padding: 0 18px; }
+@media (max-width: 767px) {
+  .breadcrumb-bar { padding-top: 14px; }
+  .breadcrumb ol { flex-wrap: nowrap; }
+  .breadcrumb li { flex: 0 0 auto; }
+  .breadcrumb li:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.price-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.price-card { background: var(--haint); border-radius: var(--radius-md); padding: 16px; }
+.price-card h3, .price-card p { margin: 0 0 6px; }
+.price-card-from { font-weight: 800; font-size: 20px; }
+.garland-row { border: 1px solid var(--line-strong); border-radius: var(--radius-md); padding: 16px; margin: 14px 0; }
+.garland-row h3 { margin: 0 0 6px; }
+.garland-row h3 span { white-space: nowrap; }
+.garland-row p { margin: 0 0 8px; }
+@media (max-width: 480px) { .garland-row h3 span { display: block; } }
+.home-party { display: grid; gap: 22px; }
+.home-party-links { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 4px; }
+.home-party-links a { display: inline-block; padding: 9px 0; font-weight: 700; }
+@media (min-width: 900px) { .home-party { grid-template-columns: 3fr 2fr; align-items: center; } }
+/* A wide button or table inside a stacked panel never pushes the page sideways on a 320px phone. */
+.content-stack { grid-template-columns: minmax(0, 1fr); }
+.content-stack > *, .price-tool-grid > * { min-width: 0; }
+.content-stack .btn-primary, .content-stack .btn-secondary, .price-tool .btn-primary, .price-tool .btn-secondary { white-space: normal; }
+@media (max-width: 360px) { .content-stack .compare-table { font-size: 14px; } .content-stack .compare-table :is(th, td) { padding-left: 5px; padding-right: 5px; overflow-wrap: anywhere; } }

@@ -87,9 +87,12 @@ function readPage(rel) {
   return { rel, url: `/${rel}`, h1: stripTags(h1[1]), lead: desc ? stripTags(desc[1]) : leadText };
 }
 
+const HIDDEN = new Set(require('../../data/search_intelligence/hidden_pages.json').pages.map((p) => p.file));
+
 // questions/ exists only once the shared search engine has published a page.
 const pagesIn = (dir) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(path.join(ROOT, dir)) : [])
-  .filter((f) => f.endsWith('.html') && f !== 'index.html')
+  // Hidden pages (data/search_intelligence/hidden_pages.json) are linked from nowhere.
+  .filter((f) => f.endsWith('.html') && f !== 'index.html' && !HIDDEN.has(`${dir}/${f}`))
   .sort()
   .map((f) => readPage(`${dir}/${f}`));
 
@@ -106,8 +109,8 @@ const SERVICE_FAMILIES = [
     'porch-decorating', 'fall-porch-decorating', 'christmas-porch-decorating',
     'small-porch-decorating', 'front-door-styling'] },
   { key: 'celebration', slugs: [
-    'celebration-setups', 'celebration-setups-memphis', 'party-decor-memphis',
-    'birthday-party-planner-memphis', 'birthday-party-decor-memphis', 'hotel-room-decor-memphis',
+    'party-decor-memphis',
+    'birthday-party-planner-memphis', 'hotel-room-decor-memphis',
     // The hotel blitz pages (scripts/lib/hotel_pages.js, owner approval 8 Nov 2026).
     ...require('../lib/hotel_pages.js').PAGES.filter((p) => p.file.startsWith('services/')).map((p) => p.file.replace(/^services\/|\.html$/g, '')),
     'baby-shower-decor-memphis',
@@ -161,7 +164,7 @@ const MEMPHIS_PLACES = new Set([
 ]);
 function groupAreas(pages) {
   if (!pages.length) return [{heading: 'Which service do you need in your city?', blurb: `${CITY_LIST}. ${offers.travel.line}`, pages: [
-    readPage('services/porch-decorating.html'), readPage('services/celebration-setups.html'),
+    readPage('services/porch-decorating.html'), readPage('services/party-decor-memphis.html'),
     readPage('rentals/index.html'),
     readPage('services/hotel-room-decor-memphis.html'), readPage('rentals/giant-lawn-games-memphis.html')
   ]}];

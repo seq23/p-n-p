@@ -63,6 +63,8 @@ function packagesTable() {
   return `<div class="table-wrap"><table class="compare-table"><thead><tr><th scope="col">Package</th><th scope="col">Starting at</th><th scope="col">What it looks like</th></tr></thead><tbody>${rows.map(([p, d]) => `<tr><th scope="row">${esc(p.name)}</th><td>${fromMoney(p.total)}</td><td>${esc(d)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 const packagesLine = () => `${BASIC.name} starts at ${fromMoney(BASIC.total)}, ${LUXURY.name} at ${fromMoney(LUXURY.total)} and ${SIGNATURE.name} at ${fromMoney(SIGNATURE.total)}`;
+/** Beside the price on every hotel page: what the guest arranges, and what takedown costs. */
+const accessLine = () => `You arrange permission with the hotel; most setups happen between 3 and 6 PM. LED candles only. ${takedownLine()}`;
 const windowLine = () => `We are usually at the hotel between 3 and 6 PM, around check-in time, and gone before your person walks in.`;
 const ledLine = () => 'We use LED candles only, never an open flame, so nothing sets off a smoke detector or breaks a hotel rule.';
 const takedownLine = () => `Takedown is optional: for a hotel room it is ${money(TAKEDOWN)}, and it is included with ${SIGNATURE.name}.`;
@@ -93,6 +95,8 @@ const PAGES = [
         body: `<p>${windowLine()} You check in, leave the key at the front desk or meet us, and go to dinner. We set up in one to three hours and text you when the room is ready.</p><p>${blankHotel()}</p>` },
       { id: 'milestones', h2: 'Ideas for milestone anniversaries',
         body: '<ul><li><strong>1st:</strong> keep it classic: red petals, white candles, one gold "1".</li><li><strong>5th and 10th:</strong> number balloons over the headboard and a photo display of your year.</li><li><strong>25th:</strong> silver and white balloons with a fuller ceiling.</li><li><strong>50th:</strong> gold, florals and a sign big enough for the family photo.</li></ul><p>Send a photo or a Pinterest link with your request and we match it.</p>' },
+      { id: 'valentines', h2: 'Is your anniversary near Valentine\'s Day?',
+        body: '<p>Then the two can share one room. See <a href="/services/valentines-day-hotel-room-setup-memphis">Valentine\'s hotel room decoration in Memphis</a>, or a <a href="/services/proposal-hotel-room-setup-memphis">proposal room setup</a> if you have a question to ask.</p>' },
     ],
     faq: () => [
       ['How far ahead should I book an anniversary hotel room setup?', 'Two to three weeks ahead is comfortable for most anniversaries. Weekends in February, spring and December fill first, so book earlier for those. If your date is close, send the request anyway and we will tell you within one business day.'],
@@ -180,6 +184,8 @@ const PAGES = [
         body: `<ol><li>Book the room and send us your date and colors. ${blankHotel()}</li><li>Check in early and arrange access with the front desk, or meet us at the room.</li><li>Take them to dinner. ${windowLine()}</li><li>We text you a photo when it is ready. Walk in, and ask.</li></ol>` },
       { id: 'after', h2: 'What happens after the yes?',
         body: `<p>Stay the night in it. ${ledLine()} ${takedownLine()}</p>` },
+      { id: 'valentines', h2: 'Are you proposing on Valentine\'s Day?',
+        body: '<p>Tell us the time and we plan around it. See <a href="/services/valentines-day-hotel-room-setup-memphis">Valentine\'s hotel room decoration in Memphis</a> for the look and the dates.</p>' },
     ],
     faq: () => [
       ['Will you be there when I propose?', 'No. We finish the room and leave before you arrive, so the moment is just the two of you. We text you a photo when it is ready.'],
@@ -192,11 +198,12 @@ const PAGES = [
   {
     ...base,
     key: 'hotel-valentines', file: 'services/valentines-day-hotel-room-setup-memphis.html', url: '/services/valentines-day-hotel-room-setup-memphis',
-    title: 'Valentine\'s Day Hotel Room Setup in Memphis | Porch &amp; Party',
-    description: `A Valentine's Day hotel room setup in Memphis: red rose petals, LED candles, heart balloons, ready by check-in. Book early; from ${fromMoney(BASIC.total)}.`,
-    eyebrow: 'Valentine\'s Day Hotel Room', h1: 'Valentine\'s Day hotel room setup in Memphis', crumb: 'Valentine\'s Day Hotel Room',
+    title: `Valentine\'s Hotel Room Decoration in Memphis | From ${fromMoney(BASIC.total)}`,
+    description: `Valentine's hotel room decoration in Memphis: rose petals, LED candles and heart balloons, set while you are out. Tell us your night; from ${fromMoney(BASIC.total)}.`,
+    eyebrow: 'Valentine\'s Hotel Room', h1: 'Valentine\'s hotel room decoration in Memphis', crumb: 'Valentine\'s Hotel Room',
     targets: ['valentines day hotel room setup memphis', 'valentines hotel room decorations', 'valentines room decor memphis'],
-    answer: `A Valentine's Day hotel room setup is a hotel room Porch &amp; Party decorates for February 14: red rose petals, LED candles, heart balloons and a sign, ready before you walk in. In Memphis, setups start at ${fromMoney(BASIC.total)}, set up between 3 and 6 PM; book early, because the dates around Valentine's Day fill first.`,
+    // "2027", not "this year", so nothing has to come down on 15 February.
+    answer: `Valentine's Day 2027 is a Sunday. Tell us which night and the area you are staying in, and Porch &amp; Party will set the room while you are out: red rose petals, LED candles, heart balloons and a sign. From ${fromMoney(BASIC.total)}, and usually set up between 3 and 6 PM.`,
     serviceName: 'Valentine\'s Day hotel room setup in Memphis',
     images: [PHOTO.romantic, PHOTO.hallway, PHOTO.anniversary],
     faqH2: 'What do people ask about a Valentine\'s Day hotel room?',
@@ -312,4 +319,4 @@ function doneForYou(where, lead) {
   return `<aside class="dfy-block" data-done-for-you="${where}"><p>${text}</p><p class="dfy-links"><a href="${REQUEST}" data-dfy-request>Request a quote &rsaquo;</a></p></aside>`;
 }
 
-module.exports = { PAGES, QUESTIONS, JACUZZI, ALL, HUB, CITIES, cityList, doneForYou, packagesTable, packagesLine, ledLine, takedownLine, windowLine, hotelsLine, blankHotel, PRESETS, TAKEDOWN, REQUEST, PRICE_TOOL, PHOTO, HOTEL_WINDOW: PARTY.HOTEL_WINDOW };
+module.exports = { PAGES, QUESTIONS, JACUZZI, ALL, HUB, CITIES, cityList, doneForYou, packagesTable, packagesLine, ledLine, takedownLine, accessLine, windowLine, hotelsLine, blankHotel, PRESETS, TAKEDOWN, REQUEST, PRICE_TOOL, PHOTO, HOTEL_WINDOW: PARTY.HOTEL_WINDOW };

@@ -25,14 +25,14 @@
     {
       "from": "/answers/balloon-garland-vs-full-birthday-setup",
       "file": "answers/balloon-garland-vs-full-birthday-setup.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
     {
       "from": "/answers/birthday-decorations-at-home-memphis",
       "file": "answers/birthday-decorations-at-home-memphis.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -81,14 +81,14 @@
     {
       "from": "/answers/do-party-decorators-come-to-your-house",
       "file": "answers/do-party-decorators-come-to-your-house.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
     {
       "from": "/answers/event-decorator-memphis",
       "file": "answers/event-decorator-memphis.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -130,21 +130,21 @@
     {
       "from": "/answers/how-far-in-advance-should-i-book-party-decor",
       "file": "answers/how-far-in-advance-should-i-book-party-decor.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
     {
       "from": "/answers/how-long-does-it-take-to-set-up-party-decor",
       "file": "answers/how-long-does-it-take-to-set-up-party-decor.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
     {
       "from": "/answers/how-much-does-birthday-decoration-at-home-cost",
       "file": "answers/how-much-does-birthday-decoration-at-home-cost.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -158,7 +158,7 @@
     {
       "from": "/answers/how-much-does-party-decor-cost-in-memphis",
       "file": "answers/how-much-does-party-decor-cost-in-memphis.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -179,14 +179,14 @@
     {
       "from": "/answers/last-minute-birthday-setup-ideas-memphis",
       "file": "answers/last-minute-birthday-setup-ideas-memphis.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
     {
       "from": "/answers/memphis-celebration-setups",
       "file": "answers/memphis-celebration-setups.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
@@ -202,7 +202,8 @@
       "file": "answers/party-planner-memphis.html",
       "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
+      "impressions_28d": 0,
+      "redirect": "/"
     },
     {
       "from": "/answers/porch-decorating-under-500-memphis",
@@ -228,7 +229,7 @@
     {
       "from": "/answers/small-party-decor-ideas-memphis",
       "file": "answers/small-party-decor-ideas-memphis.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -242,14 +243,14 @@
     {
       "from": "/answers/what-is-included-in-party-decor-setup",
       "file": "answers/what-is-included-in-party-decor-setup.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
     {
       "from": "/authority/event-decorator-memphis",
       "file": "authority/event-decorator-memphis.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
@@ -258,12 +259,13 @@
       "file": "authority/party-planner-memphis.html",
       "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
+      "impressions_28d": 0,
+      "redirect": "/"
     },
     {
       "from": "/comparisons/balloon-garland-vs-full-birthday-setup",
       "file": "comparisons/balloon-garland-vs-full-birthday-setup.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -305,35 +307,35 @@
     {
       "from": "/faq/do-party-decorators-come-to-your-house",
       "file": "faq/do-party-decorators-come-to-your-house.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
     {
       "from": "/faq/how-far-in-advance-should-i-book-party-decor",
       "file": "faq/how-far-in-advance-should-i-book-party-decor.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
     {
       "from": "/faq/how-long-does-it-take-to-set-up-party-decor",
       "file": "faq/how-long-does-it-take-to-set-up-party-decor.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
     {
       "from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis",
       "file": "faq/how-much-does-a-balloon-garland-cost-in-memphis.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
     {
       "from": "/faq/how-much-does-birthday-decoration-at-home-cost",
       "file": "faq/how-much-does-birthday-decoration-at-home-cost.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
@@ -361,14 +363,14 @@
     {
       "from": "/guides/baby-shower-planning-checklist-memphis",
       "file": "guides/baby-shower-planning-checklist-memphis.html",
-      "to": "/services/birthday-party-planner-memphis",
+      "to": "/services/baby-shower-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
     {
       "from": "/guides/bridal-shower-planning-checklist-memphis",
       "file": "guides/bridal-shower-planning-checklist-memphis.html",
-      "to": "/services/birthday-party-planner-memphis",
+      "to": "/services/bridal-shower-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -382,7 +384,7 @@
     {
       "from": "/guides/last-minute-birthday-setup-ideas-memphis",
       "file": "guides/last-minute-birthday-setup-ideas-memphis.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -396,14 +398,14 @@
     {
       "from": "/hubs/memphis-celebration-setups",
       "file": "hubs/memphis-celebration-setups.html",
-      "to": "/services/celebration-setups-memphis",
+      "to": "/services/party-decor-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
     {
       "from": "/local/birthday-decorations-at-home-memphis",
       "file": "local/birthday-decorations-at-home-memphis.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
@@ -464,13 +466,13 @@
     },
     {
       "file": "areas/arlington-tn-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/arlington-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/arlington-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/arlington-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -488,13 +490,13 @@
     },
     {
       "file": "areas/bartlett-tn-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/bartlett-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/bartlett-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/bartlett-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -512,13 +514,13 @@
     },
     {
       "file": "areas/collierville-tn-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/collierville-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/collierville-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/collierville-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -536,19 +538,19 @@
     },
     {
       "file": "areas/cooper-young-memphis-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/cooper-young-memphis-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/cordova-tn-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/cordova-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/cordova-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/cordova-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -566,13 +568,13 @@
     },
     {
       "file": "areas/downtown-memphis-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/downtown-memphis-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/east-memphis-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/east-memphis-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -584,13 +586,13 @@
     },
     {
       "file": "areas/germantown-tn-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/germantown-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/germantown-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/germantown-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -614,13 +616,13 @@
     },
     {
       "file": "areas/hernando-ms-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/hernando-ms-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/hernando-ms-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/hernando-ms-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -638,13 +640,13 @@
     },
     {
       "file": "areas/horn-lake-ms-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/horn-lake-ms-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/horn-lake-ms-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/horn-lake-ms-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -668,13 +670,13 @@
     },
     {
       "file": "areas/lakeland-tn-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/lakeland-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/lakeland-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/lakeland-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -692,13 +694,13 @@
     },
     {
       "file": "areas/memphis-tn-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/memphis-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/memphis-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/memphis-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -716,19 +718,19 @@
     },
     {
       "file": "areas/midtown-memphis-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/midtown-memphis-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/millington-tn-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/millington-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/millington-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/millington-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -746,13 +748,13 @@
     },
     {
       "file": "areas/oakland-tn-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/oakland-tn-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/oakland-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/oakland-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -770,13 +772,13 @@
     },
     {
       "file": "areas/olive-branch-ms-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/olive-branch-ms-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/olive-branch-ms-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/olive-branch-ms-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -794,19 +796,19 @@
     },
     {
       "file": "areas/raleigh-memphis-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/raleigh-memphis-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/southaven-ms-grazing-tables.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/southaven-ms-grazing-tables",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "areas/southaven-ms-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/southaven-ms-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
@@ -848,99 +850,211 @@
     },
     {
       "file": "areas/whitehaven-memphis-tn-party-decor.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/areas/whitehaven-memphis-tn-party-decor",
       "reason": "Same service intent; city/hotel substitution does not justify a separate page."
     },
     {
       "file": "answers/corporate-event-decor-memphis.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/answers/corporate-event-decor-memphis",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "answers/corporate-grazing-tables-memphis.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/answers/corporate-grazing-tables-memphis",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "answers/do-grazing-tables-include-food.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/answers/do-grazing-tables-include-food",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "answers/grazing-tables-memphis.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/answers/grazing-tables-memphis",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "answers/how-much-does-a-grazing-table-cost-in-memphis.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/answers/how-much-does-a-grazing-table-cost-in-memphis",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "answers/how-much-does-grazing-tables-cost.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/answers/how-much-does-grazing-tables-cost",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "comparisons/grazing-table-vs-charcuterie-board.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/comparisons/grazing-table-vs-charcuterie-board",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "corporate/corporate-event-decor-memphis.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/corporate/corporate-event-decor-memphis",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "corporate/corporate-grazing-tables-memphis.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/corporate/corporate-grazing-tables-memphis",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "faq/do-grazing-tables-include-food.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/faq/do-grazing-tables-include-food",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "faq/how-much-does-grazing-tables-cost.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/faq/how-much-does-grazing-tables-cost",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "local/grazing-tables-memphis.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/local/grazing-tables-memphis",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "services/grazing-and-event-styling.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/services/grazing-and-event-styling",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "services/grazing-tables-memphis.html",
-      "to": "/services/celebration-setups",
+      "to": "/services/party-decor-memphis",
       "from": "/services/grazing-tables-memphis",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
     },
     {
       "file": "questions/grazing-table-for-birthday-party.html",
-      "to": "/services/birthday-party-decor-memphis",
+      "to": "/services/birthday-party-planner-memphis",
       "from": "/questions/grazing-table-for-birthday-party",
       "reason": "Grazing tables retired as an offer (owner, 21 Dec 2026): the page is gone and its address goes to the closest live party page."
+    },
+    {
+      "from": "/services/birthday-party-decor-memphis",
+      "file": "services/birthday-party-decor-memphis.html",
+      "to": "/services/birthday-party-planner-memphis",
+      "kept_at": "data/retired_pages/services/birthday-party-decor-memphis.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/services/celebration-setups",
+      "file": "services/celebration-setups.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/services/celebration-setups.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/services/celebration-setups-memphis",
+      "file": "services/celebration-setups-memphis.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/services/celebration-setups-memphis.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/birthday-party-coordinator-near-me",
+      "file": "questions/birthday-party-coordinator-near-me.html",
+      "to": "/services/birthday-party-planner-memphis",
+      "kept_at": "data/retired_pages/questions/birthday-party-coordinator-near-me.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/birthday-party-organisers-near-me",
+      "file": "questions/birthday-party-organisers-near-me.html",
+      "to": "/services/birthday-party-planner-memphis",
+      "kept_at": "data/retired_pages/questions/birthday-party-organisers-near-me.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/kids-party-planner-near-me",
+      "file": "questions/kids-party-planner-near-me.html",
+      "to": "/services/birthday-party-planner-memphis",
+      "kept_at": "data/retired_pages/questions/kids-party-planner-near-me.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/event-management-near-me-for-birthday-party",
+      "file": "questions/event-management-near-me-for-birthday-party.html",
+      "to": "/services/birthday-party-planner-memphis",
+      "kept_at": "data/retired_pages/questions/event-management-near-me-for-birthday-party.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/event-management-near-me-for-baby-shower",
+      "file": "questions/event-management-near-me-for-baby-shower.html",
+      "to": "/services/baby-shower-decor-memphis",
+      "kept_at": "data/retired_pages/questions/event-management-near-me-for-baby-shower.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/local-party-planners-near-me",
+      "file": "questions/local-party-planners-near-me.html",
+      "to": "/",
+      "kept_at": "data/retired_pages/questions/local-party-planners-near-me.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/party-planning-business-near-me",
+      "file": "questions/party-planning-business-near-me.html",
+      "to": "/",
+      "kept_at": "data/retired_pages/questions/party-planning-business-near-me.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/event-planner-for-small-parties",
+      "file": "questions/event-planner-for-small-parties.html",
+      "to": "/",
+      "kept_at": "data/retired_pages/questions/event-planner-for-small-parties.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/local-event-planning-companies",
+      "file": "questions/local-event-planning-companies.html",
+      "to": "/",
+      "kept_at": "data/retired_pages/questions/local-event-planning-companies.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/party-planning-events-near-me",
+      "file": "questions/party-planning-events-near-me.html",
+      "to": "/",
+      "kept_at": "data/retired_pages/questions/party-planning-events-near-me.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/event-planning-for-parties-olive-branch",
+      "file": "questions/event-planning-for-parties-olive-branch.html",
+      "to": "/",
+      "kept_at": "data/retired_pages/questions/event-planning-for-parties-olive-branch.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/party-decor-services",
+      "file": "questions/party-decor-services.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/party-decor-services.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/balloon-party-decorations-near-me",
+      "file": "questions/balloon-party-decorations-near-me.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/balloon-party-decorations-near-me.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
     }
   ],
   "excluded": [
@@ -965,5 +1079,6 @@
       "why": "Owner-approved focused landing page (21 Oct 2026, scripts/lib/focus_pages.js) for the fourth service; the ledger would fold it into a party-decor hub, which is the wrong service."
     }
   ],
-  "page_quality_review": "2026-11-04: consolidate generated locality variants; keep all operational, menu, service and legal pages."
+  "page_quality_review": "2026-11-04: consolidate generated locality variants; keep all operational, menu, service and legal pages.",
+  "ranking_review": "2026-12-22: ~/Work/pnp panel. 14 pages 301 to the page that owns their search; their files are kept, unpublished, in data/retired_pages/ so any of them can come back."
 }

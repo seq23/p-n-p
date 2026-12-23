@@ -117,7 +117,7 @@
         "how much balloon garland cost",
         "how much is a balloon garland set up"
       ],
-      "covered_by": "/services/birthday-party-decor-memphis.html",
+      "covered_by": "/services/birthday-party-planner-memphis.html",
       "folded_from": "/faq/how-much-does-a-balloon-garland-cost-in-memphis.html"
     },
     {
@@ -145,7 +145,7 @@
         "how to plan a baby shower step by step",
         "how to start planning a baby shower"
       ],
-      "covered_by": "/services/birthday-party-planner-memphis.html",
+      "covered_by": "/services/baby-shower-decor-memphis.html",
       "folded_from": "/guides/baby-shower-planning-checklist-memphis.html"
     }
   ],
@@ -220,7 +220,7 @@
         "how much does event decor cost"
       ],
       "build": {
-        "covered_by": "/services/celebration-setups-memphis.html",
+        "covered_by": "/services/party-decor-memphis.html",
         "why": "Folded on 26 Oct 2026 from /answers/how-much-does-party-decor-cost-in-memphis into this hub (data/search_intelligence/hub_consolidation.json): the hub now carries that page's question and answer at #how-much-does-party-decor-cost-in-memphis.",
         "folded_from": "/answers/how-much-does-party-decor-cost-in-memphis.html"
       }
@@ -240,8 +240,8 @@
         "bridal shower party planning checklist"
       ],
       "build": {
-        "covered_by": "/services/birthday-party-planner-memphis.html",
-        "why": "Folded on 26 Oct 2026 from /guides/bridal-shower-planning-checklist-memphis into this hub (data/search_intelligence/hub_consolidation.json): the hub now carries that page's question and answer at #bridal-shower-planning-checklist-memphis.",
+        "covered_by": "/services/bridal-shower-decor-memphis.html",
+        "why": "Folded on 26 Oct 2026 from /guides/bridal-shower-planning-checklist-memphis into this hub (data/search_intelligence/hub_consolidation.json): on 23 Dec 2026 its question and answer moved to /services/bridal-shower-decor-memphis#bridal-shower-planning-checklist-memphis.",
         "folded_from": "/guides/bridal-shower-planning-checklist-memphis.html"
       }
     },

@@ -75,7 +75,7 @@ if (DESCRIPTION.length < 120 || DESCRIPTION.length > 160) throw new Error(`about
 const CITIES = areasData.areas;
 const SERVICE_ROWS = [
   ['Porch decorating', `from $${P.porch}+`, '/services/porch-decorating'],
-  ['Party planning &amp; decor', `from $${P.party}+`, '/services/celebration-setups'],
+  ['Party planning &amp; decor', `from $${P.party}+`, '/services/party-decor-memphis'],
   ['Party game rentals', `$${P.gameDay} a game per day`, '/rentals/'],
 ];
 

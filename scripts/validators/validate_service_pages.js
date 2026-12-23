@@ -291,7 +291,7 @@ for (const rel of OP.PAGES) {
 }
 // Retired pictures stay off every page.
 for (const gone of ['ai-anniversary-dinner', 'ai-baby-shower-setup', 'ai-birthday-balloon-arch', 'ai-hotel-room-rose-petals', 'ai-brunch-grazing', 'ai-charcuterie-table', 'ai-hotel-anniversary-suite', 'ai-hotel-proposal-candles', 'ai-hotel-birthday-balloons', 'ai-hotel-rose-heart-bed']) {
-  for (const rel of ['services/celebration-setups.html', 'services/hotel-room-decor-memphis.html', ...OP.PAGES]) ok(!read(rel).includes(`${gone}.webp`), `${rel}: still shows the retired picture ${gone}`);
+  for (const rel of ['services/party-decor-memphis.html', 'services/hotel-room-decor-memphis.html', ...OP.PAGES]) ok(!read(rel).includes(`${gone}.webp`), `${rel}: still shows the retired picture ${gone}`);
 }
 
 // ---- self-test: each broken copy must fail.
@@ -334,7 +334,7 @@ for (const [what, [p, html]] of Object.entries(probes)) {
   const fprobes = {
     'a focused page in the header nav': [hp, hh, parH, [...chrome.NAV_ITEMS, { href: hp.url, label: 'Hotel' }]],
     'no Book online above the fold': [hp, hh.replace('data-book-online="hero">Book online</a>', 'data-book-online="hero">Request a Quote</a>'), parH],
-    'no link back to the parent': [hp, hh.split('href="/services/celebration-setups"').join('href="/services/"'), parH],
+    'no link back to the parent': [hp, hh.split('href="/services/party-decor-memphis"').join('href="/services/"'), parH],
     'a wrong hotel price': [hp, hh.split(SP.money(SP.partyFrom)).join('$275'), parH],
     'a list in the parent sub-section': [hp, hh, parH.replace('See hotel room setups &rarr;</a></p>', 'See hotel room setups &rarr;</a></p><ul><li>More.</li></ul>')],
     'a parent sub-section without the link': [lp, lh, parL.split(`href="${lp.url}"`).join('href="/rentals/"')],

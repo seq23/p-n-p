@@ -93,7 +93,7 @@ const SECTIONS = [
       ['What do you set up?',
         'Birthdays, anniversaries, proposals, baby and bridal showers, welcome-home surprises and hotel-room surprises. Balloon arches and garlands, backdrops, rose petals and candles, table styling and signs.'],
       ['Home, hotel or venue?',
-        'All three. For a hotel we coordinate access with the front desk or with you; for a venue we need their setup window.'],
+        'All three. For a hotel we coordinate access with the front desk or with you; for a venue we need their setup window. Permission to decorate a hotel room is yours to arrange with the hotel.'],
       ['How much does party or room decor cost?',
         `From ${S.celebration.price}. The total depends on the size of the room, the pieces (balloons, backdrop, florals) and how many tables. Tell us your budget range on the form and we design to it.`],
       ['Can you match a theme or colors?',

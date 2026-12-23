@@ -1,0 +1,148 @@
+{
+  "_why": "The picture on the first screen of each service page, and its caption (scripts/lib/first_screen.js). real: true only for a job in the owner's photo register (data/offers/service_ai_images.json, source owner); everything else is an example and says so. No city, hotel, name or face in a caption.",
+  "captions": {
+    "real": "Our real setup",
+    "example": "What we can set up for you"
+  },
+  "example_picture": {
+    "file": "assets/img/celebrations/birthday-entry-celebration.jpg",
+    "alt": "Example birthday entry with a peach and coral balloon garland"
+  },
+  "pages": {
+    "services/birthday-party-planner-memphis.html": {
+      "file": "assets/img/celebrations/owner-baby-shower-boxes.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Baby shower window setup with white BABY letter boxes, a blue, white and gold balloon garland and a teddy bear banner",
+      "real": true,
+      "note": "a balloon garland at a baby shower"
+    },
+    "services/party-decor-memphis.html": {
+      "file": "assets/img/celebrations/owner-baby-shower-boxes.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Baby shower window setup with white BABY letter boxes, a blue, white and gold balloon garland and a teddy bear banner",
+      "real": true,
+      "note": "a balloon garland and letter boxes at a baby shower"
+    },
+    "services/baby-shower-decor-memphis.html": {
+      "service": "party",
+      "file": "assets/img/celebrations/owner-baby-shower-boxes.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Baby shower window setup with white BABY letter boxes, a blue, white and gold balloon garland and a teddy bear banner",
+      "real": true,
+      "note": "a blue, white and gold baby shower"
+    },
+    "services/bridal-shower-decor-memphis.html": {
+      "service": "party",
+      "file": "assets/img/celebrations/owner-baby-shower-boxes.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Baby shower window setup with white BABY letter boxes, a blue, white and gold balloon garland and a teddy bear banner",
+      "real": true,
+      "note": "a balloon garland at a baby shower"
+    },
+    "services/budget-party-decor-memphis.html": {
+      "service": "party",
+      "file": "assets/img/celebrations/owner-teddy-centerpiece.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Teddy bear centerpiece holding blue, white and gold balloons on a table scattered with confetti",
+      "real": true,
+      "note": "one balloon centerpiece on a party table"
+    },
+    "services/luxury-party-decor-memphis.html": {
+      "service": "party",
+      "file": "assets/img/celebrations/owner-birthday-bedroom.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Hotel bedroom decorated for a 32nd birthday with red and black balloons, gold Happy Birthday letters, rose petals and a candlelit heart on the bed",
+      "real": true,
+      "note": "a 32nd birthday room with a balloon ceiling and LED candles"
+    },
+    "services/hotel-room-decor-memphis.html": {
+      "file": "assets/img/celebrations/owner-birthday-bedroom.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Hotel bedroom decorated for a 32nd birthday with red and black balloons, gold Happy Birthday letters, rose petals and a candlelit heart on the bed",
+      "real": true,
+      "note": "a birthday bedroom with LED candles"
+    },
+    "services/anniversary-hotel-room-setup-memphis.html": {
+      "file": "assets/img/celebrations/owner-anniversary-fireplace.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Fireplace decorated for an anniversary with lit Happy Anniversary lanterns, red, black and gold balloons, candles and rose petals",
+      "real": true,
+      "note": "an anniversary, with LED candles"
+    },
+    "services/birthday-hotel-room-decorations-for-him-memphis.html": {
+      "file": "assets/img/celebrations/owner-birthday-bedroom.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Hotel bedroom decorated for a 32nd birthday with red and black balloons, gold Happy Birthday letters, rose petals and a candlelit heart on the bed",
+      "real": true,
+      "note": "a 32nd birthday room with LED candles"
+    },
+    "services/birthday-hotel-room-decorations-for-her-memphis.html": {
+      "file": "assets/img/celebrations/owner-birthday-bedroom.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Hotel bedroom decorated for a 32nd birthday with red and black balloons, gold Happy Birthday letters, rose petals and a candlelit heart on the bed",
+      "real": true,
+      "note": "a 32nd birthday room with LED candles"
+    },
+    "services/proposal-hotel-room-setup-memphis.html": {
+      "file": "assets/img/celebrations/owner-rose-petal-hallway.webp",
+      "width": 720,
+      "height": 900,
+      "alt": "Hallway with a path of red rose petals lined by glowing tea lights leading to the room",
+      "real": true,
+      "note": "a rose-petal path with LED tea lights"
+    },
+    "services/valentines-day-hotel-room-setup-memphis.html": {
+      "file": "assets/img/celebrations/owner-romantic-bedroom-homepage.webp",
+      "width": 1122,
+      "height": 1402,
+      "alt": "Bedroom set up for a romantic surprise with a rose-petal heart on the bed, red, white and gold balloons, candles and a night city view through the window",
+      "real": true,
+      "note": "a romantic surprise, with LED candles"
+    },
+    "services/porch-decorating.html": {
+      "file": "assets/img/porch/ai-germantown-christmas-porch-colonial.webp",
+      "width": 1024,
+      "height": 1536,
+      "alt": "Front porch steps at night with a lit garland around a dark front door, a wreath, two small trees in urns and lanterns down the steps",
+      "real": false
+    },
+    "services/christmas-porch-decorating.html": {
+      "file": "assets/img/porch/ai-memphis-christmas-porch-brick-ranch.webp",
+      "width": 1024,
+      "height": 1536,
+      "alt": "Wide brick front porch at dusk with lit garland around double doors, a wreath, two lit trees in planters and lanterns down the steps",
+      "real": false
+    },
+    "services/fall-porch-decorating.html": {
+      "file": "assets/img/porch/ai-germantown-fall-porch.webp",
+      "width": 1024,
+      "height": 768,
+      "alt": "Front porch styled for fall with white, orange and green pumpkins on brick steps, rust mums, black lanterns, urns of autumn stems and a leaf wreath on a wooden front door",
+      "real": false
+    },
+    "services/small-porch-decorating.html": {
+      "file": "assets/img/porch/ai-bartlett-small-christmas-porch.webp",
+      "width": 1024,
+      "height": 1536,
+      "alt": "Small front stoop with a lit garland around a black door, a wreath with a red bow, two small lit trees and a lantern",
+      "real": false
+    },
+    "services/front-door-styling.html": {
+      "file": "assets/img/porch/collierville-christmas-porch-decorating-front-door.jpg",
+      "width": 1400,
+      "height": 1050,
+      "alt": "Front door styled for Christmas with a wreath, garland and holiday porch decor",
+      "real": false
+    }
+  }
+}
