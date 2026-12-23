@@ -512,6 +512,8 @@ for (const [q, quick, part] of [
   ['let Omar know we are running an hour late', 'late', 'about an hour behind'],
   ['let Omar know we are running 1 minute late', 'late', 'about 1 minute behind'],
   ['let Omar know we are running ten minutes late', 'late', 'about ten minutes behind'],
+  ['let Omar know we are forty minutes out', 'omw', 'about forty minutes out'],
+  ['let Omar know we are running twenty five minutes late', 'late', 'about twenty five minutes behind'],
   // No time, two times, or a clock time: the blank stays hers to fill.
   ['send Omar the running late text', 'late', 'about __ minutes behind'],
   ['let Omar know we are 10 minutes out and need 30 minutes to set up', 'omw', 'about __ minutes out'],

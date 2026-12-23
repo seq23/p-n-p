@@ -193,8 +193,8 @@ function herWhole(copy, question, name, who) {
 }
 
 // The "__ minutes" in a ready-made text is never left for her to fill when her sentence says how
-// long: "10 minutes", "15 out", "an hour". Two different times, or none, leave the blank to her.
-const HOW_LONG = /(?<![\p{L}\p{N}:.$/])(?:(\d{1,3}(?:\s*(?:-|to)\s*\d{1,3})?|five|ten|fifteen|twenty|thirty|forty[- ]five)(?:\s*(?:minutes?|mins?)|(?<=\d)(?=\s+(?:late|behind|out|away)(?![\p{L}\p{N}])))|((?:half\s+an|an?|one|two|\d)\s+(?:and\s+a\s+half\s+)?(?:hours?|hrs?)(?:\s+and\s+a\s+half)?))(?![\p{L}\p{N}])/giu;
+// long: "10 minutes", "forty minutes", "15 out", "an hour". Two times, or none, leave the blank to her.
+const HOW_LONG = /(?<![\p{L}\p{N}:.$/])(?:(\d{1,3}(?:\s*(?:-|to)\s*\d{1,3})?|(?:twenty|thirty|forty|fifty)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|sixty|ninety)(?:\s*(?:minutes?|mins?)|(?<=\d)(?=\s+(?:late|behind|out|away)(?![\p{L}\p{N}])))|((?:half\s+an|an?|one|two|\d)\s+(?:and\s+a\s+half\s+)?(?:hours?|hrs?)(?:\s+and\s+a\s+half)?))(?![\p{L}\p{N}])/giu;
 function timed(body, said) {
   const found = [...said.matchAll(HOW_LONG)];
   if (found.length !== 1) return body;
