@@ -6,6 +6,8 @@
  *   - a service page whose schema carries a price the page does not show;
  *   - a service page whose title does not name Porch & Party.
  * A page set that reads as empty fails.
+ * It also warns, without failing, on a sitemap page whose title is over the 65 characters the search check
+ * allows (row b1): adding "| Porch & Party" for the rule above is what pushed two titles over on 23 Dec 2026.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -83,6 +85,14 @@ for (const rel of services) {
       if (!shown.has(Number(node[key]))) errors.push(`${rel}: schema ${key} ${node[key]} is not shown on the page`);
     }
   }
+}
+
+for (const [, url] of read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)) {
+  const p = new URL(url).pathname.slice(1);
+  const rel = [p || 'index.html', `${p}.html`, `${p.replace(/\/$/, '')}/index.html`].find((r) => fs.existsSync(path.join(ROOT, r)) && fs.statSync(path.join(ROOT, r)).isFile());
+  if (!rel) continue;
+  const title = clean(read(rel).match(/<title>([^<]*)<\/title>/)?.[1] || '');
+  if (title.length > 65) console.warn(`validate:search-rows WARN: ${rel}: title is ${title.length} characters (the search check allows 65): ${title}`);
 }
 
 if (!questions.length || !answers || !drafts.length || !services.length || !prices) {

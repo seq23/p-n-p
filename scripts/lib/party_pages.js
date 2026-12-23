@@ -52,7 +52,7 @@ const garlandRow = () => `<div class="garland-row" id="balloon-garland"><h3>Just
 const PLANNER = {
   key: 'planner', file: 'services/birthday-party-planner-memphis.html', url: PLANNER_URL, parent: 'party', party: true,
   request: 'party', from: BASIC.total,
-  title: `Birthday Party Planner in Memphis | Decor from ${fromMoney(BASIC.total)} | Porch &amp; Party`,
+  title: `Birthday Party Planner in Memphis | From ${fromMoney(BASIC.total)} | Porch &amp; Party`,
   description: `Birthday party planner in Memphis for kids, teens and adults. Tell us the date, the age and the colors; we bring everything and set it up. From ${fromMoney(BASIC.total)}.`,
   eyebrow: 'Birthday Party Planning', h1: 'Birthday party planner in Memphis', crumb: 'Birthday Party Planner',
   targets: ['birthday party planner memphis', 'birthday party planner near me', 'birthday decorator memphis'],
