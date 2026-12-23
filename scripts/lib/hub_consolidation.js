@@ -61,7 +61,9 @@ function load() {
     // same hub when there is one (faq/ and answers/ copies of one question), else on the section.
     const namesake = ((folds.hubs || {})[f.to] || []).some((i) => path.basename(i.from) === path.basename(f.from));
     const id = anchors.get(f.from) || (namesake ? path.basename(f.from) : SECTION_ID);
-    targets.set(bare(f.from), { to: f.to, hash: `#${id}`, file: f.file, from: f.from });
+    // `redirect`: the address answers on another page than the one that hosts its old questions
+    // (the hub moved, or the hub now redirects itself).
+    targets.set(bare(f.from), f.redirect ? { to: f.redirect, hash: '', file: f.file, from: f.from } : { to: f.to, hash: `#${id}`, file: f.file, from: f.from });
   }
   for (const s of plan.retired_sections || []) {
     targets.set(bare(s.from), { to: s.to, hash: '', file: s.file, from: s.from });
@@ -109,7 +111,7 @@ function redirectRules() {
   for (const t of load().targets.values()) {
     const b = bare(t.from);
     const dest = t.to;
-    const sources = t.from.endsWith('/') ? [b, `${b}/`, `${b}/index.html`] : [b, `${b}.html`];
+    const sources = t.from.endsWith('/') ? [b, `${b}/`, `${b}/index.html`] : [b, `${b}/`, `${b}.html`];
     for (const s of sources) rules.push({ from: s, to: dest });
   }
   return rules;

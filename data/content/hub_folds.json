@@ -24,6 +24,16 @@
         "q": "Can Porch & Party set up a gender reveal in a backyard?",
         "a": "Yes, subject to availability and the space. Outdoor setups need a plan for wind and heat, so say in the quote form that the reveal is outdoors and describe the area the decor will go in.",
         "from": "/faq/how-much-does-gender-reveal-decor-cost-in-memphis"
+      },
+      {
+        "q": "Baby shower planning checklist for Memphis hosts",
+        "a": "Work the checklist in this order: confirm the guest of honour’s date window and guest count first, then the venue, then the date, then invitations, then food, then decor and setup. Decor comes late deliberately — styling decisions depend on the space and the guest count, and locking them earlier is what forces the expensive reversals.",
+        "from": "/guides/baby-shower-planning-checklist-memphis"
+      },
+      {
+        "q": "How far in advance should a baby shower be planned?",
+        "a": "Give yourself enough runway to confirm the venue and send invitations with several weeks of notice for guests. Shorter timelines are workable — the order of the checklist matters more than the total lead time, and decor requests can still be reviewed on short notice subject to availability.",
+        "from": "/guides/baby-shower-planning-checklist-memphis"
       }
     ],
     "/services/birthday-party-planner-memphis": [
@@ -73,29 +83,9 @@
         "from": "/answers/party-decor-vs-event-planning-memphis"
       },
       {
-        "q": "Party planner in Memphis",
+        "q": "Is Porch & Party a party planner?",
         "a": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, and porch installations.",
         "from": "/answers/party-planner-memphis"
-      },
-      {
-        "q": "Baby shower planning checklist for Memphis hosts",
-        "a": "Work the checklist in this order: confirm the guest of honour’s date window and guest count first, then the venue, then the date, then invitations, then food, then decor and setup. Decor comes late deliberately — styling decisions depend on the space and the guest count, and locking them earlier is what forces the expensive reversals.",
-        "from": "/guides/baby-shower-planning-checklist-memphis"
-      },
-      {
-        "q": "How far in advance should a baby shower be planned?",
-        "a": "Give yourself enough runway to confirm the venue and send invitations with several weeks of notice for guests. Shorter timelines are workable — the order of the checklist matters more than the total lead time, and decor requests can still be reviewed on short notice subject to availability.",
-        "from": "/guides/baby-shower-planning-checklist-memphis"
-      },
-      {
-        "q": "Bridal shower planning checklist for Memphis hosts",
-        "a": "Plan a bridal shower in this order: agree who is hosting and the budget, fix the date against the wedding calendar, build the guest list from the wedding guest list, confirm the venue, send invitations, choose the palette, plan the food, then book decor and setup. Decor comes after the venue and the count because both decide what the styling has to fill.",
-        "from": "/guides/bridal-shower-planning-checklist-memphis"
-      },
-      {
-        "q": "Who usually plans and pays for a bridal shower?",
-        "a": "It is commonly hosted by the maid of honour, the bridal party, or a family member, and the hosts usually cover it between them. The only hard rule is to agree it before booking anything, because the budget decides the venue and the scope of decor.",
-        "from": "/guides/bridal-shower-planning-checklist-memphis"
       }
     ],
     "/services/bridal-shower-decor-memphis": [
@@ -108,6 +98,16 @@
         "q": "Can Porch & Party style the table area too?",
         "a": "Yes. Depending on the event, the quote can include decor styling for the table presentation, the focal area, or both.",
         "from": "/answers/bridal-shower-decorations-memphis"
+      },
+      {
+        "q": "Bridal shower planning checklist for Memphis hosts",
+        "a": "Plan a bridal shower in this order: agree who is hosting and the budget, fix the date against the wedding calendar, build the guest list from the wedding guest list, confirm the venue, send invitations, choose the palette, plan the food, then book decor and setup. Decor comes after the venue and the count because both decide what the styling has to fill.",
+        "from": "/guides/bridal-shower-planning-checklist-memphis"
+      },
+      {
+        "q": "Who usually plans and pays for a bridal shower?",
+        "a": "It is commonly hosted by the maid of honour, the bridal party, or a family member, and the hosts usually cover it between them. The only hard rule is to agree it before booking anything, because the budget decides the venue and the scope of decor.",
+        "from": "/guides/bridal-shower-planning-checklist-memphis"
       }
     ],
     "/services/budget-party-decor-memphis": [

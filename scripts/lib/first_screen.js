@@ -62,6 +62,11 @@ function apply(html, rel) {
     if (end < 0) throw new Error(`first_screen: ${rel} heading block does not close`);
     out = out.slice(0, rec.index) + out.slice(rec.index + rec[0].length, end) + rec[0] + out.slice(end);
   }
+  // A page about one service opens the form with that service already chosen.
+  const { service } = DATA.pages[rel];
+  if (service) {
+    out = out.replace(/<main\b[\s\S]*<\/main>/, (main) => main.replace(/href="\/request"/g, `href="/request?service=${service}"`));
+  }
   return out;
 }
 

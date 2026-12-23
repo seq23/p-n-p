@@ -1,14 +1,19 @@
 #!/usr/bin/env node
 /**
  * validate_rank_pages.mjs: the 22 Dec 2026 ranking review stays true.
- *   1. every folded address reaches a published page in ONE step (never a chain);
+ *   1. every folded or retired address, spelled plain, with a slash, with .html or with a query
+ *      string, reaches a published page in ONE step (never a chain), and the addresses whose
+ *      search has another owner land on the owner;
  *   2. no folded or hidden page is in sitemap.xml, and no page a visitor can reach links one;
  *   3. each hidden page asks not to be indexed and points at a published page;
  *   4. one page owns each search: no other indexed page has its phrase in a title or <h1>;
  *   5. service pages open heading, button, photo, then the advice box, and an example
  *      picture says it is an example;
  *   6. the balloon garland is priced once, from the data, and never under $400;
- *   7. the search loop is off, so it publishes no new question pages.
+ *   7. the search loop is off, so it publishes no new question pages;
+ *   8. a page about one service opens the form with that service chosen;
+ *   9. a hotel answer says permission is the customer's to arrange, takedown is quoted in the
+ *      offers file's words, and no page talks to "buyers" about itself.
  * --self-test breaks each rule on a copy in memory and needs every one to be caught.
  */
 import fs from 'node:fs';
@@ -18,6 +23,9 @@ import { createRequire } from 'node:module';
 const ROOT = process.cwd();
 const FS1 = createRequire(import.meta.url)('../lib/first_screen.js');
 const OWNERS = [
+  { phrase: /(?<!birthday )party planners? (in )?memphis|memphis party planner|party planners near me/i, file: 'index.html' },
+  { phrase: /^hotel room (decor|decoration|setups?)/i, file: 'services/hotel-room-decor-memphis.html' },
+  { phrase: /baby shower/i, file: 'services/baby-shower-decor-memphis.html' },
   { phrase: /birthday party planner/i, file: 'services/birthday-party-planner-memphis.html' },
   { phrase: /balloon garland/i, file: 'services/party-decor-memphis.html' },
   { phrase: /^party decor (in )?memphis$/i, file: 'services/party-decor-memphis.html', h1Only: true },
@@ -25,6 +33,20 @@ const OWNERS = [
   { phrase: /proposal/i, file: 'services/proposal-hotel-room-setup-memphis.html' }
 ];
 const GARLAND_FLOOR = 400;
+/** Old addresses whose search has another owner (review of 23 Dec 2026). */
+const MOVED = {
+  '/answers/party-planner-memphis': '/',
+  '/authority/party-planner-memphis': '/',
+  '/guides/baby-shower-planning-checklist-memphis': '/services/baby-shower-decor-memphis',
+  '/guides/bridal-shower-planning-checklist-memphis': '/services/bridal-shower-decor-memphis',
+  '/questions/party-decor-services': '/services/party-decor-memphis',
+  '/questions/balloon-party-decorations-near-me': '/services/party-decor-memphis'
+};
+/** The spellings a person or crawler may hold. Cloudflare matches the path, so a query string rides along. */
+const spellings = (from) => {
+  const b = from.replace(/(.)\/$/, '$1');
+  return from.endsWith('/') ? [b, `${b}/`, `${b}/index.html`] : [b, `${b}/`, `${b}.html`];
+};
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const strip = (s) => s.replace(/^https:\/\/porchandparty901\.com/, '').replace(/[?#].*$/, '').replace(/\.html$/, '').replace(/(.)\/$/, '$1').replace(/\/index$/, '') || '/';
 const noindex = (h) => /<meta[^>]*name="robots"[^>]*content="[^"]*noindex/i.test(h);
@@ -46,6 +68,8 @@ function load() {
     redirects: read('_redirects'),
     sitemap: read('sitemap.xml'),
     folds: JSON.parse(read('data/search_intelligence/hub_consolidation.json')).folds,
+    retired: JSON.parse(read('data/search_intelligence/hub_consolidation.json')).retired_sections,
+    takedown: JSON.parse(read('data/offers/services.json')).addOns.takedown,
     hidden: JSON.parse(read('data/search_intelligence/hidden_pages.json')).pages,
     garland: JSON.parse(read('data/offers/services.json')).services.celebration.garland,
     loop: JSON.parse(read('search-loop.config.json'))
@@ -60,16 +84,22 @@ function check(s) {
     const [from, to, code] = line.trim().split(/\s+/);
     if (from?.startsWith('/') && to && !rules.has(from)) rules.set(from, { to, code });
   }
-  for (const f of s.folds) {
-    for (const from of [f.from, `${f.from.replace(/\/$/, '')}.html`]) {
-      const r = rules.get(from);
-      if (!r) { if (from === f.from) bad.push(`redirect: ${from} has no rule`); continue; }
-      if (r.code !== '301') bad.push(`redirect: ${from} answers ${r.code}, not 301`);
-      if (!live.has(strip(r.to))) bad.push(`redirect: ${from} goes to ${r.to}, which is not a published page`);
-      if (rules.has(r.to) || rules.has(strip(r.to))) bad.push(`redirect: ${from} takes more than one step (${r.to} redirects again)`);
+  const moved = [...s.folds, ...s.retired];
+  if (s.folds.length < 40 || s.retired.length < 40) bad.push(`redirect: only ${s.folds.length} folds and ${s.retired.length} retired addresses read`);
+  for (const f of moved) {
+    for (const from of spellings(f.from)) {
+      for (const asked of [from, `${from}?utm_source=x`]) {
+        const r = rules.get(asked.replace(/\?.*$/, ''));
+        if (!r) { bad.push(`redirect: ${asked} has no rule`); continue; }
+        if (r.code !== '301') bad.push(`redirect: ${asked} answers ${r.code}, not 301`);
+        if (!live.has(strip(r.to))) bad.push(`redirect: ${asked} goes to ${r.to}, which is not a published page`);
+        if (rules.has(r.to) || rules.has(strip(r.to))) bad.push(`redirect: ${asked} takes more than one step (${r.to} redirects again)`);
+        if (MOVED[f.from] && strip(r.to) !== MOVED[f.from]) bad.push(`redirect: ${asked} goes to ${r.to}, its search belongs to ${MOVED[f.from]}`);
+      }
     }
   }
-  const gone = new Set([...s.folds.map((f) => strip(f.from)), ...s.hidden.map((h) => strip(h.url))]);
+  for (const from of Object.keys(MOVED)) if (!moved.some((f) => f.from === from)) bad.push(`redirect: ${from} is not folded or retired`);
+  const gone = new Set([...moved.map((f) => strip(f.from)), ...s.hidden.map((h) => strip(h.url))]);
   const mapped = [...s.sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => strip(m[1]));
   if (mapped.length < 20) bad.push(`sitemap: only ${mapped.length} addresses read`);
   for (const u of mapped) if (gone.has(u)) bad.push(`sitemap: lists ${u}`);
@@ -119,6 +149,16 @@ function check(s) {
   if (rows.length !== 1 || rows[0][0] !== 'services/party-decor-memphis.html') bad.push(`garland: ${rows.length} price rows (${rows.map((r) => r[0])}), expected one on the party page`);
   else if (!rows[0][1].includes(`$${g}+`)) bad.push(`garland: the row does not show $${g}+`);
   if (s.loop.mode !== 'off') bad.push(`search loop: mode is ${s.loop.mode}, expected off`);
+  for (const [file, p] of Object.entries(FS1.DATA.pages)) {
+    if (!p.service) continue;
+    const main = ((s.pages[file] || '').match(/<main\b[\s\S]*<\/main>/) || [''])[0];
+    if (main.includes('href="/request"') || !main.includes(`href="/request?service=${p.service}"`)) bad.push(`button: ${file} opens the form without ${p.service} chosen`);
+  }
+  for (const [file, html] of Object.entries(s.pages)) {
+    if (html.includes('coordinate access with the front desk') && !html.includes('yours to arrange with the hotel')) bad.push(`permission: ${file} offers hotel access without saying who gets permission`);
+    if (/Takedown is \$\d/.test(html)) bad.push(`takedown: ${file} states a second takedown price, the offers line is "${s.takedown.line}"`);
+    if (/This page is for buyers|Buyers who (know|want)/.test(html)) bad.push(`wording: ${file} talks about "buyers" instead of to you`);
+  }
   return bad;
 }
 
@@ -131,6 +171,8 @@ if (bad.length) {
 const party = 'services/party-decor-memphis.html';
 const hid = state.hidden[0];
 const fold = state.folds[0];
+const without = (from) => ({ ...state, redirects: state.redirects.split('\n').filter((l) => l.trim().split(/\s+/)[0] !== from).join('\n') });
+const last = state.retired.at(-1);
 const withPage = (f, fn) => ({ ...state, pages: { ...state.pages, [f]: fn(state.pages[f]) } });
 const probes = {
   'redirect:.*more than one step': { ...state, redirects: `${state.redirects}\n${fold.to} /contact 301` },
@@ -143,11 +185,19 @@ const probes = {
   'picture:': withPage('index.html', (h) => `${h}<img src="/${FS1.DATA.example_picture.file}" alt="Germantown birthday">`),
   'garland: price in data': { ...state, garland: { ...state.garland, fromPrice: 200 } },
   'garland: 2 price rows': withPage('index.html', (h) => `${h}<div class="garland-row">$400+</div>`),
-  'search loop:': { ...state, loop: { ...state.loop, mode: 'on' } }
+  'search loop:': { ...state, loop: { ...state.loop, mode: 'on' } },
+  'redirect:.*\\.html has no rule': without(`${last.from}.html`),
+  'redirect:.*/ has no rule': without(`${last.from}/`),
+  'redirect:.*utm_source=x has no rule': without(fold.from),
+  'redirect:.*search belongs to': { ...state, redirects: `/questions/party-decor-services /contact 301\n${state.redirects}` },
+  'button:': withPage('services/luxury-party-decor-memphis.html', (h) => h.replace(/\?service=party/g, '')),
+  'permission:': withPage(party, (h) => h.replace(/yours to arrange with the hotel/g, '')),
+  'takedown:': withPage(party, (h) => `${h}Takedown is $75`),
+  'wording:': withPage(party, (h) => `${h}Buyers who know`)
 };
 const missed = Object.entries(probes).filter(([re, s]) => !check(s).some((b) => new RegExp(re).test(b))).map(([re]) => re);
 if (missed.length) {
   console.error(`rank-pages: FAIL self-test, not caught: ${missed.join(' | ')}`);
   process.exit(1);
 }
-console.log(`rank-pages: OK - ${state.folds.length} folded addresses each one step from a published page; ${state.hidden.length} hidden pages unlisted and unlinked; ${OWNERS.length} searches with one owner; ${Object.keys(FS1.DATA.pages).length} first screens in order; garland once; search loop off; ${Object.keys(probes).length} self-test probes caught`);
+console.log(`rank-pages: OK - ${state.folds.length + state.retired.length} folded or retired addresses, in every spelling, each one step from a published page; ${state.hidden.length} hidden pages unlisted and unlinked; ${OWNERS.length} searches with one owner; ${Object.keys(FS1.DATA.pages).length} first screens in order; garland once; search loop off; ${Object.keys(probes).length} self-test probes caught`);

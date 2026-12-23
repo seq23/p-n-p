@@ -324,6 +324,39 @@ try {
     }
   }
 
+  // A small phone (320x568) shows a price before any scrolling on home and porch decorating
+  // (PR #297). Pictures load here: their boxes push the price down.
+  const small = await browser.newContext({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 1 });
+  for (const p of ['/', '/services/porch-decorating']) {
+    try {
+      const page = await small.newPage();
+      await page.goto(head.origin + p, { waitUntil: 'load', timeout: 45000 });
+      await page.evaluate(() => document.fonts.ready);
+      const got = await page.evaluate(() => {
+        const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          const m = n.textContent.match(/\$\d[\d,]*/);
+          if (!m) continue;
+          const range = document.createRange();
+          range.setStart(n, m.index);
+          range.setEnd(n, m.index + m[0].length);
+          const b = range.getBoundingClientRect();
+          if (!b.width) continue;
+          const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          return { price: m[0], bottom: Math.round(b.bottom), seen: !!hit && n.parentElement.contains(hit) };
+        }
+        return null;
+      });
+      await page.close();
+      if (!got) errors.push(`${p} @ 320px price: no price found in the page`);
+      else if (got.bottom > 568 || !got.seen) errors.push(`${p} @ 320px price: ${got.price} ends at ${got.bottom} px, not on the first 320x568 screen`);
+      else rows.push(`${p} @ 320x568: ${got.price} ends at ${got.bottom} px, on the first screen`);
+    } catch (err) {
+      errors.push(`${p} @ 320px price: did not load (${err.message.split('\n')[0]})`);
+    }
+  }
+  await small.close();
+
   // From 400 px up unchanged: same header layout and pixels as the base commit.
   const base = arg('base');
   if (base) {

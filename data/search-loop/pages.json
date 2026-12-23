@@ -174,7 +174,7 @@
       "route": "/questions/balloon-party-decorations-near-me",
       "url": "https://porchandparty901.com/questions/balloon-party-decorations-near-me",
       "published_at": "2026-11-06",
-      "status": "live",
+      "status": "merged",
       "hash": "e179d6fc4be12904113a3e88845d4d039fddc1a96f2f20e42b7e83418a62dfcc",
       "model": "free-route",
       "facts": [
@@ -236,6 +236,11 @@
       "refreshed": {
         "at": "2026-12-20",
         "changes": []
+      },
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/services/party-decor-memphis",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
       }
     },
     {
@@ -930,7 +935,7 @@
       "route": "/questions/party-decor-services",
       "url": "https://porchandparty901.com/questions/party-decor-services",
       "published_at": "2026-11-16",
-      "status": "live",
+      "status": "merged",
       "hash": "096d299c5ee7beb7475940159c741edf2b5d7ad527820f2c6d43653c27540ed1",
       "model": "free-route",
       "facts": [
@@ -1007,7 +1012,12 @@
         }
       },
       "inspected_at": "2026-12-22",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/services/party-decor-memphis",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
+      }
     },
     {
       "slug": "christmas-decor-rentals-near-me",

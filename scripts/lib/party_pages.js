@@ -22,11 +22,10 @@ const ROOT = path.resolve(__dirname, '../..');
 const SP = require(path.join(ROOT, 'scripts/lib/service_pages.js'));
 const HP = require(path.join(ROOT, 'scripts/lib/hotel_pages.js'));
 const offers = require(path.join(ROOT, 'data/offers/services.json'));
-const { money, fromMoney } = require(path.join(ROOT, 'scripts/lib/money.js'));
+const { fromMoney } = require(path.join(ROOT, 'scripts/lib/money.js'));
 
 const [BASIC, LUXURY, SIGNATURE] = HP.PRESETS;
 const PAY = offers.payment;
-const TAKEDOWN = offers.addOns.takedown.fromPrice;
 const GARLAND = offers.services.celebration.garland;
 if (!GARLAND || GARLAND.fromPrice < 400) throw new Error('party_pages: data/offers/services.json services.celebration.garland is missing or under the approved $400 floor');
 const GARLAND_HREF = '/services/party-decor-memphis#balloon-garland';
@@ -44,7 +43,7 @@ const PLANNER_URL = '/services/birthday-party-planner-memphis';
 /** One price card: name, starting price, what it looks like. */
 const card = (preset, looks) => `<div class="price-card"><h3>${preset.name}</h3><p class="price-card-from">From ${fromMoney(preset.total)}</p><p>${looks}</p></div>`;
 const cards = (a, b, c) => `<div class="price-cards">${card(BASIC, a)}${card(LUXURY, b)}${card(SIGNATURE, c)}</div>`;
-const feeLine = `Takedown is ${money(TAKEDOWN)} if you want us back for it, and it is included with ${SIGNATURE.name}. ${offers.travel.line}`;
+const feeLine = `Takedown is included with ${SIGNATURE.name}; otherwise it is quoted with your setup. ${offers.travel.line}`;
 
 const garlandRow = () => `<div class="garland-row" id="balloon-garland"><h3>Just the balloon garland, <span>from ${fromMoney(GARLAND.fromPrice)}</span></h3>`
   + `<p>One garland, up to ${GARLAND.maxFeet} feet, in your colors, delivered and put up in one spot: a doorway, a mantel or a photo wall. It is one piece, not a room. Ask us about takedown.</p>`

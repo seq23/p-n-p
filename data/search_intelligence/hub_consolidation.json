@@ -202,7 +202,8 @@
       "file": "answers/party-planner-memphis.html",
       "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
+      "impressions_28d": 0,
+      "redirect": "/"
     },
     {
       "from": "/answers/porch-decorating-under-500-memphis",
@@ -258,7 +259,8 @@
       "file": "authority/party-planner-memphis.html",
       "to": "/services/birthday-party-planner-memphis",
       "coverage_state_25_oct": "Crawled - currently not indexed",
-      "impressions_28d": 0
+      "impressions_28d": 0,
+      "redirect": "/"
     },
     {
       "from": "/comparisons/balloon-garland-vs-full-birthday-setup",
@@ -361,14 +363,14 @@
     {
       "from": "/guides/baby-shower-planning-checklist-memphis",
       "file": "guides/baby-shower-planning-checklist-memphis.html",
-      "to": "/services/birthday-party-planner-memphis",
+      "to": "/services/baby-shower-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
     {
       "from": "/guides/bridal-shower-planning-checklist-memphis",
       "file": "guides/bridal-shower-planning-checklist-memphis.html",
-      "to": "/services/birthday-party-planner-memphis",
+      "to": "/services/bridal-shower-decor-memphis",
       "coverage_state_25_oct": "URL is unknown to Google",
       "impressions_28d": 0
     },
@@ -1038,6 +1040,20 @@
       "file": "questions/event-planning-for-parties-olive-branch.html",
       "to": "/",
       "kept_at": "data/retired_pages/questions/event-planning-for-parties-olive-branch.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/party-decor-services",
+      "file": "questions/party-decor-services.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/party-decor-services.html",
+      "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
+    },
+    {
+      "from": "/questions/balloon-party-decorations-near-me",
+      "file": "questions/balloon-party-decorations-near-me.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/balloon-party-decorations-near-me.html",
       "reason": "22 Dec 2026 ranking panel: one page owns each search; this page competed with the survivor."
     }
   ],

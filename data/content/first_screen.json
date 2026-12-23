@@ -26,6 +26,7 @@
       "note": "a balloon garland and letter boxes at a baby shower"
     },
     "services/baby-shower-decor-memphis.html": {
+      "service": "party",
       "file": "assets/img/celebrations/owner-baby-shower-boxes.webp",
       "width": 720,
       "height": 900,
@@ -34,6 +35,7 @@
       "note": "a blue, white and gold baby shower"
     },
     "services/bridal-shower-decor-memphis.html": {
+      "service": "party",
       "file": "assets/img/celebrations/owner-baby-shower-boxes.webp",
       "width": 720,
       "height": 900,
@@ -42,6 +44,7 @@
       "note": "a balloon garland at a baby shower"
     },
     "services/budget-party-decor-memphis.html": {
+      "service": "party",
       "file": "assets/img/celebrations/owner-teddy-centerpiece.webp",
       "width": 720,
       "height": 900,
@@ -50,6 +53,7 @@
       "note": "one balloon centerpiece on a party table"
     },
     "services/luxury-party-decor-memphis.html": {
+      "service": "party",
       "file": "assets/img/celebrations/owner-birthday-bedroom.webp",
       "width": 720,
       "height": 900,

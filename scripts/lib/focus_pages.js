@@ -85,7 +85,7 @@ const PAGES = [
         body: `<ul>${HP.ALL().map((x) => `<li><a href="${x.url}">${esc(x.label.replace(/&amp;/g, '&'))}</a></li>`).join('')}</ul>` },
     ],
     faq: () => [
-      ['Can you decorate a hotel room before we arrive?', `Yes. Porch & Party is not affiliated with the hotels and is not one of their vendors or partners. You book your own room; permission to decorate it is yours to arrange with the hotel. ${faq('party', 'Home, hotel or venue?')[1].replace(/^All three\. /, '').replace(/; for a venue[^.]*\./, '.')} ${faq('party', 'How long does setup take?')[1]}`],
+      ['Can you decorate a hotel room before we arrive?', `Yes. Porch & Party is not affiliated with the hotels and is not one of their vendors or partners. You book your own room; permission to decorate it is yours to arrange with the hotel. ${faq('party', 'Home, hotel or venue?')[1].replace(/^All three\. /, '').replace(/; for a venue[\s\S]*$/, '.')} ${faq('party', 'How long does setup take?')[1]}`],
       faq('party', 'How much does party or room decor cost?', 'How much does a hotel room setup cost?'),
       ['What can a hotel room setup include?', 'Rose petals on the bed and a walkway, LED candles (never an open flame), ceiling balloons, a garland or arch, a banner or sign, and florals. Anniversaries, birthdays, proposals, Valentine\'s Day and "just because" are the usual reasons.'],
       ['How far ahead should I book?', 'Two to three weeks ahead is comfortable for most anniversaries and birthdays, and earlier for weekends in spring and December.'],

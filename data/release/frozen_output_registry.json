@@ -16,9 +16,9 @@
       "route": "/faq/index",
       "rendered_file": "faq/index.html",
       "state": "FROZEN",
-      "accepted_sha256": "1383d26929bb2623f78d3f43f4bd1599a66a0a693feffc3924986f27a1065c74",
-      "cache_file": "data/release/frozen_accepted_outputs/1383d26929bb2623f78d3f43f4bd1599a66a0a693feffc3924986f27a1065c74.html.gz",
-      "cache_sha256": "d067499b8a956c43f56bd4ab52cadf50fe4815441db781425dd06b1d19278b33",
+      "accepted_sha256": "84f808360847c242d66115b61a0d290a9401b60e64548df600dc3f10f0c6e015",
+      "cache_file": "data/release/frozen_accepted_outputs/84f808360847c242d66115b61a0d290a9401b60e64548df600dc3f10f0c6e015.html.gz",
+      "cache_sha256": "914e493f09553c4857fe2149fb463af5ecdfd9428bf1a51cee1b9b9845305094",
       "accepted_at": "2026-07-24"
     },
     {
@@ -52,63 +52,63 @@
       "route": "/services/anniversary-hotel-room-setup-memphis",
       "rendered_file": "services/anniversary-hotel-room-setup-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "50c51d3e0c26bd3770ad7058284f2127de9b3b75ccb7f9000ee7ec42beec7850",
-      "cache_file": "data/release/frozen_accepted_outputs/50c51d3e0c26bd3770ad7058284f2127de9b3b75ccb7f9000ee7ec42beec7850.html.gz",
-      "cache_sha256": "7ccca4c6b728949ffba123bd74038406ad61c785491182b65d99d531e7474098",
+      "accepted_sha256": "063f81e5c65c3023eef079a7a84481c927cd787e097267ae204d9c9b8b1c4363",
+      "cache_file": "data/release/frozen_accepted_outputs/063f81e5c65c3023eef079a7a84481c927cd787e097267ae204d9c9b8b1c4363.html.gz",
+      "cache_sha256": "294cd41803dccfc360f9195970b62b1afd32ed2e9441744cf56613c0f8d1a116",
       "accepted_at": "2026-07-24"
     },
     {
       "route": "/services/baby-shower-decor-memphis",
       "rendered_file": "services/baby-shower-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "d8f71313b47c3acf1b266baf5c3fa9eee24f97491899335610d6082240f63c25",
-      "cache_file": "data/release/frozen_accepted_outputs/d8f71313b47c3acf1b266baf5c3fa9eee24f97491899335610d6082240f63c25.html.gz",
-      "cache_sha256": "85dd236eb4e073411e1994429d67224c1d83d8ec77561d2e29eb4f7b6abb89f5",
+      "accepted_sha256": "476c30052643e1418335a321ce251a9414dbbd338da32de4c8c76c0608a396f2",
+      "cache_file": "data/release/frozen_accepted_outputs/476c30052643e1418335a321ce251a9414dbbd338da32de4c8c76c0608a396f2.html.gz",
+      "cache_sha256": "274d5ae5958955fa9fedadc75c1e2efaeff5616d71216021723baeb7ba2045bc",
       "accepted_at": "2026-07-24"
     },
     {
       "route": "/services/birthday-hotel-room-decorations-for-her-memphis",
       "rendered_file": "services/birthday-hotel-room-decorations-for-her-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "6b498ca83504406a3b858a8a1680fec55a939662da91a2aa524ec5d351f532ef",
-      "cache_file": "data/release/frozen_accepted_outputs/6b498ca83504406a3b858a8a1680fec55a939662da91a2aa524ec5d351f532ef.html.gz",
-      "cache_sha256": "25e28e61166e2d2cc9ef9a233ae6218792eddf97e22948e340661301a3dd1af4",
+      "accepted_sha256": "f3339d9f74682076a526b6dbbfc51925fe66258be0873b93149ee198ffef8a92",
+      "cache_file": "data/release/frozen_accepted_outputs/f3339d9f74682076a526b6dbbfc51925fe66258be0873b93149ee198ffef8a92.html.gz",
+      "cache_sha256": "f911bc9b293dafa47d0f1c34f47c3663f5d064244fe83f8a1c3d17d45668c532",
       "accepted_at": "2026-07-24"
     },
     {
       "route": "/services/birthday-hotel-room-decorations-for-him-memphis",
       "rendered_file": "services/birthday-hotel-room-decorations-for-him-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "2f7377897422d7389bf7d6e49592c141b2c1547e8e197d758a4aa84a67cdc14c",
-      "cache_file": "data/release/frozen_accepted_outputs/2f7377897422d7389bf7d6e49592c141b2c1547e8e197d758a4aa84a67cdc14c.html.gz",
-      "cache_sha256": "d58bf4f111dc6cde8e0dab6a5cd310c296b098292095a8053204529da5deaaa0",
+      "accepted_sha256": "6251ff6bf27c42d60e338de2b243d07951e1fa4f72ed94e686d16a8e3c816e13",
+      "cache_file": "data/release/frozen_accepted_outputs/6251ff6bf27c42d60e338de2b243d07951e1fa4f72ed94e686d16a8e3c816e13.html.gz",
+      "cache_sha256": "2dfe0a6030bf693d2baa28ba30febea74ac5d915775d2f6e89e4e42c03f22da9",
       "accepted_at": "2026-07-24"
     },
     {
       "route": "/services/birthday-party-planner-memphis",
       "rendered_file": "services/birthday-party-planner-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "d63668213bdbfc84720fe8c5cef4fc56bbbaab75f0165a03784e1f14b46d23e2",
-      "cache_file": "data/release/frozen_accepted_outputs/d63668213bdbfc84720fe8c5cef4fc56bbbaab75f0165a03784e1f14b46d23e2.html.gz",
-      "cache_sha256": "3ebd8ce295e45de1c0f2a9558399ff71f583cddcf3d9c05cdee228c2b15d5ebc",
+      "accepted_sha256": "52732a6fcca2813d1d64d5b658585c0578b72bb731d2838e47e25b51198a83ed",
+      "cache_file": "data/release/frozen_accepted_outputs/52732a6fcca2813d1d64d5b658585c0578b72bb731d2838e47e25b51198a83ed.html.gz",
+      "cache_sha256": "4781ead9ee4c5b030d29ba65fff6eb03ccd826d13d4aee1b9653d86a0a4f34ac",
       "accepted_at": "2026-07-24"
     },
     {
       "route": "/services/bridal-shower-decor-memphis",
       "rendered_file": "services/bridal-shower-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "88f855c6f3410dbbd5a83542fd9c55c3ffdb5b8f5dcac1bc0fc5fdb682644d83",
-      "cache_file": "data/release/frozen_accepted_outputs/88f855c6f3410dbbd5a83542fd9c55c3ffdb5b8f5dcac1bc0fc5fdb682644d83.html.gz",
-      "cache_sha256": "23f5d79c632cff6380a514abf0a025be1b449da41c098f044809f4245caaee56",
+      "accepted_sha256": "702263b99faa9571fd0923e55b7bb832c84f43325419454a90547030baf3a05e",
+      "cache_file": "data/release/frozen_accepted_outputs/702263b99faa9571fd0923e55b7bb832c84f43325419454a90547030baf3a05e.html.gz",
+      "cache_sha256": "c74b30d32f2c1be26483abf9a328f38dcfbfb15bc21ee14421307734cd4cb306",
       "accepted_at": "2026-07-24"
     },
     {
       "route": "/services/budget-party-decor-memphis",
       "rendered_file": "services/budget-party-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "3c54447411efebb4949a4b4c727d82407fda0bea15a0efc66eb1003698a24ad0",
-      "cache_file": "data/release/frozen_accepted_outputs/3c54447411efebb4949a4b4c727d82407fda0bea15a0efc66eb1003698a24ad0.html.gz",
-      "cache_sha256": "57e2d4aaa4a905f1b23cc82bc83b63932ebb989dd02553b9a3ab526e6d2432b6",
+      "accepted_sha256": "8d5513a6746fa4647c66c727c98099e9b28b82a9ac670c1cc00f8d09644f4982",
+      "cache_file": "data/release/frozen_accepted_outputs/8d5513a6746fa4647c66c727c98099e9b28b82a9ac670c1cc00f8d09644f4982.html.gz",
+      "cache_sha256": "4e0092c5151b3fc03c716024d49200c948c890335dd4ee8e085b8535f04e1391",
       "accepted_at": "2026-07-24"
     },
     {
@@ -142,9 +142,9 @@
       "route": "/services/hotel-room-decor-memphis",
       "rendered_file": "services/hotel-room-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "f296c21b4df09e1b6f84adad70f44cd0d242025ff9d782e490944574fe7ea64c",
-      "cache_file": "data/release/frozen_accepted_outputs/f296c21b4df09e1b6f84adad70f44cd0d242025ff9d782e490944574fe7ea64c.html.gz",
-      "cache_sha256": "a750404e2d141a163a33b6d7e48ddc1462bfef9bd45ed90940dffabf45718140",
+      "accepted_sha256": "b7b197d520ae902d036f18dd28c01673adcebf251eb295393dd830ab71b15fad",
+      "cache_file": "data/release/frozen_accepted_outputs/b7b197d520ae902d036f18dd28c01673adcebf251eb295393dd830ab71b15fad.html.gz",
+      "cache_sha256": "bd78e27a421026e36675e98f7520ad8c8ede0fbb7c4939d561e0b8ccffd89bf6",
       "accepted_at": "2026-07-24"
     },
     {
@@ -160,18 +160,18 @@
       "route": "/services/luxury-party-decor-memphis",
       "rendered_file": "services/luxury-party-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "2235111bcd5daa1050f3f067696c323cc2b1f9551d79d95a8a36aad70b26ba1f",
-      "cache_file": "data/release/frozen_accepted_outputs/2235111bcd5daa1050f3f067696c323cc2b1f9551d79d95a8a36aad70b26ba1f.html.gz",
-      "cache_sha256": "657bd1cb7da75241be683fea8b787d19e863ffff793371c4d14903265e8ee609",
+      "accepted_sha256": "2c0d1b431bf9194f14c3a268977d5e15764e03a8a58d2f5cf6706f875e2d8d5a",
+      "cache_file": "data/release/frozen_accepted_outputs/2c0d1b431bf9194f14c3a268977d5e15764e03a8a58d2f5cf6706f875e2d8d5a.html.gz",
+      "cache_sha256": "4e5c67fcbc400cc3ae035f24879b6f29d451acf1d601b5e19d8e12781d772ea9",
       "accepted_at": "2026-07-24"
     },
     {
       "route": "/services/party-decor-memphis",
       "rendered_file": "services/party-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "c5d983d85b5d4941f933b6b090b2ea793a01d53fb85b08965bf0c2deb2d85996",
-      "cache_file": "data/release/frozen_accepted_outputs/c5d983d85b5d4941f933b6b090b2ea793a01d53fb85b08965bf0c2deb2d85996.html.gz",
-      "cache_sha256": "092e2afed8e3c5a70a542aa38387b9e28f8199212a993ea1dfe2a6794d5cb431",
+      "accepted_sha256": "6f076c93125cffe7ba2e199c164dd372245aad888c98b9f9e895663098c5c614",
+      "cache_file": "data/release/frozen_accepted_outputs/6f076c93125cffe7ba2e199c164dd372245aad888c98b9f9e895663098c5c614.html.gz",
+      "cache_sha256": "7595a8ad9f62180ee8142889276d2ce9e71e975616acb8bb897428abe2621517",
       "accepted_at": "2026-07-24"
     },
     {
@@ -187,9 +187,9 @@
       "route": "/services/proposal-hotel-room-setup-memphis",
       "rendered_file": "services/proposal-hotel-room-setup-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "f66114bfa55435671b3adc3daff073dfcb2a1d4572ebfb3844c4afbbf2b1ddaf",
-      "cache_file": "data/release/frozen_accepted_outputs/f66114bfa55435671b3adc3daff073dfcb2a1d4572ebfb3844c4afbbf2b1ddaf.html.gz",
-      "cache_sha256": "659901a78f3cbdc997428d6d90d99424202673af335e84238cfd63a79ef56aca",
+      "accepted_sha256": "7c38f02ce1be85ca29998487eafe098ca040558ab2d7c4caf84a586c79ba8ef4",
+      "cache_file": "data/release/frozen_accepted_outputs/7c38f02ce1be85ca29998487eafe098ca040558ab2d7c4caf84a586c79ba8ef4.html.gz",
+      "cache_sha256": "df7beeec2154e5cf53c638e4868b1ad20fcffe78c2e7b67c05765dc8bb270a4f",
       "accepted_at": "2026-07-24"
     },
     {
