@@ -397,4 +397,4 @@ main > .page-dates + .page-byline { margin: 0 0 28px; text-align: center; font-s
 .content-stack { grid-template-columns: minmax(0, 1fr); }
 .content-stack > *, .price-tool-grid > * { min-width: 0; }
 .content-stack .btn-primary, .content-stack .btn-secondary, .price-tool .btn-primary, .price-tool .btn-secondary { white-space: normal; }
-@media (max-width: 360px) { .content-stack .info-panel > .compare-table { font-size: 14px; } .content-stack .info-panel > .compare-table :is(th, td) { padding-left: 5px; padding-right: 5px; overflow-wrap: anywhere; } }
+@media (max-width: 360px) { .content-stack .compare-table { font-size: 14px; } .content-stack .compare-table :is(th, td) { padding-left: 5px; padding-right: 5px; overflow-wrap: anywhere; } }
