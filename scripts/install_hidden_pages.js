@@ -25,7 +25,7 @@ const RELATED_RE = /<!-- search-loop:related -->[\s\S]*?<!-- \/search-loop:relat
 function hide(html, survivor, rel) {
   if (!ROBOTS_RE.test(html)) throw new Error(`${rel}: no robots meta to set`);
   const note = `<p class="muted" data-hidden-survivor>Planning a party in Memphis? <a href="${survivor}">See what Porch &amp; Party sets up</a>.</p>`;
-  let out = html.replace(ROBOTS_RE, '<meta content="noindex,follow" name="robots"/>').replace(NOTE_RE, '');
+  let out = html.replace(ROBOTS_RE, '<meta name="robots" content="noindex,follow"/>').replace(NOTE_RE, '');
   if (!/<\/h1>/.test(out)) throw new Error(`${rel}: no heading to put the link under`);
   return out.replace('</h1>', () => `</h1>${note}`);
 }

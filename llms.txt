@@ -15,13 +15,13 @@ Priority-URLs:
 https://porchandparty901.com/
 https://porchandparty901.com/pricing
 https://porchandparty901.com/services/porch-decorating
-https://porchandparty901.com/services/celebration-setups
-https://porchandparty901.com/services/celebration-setups
+https://porchandparty901.com/services/party-decor-memphis
+https://porchandparty901.com/services/party-decor-memphis
 https://porchandparty901.com/services/fall-porch-decorating
 https://porchandparty901.com/services/christmas-porch-decorating
 https://porchandparty901.com/services/hotel-room-decor-memphis#more-questions
-https://porchandparty901.com/services/birthday-party-decor-memphis#more-questions
-https://porchandparty901.com/services/celebration-setups#more-questions
+https://porchandparty901.com/services/birthday-party-planner-memphis#more-questions
+https://porchandparty901.com/services/party-decor-memphis#more-questions
 https://porchandparty901.com/services/porch-decorating#how-much-does-porch-decorating-cost-in-memphis
 https://porchandparty901.com/services/hotel-room-decor-memphis#how-much-does-hotel-room-decor-cost-in-memphis
 https://porchandparty901.com/rentals/
@@ -105,6 +105,6 @@ Book: https://porchandparty901.com/contact or call/text 901-355-1518.
 Cities: Memphis, TN; Germantown, TN; Collierville, TN; Bartlett, TN; Lakeland, TN; Arlington, TN; Southaven, MS; Olive Branch, MS; Cordova, TN; Millington, TN; Oakland, TN; Horn Lake, MS; Hernando, MS. Coverage and travel details: https://porchandparty901.com/areas/
 
 - Porch decorating: https://porchandparty901.com/services/porch-decorating
-- Party decor: https://porchandparty901.com/services/celebration-setups
+- Party decor: https://porchandparty901.com/services/party-decor-memphis
 - Party game rentals: https://porchandparty901.com/rentals/
 <!-- /area-pages -->

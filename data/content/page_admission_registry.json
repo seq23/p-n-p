@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-07-24T00:00:00.000Z",
-  "count": 26,
+  "count": 23,
   "admissions": [
     {
       "route": "/areas/index",
@@ -10,7 +10,7 @@
       "family": "areas",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "28c054311d1972f57516ee8e12f75d73fbbcf0be121dee57ce8f1899532a4fc9"
+      "content_sha256": "e122df6a8a71115ccc2f256e2ea021c49032ec6fccf6155c08e1c3cb8b8ff7af"
     },
     {
       "route": "/faq/index",
@@ -19,7 +19,7 @@
       "family": "faq",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "2d6dd1dfd20ec7612b023fe18c853d911ec3d02819b9023acfa3468980e405f2"
+      "content_sha256": "768cfac8c3d8e848ff3acd750d8eefe26d8ed3ad905c91e625e848e5a6afa7a5"
     },
     {
       "route": "/guides/couples-staycation-ideas-memphis",
@@ -28,7 +28,7 @@
       "family": "guides",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "2aa2e9789a7e6da961ba655f28b468f053b1d5043dbf7c6b3ae8103e7d363b31"
+      "content_sha256": "b99e082b6fc612ed3b235db27e659fb49582342bdd6329c30621b2559462dae9"
     },
     {
       "route": "/guides/graduation-party-decorations-at-home-memphis",
@@ -37,7 +37,7 @@
       "family": "guides",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "7c2be37d667d7c4060675220440e6486419250a0bf8691efa8a17b0a2de44028"
+      "content_sha256": "b4f3809ebdd52ce3e8e7dd2ba17fc6163654ca29467dd57b49a8d52b786965a7"
     },
     {
       "route": "/guides/memphis-hotels-with-jacuzzi-in-room",
@@ -46,7 +46,7 @@
       "family": "guides",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "5600f19d7f3607b5fc0c1a7411f43deb0abfe7729ce9248b03ad3389a6762215"
+      "content_sha256": "85af6f2de81cf626972b39742c4c727771ee49e37918c407154d5263e6e50ab5"
     },
     {
       "route": "/services/anniversary-hotel-room-setup-memphis",
@@ -55,7 +55,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "7b0225b0b1b610d1fec20d28bdb8f4e74a6f5ce5acf6aeeec6e3b517de1281de"
+      "content_sha256": "50c51d3e0c26bd3770ad7058284f2127de9b3b75ccb7f9000ee7ec42beec7850"
     },
     {
       "route": "/services/baby-shower-decor-memphis",
@@ -64,7 +64,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "5e1e075858fb82addc57f225dfaa3d97b10bc43609689922f492b75cd738509d"
+      "content_sha256": "d8f71313b47c3acf1b266baf5c3fa9eee24f97491899335610d6082240f63c25"
     },
     {
       "route": "/services/birthday-hotel-room-decorations-for-her-memphis",
@@ -73,7 +73,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "2a975f6b3e33345e5ee42d8f97ff0d61bcf73b20b68032a634e0f3f253872079"
+      "content_sha256": "6b498ca83504406a3b858a8a1680fec55a939662da91a2aa524ec5d351f532ef"
     },
     {
       "route": "/services/birthday-hotel-room-decorations-for-him-memphis",
@@ -82,16 +82,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "06276496e964edee8296de1bff69d33a1a579a43557779706301498cb3cf68e3"
-    },
-    {
-      "route": "/services/birthday-party-decor-memphis",
-      "rendered_file": "services/birthday-party-decor-memphis.html",
-      "status": "admitted",
-      "family": "services",
-      "source": "legacy_public_authority_baseline",
-      "admitted_at": "2026-07-24",
-      "content_sha256": "74a5c3ec58d1c10d2e7081f6663f6549314696eba0bd0a423e93c0eccb530314"
+      "content_sha256": "2f7377897422d7389bf7d6e49592c141b2c1547e8e197d758a4aa84a67cdc14c"
     },
     {
       "route": "/services/birthday-party-planner-memphis",
@@ -100,7 +91,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "6ff2ad357bfc1f801e9cc5349d94532b52ee2c7229d75f13ac80adafd936fea7"
+      "content_sha256": "d63668213bdbfc84720fe8c5cef4fc56bbbaab75f0165a03784e1f14b46d23e2"
     },
     {
       "route": "/services/bridal-shower-decor-memphis",
@@ -109,7 +100,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "d5fc45e2676f3a82398813497816ed7222d3fe9630f0ca42d67521c26db58166"
+      "content_sha256": "88f855c6f3410dbbd5a83542fd9c55c3ffdb5b8f5dcac1bc0fc5fdb682644d83"
     },
     {
       "route": "/services/budget-party-decor-memphis",
@@ -118,25 +109,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "83ace5d267720be092411480a39d53652033c35365c1ad5962c1e14eea588895"
-    },
-    {
-      "route": "/services/celebration-setups-memphis",
-      "rendered_file": "services/celebration-setups-memphis.html",
-      "status": "admitted",
-      "family": "services",
-      "source": "legacy_public_authority_baseline",
-      "admitted_at": "2026-07-24",
-      "content_sha256": "ce7601a057b3471ef09a5cb763673da4e49973ccc7f48946516903480f4efd08"
-    },
-    {
-      "route": "/services/celebration-setups",
-      "rendered_file": "services/celebration-setups.html",
-      "status": "admitted",
-      "family": "services",
-      "source": "legacy_public_authority_baseline",
-      "admitted_at": "2026-07-24",
-      "content_sha256": "863d38a4181b7e841acb31a3407f9334c305c7d022395f2d5f5ddf6377ab835d"
+      "content_sha256": "3c54447411efebb4949a4b4c727d82407fda0bea15a0efc66eb1003698a24ad0"
     },
     {
       "route": "/services/christmas-porch-decorating",
@@ -145,7 +118,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "7f00a23b39120f21931167dfaf7377147e1709bfb738f69cfb6993697d031edb"
+      "content_sha256": "a599f1329a933687e53b147319513bbfa04ea3fb4a8b501a9e89bbfb46eac5ce"
     },
     {
       "route": "/services/fall-porch-decorating",
@@ -154,7 +127,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "cf76af98b001a35402d938bb67e463050dd0672af6dc46e3bb6ed966dc61988a"
+      "content_sha256": "1ae22db5ad35a5da6d4c1ee607a063a54d3e3e30d5c4c606e6a9fb344872c0cd"
     },
     {
       "route": "/services/front-door-styling",
@@ -163,7 +136,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "486119c0471a84901491266355f1327393b569846c62fd3ec94cc9c7c43ace66"
+      "content_sha256": "6c03491c7c7735b43b843e0564f686646b31eb375354ae44a277b7cad8a3a57b"
     },
     {
       "route": "/services/hotel-room-decor-memphis",
@@ -172,7 +145,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "81b7e5d9b087f77b34afd57e492045b7ce304888ca99a486b3bd605ad175e2bb"
+      "content_sha256": "f296c21b4df09e1b6f84adad70f44cd0d242025ff9d782e490944574fe7ea64c"
     },
     {
       "route": "/services/index",
@@ -181,7 +154,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "1e57daf8c6fcf9a693be1a22f9ba7d2c3ec9c87d699e51f963595a0a59181709"
+      "content_sha256": "b7d2ba15968f8a25f84a5565fb35d785ea2c3f4817480f00df32a9d632fc02f2"
     },
     {
       "route": "/services/luxury-party-decor-memphis",
@@ -190,7 +163,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "051c2bbbed1fb8766a60df992181181930c9a866e74dc9b2db63c66b1a5d0095"
+      "content_sha256": "2235111bcd5daa1050f3f067696c323cc2b1f9551d79d95a8a36aad70b26ba1f"
     },
     {
       "route": "/services/party-decor-memphis",
@@ -199,7 +172,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "ba719cb231d1bef4022a8d56ff067d6041d8e30802b7a0907579d46075f7a8a2"
+      "content_sha256": "c5d983d85b5d4941f933b6b090b2ea793a01d53fb85b08965bf0c2deb2d85996"
     },
     {
       "route": "/services/porch-decorating",
@@ -208,7 +181,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "e8c0679886fc68b3dfab637c77975e113344b29a2a437b24af6428e72be40b17"
+      "content_sha256": "b41d6c58aa85e7324df660f944bb3004c421c8396ce1c991a53db47fae8f42a0"
     },
     {
       "route": "/services/proposal-hotel-room-setup-memphis",
@@ -217,7 +190,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "2c27234f461f99e47b38758af83f3eb75116f9d1c604caf7856a61cc92bcb1b6"
+      "content_sha256": "f66114bfa55435671b3adc3daff073dfcb2a1d4572ebfb3844c4afbbf2b1ddaf"
     },
     {
       "route": "/services/small-porch-decorating",
@@ -226,7 +199,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "4519b3b746cbad1e79c2455130fb289e3fc7bc891cb743e38c28d2ffe4b6a653"
+      "content_sha256": "500cc8dae3fab59cd189987beef9bb5b35a24cf00a99e0b13fd11c2380d0b082"
     },
     {
       "route": "/services/valentines-day-hotel-room-setup-memphis",
@@ -235,7 +208,7 @@
       "family": "services",
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
-      "content_sha256": "a8e83c26f93bf04758959e487a4e04b6a24bfab239c9db4612b51f422065b8f5"
+      "content_sha256": "6455a6e032360528b8e7cf93a5b655c4ac0873b1a85a451277e53d7787137828"
     }
   ]
 }
