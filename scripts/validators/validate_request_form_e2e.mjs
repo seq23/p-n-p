@@ -135,18 +135,22 @@ async function rentals(page, dev, game = 'cornhole', n = 0) {
   await radio(page, 'return_when', 'after');
 }
 
-// The form stamps its load time; a send inside 3 s is refused as a robot (request-submit.mjs).
-async function settle(page) {
-  const t0 = Number(await page.evaluate(() => window.__e2eLoaded || performance.timeOrigin));
-  const wait = 3600 - (Date.now() - t0);
-  if (wait > 0) await page.waitForTimeout(wait);
-  // Turnstile (TEST keys locally): the widget fills its token by itself; the form also waits for it.
+// Turnstile (TEST keys locally): the widget fills its token by itself; the form also waits for it.
+async function robotCheck(page) {
   await page.waitForFunction(() => { const t = document.querySelector('input[name="cf-turnstile-response"]'); return !document.querySelector('.cf-turnstile') || (t && t.value); }, null, { timeout: 20000 }).catch(() => {});
 }
+// The server refuses a send inside 3 s of the stamp in the page (request-submit.mjs MIN_SECONDS), so
+// wait on that stamp, never on when the browser says the page loaded: after Back, Firefox can report
+// the start of the cancelled Forward, about a second before the page was made (CI 23 Dec 2026).
+async function settle(page) {
+  const stamped = Number((await page.inputValue('input[name=ts]')).split('.')[0]);
+  must(stamped > 0, 'the form carries no time stamp');
+  const wait = (stamped + 3) * 1000 + 600 - Date.now();
+  if (wait > 0) await page.waitForTimeout(wait);
+  await robotCheck(page);
+}
 async function open(page, pathAndQuery = '/request') {
-  const res = await page.goto(`${BASE}${pathAndQuery}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
-  await page.evaluate(() => { window.__e2eLoaded = Date.now(); });
-  return res;
+  return page.goto(`${BASE}${pathAndQuery}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
 }
 async function send(page, { taps = 1 } = {}) {
   const btn = page.locator('.rq-submit').first();
@@ -313,9 +317,9 @@ const CASES = [
     await open(page); await partyAnswers(page, dev); await contact(page, who); await idPhoto(page); await settle(page);
     await page.evaluate(() => { document.querySelector('input[name=agree]').removeAttribute('required'); });
     await expectRefused(page, await send(page), who.email, 'agree');
-    // A person who only has to tick the box does it at once, on the page that just loaded.
-    await page.evaluate(() => { window.__e2eLoaded = Date.now() - 60000; });
-    await idPhoto(page); await page.locator('input[name=agree]').check(); await settle(page);
+    // A person who only has to tick the box does it at once, on the page that just loaded: no settle()
+    // here, so a shown-again page stamped "now" is refused and this case goes red.
+    await idPhoto(page); await page.locator('input[name=agree]').check(); await robotCheck(page);
     await expectSaved(page, await send(page), who.email);
   } },
   { id: 'back-after-send', title: 'Back from the confirmation, then send again', run: async (page, dev, who) => {
