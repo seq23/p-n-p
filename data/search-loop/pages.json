@@ -836,7 +836,7 @@
       },
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-22",
+      "inspected_at": "2026-12-23",
       "indexed": false
     },
     {
@@ -909,8 +909,15 @@
       ],
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-22",
-      "indexed": false
+      "inspected_at": "2026-12-23",
+      "indexed": false,
+      "refreshed": {
+        "at": "2026-12-23",
+        "changes": [],
+        "left": [
+          "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"while often called yard games these rentals are versatile enough for i...\", the page does not)"
+        ]
+      }
     },
     {
       "slug": "party-decor-services",
@@ -1090,7 +1097,7 @@
         "christmas decor rentals virginia"
       ],
       "indexnow_at": "2026-12-06",
-      "inspected_at": "2026-12-22",
+      "inspected_at": "2026-12-23",
       "indexed": false
     },
     {
@@ -1168,7 +1175,7 @@
         "b1 title does not put the search first"
       ],
       "indexnow_at": "2026-12-07",
-      "inspected_at": "2026-12-22",
+      "inspected_at": "2026-12-23",
       "indexed": false
     },
     {
@@ -1392,7 +1399,7 @@
         "christmas decorations for rent"
       ],
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-22",
+      "inspected_at": "2026-12-23",
       "indexed": false
     },
     {
@@ -1599,7 +1606,7 @@
         "potted christmas tree rental near me"
       ],
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-22",
+      "inspected_at": "2026-12-23",
       "indexed": false
     },
     {
@@ -1661,7 +1668,7 @@
         }
       },
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-22",
+      "inspected_at": "2026-12-23",
       "indexed": false
     },
     {
@@ -1978,11 +1985,26 @@
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-23",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "extra_queries": [
         "party connection memphis tn"
       ],
-      "indexnow_at": "2026-12-11"
+      "indexnow_at": "2026-12-11",
+      "inspected_at": "2026-12-23",
+      "indexed": false
     },
     {
       "slug": "wedding-planner-memphis-tn",
@@ -2128,8 +2150,23 @@
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
-      "checks": {},
-      "indexnow_at": "2026-12-11"
+      "checks": {
+        "w2": {
+          "at": "2026-12-23",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-11",
+      "inspected_at": "2026-12-23",
+      "indexed": false
     },
     {
       "slug": "kids-party-planner-near-me",
@@ -2222,8 +2259,23 @@
         "https://porchandparty901.com/areas/"
       ],
       "linked_from": [],
-      "checks": {},
-      "indexnow_at": "2026-12-11"
+      "checks": {
+        "w2": {
+          "at": "2026-12-23",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-11",
+      "inspected_at": "2026-12-23",
+      "indexed": false
     },
     {
       "slug": "party-planners-san-francisco",
@@ -2377,14 +2429,29 @@
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-23",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "gate_notes": [
         "b2 meta description is 162 chars (aim 120-160)"
       ],
       "extra_queries": [
         "birthday party setup ideas"
       ],
-      "indexnow_at": "2026-12-11"
+      "indexnow_at": "2026-12-11",
+      "inspected_at": "2026-12-23",
+      "indexed": false
     },
     {
       "slug": "party-planning-events-near-me",

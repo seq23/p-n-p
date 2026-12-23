@@ -3,32 +3,31 @@
   "week": "2026-W52",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-22T19:58:22.970Z",
-  "state": "running",
+  "generated_at": "2026-12-23T19:53:35.230Z",
+  "state": "off",
   "published": 0,
   "indexed": 0,
-  "pace": 10,
+  "pace": 0,
   "ai_visitors": 0,
-  "ai_bot_hits": 325,
+  "ai_bot_hits": 352,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
-  "merged": 0,
-  "held_by_cap": 80,
+  "merged": 13,
+  "held_by_cap": 60,
   "redirected": [],
   "cap": {
     "max_live_pages": 38,
-    "live": 42,
-    "room": 0,
+    "live": 20,
+    "room": 18,
     "why": "down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before"
   },
   "notes": [
-    "BUILD held by the cap: 42 live engine page(s), cap 38 (down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before); 10 more page(s) today would have gone over it, those searches stay queued",
-    "strengthen of /questions/local-event-planning-companies: the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"food is often the centerpiece of any get together they invite guests t...\", the page does not)",
-    "strengthen of /questions/local-party-planners-near-me: the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"porch party brings every item and does the setup for memphis area fami...\", the page does not)",
-    "strengthen of /questions/party-decor-services: the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"a party decor service is a team that brings the decorations to your pa...\", the page does not)",
-    "REFRESH: /questions/birthday-party-organisers-near-me the page was edited after its draft was saved, so a re-render would undo that edit; left as it is",
-    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 6 page(s) due, 1 checked, 0 changed"
+    "Search loop is switched off (mode=off)",
+    "site config lowers the mode to off",
+    "BUILD skipped: mode=off",
+    "REFRESH: /questions/giant-yard-game-rentals the page was edited after its draft was saved, so a re-render would undo that edit; left as it is",
+    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 4 page(s) due, 1 checked, 0 changed"
   ],
   "lanes": {
     "ratio": {
@@ -37,7 +36,7 @@
     },
     "can_be_one": {
       "pages": 28,
-      "measured": 15,
+      "measured": 19,
       "top3": 0,
       "hit_rate": 0
     },
@@ -104,7 +103,7 @@
       }
     ],
     "rejected": [],
-    "could_not_tell": 3
+    "could_not_tell": 1
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -130,5 +129,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/51155447764"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/51421258351"
 }
