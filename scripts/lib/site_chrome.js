@@ -37,13 +37,14 @@
 const path = require('path');
 const offers = require(path.join(__dirname, '../../data/offers/services.json'));
 const brand = require('./brand');
+const FIRST_SCREEN = require('./first_screen');
 const { footerWithoutGrazing } = require('./retire_grazing');
 
 const C = offers.contact;
 
 const NAV_ITEMS = Object.freeze([
   { href: '/services/porch-decorating', label: 'Porch' },
-  { href: '/services/celebration-setups', label: 'Celebrations' },
+  { href: '/services/party-decor-memphis', label: 'Celebrations' },
   { href: '/rentals/', label: 'Rentals' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/how-it-works', label: 'How It Works' },
@@ -120,7 +121,7 @@ function priceToolsFor(rel) {
 const priceToolsLine = (keys) => `<p class="price-tools-line" ${MARK.priceTools}><span>Want a price first?</span> ${keys.map((k) => `<a class="price-tool-link" href="${PRICE_TOOLS[k].href}">${PRICE_TOOLS[k].label} &rsaquo;</a>`).join(' ')}</p>`;
 const PRICE_TOOLS_RE = /<p class="price-tools-line" data-site-chrome="price-tools">[\s\S]*?<\/p>/g;
 // The hotels guide, linked in context from the services that fit a hotel-room surprise.
-const HOTEL_GUIDE_PAGES = new Set(['services/hotel-room-decor-memphis.html', 'services/celebration-setups.html', 'services/celebration-setups-memphis.html']);
+const HOTEL_GUIDE_PAGES = new Set(['services/hotel-room-decor-memphis.html', 'services/party-decor-memphis.html']);
 const guideLine = () => `<p class="guide-line" data-site-chrome="guide-link">Planning a hotel surprise? Our guide: <a href="/hotels">Romantic hotel rooms in Memphis &rsaquo;</a></p>`;
 const GUIDE_LINE_RE = /<p class="guide-line" data-site-chrome="guide-link">[\s\S]*?<\/p>/g;
 function withPriceTools(html, rel) {
@@ -139,6 +140,8 @@ function withPriceTools(html, rel) {
   else if (m && (dates < 0 || m.index - dates < 1500)) at = out.indexOf(`</${m[1]}>`, m.index) + m[1].length + 3;
   else if (dates >= 0) at = out.indexOf('</p>', dates) + 4;
   if (at < 4) return out;
+  // The first-screen picture comes straight after the button row (scripts/lib/first_screen.js).
+  if (out.startsWith(FIRST_SCREEN.OPEN, at)) at = out.indexOf(FIRST_SCREEN.CLOSE, at) + FIRST_SCREEN.CLOSE.length;
   const guide = HOTEL_GUIDE_PAGES.has(String(rel).replace(/\\/g, '/')) ? guideLine() : '';
   return out.slice(0, at) + priceToolsLine(keys) + guide + out.slice(at);
 }

@@ -28,15 +28,19 @@ const SP = require(path.join(ROOT, 'scripts/lib/service_pages.js'));
 const FP = require(path.join(ROOT, 'scripts/lib/focus_pages.js'));
 const SPEAKABLE = require(path.join(ROOT, 'scripts/lib/speakable.js'));
 const HP = require(path.join(ROOT, 'scripts/lib/hotel_pages.js'));
+const FS1 = require(path.join(ROOT, 'scripts/lib/first_screen.js'));
 
 // Every page this generator renders: the two focused pages and the hotel blitz pages
 // (scripts/lib/hotel_pages.js, owner approval 8 Nov 2026) under the hotel room setups hub.
-const ALL_PAGES = () => [...FP.PAGES, ...FP.HOTEL_PAGES];
+const ALL_PAGES = () => [...FP.PAGES, ...FP.PARTY_PAGES, ...FP.HOTEL_PAGES];
 const isHotel = (p) => p.key === 'hotel' || p.family === 'hotel';
 
-/** The pictures, with the owner's real photos tagged "Our real setup" (brand rule). */
+/** The picture already shown on a service page's first screen (data/content/first_screen.json). */
+const leadPhoto = (p) => (FS1.DATA.pages[p.file] || {}).file;
+
+/** The other pictures, with the owner's real photos tagged "Our real setup" (brand rule). */
 function gallery(p) {
-  return `<div class="service-gallery" data-service-gallery="${p.key}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px;">${FP.imagesOf(p).map((i) => `<div class="card-media" style="border-radius:16px;overflow:hidden;${i.source === 'owner' ? 'position:relative;' : ''}"><img src="/${i.file}" alt="${esc(i.alt)}" width="${i.width || 1024}" height="${i.height || 768}" loading="lazy" decoding="async" style="width:100%;height:auto;display:block;"/>${i.source === 'owner' ? '<span class="pp-tag">Our real setup</span>' : ''}</div>`).join('')}</div>`;
+  return `<div class="service-gallery" data-service-gallery="${p.key}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px;">${FP.imagesOf(p).filter((i) => i.file !== leadPhoto(p)).map((i) => `<div class="card-media" style="border-radius:16px;overflow:hidden;${i.source === 'owner' ? 'position:relative;' : ''}"><img src="/${i.file}" alt="${esc(i.alt)}" width="${i.width || 1024}" height="${i.height || 768}" loading="lazy" decoding="async" style="width:100%;height:auto;display:block;"/>${i.source === 'owner' ? '<span class="pp-tag">Our real setup</span>' : ''}</div>`).join('')}</div>`;
 }
 
 /** A guide page is an Article, not a Service (page-shape c3: the type the page supports). */
@@ -98,9 +102,9 @@ function render(p) {
           <span class="eyebrow">${esc(p.eyebrow)}</span>
           <h1>${esc(p.h1)}</h1>
           <p class="service-answer" data-service-answer="${p.key}">${p.answer}</p>
-          <div class="btn-row hero-centered-cta">${SP.bookButton(p.request, 'hero')}<a href="/pricing" class="btn-secondary">See Pricing</a></div>
+          ${p.heroCta || `<div class="btn-row hero-centered-cta">${SP.bookButton(p.request, 'hero')}<a href="/pricing" class="btn-secondary">See Pricing</a></div>`}${leadPhoto(p) ? FS1.block(p.file) : ''}${isHotel(p) && p.kind !== 'guide' ? `\n          <p class="muted" data-hotel-access>${HP.accessLine()}</p>` : ''}
           <p class="muted book-online-line" data-book-online-line>Request a Quote: pick your date on the booking form and we reply within one business day.</p>
-          <p class="muted" data-parent-link>Part of our <a href="${parent.url}">${esc(parent.name.toLowerCase())}</a> service.</p>${isHotel(p) ? `\n          ${HP.doneForYou('top')}` : ''}
+          ${p.parent === 'services' ? '' : `<p class="muted" data-parent-link>Part of our <a href="${parent.url}">${esc(parent.name.toLowerCase())}</a> service.</p>`}${isHotel(p) ? `\n          ${HP.doneForYou('top')}` : ''}
         </div>
         <div class="content-stack" style="margin-top:28px;">${secs}</div>
         ${gallery(p)}
@@ -143,6 +147,13 @@ function finalHtml(p, before) {
   const FOLDS = /<!--hub-folds-->[\s\S]*?<!--\/hub-folds-->/;
   const folds = before && before.match(FOLDS);
   if (folds && !FOLDS.test(html)) html = html.replace('<!--/focus-page-->', () => `<!--/focus-page-->${folds[0]}`);
+  // The side-by-side tables of folded comparison pages (scripts/install_comparison_tables.js).
+  const tables = (before && before.match(/<section class="section" data-comparison-table="[^"]*">[\s\S]*?<\/section>/g)) || [];
+  if (tables.length) {
+    const nav = html.indexOf('<section class="section section-soft" data-nav="related-pages">');
+    const at = nav < 0 ? html.indexOf('</main>') : nav;
+    html = html.slice(0, at) + tables.join('') + html.slice(at);
+  }
   // The two provenance lines - the visible date line and the byline (checklist
   // items c6 and d4) - plus the dates in this page's own structured data, all
   // from the ONE definition in scripts/lib/page_provenance.js. Re-applying the

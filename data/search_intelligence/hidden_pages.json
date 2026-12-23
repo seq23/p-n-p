@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "decided": "2026-12-22",
+  "why": "Off-topic question pages (San Francisco, Michigan, business names, vacation rentals...). They stay on disk and answer at their address, but ask not to be indexed, are out of sitemap.xml, no page links them, and each points to the page a Memphis reader wants. To bring one back, delete its row and run the finish passes.",
+  "rendered_by": "scripts/install_hidden_pages.js",
+  "guard": "scripts/validators/validate_rank_pages.mjs",
+  "pages": [
+    {
+      "url": "/questions/party-planners-san-francisco",
+      "file": "questions/party-planners-san-francisco.html",
+      "survivor": "/"
+    },
+    {
+      "url": "/questions/memphis-party-store-memphis-michigan",
+      "file": "questions/memphis-party-store-memphis-michigan.html",
+      "survivor": "/"
+    },
+    {
+      "url": "/questions/party-planning-business-name-ideas",
+      "file": "questions/party-planning-business-name-ideas.html",
+      "survivor": "/"
+    },
+    {
+      "url": "/questions/party-planning-business-start-up",
+      "file": "questions/party-planning-business-start-up.html",
+      "survivor": "/"
+    },
+    {
+      "url": "/questions/party-planner-school-near-me",
+      "file": "questions/party-planner-school-near-me.html",
+      "survivor": "/"
+    },
+    {
+      "url": "/questions/free-christmas-vacation-rentals",
+      "file": "questions/free-christmas-vacation-rentals.html",
+      "survivor": "/services/christmas-porch-decorating"
+    },
+    {
+      "url": "/questions/birthday-party-planner-template-free",
+      "file": "questions/birthday-party-planner-template-free.html",
+      "survivor": "/services/birthday-party-planner-memphis"
+    },
+    {
+      "url": "/questions/virtual-event-planning-services-for-parties",
+      "file": "questions/virtual-event-planning-services-for-parties.html",
+      "survivor": "/"
+    },
+    {
+      "url": "/questions/wedding-planner-memphis-tn",
+      "file": "questions/wedding-planner-memphis-tn.html",
+      "survivor": "/"
+    }
+  ]
+}

@@ -133,7 +133,8 @@
     "https://porchandparty901.com"
   ],
   "tier": "friend",
-  "mode": "normal",
+  "mode": "off",
+  "_mode_why": "22 Dec 2026 ranking panel: 46 question pages, one page in Google. No new question pages on this site until the judge date (31 March 2027). The daily check and the weekly report keep running; only finding and building stop.",
   "pace": {
     "start_per_day": 10,
     "step_per_week": 5,

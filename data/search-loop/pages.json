@@ -254,7 +254,7 @@
       "route": "/questions/birthday-party-organisers-near-me",
       "url": "https://porchandparty901.com/questions/birthday-party-organisers-near-me",
       "published_at": "2026-11-06",
-      "status": "live",
+      "status": "merged",
       "hash": "b723b66acb6abde3b50df12e6ef2d1e28616c732d524461e795eb600cf576bd6",
       "model": "free-route",
       "facts": [
@@ -316,6 +316,11 @@
         "left": [
           "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"birthday party organisers near me are local celebration experts who ta...\", the page does not)"
         ]
+      },
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/services/birthday-party-planner-memphis",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
       }
     },
     {
@@ -440,7 +445,7 @@
       "route": "/questions/local-party-planners-near-me",
       "url": "https://porchandparty901.com/questions/local-party-planners-near-me",
       "published_at": "2026-11-09",
-      "status": "live",
+      "status": "merged",
       "hash": "e2756ce4737d0f8ef5f07f668e8227287255c2d39bb5dc5481510d900d4cdbed",
       "model": "free-route",
       "facts": [
@@ -505,6 +510,11 @@
           ],
           "week": "2026-W51"
         }
+      },
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
       }
     },
     {
@@ -557,7 +567,7 @@
       "route": "/questions/local-event-planning-companies",
       "url": "https://porchandparty901.com/questions/local-event-planning-companies",
       "published_at": "2026-11-09",
-      "status": "live",
+      "status": "merged",
       "hash": "8b1f441510254aed0b2572adbcec6cc183d19ac74a6d19aa32d2226a95095b26",
       "model": "free-route",
       "facts": [
@@ -624,6 +634,11 @@
           ],
           "week": "2026-W51"
         }
+      },
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
       }
     },
     {
@@ -669,7 +684,7 @@
       "route": "/questions/event-planner-for-small-parties",
       "url": "https://porchandparty901.com/questions/event-planner-for-small-parties",
       "published_at": "2026-11-09",
-      "status": "live",
+      "status": "merged",
       "hash": "7a8fb6604e5dece5f30758d913eb7ea90d0d311b63978440ab2b920c926b0cd4",
       "model": "free-route",
       "facts": [
@@ -722,7 +737,12 @@
         "event planner for kids parties"
       ],
       "inspected_at": "2026-12-21",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
+      }
     },
     {
       "slug": "party-rental-games-near-me",
@@ -1192,7 +1212,7 @@
       "route": "/questions/party-planning-business-near-me",
       "url": "https://porchandparty901.com/questions/party-planning-business-near-me",
       "published_at": "2026-12-08",
-      "status": "live",
+      "status": "merged",
       "hash": "bdd61dd373b10c0fac4e65039c39b18391b0b48de4906420d96d8dcf981e4099",
       "model": "free-route",
       "facts": [
@@ -1217,7 +1237,12 @@
       },
       "indexnow_at": "2026-12-09",
       "inspected_at": "2026-12-22",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
+      }
     },
     {
       "slug": "birthday-party-coordinator-near-me",
@@ -1254,7 +1279,7 @@
       "route": "/questions/birthday-party-coordinator-near-me",
       "url": "https://porchandparty901.com/questions/birthday-party-coordinator-near-me",
       "published_at": "2026-12-08",
-      "status": "live",
+      "status": "merged",
       "hash": "4d062fc94daaebc11277d290cfb96bbd0309edf34329a9756a7b26c5d426f6aa",
       "model": "free-route",
       "facts": [
@@ -1285,7 +1310,12 @@
       },
       "indexnow_at": "2026-12-09",
       "inspected_at": "2026-12-22",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/services/birthday-party-planner-memphis",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
+      }
     },
     {
       "slug": "rent-christmas-decorations-outdoor",
@@ -1390,7 +1420,7 @@
       "route": "/questions/party-planner-school-near-me",
       "url": "https://porchandparty901.com/questions/party-planner-school-near-me",
       "published_at": "2026-12-08",
-      "status": "live",
+      "status": "hidden",
       "hash": "3450d9596f43e44c8b23320bd0ee543d19e3bf91e22766937937829899ede5fe",
       "model": "free-route",
       "facts": [
@@ -1417,7 +1447,12 @@
       ],
       "indexnow_at": "2026-12-09",
       "inspected_at": "2026-12-22",
-      "indexed": false
+      "indexed": false,
+      "hidden": {
+        "at": "2026-12-23",
+        "survivor": "/",
+        "reason": "22 Dec 2026 ranking panel: off topic for Memphis parties"
+      }
     },
     {
       "slug": "birthday-party-planner-template-free",
@@ -1454,7 +1489,7 @@
       "route": "/questions/birthday-party-planner-template-free",
       "url": "https://porchandparty901.com/questions/birthday-party-planner-template-free",
       "published_at": "2026-12-08",
-      "status": "live",
+      "status": "hidden",
       "hash": "6b68035f0d4f83f626f956cad970e357b092a7994c35b77245bb4acc9bdf17cc",
       "model": "free-route",
       "facts": [
@@ -1483,7 +1518,12 @@
       ],
       "indexnow_at": "2026-12-09",
       "inspected_at": "2026-12-22",
-      "indexed": false
+      "indexed": false,
+      "hidden": {
+        "at": "2026-12-23",
+        "survivor": "/services/birthday-party-planner-memphis",
+        "reason": "22 Dec 2026 ranking panel: off topic for Memphis parties"
+      }
     },
     {
       "slug": "artificial-christmas-tree-rental-near-me",
@@ -1649,7 +1689,7 @@
       "route": "/questions/event-management-near-me-for-birthday-party",
       "url": "https://porchandparty901.com/questions/event-management-near-me-for-birthday-party",
       "published_at": "2026-12-08",
-      "status": "live",
+      "status": "merged",
       "hash": "55f493e550d30d65d16e5a021060fab60396d10d5f28acc65e49ccdefd79e048",
       "model": "free-route",
       "facts": [
@@ -1677,7 +1717,12 @@
       ],
       "indexnow_at": "2026-12-09",
       "inspected_at": "2026-12-22",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/services/birthday-party-planner-memphis",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
+      }
     },
     {
       "slug": "event-management-near-me-for-baby-shower",
@@ -1714,7 +1759,7 @@
       "route": "/questions/event-management-near-me-for-baby-shower",
       "url": "https://porchandparty901.com/questions/event-management-near-me-for-baby-shower",
       "published_at": "2026-12-08",
-      "status": "live",
+      "status": "merged",
       "hash": "13a8e91c5446977609c311420e8345bce8200c5d964ff409e6959dd1bddec99e",
       "model": "free-route",
       "facts": [
@@ -1746,7 +1791,12 @@
       },
       "indexnow_at": "2026-12-09",
       "inspected_at": "2026-12-22",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/services/baby-shower-decor-memphis",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
+      }
     },
     {
       "slug": "party-planning-business-name-ideas",
@@ -1783,7 +1833,7 @@
       "route": "/questions/party-planning-business-name-ideas",
       "url": "https://porchandparty901.com/questions/party-planning-business-name-ideas",
       "published_at": "2026-12-08",
-      "status": "live",
+      "status": "hidden",
       "hash": "230cf42922ce4098027176dd2ed67fede0cc0bd2657eac35fa78bd42cb42b2b9",
       "model": "free-route",
       "facts": [
@@ -1815,7 +1865,12 @@
       },
       "indexnow_at": "2026-12-09",
       "inspected_at": "2026-12-22",
-      "indexed": false
+      "indexed": false,
+      "hidden": {
+        "at": "2026-12-23",
+        "survivor": "/",
+        "reason": "22 Dec 2026 ranking panel: off topic for Memphis parties"
+      }
     },
     {
       "slug": "virtual-event-planning-services-for-parties",
@@ -1852,7 +1907,7 @@
       "route": "/questions/virtual-event-planning-services-for-parties",
       "url": "https://porchandparty901.com/questions/virtual-event-planning-services-for-parties",
       "published_at": "2026-12-09",
-      "status": "live",
+      "status": "hidden",
       "hash": "618fea466b9d2c4d0efe99a4e626ccab8b13545185b7caa91fb6a456f59a3fb4",
       "model": "free-route",
       "facts": [
@@ -1862,7 +1917,12 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-11"
+      "indexnow_at": "2026-12-11",
+      "hidden": {
+        "at": "2026-12-23",
+        "survivor": "/",
+        "reason": "22 Dec 2026 ranking panel: off topic for Memphis parties"
+      }
     },
     {
       "slug": "party-stores-in-memphis-tn",
@@ -1944,7 +2004,7 @@
       "route": "/questions/wedding-planner-memphis-tn",
       "url": "https://porchandparty901.com/questions/wedding-planner-memphis-tn",
       "published_at": "2026-12-09",
-      "status": "live",
+      "status": "hidden",
       "hash": "03df737843cc43c1c27a846b72f1fa9a4c64ac053bdc7ddff552da3886a83997",
       "model": "free-route",
       "facts": [
@@ -1953,7 +2013,12 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-11"
+      "indexnow_at": "2026-12-11",
+      "hidden": {
+        "at": "2026-12-23",
+        "survivor": "/",
+        "reason": "22 Dec 2026 ranking panel: off topic for Memphis parties"
+      }
     },
     {
       "slug": "memphis-party-store-memphis-michigan",
@@ -1991,7 +2056,7 @@
       "route": "/questions/memphis-party-store-memphis-michigan",
       "url": "https://porchandparty901.com/questions/memphis-party-store-memphis-michigan",
       "published_at": "2026-12-09",
-      "status": "live",
+      "status": "hidden",
       "hash": "e31b66a755f0424021d28e21dd0943c01d4514101d15c1fe3cf4aa0604df04db",
       "model": "free-route",
       "facts": [
@@ -2001,7 +2066,12 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-11"
+      "indexnow_at": "2026-12-11",
+      "hidden": {
+        "at": "2026-12-23",
+        "survivor": "/",
+        "reason": "22 Dec 2026 ranking panel: off topic for Memphis parties"
+      }
     },
     {
       "slug": "party-city-in-memphis-tn",
@@ -2080,7 +2150,7 @@
       "route": "/questions/kids-party-planner-near-me",
       "url": "https://porchandparty901.com/questions/kids-party-planner-near-me",
       "published_at": "2026-12-09",
-      "status": "live",
+      "status": "merged",
       "hash": "9fe425550f227c324cce4d421cbffb64a6d7056a54c3ced6d8e206ad42e1950b",
       "model": "free-route",
       "facts": [
@@ -2090,7 +2160,12 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-11"
+      "indexnow_at": "2026-12-11",
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/services/birthday-party-planner-memphis",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
+      }
     },
     {
       "slug": "party-works-memphis-tn",
@@ -2175,7 +2250,7 @@
       "route": "/questions/party-planners-san-francisco",
       "url": "https://porchandparty901.com/questions/party-planners-san-francisco",
       "published_at": "2026-12-09",
-      "status": "live",
+      "status": "hidden",
       "hash": "61d79aa30ac5e70cb19c9334df2d70c3287dd0a448a954663ad259346398df40",
       "model": "free-route",
       "facts": [
@@ -2190,7 +2265,12 @@
       "extra_queries": [
         "party planner bay area"
       ],
-      "indexnow_at": "2026-12-11"
+      "indexnow_at": "2026-12-11",
+      "hidden": {
+        "at": "2026-12-23",
+        "survivor": "/",
+        "reason": "22 Dec 2026 ranking panel: off topic for Memphis parties"
+      }
     },
     {
       "slug": "party-planning-business-start-up",
@@ -2227,7 +2307,7 @@
       "route": "/questions/party-planning-business-start-up",
       "url": "https://porchandparty901.com/questions/party-planning-business-start-up",
       "published_at": "2026-12-09",
-      "status": "live",
+      "status": "hidden",
       "hash": "b453e8962449afc48dde5d2fc7cb460ebf448a626ef8370cefb755ecb708a8a8",
       "model": "free-route",
       "facts": [
@@ -2237,7 +2317,12 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-11"
+      "indexnow_at": "2026-12-11",
+      "hidden": {
+        "at": "2026-12-23",
+        "survivor": "/",
+        "reason": "22 Dec 2026 ranking panel: off topic for Memphis parties"
+      }
     },
     {
       "slug": "birthday-party-cake-setup",
@@ -2342,7 +2427,7 @@
       "route": "/questions/party-planning-events-near-me",
       "url": "https://porchandparty901.com/questions/party-planning-events-near-me",
       "published_at": "2026-12-11",
-      "status": "live",
+      "status": "merged",
       "hash": "e48f7509ffe2b2e4b9c1caf086194f2cf0f7ea60674a04dd0981acfbd0fd4a67",
       "model": "free-route",
       "facts": [
@@ -2355,7 +2440,12 @@
       "gate_notes": [
         "b1 title does not put the search first"
       ],
-      "indexnow_at": "2026-12-12"
+      "indexnow_at": "2026-12-12",
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
+      }
     },
     {
       "slug": "fall-porch-decor-ideas",
@@ -2586,7 +2676,7 @@
       "route": "/questions/free-christmas-vacation-rentals",
       "url": "https://porchandparty901.com/questions/free-christmas-vacation-rentals",
       "published_at": "2026-12-11",
-      "status": "live",
+      "status": "hidden",
       "hash": "0877b29aa39bdefd17eef21fbcd2bec668aa0f85362e16123af1b7a5bb08758c",
       "model": "free-route",
       "facts": [
@@ -2595,7 +2685,12 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-12"
+      "indexnow_at": "2026-12-12",
+      "hidden": {
+        "at": "2026-12-23",
+        "survivor": "/services/christmas-porch-decorating",
+        "reason": "22 Dec 2026 ranking panel: off topic for Memphis parties"
+      }
     },
     {
       "slug": "party-room-rentals-near-me",
@@ -2730,7 +2825,7 @@
       "route": "/questions/event-planning-for-parties-olive-branch",
       "url": "https://porchandparty901.com/questions/event-planning-for-parties-olive-branch",
       "published_at": "2026-12-15",
-      "status": "live",
+      "status": "merged",
       "hash": "b4819fe4f09466f83837875642848e384da01e16d692ae7018eb848e698fea07",
       "model": "free-route",
       "facts": [
@@ -2740,7 +2835,12 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-16"
+      "indexnow_at": "2026-12-16",
+      "merged": {
+        "at": "2026-12-23",
+        "into": "/",
+        "reason": "22 Dec 2026 ranking panel: one page owns each search"
+      }
     }
   ],
   "dropped": [

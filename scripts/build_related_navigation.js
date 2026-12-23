@@ -304,7 +304,7 @@ function structureFor(page) {
   // the service hubs on 26 Oct 2026 (scripts/lib/hub_consolidation.js); their places go to the
   // hubs that hold that content now.
   const wanted = ['services/index.html', 'areas/index.html', 'faq/index.html', 'rentals/index.html',
-    'services/celebration-setups-memphis.html', 'services/birthday-party-planner-memphis.html',
+    'services/party-decor-memphis.html', 'services/birthday-party-planner-memphis.html',
     'services/hotel-room-decor-memphis.html'];
   return wanted.map((rel) => byRel.get(rel)).filter((p) => p && p.rel !== page.rel);
 }

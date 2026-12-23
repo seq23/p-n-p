@@ -26,7 +26,7 @@ function nav(currentPath) {
 }
 
 function footer() {
-  return `<footer class="site-footer"><div class="container"><div class="footer-grid"><div><div class="footer-title">Porch &amp; Party</div>${siteChrome.footerAbout()}<p class="muted"><a href="mailto:hello@porchandparty901.com">hello@porchandparty901.com</a></p>${contactSurface.footerContact()}</div><div><div class="footer-title">Explore</div><div class="footer-list"><a href="/services/porch-decorating.html">Seasonal Porch Decorating</a><a href="/services/celebration-setups.html">Celebration Setups</a>${contactSurface.footerRouteLink()}${siteChrome.RENTALS_FOOTER}<a href="/pricing.html">Pricing</a>${siteChrome.FAQ_FOOTER}${siteChrome.ABOUT_FOOTER}<a href="/contact.html">Contact</a></div></div><div><div class="footer-title">Service Area</div><div class="footer-list">${areas.areas.map(a => `<span>${a.split(',')[0]}</span>`).join('')}</div></div></div>${siteChrome.legal()}</div></footer>`;
+  return `<footer class="site-footer"><div class="container"><div class="footer-grid"><div><div class="footer-title">Porch &amp; Party</div>${siteChrome.footerAbout()}<p class="muted"><a href="mailto:hello@porchandparty901.com">hello@porchandparty901.com</a></p>${contactSurface.footerContact()}</div><div><div class="footer-title">Explore</div><div class="footer-list"><a href="/services/porch-decorating.html">Seasonal Porch Decorating</a><a href="/services/party-decor-memphis.html">Celebration Setups</a>${contactSurface.footerRouteLink()}${siteChrome.RENTALS_FOOTER}<a href="/pricing.html">Pricing</a>${siteChrome.FAQ_FOOTER}${siteChrome.ABOUT_FOOTER}<a href="/contact.html">Contact</a></div></div><div><div class="footer-title">Service Area</div><div class="footer-list">${areas.areas.map(a => `<span>${a.split(',')[0]}</span>`).join('')}</div></div></div>${siteChrome.legal()}</div></footer>`;
 }
 
 function pickSocialImage(pathUrl, serviceKey) {
@@ -203,7 +203,7 @@ function pageJsonLd(url, title, description, faqQuestion, faqAnswer, pathUrl, im
 
 const labels = {
   '/services/porch-decorating.html': 'Seasonal Porch Decorating',
-  '/services/celebration-setups.html': 'Celebration Setups',
+  '/services/party-decor-memphis.html': 'Celebration Setups',
   '/contact.html': 'Request a Quote',
   '/pricing.html': 'Pricing',
   '/how-it-works.html': 'How It Works',

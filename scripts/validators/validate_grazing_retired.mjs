@@ -74,9 +74,9 @@ const selfFails = [];
 {
   const m = new Map(good); m.delete(OLD_URLS[0]);
   if (!redirectProblems(m, real).length) selfFails.push('a missing redirect was not caught');
-  const two = new Map(good); two.set('/services/celebration-setups', { to: '/services/celebration-setups-memphis', status: 301 });
+  const two = new Map(good); two.set('/services/party-decor-memphis', { to: '/services/birthday-party-planner-memphis', status: 301 });
   if (!redirectProblems(two, real).length) selfFails.push('a two-hop redirect was not caught');
-  const fiveoh = new Map(good); fiveoh.set(OLD_URLS[1], { to: '/services/celebration-setups', status: 302 });
+  const fiveoh = new Map(good); fiveoh.set(OLD_URLS[1], { to: '/services/party-decor-memphis', status: 302 });
   if (!redirectProblems(fiveoh, real).length) selfFails.push('a 302 was not caught');
   if (!redirectProblems(good, () => false).length) selfFails.push('a dead target was not caught');
   const o2 = JSON.parse(JSON.stringify(offers)); o2.services.celebration.roomSetupPresets[0].total = 350;

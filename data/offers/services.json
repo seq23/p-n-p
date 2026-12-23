@@ -67,8 +67,14 @@
     },
     "celebration": {
       "name": "Celebration Setups",
-      "slug": "/services/celebration-setups.html",
+      "slug": "/services/party-decor-memphis.html",
       "price": "$450+",
+      "garland": {
+        "name": "Balloon garland",
+        "fromPrice": 400,
+        "maxFeet": 10,
+        "provenance": "Owner-approved 2026-12-22: $400+ installed, up to 10 feet, as one choice inside room decor. Shown once, as the quiet fourth row under the three room prices on /services/party-decor-memphis (scripts/lib/party_pages.js); never a page or a home-page card of its own."
+      },
       "summary": "Memphis hotel decor, party decor, birthday setups, romantic room setups, home celebrations, and surprise installations that need a stronger visual touch.",
       "includes": [
         "Decor styling for home or hotel settings",

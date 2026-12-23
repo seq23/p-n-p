@@ -4,20 +4,8 @@
   "_shape": "Each lead is checked by scripts/lib/page_shape.js at install time: 40-60 words AFTER the tokens are resolved, with a standalone \"is\" or \"are\". A lead out of shape fails the build and names the page.",
   "leads": {
     "services/baby-shower-decor-memphis.html": "Baby shower decor in Memphis is the styling Porch &amp; Party brings and sets up for a home shower or a brunch: a balloon display, a backdrop, a styled gift or cake table and soft colour direction. Setups start at {celebFrom}, quoted on the date and the scope.",
-    "services/birthday-party-decor-memphis.html": "Birthday party decor in Memphis is a balloon display, a backdrop and styled tables that Porch &amp; Party designs, brings and sets up for a home celebration or a hotel-room surprise. Setups start at {celebFrom} and are quoted on the date, the occasion and how much of the room is styled.",
-    "services/birthday-party-planner-memphis.html": {
-      "service": true,
-      "lead": "A birthday party planner in Memphis, in the way most hosts mean it, is someone who styles the room rather than runs the day. Porch &amp; Party designs the look, brings everything and sets it up for kids', adult and hotel-room birthdays. Setups start at {celebFrom}.",
-      "replace": [
-        [
-          "<p class=\"muted\">Home, hotel-room, and small-venue birthday setups for Memphis, Germantown, Collierville, Bartlett, Lakeland, Arlington, Southaven, and Olive Branch.</p>",
-          "<p class=\"muted\">Home, hotel-room, and small-venue birthday setups across the Memphis area.</p>"
-        ]
-      ]
-    },
     "services/bridal-shower-decor-memphis.html": "Bridal shower decor in Memphis is the room, table and focal styling Porch &amp; Party sets up before guests arrive: a balloon display, a backdrop, a styled dessert or gift table, and colour direction taken from the wedding. Setups start at {celebFrom}, quoted on the date and the scope.",
     "services/budget-party-decor-memphis.html": "Budget-aware party decor in Memphis is one strong focal setup instead of a fully styled room. Porch &amp; Party puts the balloons, the backdrop or the table where they will actually be photographed, with clear colour direction. Setups start at {celebFrom} and are quoted before anything is booked.",
-    "services/celebration-setups-memphis.html": "A celebration setup in Memphis is party decor Porch &amp; Party designs, brings and installs for you: balloons, a backdrop and styled tables, in a home, a hotel room or a small event space, for birthdays, showers and romantic surprises. Setups start at {celebFrom}.",
     "services/christmas-porch-decorating.html": {
       "service": true,
       "lead": "Christmas porch decorating in Memphis is a seasonal front-entry install Porch &amp; Party designs, brings and sets up for you: a wreath, door garland, lit accents, planters and styled steps. Christmas packages start at {christmasFrom}, and January takedown is included.",
@@ -77,7 +65,6 @@
       ]
     },
     "services/luxury-party-decor-memphis.html": "Luxury party decor in Memphis is a fuller version of the same service: Porch &amp; Party styles more of the room, with a stronger focal setup, a richer balloon direction and more layered tables. Elevated setups are quoted on their scope and start at {celebFrom}.",
-    "services/party-decor-memphis.html": "Memphis party decor is balloon work, a backdrop and styled tables that Porch &amp; Party designs, brings and sets up for birthdays, showers, hotel-room surprises and home celebrations. Setups start at {celebFrom} and are quoted on the date, the occasion and how much of the room is styled.",
     "services/small-porch-decorating.html": {
       "service": true,
       "lead": "Small porch decorating in Memphis is a seasonal setup sized to a stoop or a narrow entry. Porch &amp; Party styles the door, the step and a planter or two rather than a full porch and walkway. Fall packages start at {fallFrom} and Christmas at {christmasFrom}.",

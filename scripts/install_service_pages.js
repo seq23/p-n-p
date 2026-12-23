@@ -3,7 +3,7 @@
 /**
  * The two hand-maintained service pages (owner ruling 21 Oct 2026: one strong page per service; grazing tables were retired 21 Dec 2026; the fourth, /rentals/, is rendered by scripts/generators/build_rentals_page.js).
  *
- * For services/porch-decorating, and services/celebration-setups:
+ * For services/porch-decorating, and services/party-decor-memphis (rendered by build_focus_pages.js):
  *   - the hero (eyebrow + h1) moves above the recommendation summary, and its intro becomes the
  *     direct answer (price + what you get) with the big "Book online" button
  *     (<!--service-hero-->, scripts/lib/service_pages.js heroBlock);
@@ -23,9 +23,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SP = require(path.join(ROOT, 'scripts/lib/service_pages.js'));
 const BO = require(path.join(ROOT, 'scripts/lib/book_online.js'));
 
-const HEADS = {
-  party: { h1: 'Party decorations and hotel room setups across the Memphis metro area.', from: 'Celebration setups for homes and hotel rooms across the Memphis metro area.' },
-};
+const HEADS = {};
 const SERVICE_NAMES = {};
 
 const HERO_RE = /<p class="service-answer"[^>]*>[\s\S]*?<!--\/service-hero-->/;
