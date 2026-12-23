@@ -185,7 +185,17 @@ export function parseRequestFormWorkflow(text) {
       /xvfb-run\b[^\n]*validate_request_form_e2e\.mjs[^\n]*--headed/.test(e2eBlock)
   );
 
+  // The e2e job runs one leg per device: which devices have a leg, and does the run use it.
+  const matrixDevices = e2eBlock
+    ? [...e2eBlock.matchAll(/^\s*-\s*\{?\s*device:\s*([\w-]+)/gm)].map((m) => m[1])
+    : [];
+  const passesMatrixDevice = Boolean(
+    e2eBlock && /validate_request_form_e2e\.mjs[^\n]*--device\s+\$\{\{\s*matrix\.device\s*\}\}/.test(e2eBlock)
+  );
+
   return {
+    matrixDevices,
+    passesMatrixDevice,
     hasPullRequest: Boolean(prBlock),
     prPaths: parseYamlList(prBlock, 'paths'),
     hasPush: Boolean(pushBlock),
@@ -416,8 +426,14 @@ export function checkAll({ workflowFiles, e2eWorkflowText, e2eScriptText, schedu
     errors.push('changed job in request-form-e2e.yml has no decide step run script');
   }
 
+  if (!wf.passesMatrixDevice) {
+    errors.push('e2e job in request-form-e2e.yml must pass --device ${{ matrix.device }} to the form script');
+  }
   const { allDeviceIds, declaredDevices } = parseDeviceIds(e2eScriptText);
   for (const id of EXPECTED_DEVICE_IDS) {
+    if (!wf.matrixDevices.includes(id)) {
+      errors.push(`the e2e job matrix in request-form-e2e.yml has no leg for device "${id}"`);
+    }
     if (!allDeviceIds.includes(id)) {
       errors.push(`validate_request_form_e2e.mjs ALL_DEVICE_IDS is missing device "${id}"`);
     }
@@ -499,8 +515,15 @@ jobs:
     needs: changed
     if: needs.changed.outputs.run != 'false'
     runs-on: ubuntu-26.04
+    strategy:
+      matrix:
+        include:
+          - { device: iphone-safari, engine: webkit }
+          - { device: android-chrome, engine: chromium }
+          - { device: desktop-chrome, engine: chromium }
+          - { device: desktop-firefox, engine: firefox }
     steps:
-      - run: xvfb-run -a node scripts/validators/validate_request_form_e2e.mjs --headed --db "$DB"
+      - run: xvfb-run -a node scripts/validators/validate_request_form_e2e.mjs --headed --device \${{ matrix.device }} --db "$DB"
 `;
 
   const fixtureWorkflows = [
@@ -569,6 +592,19 @@ const ALL_DEVICE_IDS = ['iphone-safari', 'android-chrome', 'desktop-chrome', 'de
     scheduleText: '# Schedule\nNothing here.\n',
   });
   if (!noSchedule.errors.some((e) => /SCHEDULE\.md/.test(e))) return false;
+
+  // 8. A device with no leg in the job matrix fails.
+  const noLeg = checkAll({
+    ...base,
+    e2eWorkflowText: goodWorkflow.replace('          - { device: desktop-firefox, engine: firefox }\n', ''),
+  });
+  if (!noLeg.errors.some((e) => /no leg for device "desktop-firefox"/.test(e))) return false;
+  // 9. Legs that all run the whole script (no --device) fail.
+  const noDeviceFlag = checkAll({
+    ...base,
+    e2eWorkflowText: goodWorkflow.replace(' --device ${{ matrix.device }}', ''),
+  });
+  if (!noDeviceFlag.errors.some((e) => /must pass --device/.test(e))) return false;
 
   return true;
 }

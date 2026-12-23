@@ -122,6 +122,17 @@ jobs:
     # GitHub move of ubuntu-latest never turns main red unseen; bump it in its own PR.
     runs-on: ubuntu-26.04
     timeout-minutes: 30
+    # One leg per device, side by side (all four in one job ran past five minutes). Each leg has
+    # its own local database and installs only its own browser; every path still runs on every
+    # device. validate:form-matrix-ci fails if a device is missing here.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: iphone-safari, engine: webkit }
+          - { device: android-chrome, engine: chromium }
+          - { device: desktop-chrome, engine: chromium }
+          - { device: desktop-firefox, engine: firefox }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -131,7 +142,7 @@ jobs:
       - name: Install Playwright browsers and wrangler
         run: |
           npm i --no-save --no-package-lock playwright@1.65.2 wrangler@4
-          npx playwright install --with-deps chromium webkit firefox
+          npx playwright install --with-deps ${{ matrix.engine }}
       - name: Start the site locally (local D1 + R2, Turnstile TEST keys)
         run: |
           # The AI binding is remote-only (it needs a Cloudflare login); the form path never calls it.
@@ -148,10 +159,10 @@ jobs:
             sleep 1
           done
           echo "NAMED STOP [LOCAL_SITE_DOWN]: wrangler pages dev did not answer /request"; tail -40 wrangler-dev.log; exit 1
-      - name: Request form matrix (4 devices x every path)
+      - name: Request form matrix (every path on ${{ matrix.device }})
         run: |
           DB=$(ls .wrangler/state/v3/d1/miniflare-D1DatabaseObject/*.sqlite | grep -v metadata | head -1)
-          xvfb-run -a node scripts/validators/validate_request_form_e2e.mjs --headed --db "$DB" --shots request-form-e2e
+          xvfb-run -a node scripts/validators/validate_request_form_e2e.mjs --headed --device ${{ matrix.device }} --db "$DB" --shots request-form-e2e
       - name: Server log on failure
         if: failure()
         run: tail -60 wrangler-dev.log || true
@@ -159,6 +170,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: request-form-e2e
+          name: request-form-e2e-${{ matrix.device }}
           path: request-form-e2e
           if-no-files-found: warn
