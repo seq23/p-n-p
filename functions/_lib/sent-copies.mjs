@@ -9,10 +9,11 @@ export const FROM_ADDRESS = 'Porch & Party <hello@porchandparty901.com>'; // wor
 
 const enc = new TextEncoder();
 
-export async function keepSentCopy(env, { invoiceId, payload, pdfBytes, now = new Date() }) {
+export async function keepSentCopy(env, { invoiceId, payload, pdfBytes, now = new Date(), tag = '' }) {
   if (!env.RECEIPTS || !env.DB) return { ok: false, error: 'no bucket' };
   const sentAt = now.toISOString().replace(/\.\d+Z$/, 'Z');
-  const prefix = `${SENT_PREFIX}/${invoiceId}/${sentAt.replace(/[-:]/g, '')}`;
+  // tag: two copies in the same second must not write over each other's files.
+  const prefix = `${SENT_PREFIX}/${invoiceId}/${sentAt.replace(/[-:]/g, '')}${tag ? `-${tag}` : ''}`;
   try {
     const meta = { from: FROM_ADDRESS, to: payload.to, copyTo: payload.bcc || '', replyTo: payload.replyTo || '', subject: payload.subject, sent_at: sentAt };
     await env.RECEIPTS.put(`${prefix}/email.html`, enc.encode(payload.html || ''), { httpMetadata: { contentType: 'text/html; charset=utf-8' } });
@@ -37,11 +38,19 @@ export function sentWhen(iso) {
   return `${day}, ${time}`;
 }
 
+// The "What we sent" list, newest first: every kept invoice email, and every copy sent again by
+// email or text (invoice_copy_sends, migration 0035). id '' = nothing kept to open.
 export async function sentCopies(db, invoiceId) {
-  try {
-    const { results } = await db.prepare('SELECT * FROM invoice_sent_copies WHERE invoice_id = ?1 ORDER BY id DESC').bind(invoiceId).all();
-    return (results || []).map((r) => ({ ...r, when: sentWhen(r.sent_at) }));
-  } catch { return []; }
+  const read = async (sql) => {
+    try { return (await db.prepare(sql).bind(invoiceId).all()).results || []; } catch { return []; }
+  };
+  const kept = await read('SELECT * FROM invoice_sent_copies WHERE invoice_id = ?1 ORDER BY id DESC');
+  const copies = await read('SELECT * FROM invoice_copy_sends WHERE invoice_id = ?1 ORDER BY at DESC, rowid DESC');
+  const copied = new Set(copies.map((c) => c.sent_copy_id).filter(Boolean));
+  return [
+    ...kept.filter((r) => !copied.has(r.id)),
+    ...copies.map((c) => ({ id: c.sent_copy_id || '', sent_at: c.at, to_email: c.to_email, channel: c.channel, state: c.state, copy: true })),
+  ].sort((a, b) => String(b.sent_at).localeCompare(String(a.sent_at))).map((r) => ({ ...r, when: sentWhen(r.sent_at) }));
 }
 
 export async function sentCopy(env, invoiceId, copyId) {

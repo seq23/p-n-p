@@ -452,19 +452,35 @@ async function noteFor(env, invoice, lines, { view = false } = {}) {
   return pickupNote(lines, PRICE_TABLE, { invoice, paidCents: paid, delivery: businessDelivery(req), view });
 }
 
+// The words that go with the PDF when it is texted.
+async function invoiceText(env, loaded, settings, pickup) {
+  return textMessage({ invoice: loaded.invoice, lines: loaded.lines, settings, meet: PRICE_TABLE.pickupWhere, jobDate: await jobDateOf(env, loaded.invoice), pickup, ...(await paidFor(env, loaded.invoice)) });
+}
+
 // The invoice PDF as it reads now: the /invoice.pdf route and the copy kept when it is emailed.
 async function invoicePdf(env, invoice, lines, settings) {
   return renderInvoicePdf({ invoice, lines, settings, contact: CONTACT, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)) });
 }
 
-async function emailParts(env, invoice, lines, settings, forPreview) {
+async function emailParts(env, invoice, lines, settings, forPreview, { copy = false } = {}) {
   const qrSrc = settings.qr_png ? (forPreview ? '/api/admin/qr.png' : 'cid:pnp-payment-qr') : null;
-  const rendered = renderInvoiceEmail({ invoice, lines, settings, contact: CONTACT, qrSrc, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)) });
-  const attachments = settings.qr_png && !forPreview ? [{
+  const rendered = renderInvoiceEmail({ invoice, lines, settings, contact: CONTACT, qrSrc, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)), copy });
+  // A paid-in-full copy says nothing about how to pay, so it carries no QR either.
+  const attachments = settings.qr_png && !forPreview && rendered.howToPay ? [{
     contentBase64: settings.qr_png, filename: settings.qr_type === 'image/jpeg' ? 'payment-qr.jpg' : 'payment-qr.png',
     type: settings.qr_type || 'image/png', disposition: 'inline', contentId: 'pnp-payment-qr',
   }] : [];
   return { ...rendered, attachments };
+}
+
+// Hands one email to pnp-mailer. unsure: no readable answer came back, so it may or may not have gone.
+async function mailOut(env, payload) {
+  try {
+    const res = await env.MAILER.fetch('https://pnp-mailer.internal/send', { method: 'POST', headers: mailerHeaders(env), body: JSON.stringify(payload) });
+    let out;
+    try { out = await res.json(); } catch { return { ok: false, unsure: res.ok, error: `mailer answered ${res.status}` }; }
+    return res.ok && out && out.ok ? out : { ok: false, error: (out && out.error) || `mailer answered ${res.status}` };
+  } catch (e) { return { ok: false, unsure: true, error: String(e && e.message ? e.message : e) }; }
 }
 
 async function deliver(env, id, test) {
@@ -486,12 +502,7 @@ async function deliver(env, id, test) {
     subject: test ? `TEST ${parts.subject}` : parts.subject,
     html: parts.html, text: parts.text, attachments: parts.attachments,
   };
-  let out = {};
-  try {
-    const res = await env.MAILER.fetch('https://pnp-mailer.internal/send', { method: 'POST', headers: mailerHeaders(env), body: JSON.stringify(payload) });
-    try { out = await res.json(); } catch { out = { ok: false, error: `mailer answered ${res.status}` }; }
-    if (!res.ok) out.ok = false;
-  } catch (e) { out = { ok: false, error: String(e && e.message ? e.message : e) }; }
+  const out = await mailOut(env, payload);
   if (!out.ok) return { ok: false, error: `The email did not go out. Nothing was changed; please try again in a minute. (${out.error || 'no answer'})` };
   if (test) return { ok: true, message: `Test copy sent ✓ to ${FROM_EMAIL}` };
   // Keep the exact copy (sent-copies.mjs): the HTML and text the mailer got, and the PDF as it reads now.
@@ -510,11 +521,127 @@ function afterSend(id, result) {
   return redirect(`/admin/invoices/${id}?${result.ok ? 'm' : 'e'}=${encodeURIComponent(result.ok ? result.message : result.error)}`);
 }
 
+// ---- Send a copy (22 Dec 2026) --------------------------------------------------------------
+// A copy is never the invoice's send: nothing here writes the invoices row, the request or the
+// calendar, so sent_at, status, reminders and everything timed from them stay as they were.
+
+// One address, on file or typed for this copy. Strict on purpose: a space, line break, comma,
+// semicolon, quote or angle bracket could make two addresses or add a header.
+const ONE_ADDRESS = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+$/;
+export function copyAddress(raw) {
+  const s = String(raw || '').trim();
+  return s.length <= 254 && ONE_ADDRESS.test(s) ? s : '';
+}
+
+// Why this invoice has no copy to send ('' = it can).
+function copyBlocker(invoice, lines) {
+  if (invoice.status === 'void') return 'This invoice is void, so there is no copy to send.';
+  if (invoice.status === 'draft') return 'This invoice has not been sent yet, so there is no copy. Open it and tap Send invoice.';
+  if (!lines.length) return 'This invoice has no lines, so there is nothing to copy.';
+  const unpriced = lines.filter(needsPrice);
+  if (unpriced.length) return `No copy yet: ${unpriced.map((l) => l.description).join(', ')} has no price. Tap Change the invoice and type the price first.`;
+  return '';
+}
+
+const newSendKey = () => crypto.randomUUID().replace(/-/g, '');
+const nowUtc = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+
+// Email one copy of invoice `invoiceId` to the one address `to`. Call it only after a person has
+// seen that exact address and said yes. `key` names that one yes: the same key never sends twice.
+// -> { ok: true, message } or { ok: false, error, unsure? }. unsure = it may have gone.
+export async function sendInvoiceCopy(env, { invoiceId, to, key }) {
+  const no = (error, extra = {}) => ({ ok: false, error, ...extra });
+  const loaded = await loadInvoice(env.DB, invoiceId);
+  if (!loaded) return no('That invoice was not found.');
+  const { invoice, lines } = loaded;
+  const blocked = copyBlocker(invoice, lines);
+  if (blocked) return no(blocked);
+  const address = copyAddress(to);
+  if (!address) return no('That is not one email address, so nothing was sent. Check it and try again.');
+  if (!/^[A-Za-z0-9-]{16,64}$/.test(String(key || ''))) return no('Nothing was sent. Open Send a copy again.');
+  if (!env.MAILER) return no('Email is not connected on this copy of the site, so nothing was sent.');
+  // Claim the key before the mailer: the second tap of a double tap finds it taken.
+  let claimed;
+  try {
+    claimed = (await env.DB.prepare("INSERT OR IGNORE INTO invoice_copy_sends (send_key, invoice_id, channel, to_email, state, at) VALUES (?1, ?2, 'email', ?3, 'sending', ?4)")
+      .bind(key, invoice.id, address, nowUtc()).run()).meta.changes === 1;
+  } catch (e) {
+    console.error('copy claim', invoice.id, e && e.message);
+    return no('The copy did not send: the log could not be written. Try again in a minute.');
+  }
+  if (!claimed) {
+    const prior = await env.DB.prepare('SELECT invoice_id, to_email, state FROM invoice_copy_sends WHERE send_key = ?1').bind(key).first();
+    if (!prior || prior.invoice_id !== invoice.id || prior.to_email !== address) return no('Nothing was sent. Open Send a copy again.');
+    return prior.state === 'sent' ? { ok: true, message: `Copy sent ✓ to ${address}` } : no(`That copy to ${address} was already started and is not confirmed yet. Check What we sent in a minute before sending another.`, { unsure: true });
+  }
+  const release = () => env.DB.prepare('DELETE FROM invoice_copy_sends WHERE send_key = ?1').bind(key).run().catch((e) => console.error('copy release', invoice.id, e && e.message));
+  let settings; let payload;
+  try {
+    settings = await getSettings(env.DB);
+    const parts = await emailParts(env, invoice, lines, settings, false, { copy: true });
+    payload = { to: address, ...ownerCopy('invoice'), replyTo: FROM_EMAIL, subject: parts.subject, html: parts.html, text: parts.text, attachments: parts.attachments };
+  } catch (e) {
+    await release();
+    console.error('copy build', invoice.id, e && e.message);
+    return no('The copy did not send: the invoice could not be put together. Try again in a minute.');
+  }
+  const out = await mailOut(env, payload);
+  if (!out.ok) {
+    // Unsure keeps the claim: this yes can never send again, and the list says "not confirmed".
+    if (out.unsure) return no(`We could not tell whether the copy to ${address} went out. It shows under What we sent as not confirmed. Ask the customer before you send it again.`, { unsure: true });
+    await release();
+    return no(`The copy did not send. Nothing was logged or changed; try again in a minute. (${out.error})`);
+  }
+  let pdfBytes = null;
+  try { pdfBytes = await invoicePdf(env, invoice, lines, settings); } catch (e) { console.error('sent copy pdf', e && e.message); }
+  const kept = await keepSentCopy(env, { invoiceId: invoice.id, payload, pdfBytes, tag: key.slice(0, 8) });
+  try {
+    await env.DB.prepare("UPDATE invoice_copy_sends SET state = 'sent', sent_copy_id = (SELECT id FROM invoice_sent_copies WHERE r2_prefix = ?2) WHERE send_key = ?1").bind(key, kept.prefix || '').run();
+  } catch (e) { console.error('copy log', invoice.id, e && e.message); }
+  return { ok: true, message: `Copy sent ✓ to ${address}` };
+}
+
+// "Text the invoice (PDF)" on a sent invoice opened her phone's share menu (or the PDF). That is
+// all the server can know, so that is all it logs.
+async function logInvoiceText(env, id) {
+  const loaded = await loadInvoice(env.DB, id);
+  if (!loaded || copyBlocker(loaded.invoice, loaded.lines)) return false;
+  await env.DB.prepare("INSERT INTO invoice_copy_sends (send_key, invoice_id, channel, state, at) VALUES (?1, ?2, 'text', 'opened', ?3)").bind(newSendKey(), id, nowUtc()).run();
+  return true;
+}
+
+// GET: the three ways. POST without confirm=yes: show the exact address and ask. POST with it: send.
+async function copyRoute(env, request, id, url) {
+  const loaded = await loadInvoice(env.DB, id);
+  if (!loaded) return htmlResponse(V.layout('Not found', '<p>No such invoice.</p>', { screen: 'notfound', back: { href: '/admin/invoices', label: 'Back to invoices' } }), 404);
+  const { invoice, lines } = loaded;
+  const form = request.method === 'POST' ? await request.formData() : null;
+  if (form && form.get('channel') === 'text') return new Response(null, { status: (await logInvoiceText(env, id)) ? 204 : 409 });
+  const back = (error) => redirect(`/admin/invoices/${id}/copy?e=${encodeURIComponent(error)}`);
+  const balance = (await balances(env.DB))[id];
+  const blocked = copyBlocker(invoice, lines);
+  if (form && !blocked) {
+    const to = String(form.get('to') || '');
+    const address = copyAddress(to);
+    if (!address) return back(to.trim() ? `"${to.trim().slice(0, 120)}" is not one email address, so nothing was sent.` : 'Type an email address first.');
+    if (form.get('confirm') !== 'yes') return htmlResponse(V.copyConfirmPage({ eventDate: await jobDateOf(env, invoice), invoice, balance, to: address, sendKey: newSendKey() }));
+    const result = await sendInvoiceCopy(env, { invoiceId: id, to: address, key: String(form.get('key') || '') });
+    return result.ok ? afterSend(id, result) : back(result.error);
+  }
+  const smsText = blocked ? '' : await invoiceText(env, loaded, await getSettings(env.DB), await noteFor(env, invoice, lines, { view: true }));
+  return htmlResponse(V.copyPage({ eventDate: await jobDateOf(env, invoice), invoice, balance, blocked, smsText, onFile: copyAddress(invoice.customer_email), sentCopies: await sentCopies(env.DB, id), error: url.searchParams.get('e') || '' }));
+}
+
 async function sendInvoice(env, request, id) {
   const form = await request.formData();
   const test = form.get('test') === '1';
   // A real send needs the second tap ("Yes, send it"); only the test copy to our own inbox skips it.
   if (!test && form.get('confirm') !== 'yes') return redirect(`/admin/invoices/${id}?e=${encodeURIComponent('Not sent. Tap Send, then Yes, send it.')}`);
+  // Sending an already-sent invoice again is Send a copy (the old Resend moved sent_at).
+  if (!test) {
+    const row = await env.DB.prepare('SELECT status FROM invoices WHERE id = ?1').bind(id).first();
+    if (row && row.status !== 'draft' && row.status !== 'void') return redirect(`/admin/invoices/${id}/copy`);
+  }
   return afterSend(id, await deliver(env, id, test));
 }
 
@@ -1144,7 +1271,7 @@ async function routeAdmin(context) {
         const settings = await getSettings(env.DB);
         const emailHtml = (await emailParts(env, loaded.invoice, loaded.lines, settings, true)).html;
         const pickup = await noteFor(env, loaded.invoice, loaded.lines, { view: true });
-        const smsText = textMessage({ invoice: loaded.invoice, lines: loaded.lines, settings, meet: PRICE_TABLE.pickupWhere, jobDate: await jobDateOf(env, loaded.invoice), pickup, ...(await paidFor(env, loaded.invoice)) });
+        const smsText = await invoiceText(env, loaded, settings, pickup);
         const balance = (await balances(env.DB))[id];
         if (balance) Object.assign(balance, await depositHeld(env.DB, id));
         const payments = (await paymentsByInvoice(env.DB))[id] || [];
@@ -1173,6 +1300,7 @@ async function routeAdmin(context) {
         return htmlResponse(V.sentCopyPage({ invoice: loaded.invoice, copy, html: html ? dec.decode(html) : '', text: text ? dec.decode(text) : '', hasPdf }));
       }
       if (segs[2] === 'send' && method === 'POST') return sendInvoice(env, request, id);
+      if (segs.length === 3 && segs[2] === 'copy' && (method === 'GET' || method === 'POST')) return copyRoute(env, request, id, url);
       if (segs[2] === 'status' && method === 'POST') return changeStatus(env, request, id);
       if (segs[2] === 'deposit' && method === 'POST') return AM.depositOutcome(env, request, id);
       if (segs[2] === 'invoice.pdf' && method === 'GET') {

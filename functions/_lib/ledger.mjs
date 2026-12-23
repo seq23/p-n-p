@@ -75,6 +75,11 @@ export function balanceWords(bal) {
   return bal.paidInFull ? 'Paid in full ✓' : '';
 }
 
+// What a copy of an invoice says about money today: "$130 due · $50 received", "Paid in full ✓ · $380 received".
+export function standingWords(bal) {
+  return [balanceWords(bal), bal && bal.paid ? `${dollars(bal.paid)} received` : ''].filter(Boolean).join(' · ');
+}
+
 export function depositWords(bal) {
   if (!bal || bal.void || !bal.refundable) return '';
   return `Damage deposit ${money(bal.refundable)}, refundable${bal.depositOwed > 0 ? ' (not collected yet)' : ' (collected)'}`;
