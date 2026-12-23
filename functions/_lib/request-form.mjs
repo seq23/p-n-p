@@ -67,7 +67,7 @@ export const RETIRED_SERVICE_KEYS = ['grazing'];
 export const RETIRED_SERVICE_MESSAGE = 'We no longer offer grazing tables. We do porch decorating, party and hotel decor, and game rentals. Your answers are kept below: pick one of those and send again.';
 
 const EVENT_TYPES = ['Birthday', 'Anniversary', 'Proposal', 'Baby or bridal shower', 'Graduation', 'Holiday or other'];
-const TAKEDOWN = (price) => [['yes', `Yes, take it down (from $${price}+)`], ['no', "No, I'll handle it"], ['not_sure', 'Not sure yet']];
+const TAKEDOWN = (price) => [['yes', `Yes, take it down ($${price})`], ['no', "No, I'll handle it"], ['not_sure', 'Not sure yet']];
 export const TAKEDOWN_PLAN = { yes: 'scheduled', no: 'customer_handles', not_sure: 'not_sure' };
 // Hotel setups happen around check-in (owner, 5 Nov 2026).
 // Inspiration photos (owner, 5 Nov 2026): optional, up to 5, each cleaned like the ID photo.

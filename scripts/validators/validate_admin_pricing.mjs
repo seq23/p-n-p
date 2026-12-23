@@ -107,6 +107,8 @@ for (const key of PS.SECTION_KEYS) {
 
 // The private box: from invoiceQuickAdds + the hold length, and only on the page.
 const priv = (page) => (sectionHtml(page, 'rentals').match(/data-private>([\s\S]*?)<\/div>/) || ['', ''])[1];
+// Takedown is a flat price in the admin summary too (owner, 21 Dec 2026).
+must(!/\$75\+/.test(live.page), 'the admin price summary shows takedown as $75+, it is a flat $75');
 must(priv(live.page).includes(`Business delivery ${usd(services.invoiceQuickAdds.deliveryFee)}`), 'the private box lacks business delivery from invoiceQuickAdds');
 must(priv(live.page).includes(usd(services.invoiceQuickAdds.extraGame)), 'the private box lacks the extra game price from invoiceQuickAdds');
 must(priv(live.page).includes(`held ${HOLD} hours`), 'the private box lacks the hold hours from rentalHolds');

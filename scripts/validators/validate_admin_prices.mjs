@@ -199,7 +199,7 @@ const expectInChecklist = [
   ...(ex['card-table'] && ex['card-table'].availableNow ? [[`card table $${ex['card-table'].dayPrice} / $${ex['card-table'].weekendPrice}`, 'worksheet card table']] : []),
   ...bundles.map((b) => [`${b.name.replace(/^The /, '')} $${b.dayPrice}${b.weekendPrice != null ? ` / $${b.weekendPrice} weekend` : ''}`, b.name]),
   [`$${games.damageDeposit} damage deposit + ${games.holdPercent}% holds the date`, 'damage deposit + hold'],
-  [`Takedown starts at $${services.addOns.takedown.fromPrice}`, 'takedown'],
+  [`Takedown is $${services.addOns.takedown.fromPrice}`, 'takedown'],
 ];
 if (liveChecklistSource(FIXTURE, fs.readFileSync(path.join(ROOT, 'functions/_lib/assets/walkthrough-checklist.html.txt'), 'utf8')) !== fs.readFileSync(path.join(ROOT, 'functions/_lib/assets/walkthrough-checklist.html.txt'), 'utf8')) errors.push('the live checklist differs from the approved file for the seed inventory: checklist-source.mjs changed the approved wording');
 for (const [needle, what] of expectInChecklist) {

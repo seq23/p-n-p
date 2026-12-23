@@ -22,10 +22,12 @@
 // needs: playwright (CI installs it: .github/workflows/header-fit.yml)
 import fs from 'node:fs';
 import http from 'node:http';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const { serviceOf } = createRequire(import.meta.url)('../lib/site_chrome.js');
 const arg = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : null; };
 const PHONES = [320, 360, 375, 390, 414];
 const DESKTOP = [768, 1366];
@@ -187,7 +189,7 @@ function measure() {
   };
 }
 
-function check(m, where) {
+function check(m, where, p) {
   const e = [];
   if (m.error) return [`${where}: ${m.error}`];
   // A page that scrolls sideways on a phone fails, naming its widest element; on wider screens it is reported.
@@ -220,7 +222,9 @@ function check(m, where) {
     if (by.book && by.book.text !== 'Book online') e.push(`${where}: desktop Book reads "${by.book.text}"`);
     if (by.call && by.call.href !== TEL) e.push(`${where}: call dials ${by.call.href}, not ${TEL}`);
   }
-  if (by.book && by.book.href !== '/request') e.push(`${where}: Book opens ${by.book.href}, not /request`);
+  // On a service page Book opens the form with that service chosen.
+  const bookHref = serviceOf(p) ? `/request?service=${serviceOf(p)}#request-form` : '/request';
+  if (by.book && by.book.href !== bookHref) e.push(`${where}: Book opens ${by.book.href}, not ${bookHref}`);
   return e;
 }
 
@@ -312,7 +316,7 @@ try {
             await page.screenshot({ path: path.join(SHOTS, `header-${vw}-${scheme}.png`), clip: { x: 0, y: 0, width: vw, height: 120 } });
           }
           await page.close();
-          const e = check(m, where);
+          const e = check(m, where, p);
           errors.push(...e);
           if (!m.error) measured += 1;
           if (p === pages[0] || e.length) rows.push(`${where}: row ${m.controls?.map((c) => c.missing ? `${c.name}=MISSING` : `${c.name} ${c.left.toFixed(0)}-${c.right.toFixed(0)}`).join(', ')}; header ${m.headerScroll}px; 901 badge ${m.plaquePx}px`);
@@ -356,6 +360,36 @@ try {
     }
   }
   await small.close();
+
+  // And every service page shows its main button on that first screen, in light and dark.
+  const services = fs.readdirSync(path.join(ROOT, 'services')).filter((n) => n.endsWith('.html') && n !== 'index.html').map((n) => `/services/${n.slice(0, -5)}`);
+  if (services.length < 15) errors.push(`first-screen button: only ${services.length} service pages found`);
+  for (const scheme of ['light', 'dark']) {
+    const phone = await browser.newContext({ viewport: { width: 320, height: 568 }, colorScheme: scheme, deviceScaleFactor: 1 });
+    let onScreen = 0;
+    for (const p of services) {
+      try {
+        const page = await phone.newPage();
+        await page.goto(head.origin + p, { waitUntil: 'load', timeout: 45000 });
+        await page.evaluate(() => document.fonts.ready);
+        const got = await page.evaluate(() => {
+          const a = document.querySelector('main .btn-row a[class*="btn-"]');
+          if (!a) return null;
+          const b = a.getBoundingClientRect();
+          const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          return { label: a.textContent.trim(), bottom: Math.round(b.bottom), seen: b.height > 0 && a.contains(hit) };
+        });
+        await page.close();
+        if (!got) errors.push(`${p} @ 320px ${scheme}: no main button found`);
+        else if (got.bottom > 568 || !got.seen) errors.push(`${p} @ 320px ${scheme}: "${got.label}" ends at ${got.bottom} px, not on the first 320x568 screen`);
+        else onScreen += 1;
+      } catch (err) {
+        errors.push(`${p} @ 320px ${scheme}: did not load (${err.message.split('\n')[0]})`);
+      }
+    }
+    await phone.close();
+    rows.push(`320x568 ${scheme}: main button on the first screen of ${onScreen} of ${services.length} service pages`);
+  }
 
   // From 400 px up unchanged: same header layout and pixels as the base commit.
   const base = arg('base');

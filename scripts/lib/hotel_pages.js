@@ -27,8 +27,8 @@ const SP = require(path.join(ROOT, 'scripts/lib/service_pages.js'));
 const PARTY = require(path.join(ROOT, 'scripts/lib/party_pricing.js'));
 const offers = require(path.join(ROOT, 'data/offers/services.json'));
 
-const { money, esc } = SP;
-const { fromMoney } = require(path.join(ROOT, 'scripts/lib/money.js'));
+const { esc } = SP;
+const { money, fromMoney } = require(path.join(ROOT, 'scripts/lib/money.js'));
 const HUB = SP.FOCUS.hotel;
 const PRESETS = offers.services.celebration.roomSetupPresets;
 const preset = (key) => {
@@ -67,7 +67,7 @@ const packagesLine = () => `${BASIC.name} starts at ${fromMoney(BASIC.total)}, $
 const accessLine = () => `You arrange permission with the hotel; most setups happen between 3 and 6 PM. LED candles only. ${takedownLine()}`;
 const windowLine = () => `We are usually at the hotel between 3 and 6 PM, around check-in time, and gone before your person walks in.`;
 const ledLine = () => 'We use LED candles only, never an open flame, so nothing sets off a smoke detector or breaks a hotel rule.';
-const takedownLine = () => `Takedown is optional: for a hotel room it is ${money(TAKEDOWN)}, and it is included with ${SIGNATURE.name}.`;
+const takedownLine = () => `Takedown is optional: for a hotel room it is ${money(TAKEDOWN)}, quoted with your setup, and it is included with ${SIGNATURE.name}.`;
 const hotelsLine = () => 'We decorate at many local hotels, from mid-range to luxury, and we are not affiliated with any of them: you book the room, we bring everything and set it up.';
 const blankHotel = () => 'No hotel booked yet? Leave the hotel blank on the request form and text it to us once you have it.';
 
@@ -102,7 +102,7 @@ const PAGES = [
       ['How far ahead should I book an anniversary hotel room setup?', 'Two to three weeks ahead is comfortable for most anniversaries. Weekends in February, spring and December fill first, so book earlier for those. If your date is close, send the request anyway and we will tell you within one business day.'],
       ['Do you use real candles?', 'No. We use LED candles only, never an open flame. They look warm in photos, they are safe to leave on while you are at dinner, and they keep you clear of hotel smoke-detector and fire rules.'],
       ['Can you decorate the room before we check in?', `We set up after check-in, usually between 3 and 6 PM. You check in, arrange access with the front desk or meet us at the room, and we are gone before you come back. Porch & Party is not affiliated with any hotel.`],
-      ['What happens to the decor afterwards?', `You keep it, or we come back for takedown. For a hotel room takedown is optional and ${money(TAKEDOWN)}, and it is included with ${SIGNATURE.name}.`],
+      ['What happens to the decor afterwards?', `You keep it, or we come back for takedown. For a hotel room takedown is optional: it is ${money(TAKEDOWN)}, quoted with your setup, and it is included with ${SIGNATURE.name}.`],
       ['How do I pay?', `Your date is held by ${offers.payment.decorHold}, paid by ${offers.payment.methods} from your invoice. The rest is due ${offers.payment.decorBalanceDue}.`],
     ],
   },
@@ -132,7 +132,7 @@ const PAGES = [
       ['Can you put his age in balloons?', 'Yes. Big gold, silver or black number balloons are part of most of our birthday rooms. Tell us his age and colors on the request form.'],
       ['When do you set up?', 'Usually between 3 and 6 PM, around check-in. One to three hours for most rooms, and we are gone before he walks in.'],
       ['Do I need to have the hotel booked first?', 'No. You can leave the hotel blank on the request form and text it to us once you have booked. We decorate at many local hotels, from mid-range to luxury.'],
-      ['Do you take it down?', `You keep it, or we come back for takedown: optional, ${money(TAKEDOWN)} for a hotel room, and included with ${SIGNATURE.name}.`],
+      ['Do you take it down?', `You keep it, or we come back for takedown: optional, ${money(TAKEDOWN)} for a hotel room, quoted with your setup, and included with ${SIGNATURE.name}.`],
     ],
   },
   {
@@ -192,7 +192,7 @@ const PAGES = [
       ['Can you write our names or a message?', 'Yes. A "Marry Me" sign is the classic; we can also do lettering, a banner or your names. Tell us on the request form.'],
       ['Are the candles real?', 'No. We use LED candles only, never an open flame. They look real in photos and keep you inside hotel fire and smoke-detector rules.'],
       ['How far ahead should I book?', 'Two to three weeks is comfortable; earlier for Valentine\'s Day, Christmas and New Year\'s Eve weekends. If your date is sooner, send the request and we will tell you within one business day.'],
-      ['Do you take it down?', `You keep it, or we come back for takedown: optional, ${money(TAKEDOWN)} for a hotel room, and included with ${SIGNATURE.name}.`],
+      ['Do you take it down?', `You keep it, or we come back for takedown: optional, ${money(TAKEDOWN)} for a hotel room, quoted with your setup, and included with ${SIGNATURE.name}.`],
     ],
   },
   {

@@ -140,7 +140,7 @@
       },
       {
         "q": "Do you offer take-down for seasonal porch decorating?",
-        "a": "Yes. For Christmas, January takedown is included in every package and the decor goes back with us. For fall, takedown is a flat $75 if you want it cleared away.",
+        "a": "Yes. For Christmas, January takedown is included in every package and the decor goes back with us. For fall, if you want it cleared away, takedown is $75, quoted with your setup.",
         "from": "/answers/christmas-porch-decorating-memphis"
       },
       {
@@ -172,12 +172,12 @@
       },
       {
         "q": "What can change the final quote for Seasonal Porch Decorating?",
-        "a": "Seasonal Porch Decorating starts at $600+. Takedown starts at $75+, quoted with your setup. {{takedownChristmas}} Final pricing depends on scale, material choice, and setup complexity.",
+        "a": "Seasonal Porch Decorating starts at $600+. Takedown is $75, quoted with your setup. {{takedownChristmas}} Final pricing depends on scale, material choice, and setup complexity.",
         "from": "/answers/halloween-porch-decorating-memphis"
       },
       {
         "q": "Do you offer take-down for seasonal porch decorating?",
-        "a": "Yes. Takedown starts at $75+, quoted with your setup. {{takedownChristmas}}",
+        "a": "Yes. Takedown is $75, quoted with your setup. {{takedownChristmas}}",
         "from": "/answers/halloween-porch-decorating-memphis"
       }
     ],
@@ -404,7 +404,7 @@
       {
         "from": "/guides/holiday-porch-decorating-service-memphis",
         "q": "Do I keep the decor?",
-        "a": "Fall: yes, the pumpkins and mums are yours, and takedown is a flat $75 if you want it cleared away. Christmas: January takedown is included and the decor goes back with us. To keep your Christmas decor, add $150 (Stoop), $300 (Classic), $500 (Grand) or $850 (Showstopper)."
+        "a": "Fall: yes, the pumpkins and mums are yours, and if you want it cleared away, takedown is $75, quoted with your setup. Christmas: January takedown is included and the decor goes back with us. To keep your Christmas decor, add $150 (Stoop), $300 (Classic), $500 (Grand) or $850 (Showstopper)."
       },
       {
         "from": "/guides/holiday-porch-decorating-service-memphis",

@@ -234,9 +234,25 @@ function isCurrent(href, currentPath) {
 
 const cur = (href, currentPath) => (isCurrent(href, currentPath) ? ' aria-current="page"' : '');
 
+/** The service a service page is about ('porch' or 'party'), '' on every other page. */
+function serviceOf(path) {
+  const m = /^\/services\/([a-z0-9-]+)$/.exec(String(path || ''));
+  if (!m) return '';
+  return /porch|front-door/.test(m[1]) ? 'porch' : 'party';
+}
+// A service page carries its service on <body> too: brand.css keys its phone first screen on it.
+const BODY_SERVICE_RE = /(<body\b[^>]*?)\s+data-service="(?:porch|party)"/;
+function withBodyService(html, service) {
+  const out = html.replace(BODY_SERVICE_RE, '$1');
+  return service ? out.replace(/<body\b/, `<body data-service="${service}"`) : out;
+}
+
 function header(currentPath) {
   const items = NAV_ITEMS.map((i) => `<a href="${i.href}"${cur(i.href, currentPath)}>${i.label}</a>`).join('');
-  const quote = (cls) => `<a href="${QUOTE.href}" class="${cls}"${QUOTE_ATTRS}>${QUOTE.label}</a>`;
+  // On a service page every Book button opens the form with that service already chosen.
+  const service = serviceOf(currentPath);
+  const bookHref = service ? `${QUOTE.href}?service=${service}#request-form` : QUOTE.href;
+  const quote = (cls) => `<a href="${bookHref}" class="${cls}"${QUOTE_ATTRS}>${QUOTE.label}</a>`;
   return `<header class="site-header pnp-header" ${MARK.header}><div class="pnp-header-inner">`
     + `<a class="pnp-logo" href="/" aria-label="Porch &amp; Party home"><span class="pp-wordmark" aria-hidden="true">Porch <i>&amp;</i> Party <span class="pp-plaque">901</span></span></a>`
     + `<nav class="site-nav pnp-nav" aria-label="Primary navigation">${items}</nav>`
@@ -246,7 +262,7 @@ function header(currentPath) {
     // its spoken name "Book online", and the link is the same /request (24 Nov 2026, header fit at 320 px).
     // The outer <span> is one flex item: as two items of the inline-flex button, the space before
     // "online" was dropped ("Bookonline", caught by the 414/768 px pixel comparison).
-    + `<a href="${QUOTE.href}" class="pnp-book-m" aria-label="${QUOTE.label}"${QUOTE_ATTRS}><span>${QUOTE_SHORT}<span class="pnp-book-rest">${QUOTE.label.slice(QUOTE_SHORT.length)}</span></span></a>`
+    + `<a href="${bookHref}" class="pnp-book-m" aria-label="${QUOTE.label}"${QUOTE_ATTRS}><span>${QUOTE_SHORT}<span class="pnp-book-rest">${QUOTE.label.slice(QUOTE_SHORT.length)}</span></span></a>`
     + `<a href="${C.telHref}" class="pnp-icon-call" aria-label="${CALL_LABEL}">${PHONE_SVG}</a>`
     + `<a href="#site-menu" class="pnp-toggle" aria-controls="site-menu" aria-label="Open menu">${BURGER_SVG}</a>`
     + `<button type="button" class="pnp-toggle" aria-expanded="false" aria-controls="site-menu" aria-label="Open menu" hidden>${BURGER_SVG}</button>`
@@ -342,7 +358,7 @@ function applySiteChrome(html, rel) {
   const headEnd = out.indexOf('</head>');
   if (headEnd < 0) throw new Error(`${rel}: no </head>`);
   if (!out.includes(MARK.css)) out = out.slice(0, headEnd) + cssLink() + out.slice(headEnd);
-  out = brandHead(out);
+  out = withBodyService(brandHead(out), serviceOf(sitePathOf(rel)));
   const ex = EXPLORE_RE.exec(out);
   if (!ex) throw new Error(`${rel}: footer has no Explore list for the Rentals link`);
   const list = ex[2];
@@ -399,6 +415,7 @@ function applySiteChrome(html, rel) {
 function withoutChrome(html) {
   return footerWithoutGrazing(html)
     .replace(HEADER_RE, '')
+    .replace(BODY_SERVICE_RE, '$1')
     .replace(/<link\b[^>]*data-site-chrome="(?:css|fonts|brand)"[^>]*>/g, '')
     .replace(ANY_FONTS_LINK_RE, '')
     .replace(FOOTER_GUIDES_RE, '')
@@ -416,6 +433,6 @@ function withoutChrome(html) {
 
 module.exports = {
   FIRST_TOUCH, NAV_ITEMS, QUOTE, QUOTE_ATTRS, RETIRED_FORM_RE, CALL_LABEL, MARK, LEGAL_LINKS, LEGAL_YEAR, footerAbout, legal, CSS_HREF, RENTALS_FOOTER, FAQ_FOOTER, ABOUT_FOOTER, HEADER_RE, EXPLORE_RE,
-  header, cssLink, fontsLink, brandLink, brandHead, GUIDES, PRICE_TOOLS, priceToolsFor, footerGuides, withPriceTools, FONTS_HREF, BRAND_CSS_HREF, sitePathOf, isCurrent, applySiteChrome, withoutChrome,
+  header, serviceOf, cssLink, fontsLink, brandLink, brandHead, GUIDES, PRICE_TOOLS, priceToolsFor, footerGuides, withPriceTools, FONTS_HREF, BRAND_CSS_HREF, sitePathOf, isCurrent, applySiteChrome, withoutChrome,
   isQuoteCta, retargetQuoteCtas
 };

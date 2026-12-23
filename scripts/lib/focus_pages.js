@@ -89,7 +89,7 @@ const PAGES = [
       faq('party', 'How much does party or room decor cost?', 'How much does a hotel room setup cost?'),
       ['What can a hotel room setup include?', 'Rose petals on the bed and a walkway, LED candles (never an open flame), ceiling balloons, a garland or arch, a banner or sign, and florals. Anniversaries, birthdays, proposals, Valentine\'s Day and "just because" are the usual reasons.'],
       ['How far ahead should I book?', 'Two to three weeks ahead is comfortable for most anniversaries and birthdays, and earlier for weekends in spring and December.'],
-      ['Do you take it down afterwards?', `You keep it, or we come back for takedown. For a hotel room takedown is optional and ${money(HP.TAKEDOWN)}, and it is included with Signature.`],
+      ['Do you take it down afterwards?', `You keep it, or we come back for takedown. For a hotel room takedown is optional: it is ${money(HP.TAKEDOWN)}, quoted with your setup, and it is included with Signature.`],
       ['How do I pay?', `Your date is held by ${PAY.decorHold}, paid by ${PAY.methods} from your invoice. The rest is due ${PAY.decorBalanceDue}. ${PAY.methods} only; we do not take cash or cards.`],
     ],
   },

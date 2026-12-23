@@ -138,12 +138,12 @@ td.blank{min-width:70px}
     <li>Entry or door moment for arrivals</li>
     <li>Favors, place cards, menu cards</li>
     <li>Kids' corner / activity table</li>
-    <li>Takedown afterwards ($75+) — date / time:</li>
+    <li>Takedown afterwards ($75) — date / time:</li>
   </ul>
 
   <h2>Notes &amp; sketch <small>layout, where each piece goes, sizes, anything promised</small></h2>
   <div class="lines"></div>
-  <div class="foot"><span>Party decor from $450+. Takedown starts at $75+, quoted with the setup.</span><span>Page 2 of 4</span></div>
+  <div class="foot"><span>Party decor from $450+. Takedown is $75, quoted with the setup.</span><span>Page 2 of 4</span></div>
 </section>
 
 <!-- PAGE 3: porch decor -->
@@ -189,13 +189,13 @@ td.blank{min-width:70px}
     <li>Signage, letters, a welcome sign</li>
     <li>Install date / time window</li>
     <li>Refresh visit mid-season?</li>
-    <li>Takedown ($75+) — date:</li>
+    <li>Takedown ($75) — date:</li>
     <li>Keep or return items after the season?</li>
   </ul>
 
   <h2>Notes &amp; sketch <small>where each piece goes, what they said no to, promises made</small></h2>
   <div class="lines"></div>
-  <div class="foot"><span>Seasonal porch decor from $600+. Takedown starts at $75+, quoted with the setup.</span><span>Page 3 of 4</span></div>
+  <div class="foot"><span>Seasonal porch decor from $600+. Takedown is $75, quoted with the setup.</span><span>Page 3 of 4</span></div>
 </section>
 
 <!-- PAGE 4: rentals + quote & close -->
@@ -240,7 +240,7 @@ td.blank{min-width:70px}
     <tr><td>Setup (party from $450+ · porch from $600+)</td><td class="blank"></td><td class="num blank"></td></tr>
     <tr><td>Add-on</td><td class="blank"></td><td class="num blank"></td></tr>
     <tr><td>Add-on</td><td class="blank"></td><td class="num blank"></td></tr>
-    <tr><td>Takedown ($75+)</td><td class="blank"></td><td class="num blank"></td></tr>
+    <tr><td>Takedown ($75)</td><td class="blank"></td><td class="num blank"></td></tr>
     <tr><td>Rentals (×$40 day / ×$60 weekend; screen $50 / $75; card table $15 / $25)</td><td class="blank"></td><td class="num blank"></td></tr>
     <tr><td><strong>Total</strong></td><td></td><td class="num blank"></td></tr>
     <tr><td><strong>Deposit to hold the date (50%)</strong></td><td></td><td class="num blank"></td></tr>

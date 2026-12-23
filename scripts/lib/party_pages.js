@@ -60,7 +60,7 @@ const PLANNER = {
   // the parent of a 16-year-old.
   images: ['assets/img/celebrations/owner-baby-shower-boxes.webp', 'assets/img/celebrations/owner-teddy-centerpiece.webp'],
   // The hero button is the quiet style and says what the header's marigold "Book online" does not.
-  heroCta: `<div class="btn-row hero-centered-cta"><a href="/request?service=party" class="btn-secondary" data-hero-quote>Request a Quote</a></div>`,
+  heroCta: `<div class="btn-row hero-centered-cta"><a href="/request?service=party" class="btn-primary" data-hero-quote>Request a Quote</a></div>`,
   answer: `Tell us the date, the age and the colors. We plan the look, bring everything and set it up before your guests arrive. From ${fromMoney(BASIC.total)}. ${LIMIT}`,
   faqH2: 'What do people ask about birthday party planning?',
   serviceName: 'Birthday party planning and decor in Memphis', serviceType: 'Birthday party planning and decor',

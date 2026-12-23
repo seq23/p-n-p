@@ -3,7 +3,7 @@
  * The one place a customer-facing dollar amount is formatted (owner, 21 Dec 2026:
  * "when u put prices u need to add a + sign like $450+").
  *
- *   money(450)      "$450"    a fixed price (a game, the weekend rate, a flat takedown, a deposit)
+ *   money(450)      "$450"    a fixed price (a game, the weekend rate, a deposit)
  *   fromMoney(450)  "$450+"   a STARTING price: every "from" price shown to a customer uses this
  *   fromRange(a,b)  "$700 to $1,850+"   a range of starting prices: the plus sits on the top end
  *
