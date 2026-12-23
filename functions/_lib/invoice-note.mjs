@@ -31,8 +31,44 @@ import { isRentalInvoice } from './pricing.mjs';
 export const LEGACY_DRAFT_NOTE = 'Pay the deposit to confirm your games. The rest is paid at pickup.';
 export const DELIVERY_LINE = /^delivery fee\b/i;
 
+// The permission line (owner, 22 Dec 2026): written quotes for hotel rooms, and for a home or rental
+// someone else owns, say it. Never on game rentals or a customer's own porch or home. THE one place
+// the sentence lives: the invoice page, the email, the text and the PDF all print it from here.
+export const PERMISSION_LINE = 'You arrange permission with the hotel or host.';
+// That one sentence as she might type it herself: any case or spacing, with or without the full stop.
+const TYPED = new RegExp(PERMISSION_LINE.replace(/\.$/, '').split(' ').join('\\s+') + '\\.?', 'gi');
+
+// A hotel room by the form's own "Where is it?" answer, or Valerie's "someone else's place" answer
+// (Contact details): the form cannot tell whether a "Home" is theirs, so it never guesses.
+export function needsPermission(request) {
+  if (!request) return false;
+  if (String((request.detailsEdits || {}).others_place || '') === 'Yes') return true;
+  return (request.decor || []).some((x) => x.label === 'Where is it?' && x.value === 'Hotel room');
+}
+
+// The invoice as it is written: the line joins the message to the customer on one not sent yet.
+// A sent invoice is returned untouched, so its copies read as they did when it went out.
+export function withPermission(invoice, lines, request, table) {
+  if (!invoice || invoice.sent_at || !needsPermission(request)) return invoice;
+  const work = (lines || []).filter((l) => !DELIVERY_LINE.test(String(l.description || '')));
+  if (table && work.length && work.every((l) => isRentalInvoice([l], table))) return invoice;
+  const notes = String(invoice.notes || '').trim();
+  // Already there in her own typing (any case or spacing, with or without the full stop): once only.
+  if (notes.search(TYPED) !== -1) return invoice;
+  return { ...invoice, notes: notes ? `${notes}\n${PERMISSION_LINE}` : PERMISSION_LINE };
+}
+
+// Run just before an invoice is marked sent: the line is written into its note, so every later
+// view and copy reads as what the customer got.
+export async function keepPermissionLine(db, invoiceId, request, table) {
+  const invoice = await db.prepare('SELECT * FROM invoices WHERE id = ?1').bind(invoiceId).first();
+  const { results } = await db.prepare('SELECT * FROM invoice_lines WHERE invoice_id = ?1').bind(invoiceId).all();
+  const shown = withPermission(invoice, results || [], request, table);
+  if (shown !== invoice) await db.prepare('UPDATE invoices SET notes = ?2 WHERE id = ?1 AND sent_at IS NULL').bind(invoiceId, shown.notes).run();
+}
+
 export function handTyped(invoice) {
-  const n = String((invoice && invoice.notes) || '').trim();
+  const n = String((invoice && invoice.notes) || '').replace(TYPED, '').trim();
   return Boolean(n) && n !== LEGACY_DRAFT_NOTE;
 }
 

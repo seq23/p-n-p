@@ -36,7 +36,7 @@ const parse = (s, fallback) => { try { return JSON.parse(s); } catch { return fa
 // Customer details Valerie corrected on "Change anything on this request" (migration 0011,
 // requests.details_edits). Laid over what the form sent, for both sources, so every screen,
 // invoice prefill and booking reads the corrected value; raw_row is never rewritten.
-export const DETAIL_FIELDS = ['name', 'phone', 'email', 'address', 'notes', 'delivery_name', 'delivery_address'];
+export const DETAIL_FIELDS = ['name', 'phone', 'email', 'address', 'notes', 'delivery_name', 'delivery_address', 'others_place'];
 // "Delivery address" is the business delivery answer below, never the customer's own address.
 export const ADDRESS_RE = /^(?!delivery address$)(?:location|.*address)/i;
 // Business delivery (owner, 19 Oct 2026): the public /request form no longer offers it (owner,
