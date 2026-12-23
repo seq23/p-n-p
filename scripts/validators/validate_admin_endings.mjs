@@ -299,7 +299,7 @@ const uSt = await s.one('SELECT status, cancelled_at FROM request_status WHERE r
 must((await s.one('SELECT status FROM invoices WHERE id = ?1', C1.id)).status === 'draft' && uSt.status !== 'void' && !uSt.cancelled_at
   && (await s.all("SELECT 1 FROM payments WHERE invoice_id = ?1 AND kind <> 'payment' AND voided_at IS NULL", C1.id)).length === 0, 'Not cancelled after all did not bring the invoice back as a draft and take the cancel rows off');
 // The existing Void (invoice page) also stamps and clears the cancelled day, and its undo voids Cancel's rows.
-await s.post(`/admin/invoices/${C1.id}/status`, { action: 'void', back: '/admin/' });
+await s.post(`/admin/invoices/${C1.id}/status`, { action: 'void', how: 'keep', back: '/admin/' });
 must(Boolean((await s.one('SELECT cancelled_at FROM request_status WHERE request_key = ?1', C1.key)).cancelled_at), 'the invoice page Void does not stamp the cancelled day');
 await s.post(`/admin/invoices/${C1.id}/status`, { action: 'unvoid', back: '/admin/' });
 must(!(await s.one('SELECT cancelled_at FROM request_status WHERE request_key = ?1', C1.key)).cancelled_at, 'Bring back (undo Void) does not clear the cancelled day');
@@ -347,6 +347,93 @@ must(!(await s.one('SELECT cancelled_at FROM request_status WHERE request_key = 
 must(E.restoredStatus('scheduled', true) === 'new' && E.restoredStatus('scheduled', false) === 'scheduled' && E.restoredStatus('paid', true) === 'paid' && E.restoredStatus(null, true) === 'new' && E.restoredStatus('void', false) === 'new', 'restoredStatus does not put the status back (scheduled with an invoice -> new)');
 // No existing payment row was touched by any ending.
 must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_on, method, note, kind, voided_at FROM payments WHERE kind = 'payment' AND invoice_id IN (?1, ?2) ORDER BY id", A.id, B.id)) === before, 'an ending changed an existing payment row');
+
+// ---- 4b. Void on the invoice page asks about money received ------------------------------------
+{
+  const M = await mod('functions/_lib/money.mjs');
+  // What this one invoice counts as income on the Money page, all time.
+  const income = async (id) => { const d = await M.loadMoneyData(s.db); return M.periodTotals({ ...d, payments: d.payments.filter((p) => p.invoice_id === id), bookings: [], expenses: [], tips: [] }, '').revenue; };
+  const stat = async (id) => (await s.one('SELECT status FROM invoices WHERE id = ?1', id)).status;
+  const extra = (id) => s.all("SELECT amount_cents, kind, note FROM payments WHERE invoice_id = ?1 AND kind <> 'payment' AND voided_at IS NULL ORDER BY id", id);
+  const view = async (id) => (await s.get(`/admin/invoices/${id}`)).text;
+  const voidIt = (id, more = {}) => s.post(`/admin/invoices/${id}/status`, { action: 'void', ...more });
+  const giveBack = (id, held, amount) => s.post(`/admin/invoices/${id}/return`, { held: String(held), amount });
+
+  // Nothing paid: nothing is asked.
+  const N = await fixture('Nia Nothing', 'nia.nothing@example.com', { paid: 0, jobDone: false, booking: addDays(today, 9) });
+  let page = await view(N.id);
+  must(/action="\/admin\/invoices\/\d+\/status"/.test(page) && !/data-void-money/.test(page) && !/name="how"/.test(page), 'Void with nothing paid asks about money');
+  await voidIt(N.id);
+  must(await stat(N.id) === 'void' && (await extra(N.id)).length === 0, 'Void with nothing paid did not void cleanly');
+  must(!/data-return-box/.test(await view(N.id)), 'a void invoice with nothing received offers to record a return');
+
+  // A held damage deposit: Void asks, refuses with no answer, and it is not counted as income.
+  const D = await fixture('Dee Deposit', 'dee.deposit@example.com', { jobDone: false, booking: addDays(today, 10) });
+  page = await view(D.id);
+  const asked = (page.match(/<details[^>]*data-void-money[\s\S]*?<\/details>/) || [''])[0];
+  must(asked.includes('name="held" value="16000"') && ['refund', 'keep', 'part'].every((h) => asked.includes(`name="how" value="${h}"`)) && asked.includes(`action="/admin/invoices/${D.id}/status"`), 'Void with money in does not offer the three answers Cancel offers');
+  must(await income(D.id) === 11000, `Rule 0: a held deposit is counted as income before any void (${await income(D.id)})`);
+  let r = await voidIt(D.id);
+  must(await stat(D.id) !== 'void' && (await extra(D.id)).length === 0 && await income(D.id) === 11000 && /say(\+|%20)what(\+|%20)happens/.test(r.location), `Void with a held deposit and no answer went through (${r.location})`);
+  r = await voidIt(D.id, { how: 'refund', held: '11000' });
+  must(await stat(D.id) !== 'void' && (await extra(D.id)).length === 0, 'an old page answered Void for an amount it did not show');
+  r = await voidIt(D.id, { how: 'part', amount: '900', held: '16000' });
+  must(await stat(D.id) !== 'void' && (await extra(D.id)).length === 0, 'Void took a refund bigger than what was paid');
+  // The edit page's status picker does not ask, so it may not void money either.
+  r = await s.post('/admin/requests/save', { r: D.rk, section: 'status', status: 'void' });
+  must(await stat(D.id) !== 'void', 'the edit page voided an invoice with money held, without asking');
+  await voidIt(D.id, { how: 'part', amount: '50', held: '16000' });
+  let rows = await extra(D.id);
+  must(await stat(D.id) === 'void' && rows.length === 2 && rows.some((x) => x.kind === 'refund' && x.amount_cents === 5000) && rows.some((x) => x.kind === 'deposit_kept' && x.amount_cents === 11000) && await income(D.id) === 11000, `deposit returned on Void is still counted as income (${JSON.stringify(rows)}, ${await income(D.id)})`);
+  // Posting the same void again records nothing more.
+  await voidIt(D.id, { how: 'keep', held: '16000' });
+  must((await extra(D.id)).length === 2, 'a second Void recorded the money twice');
+
+  // Money kept on Void counts as income; a later return is recorded once, even on a double tap.
+  const Q = await fixture('Kit Kept', 'kit.kept@example.com', { jobDone: false, booking: addDays(today, 11) });
+  await voidIt(Q.id, { how: 'keep', held: '16000' });
+  must(await stat(Q.id) === 'void' && await income(Q.id) === 16000, `money kept on Void is not counted as income (${await income(Q.id)})`);
+  page = await view(Q.id);
+  must(/data-return-box/.test(page) && page.includes(`action="/admin/invoices/${Q.id}/return"`) && page.includes('name="held" value="16000"'), 'a voided invoice with money kept offers no way to record a later return');
+  await Promise.all([giveBack(Q.id, 16000, '50'), giveBack(Q.id, 16000, '50')]);
+  await giveBack(Q.id, 16000, '50');
+  rows = (await extra(Q.id)).filter((x) => x.kind === 'refund');
+  must(rows.length === 1 && rows[0].amount_cents === 5000 && await stat(Q.id) === 'void' && await income(Q.id) === 11000, `a double tap recorded the later return ${rows.length} times (${await income(Q.id)})`);
+  await giveBack(Q.id, 11000, '110.01');
+  must((await extra(Q.id)).filter((x) => x.kind === 'refund').length === 1, 'a return bigger than what is still with us was recorded');
+  // With a return recorded the invoice cannot come back as paid; undoing the return frees it.
+  r = await s.post(`/admin/invoices/${Q.id}/status`, { action: 'unvoid' });
+  must(await stat(Q.id) === 'void', 'an invoice with a later return was brought back as paid');
+  await s.post('/admin/requests/save', { r: Q.rk, section: 'status', status: 'invoiced' });
+  must(await stat(Q.id) === 'void', 'the edit page brought back an invoice with a later return');
+  await s.post('/admin/requests/uncancel', { r: Q.rk });
+  must(await stat(Q.id) === 'void', '"Not cancelled after all" brought back an invoice with a later return');
+  await s.post(`/admin/invoices/${Q.id}/return-undo`, {});
+  must((await extra(Q.id)).every((x) => x.kind !== 'refund') && await income(Q.id) === 16000, 'undoing the return did not take it off');
+  await s.post(`/admin/invoices/${Q.id}/status`, { action: 'unvoid' });
+  must(await stat(Q.id) !== 'void' && (await extra(Q.id)).length === 0, 'after the undo the invoice does not come back');
+  // A return can only be recorded on a void invoice.
+  await giveBack(Q.id, 16000, '50');
+  must((await extra(Q.id)).length === 0, 'a return was recorded on a live invoice through the void route');
+
+  // The same payment on a voided and a new invoice: the page says so.
+  const O = await fixture('Ola Twice', 'ola.twice@example.com', { jobDone: false, booking: addDays(today, 12) });
+  await voidIt(O.id, { how: 'keep', held: '16000' });
+  const O2 = await fixture('Ola Again', 'ola.again@example.com', { jobDone: false, booking: addDays(today, 13) });
+  const num = async (id) => (await s.one('SELECT number FROM invoices WHERE id = ?1', id)).number;
+  await s.db.prepare("UPDATE invoices SET customer_email = 'ola.twice@example.com' WHERE id IN (?1, ?2)").bind(O.id, O2.id).run();
+  must((await view(O2.id)).includes('data-twice') && (await view(O2.id)).includes(await num(O.id)), 'the new invoice does not warn that the same payment is on the voided one');
+  must((await view(O.id)).includes('data-twice') && (await view(O.id)).includes(await num(O2.id)), 'the voided invoice does not warn that the same payment is on the new one');
+  await giveBack(O.id, 16000, '160');
+  must(!(await view(O2.id)).includes('data-twice') && !(await view(O.id)).includes('data-twice'), 'the warning stays after all of the old money was returned');
+  must(!(await view(Q.id)).includes('data-twice'), 'a lone invoice warns about a payment recorded twice');
+
+  // The card's words never say more was kept than is still with us.
+  await voidIt(O2.id, { how: 'keep', held: '16000' });
+  await giveBack(O2.id, 16000, '150');
+  const card = cardOf((await s.get('/admin/?f=cancelled')).text, O2.key) || '';
+  must(/\$10(\.00)? kept/.test(card) && !/\$160(\.00)? kept/.test(card), `the cancelled card still says all of it was kept (${(card.match(/.{40}kept.{10}/) || [''])[0]})`);
+}
 
 // ---- 5. Done and Cancelled stay quiet -----------------------------------------------------------
 const UTIL_SRC = fs.readFileSync(path.join(ROOT, 'functions/_lib/util.mjs'), 'utf8');

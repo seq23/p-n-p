@@ -308,6 +308,10 @@ export const HELP = {
   'pay.void': H('payment', 'Void this request…', 'Cancels this request or invoice. The customer is not told. It asks you to be sure first.', 'When the job is cancelled or the invoice was a mistake.', 'A voided invoice keeps its number, cannot be sent or marked paid, gets a big VOID stamp, and its bookings leave the calendar.', 'Voiding takes the bookings off your calendar. You can bring it back.'),
   'pay.voidYes': H('payment', 'Yes, void it', 'Voids it now. The customer is not told.', '', 'The second tap that makes Void happen.', 'Its bookings leave the calendar.'),
   'pay.unvoid': H('payment', 'Bring back (undo Void)', 'Undoes Void. An invoice comes back as not sent yet.', '', 'Use it if you voided something by mistake. Send the invoice again afterwards so it is back on the calendar.'),
+  'void.return': H('payment', 'I sent money back', 'On a voided invoice: records money you returned to the customer afterwards. Send the money yourself first.', 'You gave back money on a job that is already cancelled.', 'It comes off your income on the Money page. The invoice stays void.'),
+  'void.returnYes': H('payment', 'Yes, record the return', 'Saves the amount as returned.', '', 'The second tap of I sent money back.'),
+  'void.undoReturn': H('payment', 'That return was a mistake: undo it', 'Takes off the returns recorded after the void. They stay in the history.', '', 'The money counts as not returned again.'),
+  'void.undoReturnYes': H('payment', 'Yes, undo the return', 'Undoes it now.', '', 'The second tap of the undo.'),
   'pay.no': H('payment', 'No, go back', 'Closes the question without changing anything.', '', 'Every money or delete question has this button. It changes nothing.'),
 
   // Invoices list and invoice screens

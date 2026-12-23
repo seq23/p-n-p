@@ -20,7 +20,7 @@
 // Nothing here deletes a row, and nothing changes an invoice's lines or an earlier payment.
 import { redirect, b64urlText, fromB64urlText, toCents } from './util.mjs';
 import { logEvent } from './requests.mjs';
-import { balanceOf, paidByInvoice, depositHeld, depositHeldCents, cancelHeldCents, recordDepositOutcome, recordCancelMoney, voidTagged, DONE_TAG, CANCEL_TAG, dollars } from './ledger.mjs';
+import { balanceOf, paidByInvoice, depositHeld, depositHeldCents, cancelHeldCents, recordDepositOutcome, recordCancelMoney, returnedAfterCancel, returnedWords, voidTagged, DONE_TAG, CANCEL_TAG, dollars } from './ledger.mjs';
 import { removeInvoiceBookings } from './calendar.mjs';
 
 const decodeKey = (v) => { try { return fromB64urlText(String(v || '')); } catch { return ''; } };
@@ -84,6 +84,23 @@ export async function markUndone(env, request) {
   return toPage({ m: 'Back with the active cards ✓' }, `#c-${b64urlText(key)}`);
 }
 
+// What happens to money already received, asked by the card's Cancel and by Void on the invoice
+// page (views.mjs cancelMoneyChoices): read the answer and record it. -> { words } or { error }
+// (nothing recorded, so the caller must not void). button: the one that asks the question.
+export async function answerCancelMoney(db, form, invoiceId, held, button) {
+  if (!(held > 0)) return { words: '' };
+  const how = String(form.get('how') || '');
+  if (!['refund', 'keep', 'part'].includes(how)) return { error: `They paid ${dollars(held)}. Tap ${button} and say what happens to it.` };
+  const moved = `The money on this invoice changed. Nothing was recorded. Tap ${button} again.`;
+  // The amount the question showed: an old page never answers for money it did not show.
+  if (form.get('held') !== null && Number(form.get('held')) !== held) return { error: moved };
+  const part = how === 'part' ? toCents(form.get('amount')) : 0;
+  if (how === 'part' && !(part > 0 && part <= held)) return { error: `Type how much you refunded (up to ${dollars(held)}).` };
+  const rec = await recordCancelMoney(db, invoiceId, how, part);
+  if (rec.stale) return { error: moved };
+  return { words: [rec.refunded ? `${dollars(rec.refunded)} refunded` : '', rec.kept ? `${dollars(rec.kept)} kept` : ''].filter(Boolean).join(', ') };
+}
+
 export async function cancelJob(env, request) {
   const form = await request.formData();
   const key = decodeKey(form.get('r'));
@@ -91,16 +108,9 @@ export async function cancelJob(env, request) {
   const rk = b64urlText(key);
   const { st, inv, bal, out } = await load(env.DB, key);
   if ((st && st.status === 'void') || (inv && inv.status === 'void')) return cardPage(st, rk, st && st.archived_at ? { m: 'Already cancelled.' } : { m: 'Already cancelled.', cx: rk });
-  const held = inv ? cancelHeldCents(bal, out) : 0;
-  const how = String(form.get('how') || '');
-  if (held > 0 && !['refund', 'keep', 'part'].includes(how)) return cardPage(st, rk, { e: `They paid ${dollars(held)}. Tap ✕ Cancel this job and say what happens to it.` });
-  let moneyWords = '';
-  if (held > 0) {
-    const part = how === 'part' ? toCents(form.get('amount')) : 0;
-    if (how === 'part' && !(part > 0 && part <= held)) return cardPage(st, rk, { e: `Type how much you refunded (up to ${dollars(held)}).` });
-    const rec = await recordCancelMoney(env.DB, inv.id, how, part);
-    moneyWords = [rec.refunded ? `${dollars(rec.refunded)} refunded` : '', rec.kept ? `${dollars(rec.kept)} kept` : ''].filter(Boolean).join(', ');
-  }
+  const money = inv ? await answerCancelMoney(env.DB, form, inv.id, cancelHeldCents(bal, out), '✕ Cancel this job') : { words: '' };
+  if (money.error) return cardPage(st, rk, { e: money.error });
+  const moneyWords = money.words;
   // The existing Void, step for step (admin.mjs changeStatus / the request Payment box).
   if (inv) {
     await env.DB.prepare("UPDATE invoices SET status = 'void', updated_at = datetime('now') WHERE id = ?1").bind(inv.id).run();
@@ -123,6 +133,8 @@ export async function uncancelJob(env, request) {
   if (!key) return redirect('/admin/');
   const { st, inv } = await load(env.DB, key);
   if (inv && inv.status === 'void') {
+    const back = await returnedAfterCancel(env.DB, inv.id);
+    if (back) return cardPage(st, b64urlText(key), { e: returnedWords(back, inv.number) });
     await env.DB.prepare("UPDATE invoices SET status = 'draft', updated_at = datetime('now') WHERE id = ?1").bind(inv.id).run();
     await voidTagged(env.DB, inv.id, CANCEL_TAG);
   }

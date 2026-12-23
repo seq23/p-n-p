@@ -190,19 +190,55 @@ export const cancelHeldCents = (bal, out = null) => (!bal ? 0 : Math.max(0, (bal
 // after all", "Not cancelled after all") takes exactly those rows off again (voided, never deleted).
 export const DONE_TAG = ' (on Done)';
 export const CANCEL_TAG = ' (on Cancel)';
+// Everything still held on an invoice, as SQL (?1 = invoice id): payments less refunds and kept money.
+const HELD_SQL = "(SELECT COALESCE(SUM(CASE WHEN kind = 'payment' THEN amount_cents ELSE -amount_cents END), 0) FROM payments WHERE invoice_id = ?1 AND voided_at IS NULL)";
 // Cancel with money in: record what happened to it. how: 'refund' (all back), 'keep' (all kept),
-// 'part' (refunded partCents, the rest kept). -> { refunded, kept } in cents.
+// 'part' (refunded partCents, the rest kept). -> { refunded, kept } in cents. One statement that
+// writes only while the money held is still what was just read, so a double tap records it once;
+// stale: true when it moved in between (nothing written).
 export async function recordCancelMoney(db, invoiceId, how, partCents = 0) {
   const paid = (await paidByInvoice(db, [invoiceId]))[invoiceId] || 0;
   const { refunded, kept } = await depositHeld(db, invoiceId);
   const held = Math.max(0, paid - refunded - kept);
   const back = how === 'refund' ? held : (how === 'part' ? Math.max(0, Math.min(held, Math.round(partCents) || 0)) : 0);
   const keep = how === 'keep' ? held : (how === 'part' ? held - back : 0);
-  const ins = (amount, kind, note) => db.prepare('INSERT INTO payments (invoice_id, amount_cents, received_on, method, note, kind) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
-    .bind(invoiceId, amount, chicagoDate(), '', `${note}${CANCEL_TAG}`, kind).run();
-  if (back > 0) await ins(back, 'refund', 'job cancelled: money refunded');
-  if (keep > 0) await ins(keep, 'deposit_kept', 'job cancelled: money kept');
-  return { refunded: back, kept: keep };
+  if (!(back + keep)) return { refunded: 0, kept: 0, stale: false };
+  const r = await db.prepare(`INSERT INTO payments (invoice_id, amount_cents, received_on, method, note, kind)
+    SELECT ?1, x.cents, ?2, '', x.note, x.kind FROM (SELECT ?3 AS cents, ?4 AS note, 'refund' AS kind UNION ALL SELECT ?5, ?6, 'deposit_kept') x
+    WHERE x.cents > 0 AND ?7 = ${HELD_SQL}`)
+    .bind(invoiceId, chicagoDate(), back, `job cancelled: money refunded${CANCEL_TAG}`, keep, `job cancelled: money kept${CANCEL_TAG}`, held).run();
+  return r.meta.changes ? { refunded: back, kept: keep, stale: false } : { refunded: 0, kept: 0, stale: true };
+}
+// Money sent back AFTER an invoice was voided (kept at first, or voided before the question was
+// asked). seen: what was still with us when the form was drawn; the row is written only while that
+// is still true, so a double tap records it once. -> cents recorded (0: nothing written).
+export const RETURN_TAG = ' (after Cancel)';
+export async function recordVoidReturn(db, invoiceId, cents, seen) {
+  if (!(Number.isInteger(cents) && Number.isInteger(seen) && cents > 0 && cents <= seen)) return 0;
+  const r = await db.prepare(`INSERT INTO payments (invoice_id, amount_cents, received_on, method, note, kind)
+    SELECT ?1, ?2, ?3, '', ?4, 'refund' WHERE EXISTS (SELECT 1 FROM invoices WHERE id = ?1 AND status = 'void')
+      AND ?5 = (SELECT COALESCE(SUM(CASE kind WHEN 'payment' THEN amount_cents WHEN 'refund' THEN -amount_cents ELSE 0 END), 0) FROM payments WHERE invoice_id = ?1 AND voided_at IS NULL)`)
+    .bind(invoiceId, cents, chicagoDate(), `money returned${RETURN_TAG}`, seen).run();
+  return r.meta.changes ? cents : 0;
+}
+export async function returnedAfterCancel(db, invoiceId) {
+  const row = await db.prepare("SELECT COALESCE(SUM(amount_cents), 0) AS s FROM payments WHERE invoice_id = ?1 AND voided_at IS NULL AND kind = 'refund' AND note LIKE ?2")
+    .bind(invoiceId, `%${RETURN_TAG}`).first();
+  return row ? row.s : 0;
+}
+// Why a voided invoice with a later return cannot be brought back as it was.
+export const returnedWords = (cents, number) => `${dollars(cents)} was returned on invoice ${number} after it was voided, so it stays void. Make a new invoice instead. If the return was recorded by mistake, open the invoice and undo it first.`;
+// The same money on two invoices of one customer, one of them voided and not all returned, is
+// counted twice on the Money page. -> [{ number, voided, cents }] for this invoice's page.
+export async function twiceRecorded(db, invoiceId) {
+  const { results } = await db.prepare(`SELECT DISTINCT o.number AS number, o.status = 'void' AS voided, p.amount_cents AS cents
+    FROM invoices me JOIN invoices o ON o.id <> me.id AND (o.status = 'void') <> (me.status = 'void')
+      AND (o.request_key = me.request_key OR (TRIM(me.customer_email) <> '' AND LOWER(TRIM(o.customer_email)) = LOWER(TRIM(me.customer_email))))
+    JOIN payments p ON p.invoice_id = o.id AND p.voided_at IS NULL AND p.kind = 'payment'
+    JOIN payments m ON m.invoice_id = me.id AND m.voided_at IS NULL AND m.kind = 'payment' AND m.amount_cents = p.amount_cents
+    WHERE me.id = ?1 AND (SELECT COALESCE(SUM(CASE kind WHEN 'payment' THEN amount_cents WHEN 'refund' THEN -amount_cents ELSE 0 END), 0)
+      FROM payments WHERE invoice_id = CASE WHEN o.status = 'void' THEN o.id ELSE me.id END AND voided_at IS NULL) > 0`).bind(invoiceId).all();
+  return results || [];
 }
 export async function voidTagged(db, invoiceId, tag) {
   await db.prepare("UPDATE payments SET voided_at = datetime('now') WHERE invoice_id = ?1 AND voided_at IS NULL AND kind IN ('refund','deposit_kept') AND note LIKE ?2")

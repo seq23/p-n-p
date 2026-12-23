@@ -37,10 +37,10 @@ import * as C from './calendar.mjs';
 import * as AC from './admin-calendar.mjs';
 import * as MS from './missed.mjs';
 import * as AM from './admin-money.mjs';
-import { voidTagged, CANCEL_TAG } from './ledger.mjs';
+import { voidTagged, CANCEL_TAG, returnedAfterCancel, returnedWords, twiceRecorded } from './ledger.mjs';
 import * as AEN from './admin-endings.mjs';
 import * as IA from './id-auto.mjs';
-import { paidByInvoice, balances, recordPayment, voidPayments, balanceWords, depositWords, depositHeld, linesFromForm, saveLines, linesByInvoice, paymentsByInvoice } from './ledger.mjs';
+import { paidByInvoice, balances, recordPayment, voidPayments, balanceWords, depositWords, depositHeld, linesFromForm, saveLines, linesByInvoice, paymentsByInvoice, balanceOf, cancelHeldCents } from './ledger.mjs';
 import * as AE from './admin-edit.mjs';
 import * as APR from './admin-pricing.mjs';
 import { oldLibraryRedirect } from './admin-library.mjs';
@@ -665,6 +665,16 @@ async function changeStatus(env, request, id) {
   if (invoice.status === 'void' && action !== 'unvoid') return go('e', 'This invoice is void. It cannot be sent or marked paid. Tap Bring back (undo Void) first.');
   if (invoice.status !== 'void' && action === 'unvoid') return go('m', 'This invoice is not void.');
   const method = String(form.get('method') || '').slice(0, 20);
+  if (action === 'void') {
+    // Void asks what the card's Cancel asks before it voids anything with money in.
+    const held = cancelHeldCents(balanceOf(invoice, lines, (await paidByInvoice(env.DB, [id]))[id] || 0), await depositHeld(env.DB, id));
+    const answer = await AEN.answerCancelMoney(env.DB, form, id, held, 'Void');
+    if (answer.error) return go('e', answer.error);
+  }
+  if (action === 'unvoid') {
+    const later = await returnedAfterCancel(env.DB, id);
+    if (later) return go('e', returnedWords(later, invoice.number));
+  }
   let recorded = 0;
   if (action === 'deposit_paid') recorded = await recordPayment(env.DB, invoice, lines, 'deposit', method);
   if (action === 'paid') recorded = await recordPayment(env.DB, invoice, lines, 'full', method);
@@ -1281,7 +1291,8 @@ async function routeAdmin(context) {
         const balance = (await balances(env.DB))[id];
         if (balance) Object.assign(balance, await depositHeld(env.DB, id));
         const payments = (await paymentsByInvoice(env.DB))[id] || [];
-        return htmlResponse(V.invoiceViewPage({ ...loaded, emailHtml, smsText, pickup, balance, payments, sentCopies: await sentCopies(env.DB, id), pay: paymentStatus(settings), flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
+        const returned = loaded.invoice.status === 'void' ? await returnedAfterCancel(env.DB, id) : 0;
+        return htmlResponse(V.invoiceViewPage({ ...loaded, emailHtml, smsText, pickup, balance, payments, returned, twice: await twiceRecorded(env.DB, id), sentCopies: await sentCopies(env.DB, id), pay: paymentStatus(settings), flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
       }
       if (segs[2] === 'edit' && method === 'GET') {
         const loaded = await loadInvoice(env.DB, id);
@@ -1309,6 +1320,8 @@ async function routeAdmin(context) {
       if (segs.length === 3 && segs[2] === 'copy' && (method === 'GET' || method === 'POST')) return copyRoute(env, request, id, url);
       if (segs[2] === 'status' && method === 'POST') return changeStatus(env, request, id);
       if (segs[2] === 'deposit' && method === 'POST') return AM.depositOutcome(env, request, id);
+      if (segs[2] === 'return' && method === 'POST') return AM.voidReturn(env, request, id);
+      if (segs[2] === 'return-undo' && method === 'POST') return AM.voidReturnUndo(env, id);
       if (segs[2] === 'invoice.pdf' && method === 'GET') {
         const loaded = await loadInvoice(env.DB, id);
         if (!loaded) return htmlResponse('Not found', 404);
