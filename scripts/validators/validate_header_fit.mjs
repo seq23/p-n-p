@@ -357,6 +357,36 @@ try {
   }
   await small.close();
 
+  // And every service page shows its main button on that first screen, in light and dark.
+  const services = fs.readdirSync(path.join(ROOT, 'services')).filter((n) => n.endsWith('.html') && n !== 'index.html').map((n) => `/services/${n.slice(0, -5)}`);
+  if (services.length < 15) errors.push(`first-screen button: only ${services.length} service pages found`);
+  for (const scheme of ['light', 'dark']) {
+    const phone = await browser.newContext({ viewport: { width: 320, height: 568 }, colorScheme: scheme, deviceScaleFactor: 1 });
+    let onScreen = 0;
+    for (const p of services) {
+      try {
+        const page = await phone.newPage();
+        await page.goto(head.origin + p, { waitUntil: 'load', timeout: 45000 });
+        await page.evaluate(() => document.fonts.ready);
+        const got = await page.evaluate(() => {
+          const a = document.querySelector('main .btn-row a[class*="btn-"]');
+          if (!a) return null;
+          const b = a.getBoundingClientRect();
+          const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+          return { label: a.textContent.trim(), bottom: Math.round(b.bottom), seen: b.height > 0 && a.contains(hit) };
+        });
+        await page.close();
+        if (!got) errors.push(`${p} @ 320px ${scheme}: no main button found`);
+        else if (got.bottom > 568 || !got.seen) errors.push(`${p} @ 320px ${scheme}: "${got.label}" ends at ${got.bottom} px, not on the first 320x568 screen`);
+        else onScreen += 1;
+      } catch (err) {
+        errors.push(`${p} @ 320px ${scheme}: did not load (${err.message.split('\n')[0]})`);
+      }
+    }
+    await phone.close();
+    rows.push(`320x568 ${scheme}: main button on the first screen of ${onScreen} of ${services.length} service pages`);
+  }
+
   // From 400 px up unchanged: same header layout and pixels as the base commit.
   const base = arg('base');
   if (base) {

@@ -55,6 +55,10 @@ const GBP = `href="${C.googleBusinessProfileUrl}"`;
 const pages = publishedPages();
 if (!pages.length) fail('found 0 published pages');
 let lbNodes = 0;
+// A service page's header Book buttons open the form with that service chosen (23 Dec 2026).
+// Written out here, not read from site_chrome: the check must not agree with a wrong rule.
+const serviceFor = (rel) => (/^services\/(?!index\.html$)[^/]+\.html$/.test(rel) ? (/porch|front-door/.test(rel) ? 'porch' : 'party') : '');
+const servicesSeen = { porch: 0, party: 0 };
 
 function walk(node, rel) {
   if (Array.isArray(node)) return node.forEach((n) => walk(n, rel));
@@ -92,7 +96,12 @@ for (const rel of pages) {
     const phone = quotes.filter((m) => /\bclass="pnp-book-m"/.test(m[1]));
     if (phone.length !== 1 || !/\baria-label="Book online"/.test(phone[0][1])) fail(`${rel}: header phone-row Book button is missing or has no aria-label "Book online"`);
     if (QUOTE_URL !== '/request') fail(`services.json quoteUrl is ${QUOTE_URL}, expected /request (owner ruling 2026-10-18)`);
-    if (q.length !== 3 || !q.every((a) => a.includes(`href="${QUOTE_URL}"`) && !a.includes('target="_blank"'))) fail(`${rel}: header Book online (desktop + phone row + menu, ${q.length} found) does not open ${QUOTE_URL} in the same tab`);
+    const service = serviceFor(rel);
+    const bookHref = service ? `${QUOTE_URL}?service=${service}#request-form` : QUOTE_URL;
+    if (q.length !== 3 || !q.every((a) => a.includes(`href="${bookHref}"`) && !a.includes('target="_blank"'))) fail(`${rel}: header Book online (desktop + phone row + menu, ${q.length} found) does not open ${bookHref} in the same tab`);
+    const chosen = (/<body\b[^>]*?\sdata-service="([^"]*)"/.exec(html) || [, ''])[1];
+    if (chosen !== service) fail(`${rel}: <body> data-service is "${chosen}", expected "${service}" (brand.css keys the phone first screen on it)`);
+    if (service) servicesSeen[service] += 1;
   }
   for (const m of html.matchAll(/<a\b[^>]*href="\/contact(?:\.html)?"[^>]*>([\s\S]*?)<\/a>/g)) {
     if (m[1].replace(/<[^>]+>/g, '').trim() !== 'Contact') fail(`${rel}: quote CTA "${m[1].replace(/<[^>]+>/g, '').trim()}" links /contact instead of ${QUOTE_URL}`);
@@ -102,6 +111,7 @@ for (const rel of pages) {
   }
 }
 if (!lbNodes) fail('found 0 LocalBusiness JSON-LD nodes');
+if (!servicesSeen.porch || !servicesSeen.party) fail(`header Book check saw ${servicesSeen.porch} porch and ${servicesSeen.party} party service pages; it must see both`);
 
 const read = (rel) => (fs.existsSync(path.join(ROOT, rel)) ? fs.readFileSync(path.join(ROOT, rel), 'utf8') : '');
 const contact = read('contact.html');
@@ -241,6 +251,40 @@ for (const rel of [...pages, 'llms.txt', 'llms-full.txt', 'llms-services.txt', '
   if (UNPRICED.test(t)) fail(`${rel} still quotes takedown without the $${TD_PRICE} price`);
 }
 if (!tdScanned) fail('takedown scan read 0 files');
+// The takedown price is said one way (23 Dec 2026): "starts at $75+" or "from $75+", never
+// "is $75" or "a flat $75". Read sentence by sentence; "$75 travel" is the travel fee.
+function takedownPrices(src) {
+  const text = src.replace(/<meta\b[^>]*\bcontent="([^"]*)"[^>]*>/gi, '\n$1\n')
+    .replace(/<\/?(?:p|li|h\d|div|section|td|th|tr|ul|ol|details|summary|br|title|a)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ').replace(/"\s*[,}\]]/g, '\n');
+  const out = { read: 0, bad: [] };
+  for (const s of text.split(/\n|(?<=[.!?])\s+(?=[A-Z])/)) {
+    if (!/take-?down|taken down|take (?:it|them|everything) down/i.test(s)) continue;
+    for (const m of s.matchAll(new RegExp(`\\$${TD_PRICE}(?!\\d|,\\d)(?!\\+? travel)`, 'g'))) {
+      out.read += 1;
+      const starting = /(?:starts at|starting at|from) $/i.test(s.slice(0, m.index)) && s[m.index + m[0].length] === '+';
+      if (!starting) out.bad.push(s.replace(/\s+/g, ' ').trim().slice(0, 160));
+    }
+  }
+  return out;
+}
+{
+  const wrong = ['<p>Takedown is a flat $75 if you want it cleared away.</p>', '<p>Takedown is optional: $75 for a hotel room.</p>',
+    '<p>Takedown is $75+.</p>', '<p>Takedown starts at $75, quoted with your setup.</p>', '<meta name="description" content="Takedown is $75.">',
+    '{"text":"For a hotel room takedown is optional and $75."}'];
+  const right = ['<p>Takedown starts at $75+, quoted with your setup.</p>', '<li>Optional takedown, from $75+</li>',
+    '<p>Takedown is optional, starting at $75+ for a hotel room.</p>', '<p>Takedown is included; packages start at $750+.</p>'];
+  const missed = wrong.filter((p) => !takedownPrices(p).bad.length);
+  const refused = right.filter((p) => takedownPrices(p).bad.length);
+  if (missed.length || refused.length) fail(`self-test: takedown price wording check passed ${JSON.stringify(missed)} or refused ${JSON.stringify(refused)}`);
+}
+let tdPricesRead = 0;
+for (const rel of [...pages, 'llms.txt', 'llms-full.txt', 'llms-services.txt', 'llms-answers.txt']) {
+  const found = takedownPrices(read(rel) || '');
+  tdPricesRead += found.read;
+  for (const b of found.bad) fail(`${rel}: takedown price is not "starts at $${TD_PRICE}+" or "from $${TD_PRICE}+": "${b}"`);
+}
+if (tdPricesRead < 10) fail(`takedown price wording check read only ${tdPricesRead} prices`);
 if (/takedown starts/i.test(read('rentals/index.html') || '')) fail('rentals/index.html offers the takedown add-on; rentals have no takedown, the renter returns them');
 
 if (!read(`${PRIMARY_ROUTE.href.replace(/^\//, '')}.html`)) fail(`primary route ${PRIMARY_ROUTE.href} has no published file`);

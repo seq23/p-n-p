@@ -404,3 +404,14 @@ main > .page-dates + .page-byline { margin: 0 0 28px; text-align: center; font-s
 .content-stack > *, .price-tool-grid > * { min-width: 0; }
 .content-stack .btn-primary, .content-stack .btn-secondary, .price-tool .btn-primary, .price-tool .btn-secondary { white-space: normal; }
 @media (max-width: 360px) { .content-stack .compare-table { font-size: 14px; } .content-stack .compare-table :is(th, td) { padding-left: 5px; padding-right: 5px; overflow-wrap: anywhere; } }
+/* Service pages on a phone: title, price sentence, then the button, all on the first screen at
+   320px (23 Dec 2026). The rest of the intro reads below the button. Order is visual only: the
+   markup keeps the definition paragraph right after the h1. Held by validate_header_fit.mjs. */
+@media (max-width: 520px) {
+  body[data-service] main > .section:first-of-type { padding-top: 8px; }
+  body[data-service] main > .section:first-of-type :is(.page-intro, .content-stack > div:first-child) { display: flex; flex-direction: column; }
+  body[data-service] main > .section:first-of-type :is(.page-intro, .content-stack > div:first-child) > .eyebrow { display: none; }
+  body[data-service] main > .section:first-of-type :is(.page-intro, .content-stack > div:first-child) > h1 { order: -3; }
+  body[data-service] main > .section:first-of-type :is(.page-intro, .content-stack > div:first-child) > h1 + p { order: -2; }
+  body[data-service] main > .section:first-of-type :is(.page-intro, .content-stack > div:first-child) > .btn-row { order: -1; margin-top: 4px; }
+}
