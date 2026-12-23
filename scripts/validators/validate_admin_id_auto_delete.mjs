@@ -138,7 +138,9 @@ must(Boolean(tA && tC), 'the main page did not start the clock on the ready IDs'
 must(!(await readyCol(rB.request_key)) && !(await readyCol(gf.request_key)), 'the clock started on an ID still owing or a Drive ID');
 
 // 4. switch-on: IDs already ready start today -> nothing deleted now, nothing at day 89.
-const now0 = Date.now();
+// Midday Central today: n x 24 hours later is then still n calendar days later. From 23:00 it is
+// not (89 x 24 h across the March clock change lands on day 90); late evening is section 4b.
+const now0 = Date.parse(`${R.chicagoDate()}T18:00:00Z`);
 const objsBefore = env.idObjects.size;
 const first = await IA.autoDeleteIds(env, { now: now0 });
 must(first.ok && first.deleted === 0 && env.idObjects.size === objsBefore, `switch-on deleted something: ${JSON.stringify(first)}`);
@@ -206,6 +208,28 @@ const ended = V.dashboardPage({ requests: [{ ...(s.requests[0]), key: 'end|x', n
 must(ended.includes('data-id-auto-deleted') && ended.includes(R.dayWords('2026-10-26')), 'a Done card does not say the day the ID was deleted automatically');
 // A new photo on a deleted ID starts fresh (no clock, no keep, not automatic).
 must(V.idDeletedWords({ idDeletedAt: '2026-10-19 15:00:00' }).startsWith('ID photo deleted on'), 'the manual delete words changed');
+
+// ---- 4b. Memphis calendar days, whatever the hour ----------------------------------------------
+// From 23:30 Central across both clock changes: there an hour more or less is another date, so a
+// count in hours or in UTC deletes on the wrong day.
+for (const [name, ready, day89, day90] of [
+  ['March', '2026-12-23T05:30:00Z', '2027-03-22T04:30:00Z', '2027-03-22T05:30:00Z'], // 22 Dec 23:30 -> 21 Mar 23:30, 22 Mar 00:30
+  ['November', '2026-09-02T04:30:00Z', '2026-11-30T05:30:00Z', '2026-11-30T06:30:00Z'], // 1 Sep 23:30 -> 29 Nov 23:30, 30 Nov 00:30
+]) {
+  const c = await session();
+  const { row } = await c.siteRequest({ name: `Ida ${name}`, phone: '901-555-0730', email: 'ida.clock@example.com', heard: 'Google', rules_version: '2026-10-19', ...porchF(1) });
+  must(Boolean(row && row.id_object), `${name}: the site ID photo was not stored`);
+  await c.post('/admin/requests/cancel', { r: c.rk(row.request_key) }); // cancelled -> ready
+  await c.db.prepare('UPDATE requests SET id_ready_since = NULL').run();
+  const run = (at, dryRun) => IA.autoDeleteIds(c.env, { now: Date.parse(at), dryRun });
+  const start = await run(ready, false);
+  const since = (await c.one('SELECT id_ready_since AS t FROM requests WHERE request_key = ?1', row.request_key)).t;
+  must(start.clockStarted === 1 && start.deleted === 0 && since === ready.slice(0, 19).replace('T', ' '), `${name}: the clock did not start at 23:30 Central (${since}, ${JSON.stringify(start)})`);
+  const early = (await run(day89, true)).wouldDelete;
+  must(early === 0, `${name} clock change: would delete at 23:30 Central on day 89`);
+  const due = (await run(day90, true)).wouldDelete;
+  must(due === 1, `${name} clock change: nothing to delete at 00:30 Central on day 90 (${due})`);
+}
 
 // ---- 6. the 7 AM email -------------------------------------------------------------------------
 const today = R.chicagoDate();
