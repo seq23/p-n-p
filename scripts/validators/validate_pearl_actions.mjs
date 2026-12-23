@@ -582,7 +582,7 @@ a = await typed('tick something for Omar', { tool: 'tick_step', who: 'Omar' });
 must((a.buttons || []).length > 0 && a.buttons.every((b) => ['takedown', 'pickup', 'picked'].includes(b.inputs?.step)), `Which step offers one Pearl may not tick: ${all(a)}`);
 
 
-must(V.pearlSheet({ who: 'x' }).includes('.pearlsheet:has(.pearlcard) .pearlbtns{display:none}'), 'the quick buttons stay over the card, pushing Yes off a small screen');
+must(V.pearlSheet({ who: 'x' }).includes('.pearlsheet:has([data-pearl-out]>:last-child .pearlyes) .pearlbtns{display:none}'), 'the quick buttons stay over the card, pushing Yes off a small screen');
 // The box lets one more character in than Pearl takes, so a long paste is refused, never quietly cut.
 must(V.pearlSheet({ who: 'x' }).includes('maxlength="301"'), 'the box cuts a long sentence before Pearl can see it was long');
 
@@ -784,6 +784,27 @@ await tick();
 must(Boolean(button('Undo')) && !button('Yes, do it'), 'no Undo after Done');
 button('Undo').onclick();
 must(ui.sent.at(-1)[0] === '/admin/pearl/undo' && all(ui.sent.at(-1)[1]) === '{"id":"abc"}', `Undo sent: ${all(ui.sent.at(-1))}`);
+ui.answer({ say: 'Put back.' });
+await tick();
+const thread = (u) => flat(u.parts['[data-pearl-out]']).map((n) => n.textContent).join(' | ');
+const tapsOf = (u, label) => flat(u.parts['[data-pearl-out]']).filter((n) => n.tag === 'button' && n.textContent === label);
+must(/You tapped Yes, do it\..*Done\. Note added.*You tapped Undo\..*Put back\./.test(thread(ui)) && !tapsOf(ui, 'Undo').length, `the thread does not say what happened: ${thread(ui)}`);
+// Only the newest card can be tapped; an older one says what became of it.
+const two_cards = screen();
+const askCard = async (card) => { two_cards.tools[0].onclick(); two_cards.answer({ card: { id: card, title: card, rows: [] } }); await tick(); };
+await askCard('first');
+await askCard('second');
+must(tapsOf(two_cards, 'Yes, do it').length === 1 && tapsOf(two_cards, 'Not now').length === 1 && /Not done\. A newer card took its place\./.test(thread(two_cards)), `the older card can still be tapped: ${thread(two_cards)}`);
+tapsOf(two_cards, 'Yes, do it')[0].onclick();
+must(all(two_cards.sent.at(-1)[1]) === '{"id":"second"}', `the card on screen did not send its own id: ${all(two_cards.sent.at(-1))}`);
+two_cards.fail();
+await tick();
+await askCard('third');
+must(tapsOf(two_cards, 'Yes, do it').length === 1 && /I couldn't hear back on this one\. Check the job to see if it happened\./.test(thread(two_cards)), `a card whose answer was lost claims it was not done: ${thread(two_cards)}`);
+tapsOf(two_cards, 'Not now')[0].onclick();
+two_cards.answer({ say: 'Nothing changed.' });
+await tick();
+must(!tapsOf(two_cards, 'Yes, do it').length && /You tapped Not now\./.test(thread(two_cards)) && /Nothing changed\./.test(thread(two_cards)), `a declined card is still live or silent: ${thread(two_cards)}`);
 
 // ---- 15. the code arrives before the migration -----------------------------------------------------
 {
