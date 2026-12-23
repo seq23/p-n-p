@@ -52,6 +52,7 @@ import { renderPrintPage, prefillFromRequest, renderOnlineSections, checklistSta
 import * as QT from './quick-texts.mjs';
 
 import { mailerHeaders } from './mailer-auth.mjs';
+import { pearlRoute, withPearl } from './pearl.mjs';
 const MAX_PHOTOS = 10;
 const PHOTO_MAX_BYTES = 1500000;
 
@@ -1038,8 +1039,12 @@ export async function handleAdmin(context) {
     if (pending) {
       later(AM.syncSafely(env));
       const html = (await res.text()).replace('<main class="wrap', '<div class="wrap" style="padding-bottom:0"><div class="notice warn" data-sheet-pending>Google Sheet will catch up shortly.</div></div><main class="wrap');
-      return new Response(html, { status: res.status, headers: res.headers });
+      res = new Response(html, { status: res.status, headers: res.headers });
     }
+  }
+  // The Ask Pearl button, on every signed-in admin screen.
+  if (method === 'GET' && res.status === 200 && /text\/html/.test(res.headers.get('Content-Type') || '') && env.DB && await isAuthed(request, env)) {
+    res = await withPearl(env, request, res);
   }
   return res;
 }
@@ -1193,6 +1198,7 @@ async function routeAdmin(context) {
   // Put away left the main nav (JOB B): it is the collapsed section at the bottom of Requests.
   if (segs[0] === 'archive' && segs.length === 1 && method === 'GET') return redirect(`/admin/?pa=1${url.searchParams.get('m') ? `&m=${encodeURIComponent(url.searchParams.get('m'))}` : ''}#put-away`);
   if (segs[0] === 'search' && method === 'GET') return AC.searchRoute(env, url);
+  if (segs[0] === 'pearl') return pearlRoute(env, request, segs, method);
   if (segs[0] === 'day' && segs[1]) {
     if (segs.length === 2 && method === 'GET') return AC.dayPage(env, url, segs[1]);
     if (segs[2] === 'email' && method === 'POST') return AC.emailDay(env, url, segs[1]);

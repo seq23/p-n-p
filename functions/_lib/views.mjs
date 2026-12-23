@@ -29,6 +29,9 @@ import { quickMenu, QT_CSS, QT_JS } from './views-quick-texts.mjs';
 import { shortName } from './requested.mjs';
 import { toldFacts, stillToAsk, questionsText, questionsSms, askedWords } from './card-told.mjs';
 
+// sent_at is UTC ('YYYY-MM-DD HH:MM:SS'); she reads the Memphis day (22 Dec 2026).
+const memphisSentDay = (at) => (String(at).length > 10 ? chicagoDate(new Date(`${String(at).replace(' ', 'T').replace(/Z$/, '')}Z`)) : String(at));
+
 const CSS = `
 :root{--cream:#faf7f2;--ink:#3b302a;--accent:#b85f40;--line:#e3d8cb;--muted:#5f5148;--card:#fff;--ok:#3f6b3a;--warn:#8a5212}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -2386,7 +2389,7 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   const preview = emailHtml && !voided ? `<div class="card" style="padding:0;overflow:hidden"><div class="muted" style="padding:10px 14px;border-bottom:1px solid var(--line)">The email the customer gets</div>
     <iframe class="emailframe" title="Invoice email" srcdoc="${esc(emailHtml)}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+24)+'px'}catch(e){}"></iframe></div>` : '';
   return layout(invoice.customer_name || invoice.number, `<div class="spread"><h1 style="margin:0">${esc(invoice.customer_name || 'Invoice')}</h1>${chip(invoice.status)}</div>
-  <p class="muted" style="margin-top:4px">Invoice ${esc(invoice.number)}${invoice.sent_at ? ` · sent ${esc(prettyDate(invoice.sent_at.slice(0, 10)))}` : ' · not sent yet'}</p>
+  <p class="muted" style="margin-top:4px">Invoice ${esc(invoice.number)}${invoice.sent_at ? ` · sent ${esc(prettyDate(memphisSentDay(invoice.sent_at)))}` : ' · not sent yet'}</p>
   ${flash ? `<div class="notice ok" style="font-size:1.1rem"><strong>${esc(flash)}</strong></div>` : ''}${error ? `<div class="notice err">${esc(error)}</div>` : ''}
   ${sentCopiesHtml(invoice.id, sentCopies)}
   ${voided ? '<div class="stamp" data-void-stamp aria-label="This invoice is void">VOID</div><div class="notice warn">This invoice is void. It cannot be sent or marked paid, and it is off the calendar. It keeps its number.</div>' : ''}
@@ -2561,6 +2564,7 @@ export function settingsPage({ settings, flash, error, hasQr, categories = [], p
     <button class="btn" type="submit"${tip('set.passwordSave')}>Change password</button>
   </form>`;
   return layout('Settings', `<style>${SET_CSS}</style><h1>Settings</h1>
+  <p><a class="btn inline ghost" href="/admin/pearl">Ask Pearl: on, off and this phone</a></p>
   ${flash ? `<div class="notice ok"><strong>${esc(flash)}</strong></div>` : ''}${error ? `<div class="notice err">${esc(error)}</div>` : ''}
   ${setSec('pay', T.pay, 'How customers pay you: this goes on every invoice.', pay)}
   ${setSec('emails', T.emails, 'Where your day list and emails go, the Monday summary, and how long website rentals are held.', emails)}

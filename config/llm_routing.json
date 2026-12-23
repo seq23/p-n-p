@@ -62,6 +62,14 @@
       "entry": "scripts/search_intelligence/observe_live_search.mjs"
     }
   ],
+  "app_lanes": [
+    {
+      "id": "ask-pearl",
+      "cost_usd": 0,
+      "models_from": "boss-os src/shared/models/chains.json kind private_free, read at runtime by functions/_lib/pearl-model.mjs: Cloudflare Workers AI only, this file lists no models",
+      "on_no_free_model": "Pearl says so on the screen; the buttons and lists keep working without a model"
+    }
+  ],
   "budget_lanes": [
     {
       "id": "site-pictures",
