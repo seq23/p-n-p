@@ -60,7 +60,7 @@ const cardButton = (key) => ({ label: 'Open card', href: card(key) });
 
 // ---- names -----------------------------------------------------------------------------------
 export const words = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]s\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
-const same = (asked, have) => asked === have || asked === `${have}s`;
+const same = (asked, have) => asked === have || asked === `${have}s` || (/(s|x|z|ch|sh)$/.test(have) && asked === `${have}es`); // Millers, Joneses
 // One letter wrong, missing, extra or swapped.
 export function near(a, b) {
   if (a.length < 3 || b.length < 3 || Math.abs(a.length - b.length) > 1) return false;
@@ -107,6 +107,7 @@ export async function findJob(db, tool, inputs, ctx) {
     return job ? { job } : { answer: { say: SAY.dontHave } };
   }
   const who = words(inputs.who).filter((w) => w.length > 1);
+  if (who.length > 1 && who[0] === 'the') who.shift(); // "the Millers" is the Miller family
   if (!who.length || who.every((w) => POINTING.has(w))) {
     // A phone that has not said who it is has no memory: it would share it with every other such phone.
     const row = ctx.device ? await db.prepare(`SELECT request_key FROM pearl_last WHERE device = ?1 AND at >= datetime(?2, '-${LAST_MINUTES} minutes')`).bind(ctx.device, new Date(ctx.nowMs).toISOString()).first() : null;
@@ -160,7 +161,8 @@ function jobAnswer(tool, j) {
     else {
       lines.push(dueWords(bal, money) || (bal.paidInFull ? 'Paid in full ✓' : 'Nothing due.'));
       lines.push(bal.paid ? `${money(bal.paid)} received.` : 'Nothing paid yet.');
-      if (bal.refundable > 0) lines.push(depositReceived(bal.invoice, bal) ? 'Deposit paid ✓' : 'Deposit not paid yet.');
+      // A damage deposit (rentals) or a booking deposit (a porch): either one is "the deposit".
+      if (bal.refundable > 0 || bal.invoice.deposit_due_cents > 0) lines.push(depositReceived(bal.invoice, bal) ? 'Deposit paid ✓' : 'Deposit not paid yet.');
       const sent = sentDay(bal.invoice.sent_at);
       lines.push(sent ? `Invoice ${bal.invoice.number} sent ${dayWords(sent)}.` : `Invoice ${bal.invoice.number}: no send date on file.`);
       if (owes(bal) && normalizePhone(j.r.phone)) {
