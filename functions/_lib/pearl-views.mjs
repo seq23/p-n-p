@@ -31,7 +31,10 @@ a.pearlrow::after{content:"\\203A";position:absolute;right:4px;top:10px;color:va
 /* The card (panel screen 5) and its buttons. */
 .pearlcard{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px}
 .pearlmid .pearlcard h3{margin:0 0 8px;color:var(--ink)}
-.pearlcard small{display:block;color:var(--muted);font-size:15px}
+.pearlcard small{color:var(--muted);font-size:15px;margin-right:6px}
+.pearlmid .pearlcard p{margin:0 0 6px}
+/* While a card waits for her, the quick buttons step aside so Yes and Not now are on the screen. */
+.pearlsheet:has(.pearlcard) .pearlbtns{display:none}
 .pearlquote{white-space:pre-wrap;margin:8px 0;padding:6px 12px;border-left:4px solid var(--accent)}
 .pearlwarn{font-weight:700}
 .pearlwarn:empty{display:none}

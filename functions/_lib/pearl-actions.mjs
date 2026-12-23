@@ -28,6 +28,8 @@ const WHAT = {
   add_note: 'note added', mark_called: 'marked called', tick_step: 'step ticked',
   draft_invoice: 'invoice draft made (not sent)', draft_text: 'text made ready for Messages', send_invoice_copy: 'invoice copy emailed',
 };
+// "Omar L." already ends the sentence.
+const endName = (name) => `${shortName(name).replace(/\.$/, '')}.`;
 export const ACT_SAY = {
   who: 'Before I change anything, tell me who is holding this phone: Valerie or Owner.',
   noCard: "I don't have that card. Ask me again.",
@@ -135,7 +137,8 @@ const PLAN = {
     if (!draft) return say("I don't have enough on this request to make a draft.", [cardLink(job.key)]);
     const list = draft.lines.map((l) => `${l.description}: ${needsPrice(l) ? 'price to type' : money(lineTotal(l))}`);
     const unpriced = draft.lines.some(needsPrice);
-    list.push(`Total: ${money(invoiceTotal(draft.lines))}${unpriced ? ' before the missing prices' : ''}`);
+    const total = invoiceTotal(draft.lines);
+    list.push(unpriced && !total ? 'Total: no price yet' : `Total: ${money(total)}${unpriced ? ' before the missing prices' : ''}`);
     return { title: 'Make a draft invoice', before: 'No invoice', after: 'A draft with these lines. Nothing is sent.', quote: list.join('\n'), payload: { sig: draftSig(draft) } };
   },
 
@@ -232,7 +235,7 @@ const DO = {
   },
   async tick_step({ env, key, payload }) {
     await applyTick(env.DB, key, payload.step, payload.how);
-    return { before: { done: false }, after: { done: true, step: payload.step, how: payload.how }, say: `${payload.label} ticked`, undo: true };
+    return { before: { done: false }, after: { done: true, step: payload.step, how: payload.how }, say: `Ticked "${payload.label}"`, undo: true };
   },
   async draft_invoice({ env, key, payload, who }) {
     const db = env.DB;
@@ -337,7 +340,7 @@ export async function confirm(env, id, ctx, copy) {
     await db.prepare("UPDATE pearl_actions SET status = 'done', before_json = ?2, after_json = ?3, after_fingerprint = ?4, confirmed_by = ?5, done_at = ?6 WHERE id = ?1")
       .bind(id, JSON.stringify(out.before), JSON.stringify(out.after), after ? await fingerprint(db, key, after) : null, ctx.who, iso(ctx.nowMs)).run();
     await history(db, key, `Pearl: ${WHAT[row.tool]}`, ctx.who);
-    return { say: `Done. ${out.say} for ${shortName(d.r.name)}.`, buttons: [...(out.buttons || []), cardLink(key)], ...(out.undo ? { undo: id } : {}) };
+    return { say: `${row.tool === 'draft_text' ? 'For' : 'Done for'} ${endName(d.r.name)} ${out.say}.`, buttons: [...(out.buttons || []), cardLink(key)], ...(out.undo ? { undo: id } : {}) };
   } catch (e) {
     console.error('pearl action', row.tool, e && e.message);
     await setStatus(db, id, started ? 'unsure' : 'pending').catch(() => {});
@@ -373,7 +376,7 @@ export async function undo(env, id, ctx) {
     if (ok === false) { await setStatus(db, id, 'done'); return { say: ACT_SAY.changed, buttons: [cardLink(key)] }; }
     await db.prepare("UPDATE pearl_actions SET status = 'undone', undone_by = ?2, undone_at = ?3 WHERE id = ?1").bind(id, ctx.who, iso(ctx.nowMs)).run();
     await history(db, key, `Pearl: undone (${WHAT[row.tool]})`, ctx.who);
-    return { say: `Undone. It is how it was before for ${shortName(d.r.name)}.`, buttons: [cardLink(key)] };
+    return { say: `Undone. It is how it was before for ${endName(d.r.name)}`, buttons: [cardLink(key)] };
   } catch (e) {
     console.error('pearl undo', row.tool, e && e.message);
     await setStatus(db, id, started ? 'unsure' : 'done').catch(() => {});

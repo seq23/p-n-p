@@ -117,7 +117,7 @@ must((await yes(card, { phone: OTHER })).say === A.ACT_SAY.noCard && (await worl
 must((await post('/admin/pearl/do', { id: card.card.id }, { auth: false })).status !== 200 && (await world()) === base, 'an unsigned tap acted');
 // An altered tap: extra fields change nothing about what the card does.
 let done = await route('do', { id: card.card.id, note: 'something else', key: 'dana1' });
-must(done.say === 'Done. Note added for Omar L.' || /Note added/.test(done.say), `the tap did not do it: ${all(done)}`);
+must(done.say === 'Done for Omar L. Note added.', `the tap did not say it was done, with one full stop: ${all(done)}`);
 must((await one("SELECT body FROM booking_notes WHERE request_key = 'omar'")).body === 'bring the tall ladder' && (await notes('dana1')) === 0, 'the browser changed what was saved');
 
 // ---- 3. a double tap, and two phones at once ---------------------------------------------------
@@ -137,7 +137,7 @@ base = await world();
 c2 = await note('Kit', 'spare key under the pot');
 done = await yes(c2);
 let back = await undo(done);
-must(/Undone/i.test(back.say) && (await notes('kit')) === 1, `undo did not take the note away: ${all(back)}`);
+must(back.say === 'Undone. It is how it was before for Kit M.' && (await notes('kit')) === 1, `undo did not take the note away: ${all(back)}`);
 must(!(await s.get('/admin/')).text.includes('spare key under the pot'), 'an undone note still shows in the admin');
 must((await undo(done)).say !== back.say || (await notes('kit')) === 1, 'a second undo did something');
 c2 = await note('Kit', 'call from the truck');
@@ -191,7 +191,7 @@ must((await world()) === base, `undo of a tick left a change`);
 // draft_invoice
 base = await world();
 let d = await typed('make Kit an invoice', { tool: 'draft_invoice', who: 'Kit' });
-must(Boolean(d.card) && /Total: \$/.test(d.card.quote), `no draft card with code's total: ${all(d)}`);
+must(Boolean(d.card) && /Total: no price yet/.test(d.card.quote) && !d.card.quote.includes("$0.00"), `no draft card with code's total: ${all(d)}`);
 must((await world()) === base, 'the draft was made before the tap');
 done = await yes(d);
 const made = await one("SELECT id, status, sent_at FROM invoices WHERE request_key = 'kit' AND status != 'void'");
@@ -243,6 +243,9 @@ for (const step of ['paid', 'setup']) must(!(await tap({ tool: 'tick_step', pick
 
 a = await typed('tick something for Omar', { tool: 'tick_step', who: 'Omar' });
 must((a.buttons || []).length > 0 && a.buttons.every((b) => ['takedown', 'pickup', 'picked'].includes(b.inputs?.step)), `Which step offers one Pearl may not tick: ${all(a)}`);
+
+
+must(V.pearlSheet({ who: 'x' }).includes('.pearlsheet:has(.pearlcard) .pearlbtns{display:none}'), 'the quick buttons stay over the card, pushing Yes off a small screen');
 
 // ---- 8. two people with one name ----------------------------------------------------------------
 base = await world();
