@@ -31,8 +31,10 @@ export const GROUP_ORDER = ['active', 'done', 'cancelled'];
 // The money line on a Done / Cancelled card, in words (owner: "Paid $110 · $50 deposit returned",
 // "Nothing owed · invoice voided"). bal: ledger balanceOf; out: { refunded, kept } (depositOutcomes).
 export function endedMoneyWords(group, { bal = null, out = null, status = '' } = {}) {
-  const refunded = (out && out.refunded) || 0; const kept = (out && out.kept) || 0;
+  const refunded = (out && out.refunded) || 0; let kept = (out && out.kept) || 0;
   if (group === 'cancelled') {
+    // Kept money sent back later is no longer kept (ledger.mjs recordVoidReturn).
+    if (bal) kept = Math.min(kept, Math.max(0, bal.paid - refunded));
     // Money received that no refund or kept row accounts for is said, never hidden.
     if (bal && bal.paid > refunded + kept) return cancelledInvoiceWords({ ...bal, refunded });
     const parts = [bal ? 'Nothing owed · invoice voided' : 'Nothing owed'];

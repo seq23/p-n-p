@@ -268,7 +268,7 @@ for (const bad of ['a@example.com\r\nBcc: x@example.net', 'a@example.com\nx@exam
 // A cancelled invoice with money on it says so in words, keeps Open invoice, and the money stays counted.
 {
   const gone = await invoice('Cass Gone', 'cass@example.com', '555-0188', { pay: 'deposit_paid' });
-  await s.post(`/admin/invoices/${gone.id}/status`, { action: 'void', confirm: 'yes' });
+  await s.post(`/admin/invoices/${gone.id}/status`, { action: 'void', confirm: 'yes', how: 'keep' });
   must((await s.one('SELECT status FROM invoices WHERE id = ?1', gone.id)).status === 'void', 'the fixture invoice was not cancelled');
   const words = 'Invoice cancelled. $130 received, not returned.';
   await s.db.prepare("INSERT INTO bookings (kind, date, customer_name, phone, email, items, invoice_id, name_norm, phone_digits) VALUES ('porch_install', '2026-11-14', 'Cass Gone', '555-0188', 'cass@example.com', 'Porch', ?1, 'cass gone', '5550188')").bind(gone.id).run();

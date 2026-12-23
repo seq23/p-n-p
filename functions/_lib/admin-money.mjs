@@ -11,7 +11,7 @@ import * as M from './money.mjs';
 import * as X from './expenses.mjs';
 import * as S from './sheets-sync.mjs';
 import { accessToken, WRITE_SCOPES } from './sheet.mjs';
-import { balances, recordDepositOutcome } from './ledger.mjs';
+import { balances, recordDepositOutcome, recordVoidReturn, voidTagged, RETURN_TAG, dollars } from './ledger.mjs';
 import { contextFor, statusMap } from './admin-calendar.mjs';
 import { listBookings, loadReturns } from './calendar.mjs';
 import { unconfirmedKeys, loadStored } from './steps.mjs';
@@ -320,6 +320,25 @@ export async function removeTip(env, request, id) {
   await history(env.DB, 'tip', id, 'removed', `${money(t.amount_cents)} · ${t.date} · ${M.TIP_METHODS[t.method] || t.method}`);
   if (t.request_key) await logEvent(env.DB, t.request_key, `Tip removed: ${money(t.amount_cents)}`, 'admin');
   return redirect(`${back}${back.includes('?') ? '&' : '?'}m=${encodeURIComponent('Tip removed.')}#tips`);
+}
+
+// ---- Money sent back after an invoice was voided --------------------------------------------
+export async function voidReturn(env, request, id) {
+  const form = await request.formData();
+  const go = (k, m) => redirect(`/admin/invoices/${id}?${k}=${encodeURIComponent(m)}`);
+  const inv = await env.DB.prepare('SELECT * FROM invoices WHERE id = ?1').bind(id).first();
+  if (!inv || inv.status !== 'void') return redirect(`/admin/invoices/${id}`);
+  const cents = await recordVoidReturn(env.DB, id, toCents(form.get('amount')), Number(form.get('held')));
+  if (!cents) return go('e', 'Nothing more was recorded. Check the money on this page: the return may already be saved, or the amount is more than was still with you.');
+  if (inv.request_key) await logEvent(env.DB, inv.request_key, `${dollars(cents)} returned on cancelled invoice ${inv.number}.`, 'Valerie');
+  return go('m', `Return of ${dollars(cents)} recorded ✓`);
+}
+export async function voidReturnUndo(env, id) {
+  const inv = await env.DB.prepare('SELECT * FROM invoices WHERE id = ?1').bind(id).first();
+  if (!inv || inv.status !== 'void') return redirect(`/admin/invoices/${id}`);
+  await voidTagged(env.DB, id, RETURN_TAG);
+  if (inv.request_key) await logEvent(env.DB, inv.request_key, `Returns recorded after cancelling invoice ${inv.number} were undone.`, 'Valerie');
+  return redirect(`/admin/invoices/${id}?m=${encodeURIComponent('The recorded return is undone. It stays in the history.')}`);
 }
 
 // ---- Damage deposit outcome ----------------------------------------------------------------
