@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-22",
-  "end_date": "2026-12-19",
-  "collected_at": "2026-12-22T21:13:19.443608+00:00",
+  "start_date": "2026-11-23",
+  "end_date": "2026-12-20",
+  "collected_at": "2026-12-23T21:09:52.509377+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -37,18 +37,18 @@
         "bachelorette party"
       ],
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 3,
       "ctr": 0,
-      "position": 7.4
+      "position": 6.333333333333333
     },
     {
       "keys": [
         "bachelorette party ideas"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 5
+      "position": 4
     },
     {
       "keys": [
@@ -136,9 +136,9 @@
         "event management near me"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 1
+      "position": 24.5
     },
     {
       "keys": [
@@ -202,6 +202,15 @@
       "impressions": 1,
       "ctr": 0,
       "position": 5
+    },
+    {
+      "keys": [
+        "party decoration services"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 24
     },
     {
       "keys": [
@@ -358,15 +367,6 @@
     },
     {
       "keys": [
-        "spa party near me"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 8
-    },
-    {
-      "keys": [
         "where to have a birthday party"
       ],
       "clicks": 0,
@@ -380,19 +380,19 @@
       "keys": [
         "https://porchandparty901.com/"
       ],
-      "clicks": 10,
+      "clicks": 11,
       "impressions": 123,
-      "ctr": 0.08130081300813008,
-      "position": 8.910569105691057
+      "ctr": 0.08943089430894309,
+      "position": 9.105691056910569
     },
     {
       "keys": [
         "https://porchandparty901.com/request"
       ],
       "clicks": 0,
-      "impressions": 7,
+      "impressions": 8,
       "ctr": 0,
-      "position": 3
+      "position": 2.875
     }
   ],
   "by_query_page": [
@@ -422,9 +422,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 5,
+      "impressions": 3,
       "ctr": 0,
-      "position": 7.4
+      "position": 6.333333333333333
     },
     {
       "keys": [
@@ -432,9 +432,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 5
+      "position": 4
     },
     {
       "keys": [
@@ -532,9 +532,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 1
+      "position": 24.5
     },
     {
       "keys": [
@@ -605,6 +605,16 @@
       "impressions": 1,
       "ctr": 0,
       "position": 5
+    },
+    {
+      "keys": [
+        "party decoration services",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 24
     },
     {
       "keys": [
@@ -795,16 +805,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 2
-    },
-    {
-      "keys": [
-        "spa party near me",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 8
     },
     {
       "keys": [
