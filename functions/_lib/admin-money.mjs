@@ -11,7 +11,7 @@ import * as M from './money.mjs';
 import * as X from './expenses.mjs';
 import * as S from './sheets-sync.mjs';
 import { accessToken, WRITE_SCOPES } from './sheet.mjs';
-import { balances, recordDepositOutcome, recordVoidReturn, voidTagged, RETURN_TAG, dollars } from './ledger.mjs';
+import { balances, recordDepositOutcome, recordVoidReturn, voidTagged, RETURN_TAG, dollars, undoVoidRefund } from './ledger.mjs';
 import { contextFor, statusMap } from './admin-calendar.mjs';
 import { listBookings, loadReturns } from './calendar.mjs';
 import { unconfirmedKeys, loadStored } from './steps.mjs';
@@ -339,6 +339,18 @@ export async function voidReturnUndo(env, id) {
   await voidTagged(env.DB, id, RETURN_TAG);
   if (inv.request_key) await logEvent(env.DB, inv.request_key, `Returns recorded after cancelling invoice ${inv.number} were undone.`, 'Valerie');
   return redirect(`/admin/invoices/${id}?m=${encodeURIComponent('The recorded return is undone. It stays in the history.')}`);
+}
+
+// A refund recorded by mistake at Void or Cancel. It changes the record only; no money moves.
+export async function voidRefundUndo(env, request, id) {
+  const form = await request.formData();
+  const go = (k, m) => redirect(`/admin/invoices/${id}?${k}=${encodeURIComponent(m)}`);
+  const inv = await env.DB.prepare('SELECT * FROM invoices WHERE id = ?1').bind(id).first();
+  if (!inv || inv.status !== 'void') return redirect(`/admin/invoices/${id}`);
+  const cents = await undoVoidRefund(env.DB, id, Number(form.get('payment')));
+  if (!cents) return go('m', 'Nothing was changed. That refund record is already undone.');
+  if (inv.request_key) await logEvent(env.DB, inv.request_key, `The ${dollars(cents)} refund recorded when invoice ${inv.number} was voided was undone as a mistake. No money moved.`, 'Valerie');
+  return go('m', `The ${dollars(cents)} refund record is undone ✓ No money moved.`);
 }
 
 // ---- Damage deposit outcome ----------------------------------------------------------------

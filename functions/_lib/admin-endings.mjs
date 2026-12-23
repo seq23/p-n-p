@@ -137,7 +137,7 @@ export async function uncancelJob(env, request) {
   if (!key) return redirect('/admin/');
   const { st, inv } = await load(env.DB, key);
   if (inv && inv.status === 'void') {
-    const refusal = await bringBackRefusal(env.DB, inv.id, inv.number);
+    const refusal = await bringBackRefusal(env.DB, inv.id, inv.number, { hasEdit: true });
     if (refusal) return cardPage(st, b64urlText(key), { e: refusal });
     await env.DB.prepare("UPDATE invoices SET status = 'draft', updated_at = datetime('now') WHERE id = ?1").bind(inv.id).run();
     await voidTagged(env.DB, inv.id, CANCEL_TAG);

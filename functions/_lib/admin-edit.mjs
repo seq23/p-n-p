@@ -686,7 +686,7 @@ async function saveStatus({ db, f, d, key, rk }) {
   const method = Object.keys(METHOD_WORDS).includes(String(f.get('method') || '')) ? String(f.get('method')) : 'other';
   if ([...STEP_KEYS, 'void'].includes(target) && target !== now) {
     if (inv && inv.status === 'void' && target !== 'void') {
-      const refusal = await bringBackRefusal(db, inv.id, inv.number);
+      const refusal = await bringBackRefusal(db, inv.id, inv.number, { hasEdit: true });
       if (refusal) return back(rk, 'status', refusal, true);
     }
     if (target === 'void') {
