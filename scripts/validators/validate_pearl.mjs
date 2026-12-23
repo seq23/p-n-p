@@ -427,7 +427,23 @@ must(keys.sheet.css['--pearlkb'] === '340px' && keys.sheet.css['--pearlvh'] === 
 keys.vv.height = 800;
 keys.log.view.resize();
 must(keys.sheet.css['--pearlkb'] === '0px' && !keys.sheet.classes.has('kb'), 'the sheet stayed lifted after the keyboard went');
+const zoomed = screen({ keyboard: 340 });
+zoomed.vv.scale = 2;
+zoomed.click('open');
+must(!zoomed.sheet.css['--pearlkb'] && !zoomed.sheet.classes.has('kb'), `a pinch zoom was read as the keyboard: ${JSON.stringify(zoomed.sheet.css)}`);
+// The newest turn is brought into view: the top of an answer, or the whole card so Yes is on screen.
+const seen = screen();
+seen.tools[0].onclick();
+seen.out.children[0].offsetTop = 500;
+seen.answer({ say: 'Nothing.' });
+await settled();
+must(seen.parts['[data-pearl-mid]'].scrollTop === 488, `the newest turn was not scrolled into view: ${seen.parts['[data-pearl-mid]'].scrollTop}`);
+seen.tools[0].onclick();
+seen.answer({ card: { id: 'c1', title: 'TEST card', rows: [] } });
+await settled();
+must(seen.parts['[data-pearl-mid]'].scrollTop === 999, `the card's buttons were not scrolled into view: ${seen.parts['[data-pearl-mid]'].scrollTop}`);
 const sheet = V.pearlSheet({ who: 'owner' });
+must(/@media \(min-width:700px\)[^]*?body:has\(\.undo-slot>\*\) \.pearlsheet\{bottom:calc\(96px/.test(sheet), 'the Undo bar no longer lifts the computer window clear of itself');
 must(V.PEARL_BUTTONS.every(([label]) => sheet.includes(`>${label}</button>`)) && !sheet.includes('<div data-pearl-who'), 'the six buttons are not all there');
 must(/<button type="button" class="pearlpill" data-pearl-open aria-haspopup="dialog" aria-label="Ask Pearl"><svg [^]*?<span>Pearl<\/span><\/button>/.test(sheet), 'the corner button is not a chat bubble named Pearl');
 must(/\.pearlpill\{position:fixed;right:14px;bottom:[^}]*width:60px;height:60px[^}]*border-radius:50%/.test(sheet), 'the corner button is not round, bottom right and at least 56px');
