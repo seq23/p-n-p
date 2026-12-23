@@ -379,7 +379,12 @@ the top of every screen, and a printable guide at `/admin/help`.
 - **Payment box** on each card and invoice: "Mark deposit received" (records the deposit asked
   for) and "Mark paid in full" (records the rest), each with a confirmation and "How did they
   pay?"; "That was a mistake: mark as not paid" voids the payment rows (never deletes); "Void"
-  with "Void invoice PNP-… for …? The customer is not told…". A void invoice keeps its number,
+  with "Void invoice PNP-… for …? The customer is not told…". With money already received, Void
+  asks what happens to it first (all refunded, all kept, part refunded), the same question the
+  card's Cancel asks, and refuses without an answer; the edit page's Status picker sends her to
+  that button. Money sent back later is recorded on the voided invoice ("I sent money back"),
+  once even on a double tap; while it is recorded the invoice cannot be brought back. An invoice
+  whose payment is also on a voided or live invoice of the same customer says so. A void invoice keeps its number,
   cannot be sent or marked paid, gets a VOID stamp (page and PDF), and the bookings it created
   leave the calendar and the feed (bookings she made by hand stay, unlinked). "More options"
   on an invoice holds only non-money actions. Balances: `balanceOf` in `functions/_lib/ledger.mjs`
