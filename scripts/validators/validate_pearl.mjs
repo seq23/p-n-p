@@ -383,12 +383,20 @@ const MAY_IMPORT = new Set(['calendar#addDays', 'calendar#listBookings', 'calend
   'money#periodTotals', 'requests#loadRequestsFromDb', 'requests#idOnFile', 'notpaid#notPaidRows', 'pearl-views#pearlSheet', 'messages#render',
   'callback-list#requestFacts', 'callback-list#serviceWords', 'pearl-tools#runTool', 'pearl-tools#findJob', 'pearl-tools#weekend',
   'pearl-tools#SAY', 'pearl-tools#PAGES', 'pearl-tools#LOOKUPS', 'kinds#serviceOfKind', 'requested#shortName', 'requested#askedDate',
-  'todo-email#todoData', 'prices#TRACK_TABLE', 'cards#servicesOf']);
-const reaches = (source) => {
+  'todo-email#todoData', 'prices#TRACK_TABLE', 'cards#servicesOf', 'quick-texts#QUICK_TEXTS',
+  // Part B: the chat may offer a card and pass its tap on. The writing is all in pearl-actions.mjs.
+  'pearl-actions#ACTIONS', 'pearl-actions#ACT_SAY', 'pearl-actions#propose', 'pearl-actions#confirm', 'pearl-actions#cancel', 'pearl-actions#undo', 'pearl-actions#purgeActions']);
+// pearl-actions.mjs alone records and changes, through the rules the admin's own buttons use.
+const MAY_ACT = new Set([...MAY_IMPORT, 'util#lineTotal', 'util#invoiceTotal', 'util#needsPrice', 'admin-edit#loadEdit', 'auto-draft#previewAutoDraft',
+  'auto-draft#makeAutoDraft', 'auto-draft#hasInvoice', 'steps#tickHow', 'steps#applyTick', 'steps#setHandTick', 'steps#markCalled', 'steps#stepLabel',
+  'steps#MONEY_STEPS', 'calendar#addNote', 'requests#logEvent', 'quick-texts#menuFor', 'quick-texts#fullText', 'quick-texts#quickCtx',
+  'quick-texts#smsHref', 'quick-texts#dayWords', 'quick-texts#SIGN_OFF', 'phone-requests#rentalDates']);
+const ACTS_ON = ['booking_notes', 'request_steps', 'bookings', 'invoices', 'request_status'];
+const reaches = (source, may = MAY_IMPORT) => {
   const src = source.replace(/^\s*\/\/.*$/gm, '');
   const statements = [...src.matchAll(/^import\s*\{([^}]*)\}\s*from\s*'\.\/([a-z-]+)\.mjs';/gm)];
   const names = statements.flatMap((m) => m[1].split(',').map((n) => n.trim().split(/\s+as\s+/)[0]).filter(Boolean).map((n) => `${m[2]}#${n}`));
-  const bad = names.filter((n) => !MAY_IMPORT.has(n));
+  const bad = names.filter((n) => !may.has(n));
   if ((src.match(/\bimport\b/g) || []).length !== statements.length) bad.push('an import that is not a list of names');
   if (/\bexport\s*(\*|\{[^}]*\}\s*from)/.test(src)) bad.push('a re-export');
   return bad;
@@ -397,12 +405,16 @@ for (const line of ["import { releaseHold } from './holds.mjs';", "import * as L
   must(reaches(line).length > 0, `the import check lets this through: ${line}`);
 }
 const files = fs.readdirSync(path.join(ROOT, 'functions/_lib')).filter((f) => /^pearl.*\.mjs$/.test(f));
-must(files.length === 4, `expected 4 pearl files, found ${files.join()}`);
+must(files.length === 5, `expected 5 pearl files, found ${files.join()}`);
 for (const f of files) {
   const src = fs.readFileSync(path.join(ROOT, 'functions/_lib', f), 'utf8').replace(/^\s*\/\/.*$/gm, '');
   must(!/outreach/i.test(src), `${f} mentions outreach`);
-  must(!reaches(src).length, `${f} may not import: ${reaches(src).join()}`);
-  const writes = [...src.matchAll(/(?:INSERT(?: OR IGNORE)? INTO|UPDATE|DELETE FROM)\s+([a-z_]+)\b/g)].map((m) => m[1]).filter((t) => t !== 'set' && !t.startsWith('pearl_'));
+  const acts = f === 'pearl-actions.mjs';
+  const outside = reaches(src, acts ? MAY_ACT : MAY_IMPORT);
+  must(!outside.length, `${f} may not import: ${outside.join()}`);
+  // No pearl file sends anything itself: the invoice copy goes through the function admin.mjs hands in.
+  must(!/\bfetch\(|\/email\.mjs|sendMail|sendEmail/.test(src.replace(/export const PEARL_JS[\s\S]*$/, '')), `${f} can send`);
+  const writes = [...src.matchAll(/(?:INSERT(?: OR IGNORE)? INTO|UPDATE|DELETE FROM)\s+([a-z_]+)\b/g)].map((m) => m[1]).filter((t) => t !== 'set' && !t.startsWith('pearl_') && !(acts && ACTS_ON.includes(t)));
   must(!writes.length, `${f} writes to ${writes.join()}`);
 }
 

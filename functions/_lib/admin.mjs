@@ -553,7 +553,7 @@ export function copyAddress(raw) {
 }
 
 // Why this invoice has no copy to send ('' = it can).
-function copyBlocker(invoice, lines) {
+export function copyBlocker(invoice, lines) {
   if (invoice.status === 'void') return 'This invoice is void, so there is no copy to send.';
   if (invoice.status === 'draft') return 'This invoice has not been sent yet, so there is no copy. Open it and tap Send invoice.';
   if (!lines.length) return 'This invoice has no lines, so there is nothing to copy.';
