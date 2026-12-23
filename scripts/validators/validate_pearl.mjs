@@ -390,7 +390,7 @@ const MAY_IMPORT = new Set(['calendar#addDays', 'calendar#listBookings', 'calend
 const MAY_ACT = new Set([...MAY_IMPORT, 'util#lineTotal', 'util#invoiceTotal', 'util#needsPrice', 'admin-edit#loadEdit', 'auto-draft#previewAutoDraft',
   'auto-draft#makeAutoDraft', 'auto-draft#hasInvoice', 'steps#tickHow', 'steps#applyTick', 'steps#setHandTick', 'steps#markCalled', 'steps#stepLabel',
   'steps#MONEY_STEPS', 'calendar#addNote', 'requests#logEvent', 'quick-texts#menuFor', 'quick-texts#fullText', 'quick-texts#quickCtx',
-  'quick-texts#smsHref', 'quick-texts#dayWords', 'quick-texts#SIGN_OFF', 'phone-requests#rentalDates']);
+  'quick-texts#smsHref', 'quick-texts#dayWords', 'quick-texts#SIGN_OFF', 'quick-texts#BLANK', 'phone-requests#rentalDates']);
 const ACTS_ON = ['booking_notes', 'request_steps', 'bookings', 'invoices', 'request_status'];
 const reaches = (source, may = MAY_IMPORT) => {
   const src = source.replace(/^\s*\/\/.*$/gm, '');

@@ -12,7 +12,7 @@ import { logEvent } from './requests.mjs';
 import { shortName } from './requested.mjs';
 import { serviceWords } from './callback-list.mjs';
 import { normalizePhone, chicagoDate } from './reminders.mjs';
-import { menuFor, fullText, quickCtx, smsHref, dayWords, SIGN_OFF } from './quick-texts.mjs';
+import { menuFor, fullText, quickCtx, smsHref, dayWords, BLANK, SIGN_OFF } from './quick-texts.mjs';
 import { currentHolds } from './holds.mjs';
 import { rentalDates } from './phone-requests.mjs';
 import { findJob, SAY } from './pearl-tools.mjs';
@@ -24,6 +24,9 @@ export const KEEP_DAYS = 30;
 // thank-you the next morning.
 export const TICKABLE = ['takedown', 'pickup', 'picked'];
 const NOTE_MAX = 2000;
+// A card still "doing" after this long was cut off: the phone, the signal or the server gave up.
+export const STUCK_MS = 120000;
+export const NOT_SURE_SENT = "I'm not sure the last copy went. Check Sent copies first.";
 const WHAT = {
   add_note: 'note added', mark_called: 'marked called', tick_step: 'step ticked',
   draft_invoice: 'invoice draft made (not sent)', draft_text: 'text made ready for Messages', send_invoice_copy: 'invoice copy emailed',
@@ -31,6 +34,10 @@ const WHAT = {
 // "Omar L." already ends the sentence.
 const endName = (name) => `${shortName(name).replace(/\.$/, '')}.`;
 export const ACT_SAY = {
+  notYet: "I can't make changes yet. You can do it on the card.",
+  working: "I'm still working on that one. Tap Yes again in two minutes.",
+  stillUndoing: "I'm still undoing that one. Tap Undo again in two minutes.",
+  cantSee: "I got cut off on that one and I can't read the job yet. Tap again in a moment. I won't do it twice.",
   who: 'Before I change anything, tell me who is holding this phone: Valerie or Owner.',
   noCard: "I don't have that card. Ask me again.",
   already: 'Already done.',
@@ -74,13 +81,22 @@ function herWords(note, question) {
   return m ? m[0].slice(0, NOTE_MAX) : '';
 }
 
-// Words the model drafted: any figure or money word it wrote itself drops the whole draft.
-function ownText(words, c) {
-  const raw = String(words || '').trim().slice(0, 400);
-  if (!raw || /[\p{Nd}\p{Sc}]|\b(dollars?|bucks?|cents?|hundred|thousand)\b/iu.test(raw)) return '';
-  const filled = raw.replace(/\{first\}/g, c.first).replace(/\{amount\}/g, c.amount || '{amount}');
-  return /[{}[\]]/.test(filled) ? '' : `${filled}\n${SIGN_OFF}`;
+// A text is a saved quick text (code fills any amount) or words the person typed herself. The model
+// writes none of it: it may only point at where her message starts, and the message then runs to the
+// end of what she typed, so no amount can be shortened.
+function herMessage(words, question) {
+  const tokens = String(words || '').trim().replace(/^["'“‘]+|["'”’.!?]+$/g, '').split(/\s+/).filter(Boolean);
+  if (!tokens.length) return '';
+  const body = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+');
+  const m = String(question).match(new RegExp(`(?<![\\p{L}\\p{N}\\p{Sc}.,])${body}[.!?"'”’\\s]*$`, 'iu'));
+  return m ? m[0].trim() : '';
 }
+
+// Which blank she still has to fill, shown as the sentence it sits in.
+const blankNote = (body) => {
+  const open = String(body).split(/(?<=[.!?])\s+|\n/).filter((x) => x.includes(BLANK));
+  return open.length ? `Fill in the blank before you send: ${open.map((x) => `"${x}"`).join(' and ')}` : '';
+};
 
 async function textFacts(db, key, d) {
   const hold = (await currentHolds(db)).find((h) => h.request_key === key) || null;
@@ -142,22 +158,24 @@ const PLAN = {
     return { title: 'Make a draft invoice', before: 'No invoice', after: 'A draft with these lines. Nothing is sent.', quote: list.join('\n'), payload: { sig: draftSig(draft) } };
   },
 
-  async draft_text({ env, inputs, job, d }) {
+  async draft_text({ env, inputs, ctx, job, d }) {
     if (phoneDigits(d.r.phone).length !== 10) return say(`There is no phone number on file for ${shortName(d.r.name)}, so I can't start a text.`, [cardLink(job.key)]);
     const facts = await textFacts(env.DB, job.key, d);
     const c = quickCtx(facts);
     const menu = menuFor({ services: d.services, current: d.st.archived_at || gone(d) ? 'finished' : d.s.current });
     const items = [...menu.best.items, ...menu.groups.flatMap((g) => g.items)];
     let q = items.find((x) => x.id === inputs.quick);
-    let body = q ? fullText(q, c) : ownText(inputs.words, c);
+    const own = q ? '' : (ctx.tapped ? String(inputs.words || '').trim() : herMessage(inputs.words, ctx.question));
     let extra = '';
-    if (!body && inputs.words) {
+    if (own) extra = 'These are your words, as you typed them. Read it before you send.';
+    else if (!q && inputs.words) {
       q = menu.best.items[0];
-      body = fullText(q, c);
-      extra = ' I used the saved text instead of writing my own. Read it before you send.';
+      extra = "I used the saved text. I don't write texts of my own. Read it before you send.";
     }
-    if (!body) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id } })));
-    return { title: 'Get this text ready', before: 'No text', after: 'It opens in your Messages', quote: body, warning: `Nothing is sent until you press Send in Messages.${extra}`, payload: { body } };
+    if (!q && !own) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id } })));
+    const body = own ? `${own[0].toUpperCase()}${own.slice(1)}\n${SIGN_OFF}` : fullText(q, c);
+    const warning = [blankNote(body), 'Nothing is sent until you press Send in Messages.', extra].filter(Boolean).join(' ');
+    return { title: 'Get this text ready', before: 'No text', after: 'It opens in your Messages', quote: body, warning, payload: { body, ...(own ? { words: own } : { quick: q.id }) } };
   },
 
   async send_invoice_copy({ env, job, d, copy }) {
@@ -166,11 +184,12 @@ const PLAN = {
     if (!to) return say('There is no email address on this invoice, so there is nowhere to send it.', [invoiceLink(d.inv.id)]);
     const blocked = copy.blocker(d.inv, d.lines);
     if (blocked) return say(blocked, [invoiceLink(d.inv.id)]);
-    const last = await env.DB.prepare("SELECT at FROM invoice_copy_sends WHERE invoice_id = ?1 AND state = 'sent' ORDER BY at DESC LIMIT 1").bind(d.inv.id).first();
+    // 'sending' stays on a row when the mailer's answer never came back (admin.mjs sendInvoiceCopy).
+    const last = await env.DB.prepare("SELECT state, at FROM invoice_copy_sends WHERE invoice_id = ?1 AND channel = 'email' ORDER BY at DESC, rowid DESC LIMIT 1").bind(d.inv.id).first();
     return {
       title: 'Email a copy of the invoice',
       more: [['To', to], ['Invoice', d.inv.number], ['Total', money(invoiceTotal(d.lines))]],
-      before: last ? `Last copy emailed ${dayWords(chicagoDate(new Date(last.at)))}` : 'No extra copy emailed yet',
+      before: !last ? 'No extra copy emailed yet' : (last.state === 'sent' ? `Last copy emailed ${dayWords(chicagoDate(new Date(last.at)))}` : NOT_SURE_SENT),
       after: 'One email goes to this address',
       warning: "This sends an email. It can't be taken back.",
       payload: { invoiceId: d.inv.id, to },
@@ -184,17 +203,27 @@ const draftSig = (d) => JSON.stringify([d.lines, d.depositCents, d.dueDate]);
 export async function propose(env, tool, inputs, ctx, copy) {
   if (!ctx.device) return { say: ACT_SAY.who, buttons: [{ label: 'Choose who I am', href: '/admin/pearl' }] };
   const db = env.DB;
+  // Code can arrive before migration 0037: then there is nowhere to keep a card, so none is offered.
+  const ready = await db.prepare('SELECT id FROM pearl_actions LIMIT 1').first().then(() => true, (e) => { if (/no such table/i.test(String(e && e.message))) return false; throw e; });
+  if (!ready) return { say: ACT_SAY.notYet, buttons: [{ label: 'Open the home page', href: '/admin/' }] };
   const found = await findJob(db, tool, { who: inputs.who, pick: inputs.pick }, ctx);
   if (found.answer) {
     // "Which Dana?" keeps what was asked for, so one tap on a name is enough.
     const keep = {};
     for (const k of ['note', 'step', 'quick', 'words']) {
-      const v = k === 'note' && !ctx.tapped ? herWords(inputs.note, ctx.question) : inputs[k];
+      let v = inputs[k];
+      if (!ctx.tapped && k === 'note') v = herWords(v, ctx.question);
+      if (!ctx.tapped && k === 'words') v = herMessage(v, ctx.question);
       if (v) keep[k] = v;
     }
     return { ...found.answer, buttons: found.answer.buttons?.map((b) => (b.tool === tool ? { ...b, inputs: { ...b.inputs, ...keep } } : b)) };
   }
   const { job } = found;
+  // Anything cut off on this job is read back first, and the new card says what happened.
+  const left = (await db.prepare("SELECT * FROM pearl_actions WHERE request_key = ?1 AND status IN ('doing', 'undoing') AND claimed_at <= ?2 ORDER BY claimed_at DESC")
+    .bind(job.key, iso(ctx.nowMs - STUCK_MS)).all()).results || [];
+  let earlier = '';
+  for (const row of left) earlier = (await recover(env, row, ctx)).say || earlier;
   const d = await loadEdit(env, job.key);
   if (!d) return { say: SAY.dontHave };
   const plan = await PLAN[tool]({ env, inputs, ctx, job, d, copy });
@@ -208,6 +237,7 @@ export async function propose(env, tool, inputs, ctx, copy) {
       ['Customer', `${d.r.name || 'No name'} · ${digits.length >= 4 ? `phone ends ${digits.slice(-4)}` : 'no phone on file'}`],
       ['Job', serviceWords(d.services)],
       ['Day', job.day ? dayWords(job.day) : 'No day yet'],
+      ...(earlier ? [['Earlier', earlier]] : []),
       ...(plan.more || []),
       ['Before', plan.before],
       ['After', plan.after],
@@ -248,7 +278,8 @@ const DO = {
     return { before: { status: status || null, bookings: (results || []).map((b) => b.id) }, after: { invoiceId }, say: 'Draft invoice made, not sent', buttons: [invoiceLink(invoiceId)], undo: true };
   },
   async draft_text({ d, payload }) {
-    return { before: {}, after: { text: payload.body }, say: 'Ready. Open it in Messages and press Send', buttons: [{ label: 'Open in Messages', href: smsHref(d.r.phone, payload.body) }] };
+    const fill = blankNote(payload.body);
+    return { before: {}, after: { text: payload.body }, say: fill ? `Ready. ${fill} Open it in Messages and press Send` : 'Ready. Open it in Messages and press Send', buttons: [{ label: 'Open in Messages', href: smsHref(d.r.phone, payload.body) }] };
   },
   async send_invoice_copy({ env, id, payload, copy }) {
     // The card's id is the send key: the same yes can never email twice.
@@ -298,16 +329,68 @@ const SETTLED = {
   done: ACT_SAY.already,
   doing: "I'm already doing that one.",
   undoing: "I'm undoing that one.",
+  cut: 'That one was cut off. Ask me again.',
   undone: 'That was undone. Ask me again if you still want it.',
   cancelled: 'You said Not now on that card. Ask me again.',
   refused: "I didn't do that one. Ask me again.",
   unsure: ACT_SAY.unsure,
 };
 
+// What is on the job now for one cut-off card: true done, false not done, null cannot tell.
+const FOUND = {
+  add_note: async (env, key, p) => Boolean(await env.DB.prepare('SELECT id FROM booking_notes WHERE request_key = ?1 AND body = ?2 AND hidden_at IS NULL').bind(key, p.note).first()),
+  mark_called: async (env, key) => Boolean(await env.DB.prepare('SELECT 1 AS x FROM request_steps WHERE request_key = ?1 AND called_at IS NOT NULL').bind(key).first()),
+  tick_step: async (env, key, p) => {
+    const d = await loadEdit(env, key);
+    if (!d) throw new Error('job not read');
+    return Boolean(d.s.steps.find((s) => s.key === p.step)?.done);
+  },
+  draft_invoice: (env, key) => hasInvoice(env.DB, key),
+  draft_text: async () => false,
+  // The card's id was the send key, so this is that one email and no other.
+  send_invoice_copy: async (env, key, p, id) => {
+    const sent = await env.DB.prepare('SELECT state FROM invoice_copy_sends WHERE send_key = ?1').bind(id).first();
+    if (!sent) return false;
+    return sent.state === 'sent' ? true : null;
+  },
+};
+const HAPPENED = {
+  add_note: () => ['The note is on the job.', 'The note is not on the job.'],
+  mark_called: () => ['It is marked as called.', 'It is not marked as called.'],
+  tick_step: (p) => [`"${p.label}" is ticked.`, `"${p.label}" is not ticked.`],
+  draft_invoice: () => ['There is an invoice for this job.', 'There is no invoice for this job.'],
+  draft_text: () => ['', 'Nothing was sent: a text only goes when you press Send in Messages.'],
+  send_invoice_copy: (p) => [`The copy was emailed to ${p.to}.`, 'No email went.', NOT_SURE_SENT],
+};
+
+// Reads the job and says what did or did not happen. Writes only Pearl's own row: nothing on the
+// job is changed and nothing is sent again.
+async function recover(env, row, ctx) {
+  const key = row.request_key;
+  const payload = JSON.parse(row.payload);
+  const undoing = row.status === 'undoing';
+  let found;
+  try { found = await FOUND[row.tool](env, key, payload, row.id); } catch (e) {
+    console.error('pearl recover', row.tool, e && e.message);
+    return { say: ACT_SAY.cantSee, ...(undoing ? { undo: row.id } : { retry: true }) };
+  }
+  // An undo that did not finish can be tapped again; its own check refuses a half-done one.
+  const next = undoing ? (found ? 'done' : 'undone') : 'cut';
+  await env.DB.prepare('UPDATE pearl_actions SET status = ?3 WHERE id = ?1 AND status = ?2').bind(row.id, row.status, next).run();
+  const [yesText, noText, unsureText] = HAPPENED[row.tool](payload);
+  const say = `I got cut off on that one. ${found === null ? unsureText : (found ? yesText : noText)}`;
+  if (undoing) return { say, buttons: [cardLink(key)], ...(found ? { undo: row.id } : {}) };
+  const again = { pick: b64urlText(key) };
+  for (const k of ['note', 'step', 'quick', 'words']) if (payload[k]) again[k] = payload[k];
+  return { say, buttons: [...(found === true ? [] : [{ label: 'Make a new card', tool: row.tool, inputs: again }]), cardLink(key)] };
+}
+
+const stuck = (row, nowMs) => row.claimed_at <= iso(nowMs - STUCK_MS);
+
 // One claim per card, and one change at a time per job: two taps or two phones cannot both write.
 const claim = async (db, row, from, to, nowMs, extra = '') => (await db.prepare(`UPDATE pearl_actions SET status = ?3, claimed_at = ?4 WHERE id = ?1 AND status = ?2 ${extra}
   AND NOT EXISTS (SELECT 1 FROM pearl_actions o WHERE o.request_key = ?5 AND o.id <> ?1 AND o.status IN ('doing', 'undoing') AND o.claimed_at > ?6)`)
-  .bind(row.id, from, to, iso(nowMs), row.request_key, iso(nowMs - 120000)).run()).meta.changes === 1;
+  .bind(row.id, from, to, iso(nowMs), row.request_key, iso(nowMs - STUCK_MS)).run()).meta.changes === 1;
 const setStatus = (db, id, status) => db.prepare('UPDATE pearl_actions SET status = ?2 WHERE id = ?1').bind(id, status).run();
 
 // "Yes, do it". The tap carries the card id and nothing else.
@@ -315,6 +398,8 @@ export async function confirm(env, id, ctx, copy) {
   const db = env.DB;
   const row = await rowFor(db, id, ctx.device);
   if (!row) return { say: ACT_SAY.noCard };
+  // A tap on a card that never finished: still running, or cut off and now read back.
+  if (row.status === 'doing') return stuck(row, ctx.nowMs) ? recover(env, row, ctx) : { say: ACT_SAY.working, retry: true };
   // A second tap after a lost answer still gets its Undo.
   if (row.status !== 'pending') return { say: SETTLED[row.status] || ACT_SAY.noCard, buttons: [cardLink(row.request_key)], ...(row.status === 'done' && UNDO[row.tool] ? { undo: id } : {}) };
   if (row.expires_at <= iso(ctx.nowMs)) return { say: ACT_SAY.old };
@@ -361,6 +446,7 @@ export async function undo(env, id, ctx) {
   const row = await rowFor(db, id, ctx.device);
   if (!row) return { say: ACT_SAY.noCard };
   if (row.status === 'undone') return { say: 'Already undone.' };
+  if (row.status === 'undoing') return stuck(row, ctx.nowMs) ? recover(env, row, ctx) : { say: ACT_SAY.stillUndoing, undo: id };
   if (row.status !== 'done' || !UNDO[row.tool]) return { say: ACT_SAY.noUndo };
   const key = row.request_key;
   if (!(await claim(db, row, 'done', 'undoing', ctx.nowMs))) return { say: ACT_SAY.busy, undo: id };

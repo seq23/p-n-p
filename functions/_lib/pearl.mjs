@@ -72,7 +72,7 @@ add_note: write a note on one customer's job. "note" is the note itself, copied 
 mark_called: one customer was called back ("mark the call done").
 tick_step: tick one step of one customer's job. "step" is takedown, pickup (grazing), picked (rental games picked up), returned, setup, called, invoiced, deposit, paid or deposit_back.
 draft_invoice: make a draft invoice for one customer. It is not sent.
-draft_text: get a text to one customer ready. "quick" is the saved text that fits, or "words" is a short plain message with no numbers, prices or times. Saved texts: ${QUICK_TEXTS.map((q) => `${q.id} (${q.t})`).join(', ')}.
+draft_text: get a text to one customer ready. "quick" is the saved text that fits (always use one for anything about money), or "words" is the message the person typed for the customer, copied letter for letter to the end of what they typed. Never write or reword a message. Saved texts: ${QUICK_TEXTS.map((q) => `${q.id} (${q.t})`).join(', ')}.
 send_invoice_copy: email one customer another copy of their invoice.
 not_allowed: the question asks to cancel, delete, refund, mark paid or record money, change a price, date, phone, email or password, send anything else, or make two changes at once.
 not_sure: you cannot tell what is asked.

@@ -204,15 +204,38 @@ must(Boolean(d.card), `after undo no draft can be made: ${all(d)}`);
 await invoiced('kit', '');
 a = await yes(d);
 must((await count("SELECT COUNT(*) AS n FROM invoices WHERE request_key = 'kit' AND status != 'void'")) === 1 && !a.undo, `a draft was made beside one that exists: ${all(a)}`);
-// draft_text
+// draft_text: the model never writes the text. It names a saved text, or points at her own words.
+const { SIGN_OFF } = await mod('functions/_lib/quick-texts.mjs');
 base = await world();
-let x = await typed('text Omar we are running late', { tool: 'draft_text', who: 'Omar', words: 'Hi {first}, we are running a little late.' });
-must(x.card?.quote.startsWith('Hi Omar, we are running a little late.') && /Nothing is sent until you press Send/.test(x.card.warning), `no text card: ${all(x)}`);
+const ask = (q, who, more = {}) => typed(q, { tool: 'draft_text', who, ...more });
+let x = await ask('text Omar we are running late', 'Omar', { words: 'we are running late' });
+must(x.card?.quote === `We are running late\n${SIGN_OFF}`, `her own words are not the text: ${all(x)}`);
+must(/your words, as you typed them/.test(x.card.warning) && /Nothing is sent until you press Send/.test(x.card.warning), `the card does not say whose words: ${x.card?.warning}`);
 done = await yes(x);
-must(done.buttons?.[0]?.href.startsWith('sms:') && !done.undo && mails.length === 0 && (await world()) === base, `the text was not handed to Messages only: ${all(done)}`);
-x = await typed('text Omar what he owes', { tool: 'draft_text', who: 'Omar', words: 'You owe $5. Pay now.' });
-must(!all(x).includes('$5') && !all(x).includes('Pay now'), `the model put an amount in a text: ${all(x)}`);
-must(/no phone number/.test((await typed('text Noel hello', { tool: 'draft_text', who: 'Noel', words: 'Hello' })).say), 'a text was offered with no number');
+must(done.buttons?.[0]?.href.startsWith('sms:') && decodeURIComponent(done.buttons[0].href).includes('We are running late') && !done.undo && mails.length === 0 && (await world()) === base, `the text was not handed to Messages only: ${all(done)}`);
+// Reworded, invented, or cut short of what she typed: a saved text, and the card says so.
+for (const [q, words] of [
+  ['text Omar we are running late', 'Hi {first}, we are running a little late.'],
+  ['text Omar what he owes', 'You owe $7,777. Pay now.'],
+  ['text Omar what he owes', 'You owe seven thousand dollars'],
+  ['text Omar you owe 50', 'you owe 5'],
+  ['text Omar that comes to 250 dollars', '50 dollars'],
+  ['text Omar pay nothing until we call', 'pay nothing'],
+]) {
+  x = await ask(q, 'Omar', { words });
+  must(Boolean(x.card) && /I used the saved text\. I don't write texts of my own/.test(x.card.warning), `the model's words were taken: ${words} ${all(x)}`);
+  must(!x.card?.quote.includes(words) && !/7,777|seven thousand|a little late/.test(all(x)), `the model's words are on the card: ${words} ${all(x)}`);
+}
+// A blank is named on the card, before she can open Messages, and again after.
+x = await ask('text Omar we are on the way', 'Omar', { quick: 'omw' });
+must(/Fill in the blank before you send: "We're on our way, about __ minutes out\."/.test(x.card?.warning || ''), `the blank is not named: ${all(x)}`);
+done = await yes(x);
+must(/Fill in the blank before you send/.test(done.say), `the blank is forgotten after Yes: ${all(done)}`);
+x = await ask('text Dana Reed a payment reminder', 'Dana Reed', { quick: 'pay' });
+must(/Fill in the blank before you send: "[^"]*\$__[^"]*"/.test(x.card?.warning || ''), `the money blank is not named: ${all(x)}`);
+x = await ask('text Omar thanks', 'Omar', { quick: 'got' });
+must(Boolean(x.card) && !/blank/.test(x.card.warning), `a full text is said to have a blank: ${all(x)}`);
+must(/no phone number/.test((await ask('text Noel hello', 'Noel', { words: 'hello' })).say), 'a text was offered with no number');
 // send_invoice_copy
 const omarInv = (await one("SELECT id FROM invoices WHERE request_key = 'omar'")).id;
 let m = await typed('email Omar his invoice again', { tool: 'send_invoice_copy', who: 'Omar' });
@@ -230,6 +253,18 @@ m = await typed('email Omar his invoice again', { tool: 'send_invoice_copy', who
 await run('UPDATE invoices SET customer_email = ?1 WHERE id = ?2', 'other@example.com', omarInv);
 a = await yes(m);
 must(mails.length === 1 && /changed since/.test(a.say), `the copy went to an address the card never showed: ${all(a)}`);
+await run('UPDATE invoices SET customer_email = ?1 WHERE id = ?2', 'omar@example.com', omarInv);
+m = await typed('email Omar his invoice again', { tool: 'send_invoice_copy', who: 'Omar' });
+const lastLine = (c) => all(c.card?.rows || []);
+must(/Last copy emailed /.test(lastLine(m)), `a copy that went is not named: ${all(m)}`);
+const mailer = env.MAILER;
+env.MAILER = { fetch: async () => { throw new Error('the line dropped'); } };
+a = await yes(m);
+env.MAILER = mailer;
+must(/could not tell/.test(a.say) && !a.undo, `an unknown send reads as sent or failed: ${all(a)}`);
+m = await typed('email Omar his invoice again', { tool: 'send_invoice_copy', who: 'Omar' });
+must(lastLine(m).includes(A.NOT_SURE_SENT) && !/No extra copy emailed yet|Last copy emailed/.test(lastLine(m)), `after an unknown send the card forgets it: ${all(m)}`);
+await run("DELETE FROM invoice_copy_sends WHERE state != 'sent'");
 
 // ---- 7. money steps, and setup ------------------------------------------------------------------
 base = await world();
@@ -301,6 +336,78 @@ await mode('test');
 a = await note('Quincy Trial', 'a test note');
 must(Boolean(a.card), `test mode cannot try an action on a TEST row: ${all(a)}`);
 await mode('on');
+base = await world();
+done = await yes(a);
+must(/TEST customer/.test(done.say) && !done.undo && (await world()) === base, `a card made in Test did its change after On: ${all(done)}`);
+
+// ---- 12b. a card cut off half way ------------------------------------------------------------------
+await run("DELETE FROM booking_notes WHERE request_key = 'kit'");
+const cut = (c, { status = 'doing', ago = A.STUCK_MS + 1000 } = {}) => run('UPDATE pearl_actions SET status = ?2, claimed_at = ?3 WHERE id = ?1', c.card?.id || c.undo, status, new Date(NOW - ago).toISOString());
+const statusOf = async (c) => (await one('SELECT status FROM pearl_actions WHERE id = ?1', c.card?.id || c.undo))?.status;
+const again = (r) => (r.buttons || []).find((b) => b.label === 'Make a new card');
+// Nothing was written: it says so, offers a fresh card, and that card works.
+c3 = await note('Kit', 'cut before saving');
+await cut(c3, { ago: 1000 });
+a = await yes(c3);
+must(a.say === A.ACT_SAY.working && a.retry === true && (await statusOf(c3)) === 'doing', `a tap still running was read as cut off: ${all(a)}`);
+await cut(c3);
+base = await world();
+a = await yes(c3);
+must(/I got cut off/.test(a.say) && /The note is not on the job\./.test(a.say) && (await world()) === base, `a cut card that did nothing: ${all(a)}`);
+must(Boolean(again(a)) && again(a).inputs.note === 'cut before saving', `no fresh card offered: ${all(a)}`);
+let fresh = await tap({ tool: again(a).tool, ...again(a).inputs });
+await yes(fresh);
+must((await notes('kit')) === 1, 'the fresh card did not work');
+must(!/Already done|Note added/.test((await yes(c3)).say) && (await notes('kit')) === 1, 'the cut card can act again');
+// It had been written: it says so and offers nothing that would write it twice.
+await cut(fresh);
+a = await yes(fresh);
+must(/The note is on the job\./.test(a.say) && !again(a) && (await notes('kit')) === 1, `a cut card that did its work: ${all(a)}`);
+// The job cannot be read: nothing is claimed either way.
+c3 = await note('Kit', 'cannot look');
+await cut(c3);
+const real = env.DB.prepare.bind(env.DB);
+env.DB.prepare = (sql) => { if (/SELECT id FROM booking_notes WHERE request_key/.test(sql)) throw new Error('D1 down'); return real(sql); };
+a = await yes(c3);
+env.DB.prepare = real;
+must(a.say === A.ACT_SAY.cantSee && a.retry === true && (await statusOf(c3)) === 'doing', `a read that failed was answered as known: ${all(a)}`);
+// Asking again on that job says it too.
+a = await note('Kit', 'asking again');
+must(all(a.card?.rows || []).includes('Earlier') && all(a.card.rows).includes('I got cut off') && (await statusOf(c3)) === 'cut', `a new card says nothing about the cut one: ${all(a)}`);
+// An undo cut off: read back, and still undoable if the note is there.
+c3 = await note('Kit', 'undo me');
+done = await yes(c3);
+await cut(done, { status: 'undoing', ago: 1000 });
+a = await undo(done);
+must(a.say === A.ACT_SAY.stillUndoing && a.undo === done.undo, `a running undo: ${all(a)}`);
+await cut(done, { status: 'undoing' });
+a = await undo(done);
+must(/I got cut off/.test(a.say) && /The note is on the job\./.test(a.say) && a.undo === done.undo && (await statusOf(done)) === 'done', `a cut undo: ${all(a)}`);
+a = await undo(done);
+must(!(await one("SELECT id FROM booking_notes WHERE body = 'undo me' AND hidden_at IS NULL")) && (await statusOf(done)) === 'undone', `undo does not work after a cut one: ${all(a)}`);
+await cut(done, { status: 'undoing' });
+a = await undo(done);
+must(/The note is not on the job\./.test(a.say) && !a.undo && (await statusOf(done)) === 'undone', `an undo that had finished: ${all(a)}`);
+// An email is never sent again by recovery: none sent, sent, and not known.
+await run("DELETE FROM invoice_copy_sends");
+const emailCard = () => typed('email Omar his invoice again', { tool: 'send_invoice_copy', who: 'Omar' });
+let sentBefore = mails.length;
+m = await emailCard();
+await cut(m);
+a = await yes(m);
+must(/No email went\./.test(a.say) && Boolean(again(a)) && mails.length === sentBefore, `a cut email that never left: ${all(a)}`);
+m = await emailCard();
+await yes(m);
+sentBefore = mails.length;
+await cut(m);
+a = await yes(m);
+must(/The copy was emailed to omar@example\.com\./.test(a.say) && !again(a) && mails.length === sentBefore, `a cut email that went: ${all(a)} ${mails.length}/${sentBefore}`);
+await cut(m);
+await run("UPDATE invoice_copy_sends SET state = 'sending' WHERE send_key = ?1", m.card.id);
+a = await yes(m);
+must(a.say.includes(A.NOT_SURE_SENT) && !/No email went|was emailed/.test(a.say) && mails.length === sentBefore, `a cut email that may have gone: ${all(a)}`);
+if (again(a)) must(all((await tap({ tool: again(a).tool, ...again(a).inputs })).card?.rows || []).includes(A.NOT_SURE_SENT) && mails.length === sentBefore, 'the fresh card after an unsure email forgets it');
+await run("DELETE FROM invoice_copy_sends");
 
 // ---- 13. the record, and 30 days -------------------------------------------------------------------
 const row = await one("SELECT who, confirmed_by, done_at, before_json, after_json FROM pearl_actions WHERE tool = 'add_note' AND status = 'done' LIMIT 1");
@@ -349,6 +456,36 @@ await tick();
 must(Boolean(button('Undo')) && !button('Yes, do it'), 'no Undo after Done');
 button('Undo').onclick();
 must(ui.sent.at(-1)[0] === '/admin/pearl/undo' && all(ui.sent.at(-1)[1]) === '{"id":"abc"}', `Undo sent: ${all(ui.sent.at(-1))}`);
+
+// ---- 15. the code arrives before the migration -----------------------------------------------------
+{
+  const { makeDb } = await mod('scripts/validators/lib/admin_harness.mjs');
+  const old = await session({ db: makeDb({ upTo: 36 }) });
+  must(!(await old.one("SELECT name FROM sqlite_master WHERE name = 'pearl_actions'")), 'the old database already has the new table, so this proves nothing');
+  const q = (sql, ...a2) => old.db.prepare(sql).bind(...a2).run();
+  await q("INSERT INTO requests (request_key, source, submitted_at, services, name, email, phone, answers, is_test) VALUES ('uma', 'site', '2027-01-01 12:00:00', '[\"porch\"]', 'Uma Field', 'uma@example.com', '9015557777', '[]', 0)");
+  await q("INSERT INTO bookings (request_key, kind, date, customer_name, phone, items) VALUES ('uma', 'porch_install', '2027-01-09', 'Uma Field', '9015557777', '')");
+  await q("INSERT INTO booking_notes (request_key, body) VALUES ('uma', 'the dog is friendly')");
+  for (const path of ['/admin/', '/admin/day/2027-01-09', '/admin/calendar?month=2027-01', `/admin/requests/edit?r=${Buffer.from('uma').toString('base64url')}`]) {
+    const page = await old.get(path);
+    must(page.status === 200, `${path} is down without the migration: ${page.status}`);
+    must(path.includes('calendar') || page.text.includes('the dog is friendly'), `${path} lost the note without the migration`);
+  }
+  await old.post('/admin/pearl', { mode: 'on' });
+  old.env.AI = env.AI;
+  old.env.CLOUDFLARE_ACCOUNT_ID = env.CLOUDFLARE_ACCOUNT_ID;
+  const oldAsk = async (form) => {
+    const request = new Request('https://porchandparty901.com/admin/pearl/ask', { method: 'POST', headers: { Cookie: `${old.cookie}; ${PHONE}` }, body: new URLSearchParams(form) });
+    const res = await P.pearlRoute(old.env, request, ['pearl', 'ask'], 'POST', { fetchFn: fakeFetch, now: NOW, copy: COPY });
+    return { status: res.status, ...(await res.json()) };
+  };
+  reply = { tool: 'add_note', who: 'Uma', note: 'bring a ladder' };
+  const tried = await oldAsk({ q: 'add a note to Uma: bring a ladder' });
+  must(tried.status === 200 && !tried.card && tried.say === A.ACT_SAY.notYet, `Pearl offers an action with nowhere to keep it: ${all(tried)}`);
+  reply = { tool: 'who_owes' };
+  const read = await oldAsk({ q: 'who owes money' });
+  must(read.status === 200 && Boolean(read.say) && read.say !== A.ACT_SAY.notYet, `Pearl cannot even read without the migration: ${all(read)}`);
+}
 
 if (bad.length) { console.error(`validate_pearl_actions: ${bad.length} of ${checks} failed\n- ${bad.join('\n- ')}`); process.exit(1); }
 console.log(`validate_pearl_actions: ${checks} checks passed`);

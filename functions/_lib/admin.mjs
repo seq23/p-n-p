@@ -264,8 +264,8 @@ async function dashboard(env, url) {
   const { results: evRows } = await env.DB.prepare('SELECT request_key, at, what, who FROM request_events ORDER BY id').all();
   for (const e of evRows || []) (events[e.request_key] = events[e.request_key] || []).push(e);
   const notes = {};
-  const { results: noteRows } = await env.DB.prepare('SELECT id, request_key, body, created_at FROM booking_notes WHERE request_key IS NOT NULL AND hidden_at IS NULL ORDER BY id').all();
-  for (const n of noteRows || []) (notes[n.request_key] = notes[n.request_key] || []).push(n);
+  const noteRows = await C.shownNotes(env.DB, 'SELECT id, request_key, body, created_at FROM booking_notes WHERE request_key IS NOT NULL AND {shown} ORDER BY id');
+  for (const n of noteRows) (notes[n.request_key] = notes[n.request_key] || []).push(n);
   const { reminders, tomorrowLabel } = await AC.remindersAndOverdue(env.DB);
   // Missed jobs (missed.mjs, owner-approved mock-up panel 7): the thin red strip on top (late
   // returns included, so the old Overdue returns box is not shown twice) and the card's MISSED tag.

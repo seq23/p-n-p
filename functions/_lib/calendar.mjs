@@ -320,18 +320,27 @@ export async function deleteBooking(db, id) {
 
 // ---- Notes (internal only) ---------------------------------------------------------------
 
+// Migration 0037 adds hidden_at. Code that lands before it must still read every note, or the
+// admin home page goes down.
+export async function shownNotes(db, sql, ...binds) {
+  const run = async (shown) => (await db.prepare(sql.replace('{shown}', shown)).bind(...binds).all()).results || [];
+  try { return await run('hidden_at IS NULL'); } catch (e) {
+    if (!/hidden_at/.test(String(e && e.message))) throw e;
+    return run('1 = 1');
+  }
+}
+
 export async function notesFor(db, booking) {
-  const { results } = await db.prepare(`SELECT * FROM booking_notes WHERE (booking_id = ?1 OR (?2 IS NOT NULL AND request_key = ?2)) AND hidden_at IS NULL
-    ORDER BY created_at DESC, id DESC`).bind(booking.id, booking.request_key || null).all();
-  return results || [];
+  return shownNotes(db, `SELECT * FROM booking_notes WHERE (booking_id = ?1 OR (?2 IS NOT NULL AND request_key = ?2)) AND {shown}
+    ORDER BY created_at DESC, id DESC`, booking.id, booking.request_key || null);
 }
 
 // Latest note per booking id, for lists (calendar cells, day sheet, ICS).
 export async function notesByBooking(db, bookings) {
-  const { results } = await db.prepare('SELECT * FROM booking_notes WHERE hidden_at IS NULL ORDER BY created_at DESC, id DESC').all();
+  const results = await shownNotes(db, 'SELECT * FROM booking_notes WHERE {shown} ORDER BY created_at DESC, id DESC');
   const out = {};
   for (const b of bookings) {
-    out[b.id] = (results || []).filter((n) => n.booking_id === b.id || (b.request_key && n.request_key === b.request_key));
+    out[b.id] = results.filter((n) => n.booking_id === b.id || (b.request_key && n.request_key === b.request_key));
   }
   return out;
 }
