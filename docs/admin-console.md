@@ -449,13 +449,16 @@ Node >= 22.13 (`node:sqlite`); CI runs Node 22.
   behind it. A 12-month list with a year switcher. Pure sums in `functions/_lib/money.mjs`: a
   payment takes the refundable damage deposit first, then the charges (`ledger.mjs splitPayment`,
   the same split the invoice, card and note use); the deposit part is held (never income); refunds and
-  deposits kept for damage are their own `payments.kind` rows; void invoices are never counted.
+  deposits kept for damage are their own `payments.kind` rows. A cancelled (void) invoice is not a
+  job and nothing is owed on it, but money received on it stays counted, less what was returned; every
+  admin screen and Pearl say it in words ("Invoice cancelled. $90 received, not returned.",
+  `ledger.mjs cancelledInvoiceWords`).
 - **Damage deposit** box on an invoice: "Refund the damage deposit" / "Keep some for damage"
   (confirmations, amount, method). Records only; no money moves.
 - **Year-end summary for taxes** `/admin/money/year?year=`: Porch & Party / Kerseta LLC, money
   received by month, service and payment method, refunds, deposits kept (income), deposits held
   at year end (liability), jobs, expenses by category and month with the itemised list, every
-  invoice (number, date, customer, total, paid) and voided invoices apart. "Download PDF",
+  invoice (number, date, customer, total, paid) and cancelled invoices apart with the money received on each. "Download PDF",
   "Download spreadsheet (CSV)" (UTF-8 with BOM), "Email it to me" (PDF + CSV attached, to the
   day-list email), "Write the Year tab in the Google Sheet", "Download all receipts (zip)". Footer
   on all: "Prepared from Porch & Party's admin records for your tax preparer. This is a summary,

@@ -6,7 +6,7 @@ import { SERVICE_KINDS } from './kinds.mjs';
 import { STEP_KEYS } from './progress.mjs';
 import { parseFormDate } from './calendar.mjs';
 import { singlePayment } from './util.mjs';
-import { owes, dollars, depositHeldCents } from './ledger.mjs';
+import { owes, dollars, depositHeldCents, cancelledInvoiceWords } from './ledger.mjs';
 
 export const CARD_SERVICES = ['porch', 'party', 'grazing', 'rentals'];
 
@@ -33,6 +33,8 @@ export const GROUP_ORDER = ['active', 'done', 'cancelled'];
 export function endedMoneyWords(group, { bal = null, out = null, status = '' } = {}) {
   const refunded = (out && out.refunded) || 0; const kept = (out && out.kept) || 0;
   if (group === 'cancelled') {
+    // Money received that no refund or kept row accounts for is said, never hidden.
+    if (bal && bal.paid > refunded + kept) return cancelledInvoiceWords({ ...bal, refunded });
     const parts = [bal ? 'Nothing owed · invoice voided' : 'Nothing owed'];
     if (refunded) parts.push(`${dollars(refunded)} refunded`);
     if (kept) parts.push(`${dollars(kept)} kept`);

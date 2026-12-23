@@ -9,7 +9,7 @@ import { todoData } from './todo-email.mjs';
 import { listBookings, loadReturns, addDays, daySort, rentalWindows } from './calendar.mjs';
 import { isLiveBooking, JOB_WORDS } from './missed.mjs';
 import { currentHolds } from './holds.mjs';
-import { balances, linesByInvoice, dueWords, owes } from './ledger.mjs';
+import { balances, linesByInvoice, dueWords, owes, cancelledInvoiceWords } from './ledger.mjs';
 import { notPaidRows } from './notpaid.mjs';
 import { depositReceived } from './deposit-paid.mjs';
 import { loadMoneyData, periodTotals } from './money.mjs';
@@ -154,7 +154,8 @@ function jobAnswer(tool, j) {
     lines.push(idOnFile(j.r) ? 'ID: on file ✓' : (j.r.idDeletedAt ? 'ID: deleted' : 'ID: none on file'));
   } else {
     const bal = j.bal;
-    if (!bal || bal.void) lines.push('No invoice.');
+    if (!bal) lines.push('No invoice.');
+    else if (bal.void) lines.push(cancelledInvoiceWords(bal));
     else if (bal.draft) lines.push('Invoice not sent yet.');
     else {
       lines.push(dueWords(bal, money) || (bal.paidInFull ? 'Paid in full ✓' : 'Nothing due.'));

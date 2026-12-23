@@ -11,7 +11,7 @@ import { KINDS, KIND_LABELS, prettyTime, addDays, returnKeyOf, firstLine, usageO
 import { serviceInfo, serviceKey, SERVICE_KINDS } from './kinds.mjs';
 import { gamesAskedOn } from './requested.mjs';
 import { PHONE_SERVICES, PHONE_SERVICE_WORDS, NOTE_CHOICE, FIRST_KIND } from './phone-requests.mjs';
-import { balanceWords, depositWords, dueWords, owes } from './ledger.mjs';
+import { cancelledInvoiceWords, balanceWords, depositWords, dueWords, owes } from './ledger.mjs';
 import { reminderText, smsLink, normalizePhone, hasEmail, dayWords } from './reminders.mjs';
 import { reservedWords, RESERVED_BY_HAND } from './views-messages.mjs';
 import { fromSql } from './holds.mjs';
@@ -36,7 +36,7 @@ export function statusBits(b, { bal, notes = [], ret, today, hold = null, delive
   if (bal && !bal.void) {
     bits.push(bal.draft ? `<span class="money" data-draft>${esc(balanceWords(bal))}</span>` : (owes(bal) ? `<span class="money owe" data-owed>${esc(balanceWords(bal))}</span>` : `<span class="money ok" data-paid>${esc(balanceWords(bal))}</span>`));
     if (b.kind === 'rental_pickup' && owes(bal)) bits.push(`<span class="money owe" data-collect>Collect at ${delivery ? 'delivery' : 'pickup'}: ${esc(dueWords(bal).replace(' due', ''))}</span>`);
-  }
+  } else if (bal) bits.push(`<span class="money" data-cancelled-money>${esc(cancelledInvoiceWords(bal))}</span>`);
   if (b.kind === 'rental_return') {
     if (ret && ret.returned_at) bits.push(`<span class="money ${ret.damaged ? 'owe' : 'ok'}" data-returned>${ret.damaged ? 'Returned — check damage' : 'Returned ✓'}</span>`);
     else if (b.date < today) bits.push('<span class="money late" data-overdue>Not returned yet</span>');
@@ -330,7 +330,7 @@ function phoneJob(b, c, day, yesFor) {
   const rows = [['Time', b.time ? prettyTime(b.time) : 'Any time this day']];
   if (b.place) rows.push(['Where', b.place]);
   if (b.items) rows.push([RENTAL.has(b.kind) ? 'Games' : 'Bring', b.items]);
-  rows.push(['Collect', bal ? (bal.draft ? 'Invoice not sent yet' : (owes(bal) ? `${dueWords(bal).replace(' due', '')} still to collect` : (bal.paidInFull ? 'Paid in full ✓' : 'Nothing to collect'))) : 'No invoice yet']);
+  rows.push(['Collect', bal ? (bal.draft ? 'Invoice not sent yet' : (owes(bal) ? `${dueWords(bal).replace(' due', '')} still to collect` : (bal.paidInFull ? 'Paid in full ✓' : 'Nothing to collect'))) : (c.bal && c.bal.void ? cancelledInvoiceWords(c.bal) : 'No invoice yet')]);
   if (bal && bal.refundable) rows.push(['Deposit', depositWords(bal)]);
   if (held) rows.push(['Reserved', c.hold.until ? `Games reserved until ${reservedWords(fromSql(c.hold.until))}, waiting for the deposit` : `${RESERVED_BY_HAND}, waiting for the deposit`]);
   if (c.notes && c.notes.length) rows.push(['Note', firstLine(c.notes[0].body)]);
@@ -813,7 +813,7 @@ export function searchResults({ q, groups, capped }) {
       <strong>Invoice ${esc(b.number)}</strong>${b.status === 'void' ? ' <span class="chip void">Void</span>' : ''}
       <div data-dates>${esc(invoiceDates(b.issued, b.event))}</div>
       ${b.email ? `<div class="muted" data-invoice-email style="overflow-wrap:anywhere">${esc(b.email)}</div>` : ''}
-      <div>${esc(b.status === 'void' ? '' : (b.status === 'draft' ? 'Not sent yet' : b.words))}</div>
+      <div>${esc(b.status === 'draft' ? 'Not sent yet' : b.words)}</div>
       ${b.status === 'draft' || b.status === 'void' ? act(`<a class="btn ghost inline" href="/admin/invoices/${b.id}"${tip('find.invoice')}>Open invoice</a>`, 'find.invoice')
     : act(`<a class="btn inline" href="/admin/invoices/${b.id}/copy"${tip('find.copy')}>Send a copy</a>`, 'find.copy')}</div>`).join('')}
     ${g.sent ? `<p data-sent-you>Sent you ${g.sent} ${g.sent === 1 ? 'customer' : 'customers'}</p>` : ''}

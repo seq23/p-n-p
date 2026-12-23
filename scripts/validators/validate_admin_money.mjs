@@ -59,8 +59,9 @@ must(R.chicagoDate(new Date('2027-01-01T05:30:00Z')) === '2026-12-31', 'a paymen
   // A payment takes the refundable damage deposit first (ledger.mjs splitPayment, the one split the
   // invoice, card and note use): Ann's $80 deposit is $50 damage deposit held + $30 income.
   must(sep.received === 8000 && sep.revenue === 3000 && sep.depositsIn === 5000, `September: the deposit payment should be $50 deposit held + $30 income (deposit first), got income ${sep.revenue}, deposits ${sep.depositsIn}`);
-  must(oct.received === 18000 && oct.revenue === 8000 + 10000 && oct.depositsIn === 0 && sep.revenue + oct.revenue === 11000 + 10000 && sep.depositsIn + oct.depositsIn === 5000, `October: received ${oct.received}, income ${oct.revenue}, deposits ${oct.depositsIn}`);
-  must(!oct.payments.some((p) => p.invoice_id === 2), 'a void invoice payment is counted');
+  // Money received on a cancelled invoice stays counted (it is in her account until it is returned).
+  must(oct.received === 68000 && oct.revenue === 68000 && oct.depositsIn === 0 && sep.revenue + oct.revenue === 61000 + 10000 && sep.depositsIn + oct.depositsIn === 5000, `October: received ${oct.received} income ${oct.revenue}; deposit total must stay $50 and job income $110`);
+  must(oct.payments.filter((p) => p.invoice_id === 2 && p.cancelled).length === 1, 'money received on a cancelled invoice is hidden');
   must(oct.byCategory.rentals === 8000 && sep.byCategory.rentals === 3000 && oct.byCategory.party + oct.byCategory.grazing === 10000 && Object.values(oct.byCategory).reduce((a, b) => a + b, 0) === oct.revenue, `category split does not add up: ${JSON.stringify(oct.byCategory)}`);
   must(oct.kept === 2000 && oct.refunds === 3000 && oct.depositRefunds === 3000, 'refunds or deposits kept wrong');
   must(oct.jobs === 2 && oct.owed === 10000, `jobs ${oct.jobs} / still owed ${oct.owed} (void excluded, one job per invoice start)`);
@@ -69,9 +70,29 @@ must(R.chicagoDate(new Date('2027-01-01T05:30:00Z')) === '2026-12-31', 'a paymen
   const y = M.yearSummary(data, 2026);
   must(y.total.received === y.months.reduce((n, m) => n + m.received, 0), 'year total does not reconcile with the months');
   must(y.voided.length === 1 && y.voided[0].number === 'PNP-2026-0002' && !y.list.some((i) => i.number === 'PNP-2026-0002'), 'void invoices not listed apart');
+  must(y.voided[0].paid === 50000 && y.voided[0].words === 'Invoice cancelled. $500 received, not returned.', `cancelled invoice row hides its money: ${y.voided[0].paid} ${y.voided[0].words}`);
+  // Part of it returned: the month, the year and the words all take the refund off.
+  const rf = M.prepare({ invoices, lines, payments: [...payments, { id: 90, invoice_id: 2, amount_cents: 20000, received_on: '2026-10-20', method: 'zelle', kind: 'refund', note: '' }], bookings, statuses: [], expenses: [] });
+  const ro = M.periodTotals(rf, '2026-10'); const ry = M.yearSummary(rf, 2026);
+  must(ro.revenue === oct.revenue - 20000 && ro.received === oct.received && ro.refunds === oct.refunds + 20000 && ro.depositRefunds === oct.depositRefunds, `a refunded cancelled invoice: income ${ro.revenue}, refunds ${ro.refunds}, deposit refunds ${ro.depositRefunds}`);
+  must(Object.values(ro.byCategory).reduce((a, b) => a + b, 0) === ro.revenue, 'categories do not add up after a cancelled refund');
+  must(M.depositsHeldAt(rf, '2026-10-31') === M.depositsHeldAt(data, '2026-10-31'), 'a cancelled refund changed the deposits held');
+  must(ry.voided[0].words === 'Invoice cancelled. $500 received, $200 returned, $300 not returned.', `words: ${ry.voided[0].words}`);
+  const cancelledRow = S.yearRows(rf, 2026).find((r) => r[3] === ry.voided[0].words);
+  must(cancelledRow && cancelledRow[0] === ry.voided[0].number, 'the Sheet year tab does not say what a cancelled invoice took in');
+  const bytes = Buffer.from(await renderYearPdf(ry));
+  const { inflateSync } = await import('node:zlib');
+  const text = bytes.toString('latin1').split(/\bstream\r?\n/).slice(1).map((part) => {
+    try { return inflateSync(Buffer.from(part.split('endstream')[0], 'latin1')).toString('latin1'); } catch { return ''; }
+  }).join('').replace(/<([0-9A-Fa-f]+)> Tj/g, (_, h) => Buffer.from(h, 'hex').toString('latin1'));
+  must(text.includes(ry.voided[0].words) && text.includes('$500.00'), 'the year PDF does not say what a cancelled invoice took in');
+  const VM = await mod('functions/_lib/views-money.mjs');
+  const page = (what) => VM.detailPage({ month: '2026-10', what, t: ro, byInv: rf.byInv });
+  must(/cancelled invoice<\/span>/.test(page('received')) && page('received').includes('$500.00'), 'the Money received list does not show the cancelled invoice money');
+  must(!page('deposits').includes('$200.00'), 'a cancelled refund is listed as a deposit refund');
   const csv = M.yearCsv(y);
   must(csv.charCodeAt(0) === 0xFEFF && csv.includes('Invoice number,Date,Customer,Total,Paid') && csv.includes('Expense date,Vendor,Category,Amount,Tax,Receipt') && csv.includes(M.FOOTER), 'CSV lacks the BOM, its columns or the footer');
-  must(/Gross money received,260\.00/.test(csv) && /Damage deposits kept for damage \(income\),20\.00/.test(csv), 'CSV totals wrong');
+  must(/Gross money received,760\.00/.test(csv) && /Damage deposits kept for damage \(income\),20\.00/.test(csv), 'CSV totals wrong');
   const pdf = await renderYearPdf(y);
   const doc = await PDFDocument.load(pdf);
   must(doc.getPageCount() >= 1 && /year-end summary 2026/.test(doc.getTitle()), 'year-end PDF does not render');
@@ -245,4 +266,4 @@ if (errors.length) {
   for (const e of errors) console.error(`- ${e}`);
   process.exit(1);
 }
-console.log(`validate_admin_money: OK (${checks} checks: Memphis month/year boundaries, deposits apart from income, void excluded, categories reconcile, CSV/PDF, receipts never auto-saved, AI fallback + cap, R2 private, zip, sheet sync upsert/idempotent/never other tabs/retry)`);
+console.log(`validate_admin_money: OK (${checks} checks: Memphis month/year boundaries, deposits apart from income, cancelled invoice money kept, categories reconcile, CSV/PDF, receipts never auto-saved, AI fallback + cap, R2 private, zip, sheet sync upsert/idempotent/never other tabs/retry)`);

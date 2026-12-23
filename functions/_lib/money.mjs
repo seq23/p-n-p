@@ -1,11 +1,12 @@
 // The Money tab and the year-end summary for taxes (docs/admin-console.md). Pure sums over
 // the payments record (never inferred from a status chip), split by the four services in
 // kinds.mjs. Damage deposits are never revenue: a payment covers the charges first and the
-// rest is a deposit held; refunds and deposits kept for damage are their own lines. Void
-// invoices are left out of every total and listed apart. Dates are Memphis dates
+// rest is a deposit held; refunds and deposits kept for damage are their own lines. A cancelled
+// (void) invoice is not a job and nothing is owed on it, but money received on it stays counted
+// (less what was returned), and the invoice is listed apart. Dates are Memphis dates
 // (payments.received_on is written with chicagoDate()).
 import { lineTotal } from './util.mjs';
-import { balanceOf, splitPayment } from './ledger.mjs';
+import { balanceOf, splitPayment, cancelledInvoiceWords } from './ledger.mjs';
 import { SERVICE_KINDS, serviceOfLine, serviceOfKind } from './kinds.mjs';
 import { askedDate } from './requested.mjs';
 
@@ -62,8 +63,17 @@ export function prepare({ invoices, lines, payments, bookings = [], statuses = [
   const running = {};
   for (const p of payments) {
     const x = byInv[p.invoice_id];
-    if (!x || x.inv.status === 'void') continue;
+    if (!x) continue;
     const kind = p.kind || 'payment';
+    // A cancelled (void) invoice: money that came in still counts. A refund comes off the income
+    // it was; "money kept" only labels money already counted, so it adds nothing. No deposit is held.
+    if (x.inv.status === 'void') {
+      if (kind === 'deposit_kept') continue;
+      const sign = kind === 'refund' ? -1 : 1;
+      const cats = Object.fromEntries(Object.entries(splitByShare(p.amount_cents, x.cats, x.charges)).map(([k, v]) => [k, sign * v]));
+      allocated.push({ ...p, kind, charge: sign * p.amount_cents, deposit: 0, cats, cancelled: true });
+      continue;
+    }
     if (kind !== 'payment') { allocated.push({ ...p, kind, charge: 0, deposit: 0, cats: {} }); continue; }
     // The one split (ledger.mjs splitPayment): the damage deposit first, then the charges.
     const before = running[p.invoice_id] || 0;
@@ -102,7 +112,10 @@ export function periodTotals(data, prefix) {
       out.received += p.amount_cents; out.revenue += p.charge; out.depositsIn += p.deposit;
       for (const [k, v] of Object.entries(p.cats)) out.byCategory[k] = (out.byCategory[k] || 0) + v;
       const m = methodKey(p.method); out.byMethod[m] = (out.byMethod[m] || 0) + p.amount_cents;
-    } else if (p.kind === 'refund') { out.refunds += p.amount_cents; if (/deposit/.test(p.note || '')) out.depositRefunds += p.amount_cents; } else if (p.kind === 'deposit_kept') { out.kept += p.amount_cents; }
+    } else if (p.kind === 'refund') {
+      out.refunds += p.amount_cents;
+      if (p.cancelled) { out.revenue += p.charge; for (const [k, v] of Object.entries(p.cats)) out.byCategory[k] = (out.byCategory[k] || 0) + v; } else if (/deposit/.test(p.note || '')) out.depositRefunds += p.amount_cents;
+    } else if (p.kind === 'deposit_kept') { out.kept += p.amount_cents; }
   }
   const voidKeys = new Set(data.statuses.filter((s) => s.status === 'void').map((s) => s.request_key));
   const seenInv = new Set();
@@ -248,7 +261,7 @@ export function depositsHeldAt(data, endDate) {
   for (const p of data.payments) {
     if (p.received_on > endDate) continue;
     if (p.kind === 'payment') held += p.deposit;
-    else if (p.kind === 'refund' && /deposit/.test(p.note || '')) held -= p.amount_cents;
+    else if (p.kind === 'refund' && !p.cancelled && /deposit/.test(p.note || '')) held -= p.amount_cents;
     else if (p.kind === 'deposit_kept') held -= p.amount_cents;
   }
   return Math.max(0, held);
@@ -265,7 +278,8 @@ export function yearSummary(data, year) {
   const invoices = Object.values(data.byInv).filter((x) => inPeriod(x.inv.issue_date, y)).sort((a, b) => String(a.inv.number).localeCompare(String(b.inv.number)));
   const paidOf = (id) => data.payments.filter((p) => p.invoice_id === id && p.kind === 'payment').reduce((s, p) => s + p.amount_cents, 0);
   const list = invoices.filter((x) => x.inv.status !== 'void').map((x) => ({ number: x.inv.number, date: x.inv.issue_date, customer: x.inv.customer_name, total: x.charges + x.refundable, paid: paidOf(x.inv.id) }));
-  const voided = invoices.filter((x) => x.inv.status === 'void').map((x) => ({ number: x.inv.number, date: x.inv.issue_date, customer: x.inv.customer_name }));
+  const refundedOf = (id) => data.payments.filter((p) => p.invoice_id === id && p.kind === 'refund').reduce((s, p) => s + p.amount_cents, 0);
+  const voided = invoices.filter((x) => x.inv.status === 'void').map((x) => ({ number: x.inv.number, date: x.inv.issue_date, customer: x.inv.customer_name, paid: paidOf(x.inv.id), words: cancelledInvoiceWords({ paid: paidOf(x.inv.id), refunded: refundedOf(x.inv.id) }) }));
   const expenseByMonth = months.map((m) => ({ month: m.month, expenses: m.expenses }));
   return { year: y, total, months, list, voided, depositsHeld: depositsHeldAt(data, `${y}-12-31`), expenseByMonth };
 }
@@ -304,8 +318,8 @@ export function yearCsv(sum, business = 'Porch & Party', legal = 'Kerseta LLC') 
   rows.push(['Invoice number', 'Date', 'Customer', 'Total', 'Paid']);
   for (const i of sum.list) rows.push([i.number, i.date, i.customer, usd(i.total), usd(i.paid)]);
   rows.push([]);
-  rows.push(['Voided invoices (for the record, $0)', 'Date', 'Customer']);
-  for (const v of sum.voided) rows.push([v.number, v.date, v.customer]);
+  rows.push(['Cancelled invoices', 'Date', 'Customer', 'Money']);
+  for (const v of sum.voided) rows.push([v.number, v.date, v.customer, v.words]);
   rows.push([]);
   rows.push(['Expense date', 'Vendor', 'Category', 'Amount', 'Tax', 'Receipt']);
   for (const e of t.expenseList) rows.push([e.date, e.vendor, e.category, usd(e.total_cents), usd(e.tax_cents), e.receipt_key ? 'receipt saved in admin' : '']);

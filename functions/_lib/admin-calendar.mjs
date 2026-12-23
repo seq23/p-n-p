@@ -15,7 +15,7 @@ import { calendarBack } from './admin-steps.mjs';
 import { requestedChips, gamesAskedOn, askedDate } from './requested.mjs';
 import * as C from './calendar.mjs';
 import { notPaidYet } from './notpaid.mjs';
-import { balances, balanceWords, depositWords, dueWords, standingWords } from './ledger.mjs';
+import { balances, balanceWords, cancelledInvoiceWords, depositWords, dueWords, standingWords } from './ledger.mjs';
 import { tomorrowsBookings, tomorrowChicago, chicagoDate } from './reminders.mjs';
 import * as V from './views.mjs';
 import * as VC from './views-calendar.mjs';
@@ -678,11 +678,11 @@ export async function searchData(env, q) {
     const c = ctx(b);
     const st = b.request_key ? statuses[b.request_key] : null;
     const g = group(b.customer_name, b.phone, b.email);
-    if (c.bal && !g.invoices.has(b.invoice_id)) { g.invoices.add(b.invoice_id); g.paid += c.bal.void ? 0 : c.bal.paid; g.owed += c.bal.owed; }
+    if (c.bal && !g.invoices.has(b.invoice_id)) { g.invoices.add(b.invoice_id); g.paid += c.bal.paid; g.owed += c.bal.owed; }
     g.items.push({
       type: 'booking', kind: b.kind, date: b.date, items: b.items, href: `/admin/day/${b.date}`,
       archived: Boolean(st && st.archived_at), void: Boolean((st && st.status === 'void') || (c.bal && c.bal.void)),
-      balance: c.bal ? (c.bal.void ? 'Void' : `${balanceWords(c.bal)}${c.bal.paid ? ` · paid ${(c.bal.paid / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}` : ''}`) : '',
+      balance: c.bal ? (c.bal.void ? cancelledInvoiceWords(c.bal) : `${balanceWords(c.bal)}${c.bal.paid ? ` · paid ${(c.bal.paid / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}` : ''}`) : '',
       returnWords: c.ret && c.ret.returned_at ? (c.ret.damaged ? 'Returned — check damage' : 'Returned ✓') : '',
       note: c.notes[0] ? c.notes[0].body : '',
     });
@@ -719,8 +719,8 @@ export async function searchData(env, q) {
     const g = inGroup.get(i.id) || group(i.customer_name, i.customer_phone, i.customer_email);
     // The card's money counts every invoice listed on it, booked or not, once each.
     const b = bal[i.id];
-    if (b && !g.invoices.has(i.id)) { g.invoices.add(i.id); g.paid += b.void ? 0 : b.paid; g.owed += b.owed; }
-    (g.bills = g.bills || []).push({ id: i.id, number: i.number, status: i.status, issued: i.issue_date, event: eventOf.get(i.id) || '', email: i.customer_email, words: standingWords(b) });
+    if (b && !g.invoices.has(i.id)) { g.invoices.add(i.id); g.paid += b.paid; g.owed += b.owed; }
+    (g.bills = g.bills || []).push({ id: i.id, number: i.number, status: i.status, issued: i.issue_date, event: eventOf.get(i.id) || '', email: i.customer_email, words: b && b.void ? cancelledInvoiceWords(b) : standingWords(b) });
   }
   return { groups: [...groups.values()], capped: capped || found.length > 50 };
 }
