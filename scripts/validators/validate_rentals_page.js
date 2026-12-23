@@ -201,7 +201,7 @@ if (onDisk) {
     if (!main.includes(`id="${i.slug}"`)) errors.push(`rentals/index.html items grid lacks ${i.name}`);
     const card = (main.split(`id="${i.slug}"`)[1] || '').split('</article>')[0];
     if (!card.includes(`${money(i.dayPrice)} a day &middot; ${money(i.weekendPrice)} a weekend`)) errors.push(`rentals/index.html ${i.name} card lacks its day and weekend price`);
-    if (!card.includes(`href="/request?service=rentals" data-quote-cta="rentals-item-${i.slug}">Book the ${i.name}</a>`)) errors.push(`rentals/index.html ${i.name} card does not link to the booking form (/request?service=rentals, "Book the ${i.name}")`);
+    if (!card.includes(`href="/request?service=rentals&amp;games=${i.slug}#q-games" data-quote-cta="rentals-item-${i.slug}">Book the ${i.name}</a>`)) errors.push(`rentals/index.html ${i.name} card does not link to the booking form (/request?service=rentals, "Book the ${i.name}")`);
   }
   const bundleSec = (main.split('id="bundles"')[1] || '').split('</section>')[0];
   const cards = bundleSec.match(/class="pricing-card"/g) || [];

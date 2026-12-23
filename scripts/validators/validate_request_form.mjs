@@ -340,6 +340,25 @@ must(mixed.status === 400 && mixed.text.includes('Please pick &quot;Thursday&quo
 const past = await send({ ...PATHS.party, ...contact(11), event_date: plus(-2) });
 must(past.status === 400 && past.text.includes('That date has passed'), 'a past event date was accepted');
 
+// ---- "Book the <game>" arrives with that game ticked (site walk row 13, 22 Dec 2026) ----
+{
+  const open = async (q) => (await handler({ request: new Request(`https://porchandparty901.com/request${q}`), env, params: {} })).text();
+  const ticked = (html) => [...html.matchAll(/name="games" value="([^"]+)" checked/g)].map((m) => m[1]);
+  const rentalsOn = (html) => /name="service" value="rentals"[^>]*\schecked/.test(html);
+  for (const i of F.rentalItems(PRICE_TABLE)) {
+    const html = await open(`?service=rentals&games=${i.slug}`);
+    must(ticked(html).join() === i.slug && rentalsOn(html), `GET /request?service=rentals&games=${i.slug} does not open with rentals chosen and only that game ticked`);
+  }
+  const bare = await open('?games=cornhole');
+  must(ticked(bare).join() === 'cornhole' && rentalsOn(bare), 'a game link without ?service= does not choose rentals');
+  for (const q of ['?service=rentals&games=not-a-game', '?service=rentals&games=%22%3E%3Cb%3Eprobe77', '?service=rentals']) {
+    const html = await open(q);
+    must(ticked(html).length === 0 && !html.includes('probe77'), `GET /request${q} ticked a game or echoed the parameter`);
+  }
+  const porch = await open('?service=porch&games=cornhole');
+  must(ticked(porch).length === 0 && !rentalsOn(porch), 'a game parameter on a porch link ticked a game or switched the service');
+}
+
 // ---- 5. EXIF, private ID, delete ------------------------------------------------------
 const stored = env.idObjects.get(made.porch.id_object);
 must(stored && !Buffer.from(stored.bytes).includes(Buffer.from('Exif')) && !Buffer.from(stored.bytes).includes(Buffer.from('GPS-LAT')), 'the ID photo kept its EXIF (location) data');

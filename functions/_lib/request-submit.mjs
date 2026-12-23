@@ -210,6 +210,10 @@ export async function handleRequestPage(context) {
     const values = {};
     const want = url.searchParams.get('service');
     if (F.SERVICE_KEYS.includes(want)) values.service = want;
+    // "Book the <game>" on /rentals/ arrives with that game ticked:
+    // /request?service=rentals&games=<slug>#q-games. An unknown slug ticks nothing.
+    const game = F.rentalItems(PRICE_TABLE).find((i) => i.slug === url.searchParams.get('games'));
+    if (game && (!values.service || values.service === 'rentals')) { values.service = 'rentals'; values.games = [game.slug]; }
     // "Request this package" on the price grid and the FAQ calculator preselects the season
     // and the decor answer: /request?service=porch&season=fall&decor=classic.
     const pk = PRICE_TABLE.porchPackages;
