@@ -25,7 +25,7 @@ import { PRICE_TABLE, TRACK_TABLE, CONTACT } from './prices.mjs';
 import { renderInvoicePdf, textMessage } from './pdf.mjs';
 import { keepSentCopy, sentCopies, sentCopy, sentFile } from './sent-copies.mjs';
 import { prefillLines, porchPrefill, isRentalInvoice, isRoomSetup } from './pricing.mjs';
-import { pickupNote, businessDelivery } from './invoice-note.mjs';
+import { pickupNote, businessDelivery, withPermission, keepPermissionLine } from './invoice-note.mjs';
 import { renderInvoiceEmail, paymentStatus } from './email.mjs';
 import * as V from './views.mjs';
 import * as FF from './form-failures.mjs';
@@ -453,19 +453,28 @@ async function noteFor(env, invoice, lines, { view = false } = {}) {
   return pickupNote(lines, PRICE_TABLE, { invoice, paidCents: paid, delivery: businessDelivery(req), view });
 }
 
+// The request behind a not-yet-sent invoice. A failed read throws: nothing goes out rather than
+// a quote quietly missing its permission line (invoice-note.mjs withPermission).
+async function unsentRequest(env, invoice) {
+  return invoice && !invoice.sent_at && invoice.request_key ? (await loadRequests(env)).find((r) => r.key === invoice.request_key) || null : null;
+}
+async function asWritten(env, invoice, lines) {
+  return withPermission(invoice, lines, await unsentRequest(env, invoice), PRICE_TABLE);
+}
+
 // The words that go with the PDF when it is texted.
 async function invoiceText(env, loaded, settings, pickup) {
-  return textMessage({ invoice: loaded.invoice, lines: loaded.lines, settings, meet: PRICE_TABLE.pickupWhere, jobDate: await jobDateOf(env, loaded.invoice), pickup, ...(await paidFor(env, loaded.invoice)) });
+  return textMessage({ invoice: await asWritten(env, loaded.invoice, loaded.lines), lines: loaded.lines, settings, meet: PRICE_TABLE.pickupWhere, jobDate: await jobDateOf(env, loaded.invoice), pickup, ...(await paidFor(env, loaded.invoice)) });
 }
 
 // The invoice PDF as it reads now: the /invoice.pdf route and the copy kept when it is emailed.
 async function invoicePdf(env, invoice, lines, settings) {
-  return renderInvoicePdf({ invoice, lines, settings, contact: CONTACT, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)) });
+  return renderInvoicePdf({ invoice: await asWritten(env, invoice, lines), lines, settings, contact: CONTACT, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)) });
 }
 
 async function emailParts(env, invoice, lines, settings, forPreview, { copy = false } = {}) {
   const qrSrc = settings.qr_png ? (forPreview ? '/api/admin/qr.png' : 'cid:pnp-payment-qr') : null;
-  const rendered = renderInvoiceEmail({ invoice, lines, settings, contact: CONTACT, qrSrc, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)), copy });
+  const rendered = renderInvoiceEmail({ invoice: await asWritten(env, invoice, lines), lines, settings, contact: CONTACT, qrSrc, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)), copy });
   // A paid-in-full copy says nothing about how to pay, so it carries no QR either.
   const attachments = settings.qr_png && !forPreview && rendered.howToPay ? [{
     contentBase64: settings.qr_png, filename: settings.qr_type === 'image/jpeg' ? 'payment-qr.jpg' : 'payment-qr.png',
@@ -511,6 +520,7 @@ async function deliver(env, id, test) {
   try { pdfBytes = await invoicePdf(env, invoice, lines, settings); } catch (e) { console.error('sent copy pdf', e && e.message); }
   await keepSentCopy(env, { invoiceId: id, payload, pdfBytes });
   const status = invoice.status === 'draft' ? 'sent' : invoice.status;
+  await keepPermissionLine(env.DB, id, await unsentRequest(env, invoice), PRICE_TABLE);
   await env.DB.prepare("UPDATE invoices SET status=?1, sent_at=datetime('now'), updated_at=datetime('now') WHERE id=?2").bind(status, id).run();
   if (invoice.request_key && invoice.status === 'draft') await setRequestStatus(env.DB, invoice.request_key, 'invoiced', id);
   await syncInvoiceBookings(env, id);
@@ -670,6 +680,7 @@ async function changeStatus(env, request, id) {
   if (action === 'paid') recorded = await recordPayment(env.DB, invoice, lines, 'full', method);
   if (action === 'unpaid') await voidPayments(env.DB, id);
   if (action === 'unvoid') await voidTagged(env.DB, id, CANCEL_TAG);
+  if (action === 'texted') await keepPermissionLine(env.DB, id, await unsentRequest(env, invoice), PRICE_TABLE);
   if (action === 'texted') await env.DB.prepare("UPDATE invoices SET status='sent', sent_at=datetime('now'), updated_at=datetime('now') WHERE id=?1").bind(id).run();
   else await env.DB.prepare("UPDATE invoices SET status=?1, updated_at=datetime('now') WHERE id=?2").bind(next, id).run();
   if (action === 'void') await C.removeInvoiceBookings(env.DB, id);
@@ -1281,7 +1292,7 @@ async function routeAdmin(context) {
         const balance = (await balances(env.DB))[id];
         if (balance) Object.assign(balance, await depositHeld(env.DB, id));
         const payments = (await paymentsByInvoice(env.DB))[id] || [];
-        return htmlResponse(V.invoiceViewPage({ ...loaded, emailHtml, smsText, pickup, balance, payments, sentCopies: await sentCopies(env.DB, id), pay: paymentStatus(settings), flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
+        return htmlResponse(V.invoiceViewPage({ ...loaded, invoice: await asWritten(env, loaded.invoice, loaded.lines), emailHtml, smsText, pickup, balance, payments, sentCopies: await sentCopies(env.DB, id), pay: paymentStatus(settings), flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
       }
       if (segs[2] === 'edit' && method === 'GET') {
         const loaded = await loadInvoice(env.DB, id);
