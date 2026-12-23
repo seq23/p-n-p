@@ -156,7 +156,9 @@ function check(s) {
   }
   for (const [file, html] of Object.entries(s.pages)) {
     if (html.includes('coordinate access with the front desk') && !html.includes('yours to arrange with the hotel')) bad.push(`permission: ${file} offers hotel access without saying who gets permission`);
-    if (/Takedown is \$\d/.test(html)) bad.push(`takedown: ${file} states a second takedown price, the offers line is "${s.takedown.line}"`);
+    // Takedown is one flat price (the owner's ruling, 8 Nov and 21 Dec 2026): any other amount, or a plus, is refused.
+    const flat = `$${s.takedown.fromPrice}`;
+    for (const m of html.matchAll(/Takedown (?:is|starts at) (\$\d[\d,]*\d|\$\d)(\+?)/g)) if (m[1] !== flat || m[2] || m[0].includes('starts')) bad.push(`takedown: ${file} says "${m[0]}", the offers line is "${s.takedown.line}"`);
     if (/This page is for buyers|Buyers who (know|want)/.test(html)) bad.push(`wording: ${file} talks about "buyers" instead of to you`);
   }
   return bad;
@@ -192,7 +194,9 @@ const probes = {
   'redirect:.*search belongs to': { ...state, redirects: `/questions/party-decor-services /contact 301\n${state.redirects}` },
   'button:': withPage('services/luxury-party-decor-memphis.html', (h) => h.replace(/\?service=party/g, '')),
   'permission:': withPage(party, (h) => h.replace(/yours to arrange with the hotel/g, '')),
-  'takedown:': withPage(party, (h) => `${h}Takedown is $75`),
+  'takedown:.*is \\$85': withPage(party, (h) => `${h}Takedown is $85`),
+  'takedown:.*is \\$75\\+': withPage(party, (h) => `${h}Takedown is $75+`),
+  'takedown:.*starts at': withPage(party, (h) => `${h}Takedown starts at $75`),
   'wording:': withPage(party, (h) => `${h}Buyers who know`)
 };
 const missed = Object.entries(probes).filter(([re, s]) => !check(s).some((b) => new RegExp(re).test(b))).map(([re]) => re);
