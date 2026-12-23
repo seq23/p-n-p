@@ -523,9 +523,10 @@ for (const [q, quick, part] of [
 // Words she typed beat a ready-made text with a blank in it.
 x = await ask('let Omar know we are running 10 minutes late', 'Omar', { quick: 'late', words: 'we are running 10 minutes late' });
 must(x.card?.quote === said('we are running 10 minutes late'), `a blank text took the place of her words: ${all(x)}`);
-// From "Which text?", the time still comes with the tap.
+// From "Which text?", the time still comes with the tap. (This job is waiting for its deposit, so
+// its list has no timed text; the tap is the list's own button with the timed one chosen.)
 x = await ask('let Omar know 10 minutes', 'Omar', {});
-pick = await tap({ tool: 'draft_text', ...(x.buttons?.find((b) => b.inputs.quick === 'late')?.inputs || {}) });
+pick = await tap({ tool: 'draft_text', ...x.buttons?.[0]?.inputs, quick: 'late' });
 must(pick.card?.quote.includes('about 10 minutes behind'), `"Which text?" lost her number: ${all(x)} ${all(pick)}`);
 
 // Two people at once: one plain line, no card, and her sentence goes back in the box.
