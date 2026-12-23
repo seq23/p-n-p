@@ -221,13 +221,23 @@ export async function recordVoidReturn(db, invoiceId, cents, seen) {
     .bind(invoiceId, cents, chicagoDate(), `money returned${RETURN_TAG}`, seen).run();
   return r.meta.changes ? cents : 0;
 }
-export async function returnedAfterCancel(db, invoiceId) {
+async function refundsTagged(db, invoiceId, tag) {
   const row = await db.prepare("SELECT COALESCE(SUM(amount_cents), 0) AS s FROM payments WHERE invoice_id = ?1 AND voided_at IS NULL AND kind = 'refund' AND note LIKE ?2")
-    .bind(invoiceId, `%${RETURN_TAG}`).first();
+    .bind(invoiceId, `%${tag}`).first();
   return row ? row.s : 0;
 }
+export const returnedAfterCancel = (db, invoiceId) => refundsTagged(db, invoiceId, RETURN_TAG);
 // Why a voided invoice with a later return cannot be brought back as it was.
 export const returnedWords = (cents, number) => `${dollars(cents)} was returned on invoice ${number} after it was voided, so it stays void. Make a new invoice instead. If the return was recorded by mistake, open the invoice and undo it first.`;
+export const refundedWords = (cents, number) => `You recorded ${dollars(cents)} sent back when you voided invoice ${number}, so it stays void. Make a new invoice instead. If you did not send it back, open Edit, tap Remove this payment under the ${dollars(cents)} refund, then bring it back.`;
+// Every way back from Void asks here first. Bringing back takes the void's money records off, so
+// money recorded as sent back would count as received again. -> '' or the sentence to show.
+export async function bringBackRefusal(db, invoiceId, number) {
+  const later = await returnedAfterCancel(db, invoiceId);
+  if (later) return returnedWords(later, number);
+  const atVoid = await refundsTagged(db, invoiceId, CANCEL_TAG);
+  return atVoid ? refundedWords(atVoid, number) : '';
+}
 // The same money on two invoices of one customer, one of them voided and not all returned, is
 // counted twice on the Money page. -> [{ number, voided, cents }] for this invoice's page.
 export async function twiceRecorded(db, invoiceId) {

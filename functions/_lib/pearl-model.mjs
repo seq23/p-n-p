@@ -71,10 +71,11 @@ const usable = (env, lane) => (lane.lane === 'workers_ai_main' ? Boolean(env.AI)
   // CLOUDFLARE_ACCOUNT_ID; without it that cannot be told, so the lane stays closed.
   : Boolean(env.CF2_ACCOUNT_ID && env.CF2_WORKERS_AI_TOKEN && env.CLOUDFLARE_ACCOUNT_ID && env.CF2_ACCOUNT_ID !== env.CLOUDFLARE_ACCOUNT_ID));
 
-// {reply, lane} or {reply: null}. One try per lane.
+// {reply, lane} or {reply: null}. One try per lane, and timeoutMs is the whole wait, not per lane.
 export async function askModel(env, { system, user }, { fetchFn = fetch, now = Date.now(), timeoutMs = TIMEOUT_MS } = {}) {
   const none = { reply: null, lane: '' };
   try {
+    const until = Date.now() + timeoutMs;
     const lanes = (await loadLanes(fetchFn)).filter((l) => usable(env, l));
     if (!lanes.length) return none;
     if (!(await reserve(env.DB, new Date(now).toISOString().slice(0, 13), 'questions', 1, HOUR_QUESTIONS))) return none;
@@ -82,10 +83,13 @@ export async function askModel(env, { system, user }, { fetchFn = fetch, now = D
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       max_completion_tokens: MAX_OUT, max_tokens: MAX_OUT, temperature: 0, chat_template_kwargs: { enable_thinking: false },
     };
-    for (const lane of lanes) {
+    for (const [i, lane] of lanes.entries()) {
+      // What is left is shared by the lanes still to try, so a hung one does not use it all.
+      const share = Math.ceil((until - Date.now()) / (lanes.length - i));
+      if (share <= 0) break;
       if (!(await reserve(env.DB, utcDay(now), lane.lane, worstNeurons(system.length + user.length, lane.neuronsPerM), DAY_NEURONS))) continue;
       try {
-        const reply = parseReply(await callLane(env, lane, body, { fetchFn, timeoutMs }));
+        const reply = parseReply(await callLane(env, lane, body, { fetchFn, timeoutMs: share }));
         if (reply) return { reply, lane: lane.lane };
       } catch { /* this lane is down or slow: the next one */ }
     }

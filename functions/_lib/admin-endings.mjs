@@ -20,7 +20,7 @@
 // Nothing here deletes a row, and nothing changes an invoice's lines or an earlier payment.
 import { redirect, b64urlText, fromB64urlText, toCents } from './util.mjs';
 import { logEvent } from './requests.mjs';
-import { balanceOf, paidByInvoice, depositHeld, depositHeldCents, cancelHeldCents, recordDepositOutcome, recordCancelMoney, returnedAfterCancel, returnedWords, voidTagged, DONE_TAG, CANCEL_TAG, dollars } from './ledger.mjs';
+import { balanceOf, paidByInvoice, depositHeld, depositHeldCents, cancelHeldCents, recordDepositOutcome, recordCancelMoney, bringBackRefusal, voidTagged, DONE_TAG, CANCEL_TAG, dollars } from './ledger.mjs';
 import { removeInvoiceBookings } from './calendar.mjs';
 
 const decodeKey = (v) => { try { return fromB64urlText(String(v || '')); } catch { return ''; } };
@@ -101,6 +101,9 @@ export async function answerCancelMoney(db, form, invoiceId, held, button) {
   return { words: [rec.refunded ? `${dollars(rec.refunded)} refunded` : '', rec.kept ? `${dollars(rec.kept)} kept` : ''].filter(Boolean).join(', ') };
 }
 
+// The money answer saved and the void after it did not: say what is saved and what to press.
+export const notVoidedYet = (words, again) => `${/refunded/.test(words) ? 'The refund is saved' : 'The money you kept is saved'}. The invoice is not voided yet. Press ${again} again.`;
+
 export async function cancelJob(env, request) {
   const form = await request.formData();
   const key = decodeKey(form.get('r'));
@@ -113,7 +116,8 @@ export async function cancelJob(env, request) {
   const moneyWords = money.words;
   // The existing Void, step for step (admin.mjs changeStatus / the request Payment box).
   if (inv) {
-    await env.DB.prepare("UPDATE invoices SET status = 'void', updated_at = datetime('now') WHERE id = ?1").bind(inv.id).run();
+    try { await env.DB.prepare("UPDATE invoices SET status = 'void', updated_at = datetime('now') WHERE id = ?1").bind(inv.id).run(); }
+    catch (err) { if (!moneyWords) throw err; return cardPage(st, rk, { e: notVoidedYet(moneyWords, 'Cancel this job') }); }
     await removeInvoiceBookings(env.DB, inv.id);
   }
   // The status it had goes to prev_status, so "↩ Not cancelled after all" puts it back there.
@@ -133,8 +137,8 @@ export async function uncancelJob(env, request) {
   if (!key) return redirect('/admin/');
   const { st, inv } = await load(env.DB, key);
   if (inv && inv.status === 'void') {
-    const back = await returnedAfterCancel(env.DB, inv.id);
-    if (back) return cardPage(st, b64urlText(key), { e: returnedWords(back, inv.number) });
+    const refusal = await bringBackRefusal(env.DB, inv.id, inv.number);
+    if (refusal) return cardPage(st, b64urlText(key), { e: refusal });
     await env.DB.prepare("UPDATE invoices SET status = 'draft', updated_at = datetime('now') WHERE id = ?1").bind(inv.id).run();
     await voidTagged(env.DB, inv.id, CANCEL_TAG);
   }

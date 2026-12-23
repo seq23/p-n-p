@@ -15,6 +15,7 @@
  *   queued          build.page is queued; authority:publish will take it under the cadence
  *   published       build.page has been published
  *   awaiting_draft  no build link yet - a named stop until a draft or a covering page is recorded
+ *   retired         disposition RETIRED_SERVICE: the service is no longer sold, kept as history
  *
  * The draft deadline is derived from data/cadence/policy.json rather than
  * written here: the cadence consumes one queue slot every 7 / new_pages_per_week
@@ -53,6 +54,12 @@ export function backlogState(root, today) {
     if (!Number.isFinite(observed)) errors.push(`"${r.query}" has no usable observed_at (${JSON.stringify(r.observed_at)}), so its age cannot be judged`);
     const age_days = Number.isFinite(observed) ? Math.floor((now - observed) / 86400000) : null;
     const base = { query: r.query, observed_at: r.observed_at, age_days };
+    // A row for a service she stopped selling stays as history and is never built. It needs its
+    // reason, so a row cannot be parked here just to silence a broken link.
+    if (r.disposition === 'RETIRED_SERVICE') {
+      if (!r.retired_why || String(r.retired_why).trim().length < 20) errors.push(`"${r.query}" is marked retired with no reason; say what was retired and when`);
+      return { ...base, state: 'retired' };
+    }
     const b = r.build;
     if (!b) return { ...base, state: 'awaiting_draft' };
     if (b.covered_by && b.page) {

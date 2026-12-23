@@ -2375,7 +2375,7 @@ export function copyConfirmPage({ eventDate = '', invoice, balance, to, sendKey 
   <script>document.addEventListener('submit',function(e){var b=e.target.querySelector('[data-once]');if(b)setTimeout(function(){b.disabled=true;b.textContent='Sending...';},0);});</script>`, { screen: 'invoiceCopy', back: { href: `/admin/invoices/${id}/copy`, label: 'Back' } });
 }
 
-export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], returned = 0, twice = [], sentCopies = [] }) {
+export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], returned = 0, twice = [], sentCopies = [], unread = '' }) {
   const total = invoiceTotal(lines);
   const view = invoiceView({ invoice, lines });
   const plan = payPlanOf(invoice, total);
@@ -2392,19 +2392,20 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   const pdfName = `Porch-and-Party-Invoice-${invoice.number}.pdf`;
   const textBtn = (cls) => textPdfButton(invoice, smsText, cls, { log: invoice.status !== 'draft' });
   let main = '';
-  if (voided) main = '';
+  // The request could not be read: no send, share or PDF until it can (admin.mjs asWritten).
+  if (voided || unread) main = '';
   else if (invoice.status === 'draft' && !hasEmail) main = `<p class="muted" style="margin:0 0 8px">No email on this invoice, so send the PDF by text. Then tap Mark as sent.</p><div class="actions">${act(textBtn('primary'), 'iv.text')}${act(status('texted', 'Mark as sent by text', 'iv.texted'), 'iv.texted')}</div>`;
   else if (invoice.status === 'draft') main = `<div class="actions">${act(sendForm(`Send invoice to ${esc(who)}`, 'primary', 'iv.send'), 'iv.send')}${act(textBtn('ghost'), 'iv.text')}${act(status('texted', 'Mark as sent by text', 'iv.texted'), 'iv.texted')}</div>`;
   else main = `<div class="actions">${act(`<a class="btn ghost" href="/admin/invoices/${id}/copy"${tip('iv.copy')}>Send a copy</a>`, 'iv.copy')}${act(textBtn('ghost'), 'iv.text')}</div>`;
   const payment = paymentBox({ who: invoice.customer_name || 'this customer', status: invoice.status, plan, rest: balance && !balance.draft ? balance.remaining : ps.rest, number: invoice.number,
     balanceLine: balance && balance.void ? esc(cancelledInvoiceWords(balance)) : balance ? esc([balanceWords(balance), balance.paid ? `${money(balance.paid)} received` : '', balance.refundable ? `Damage deposit ${money(balance.refundable)}, refundable` : ''].filter(Boolean).join(' · ')) : '',
     target: { action: `/admin/invoices/${id}/status`, field: 'action', extra: {} }, cancelHeld: balance && !voided ? cancelHeldCents(balance, balance) : 0 });
-  const twiceHtml = (twice || []).map((t) => `<div class="notice warn" data-twice>${esc(`${money(t.cents)} is recorded on this invoice and also on invoice ${t.number}${t.voided ? ' (voided)' : ''}. If it is the same money, the Money page counts it twice: on the invoice that has it by mistake, record it returned, or mark it as not paid.`)}</div>`).join('');
+  const twiceHtml = (twice || []).map((t) => `<div class="notice warn" data-twice>${esc(`${money(t.cents)} is recorded on this invoice and also on invoice ${t.number}${t.voided ? ' (voided)' : ''}. If it is the same money, the Money page counts it twice: on the invoice that has it by mistake, open Edit and tap Remove this payment.`)}</div>`).join('');
   const preview = emailHtml && !voided ? `<div class="card" style="padding:0;overflow:hidden"><div class="muted" style="padding:10px 14px;border-bottom:1px solid var(--line)">The email the customer gets</div>
     <iframe class="emailframe" title="Invoice email" srcdoc="${esc(emailHtml)}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+24)+'px'}catch(e){}"></iframe></div>` : '';
   return layout(invoice.customer_name || invoice.number, `<div class="spread"><h1 style="margin:0">${esc(invoice.customer_name || 'Invoice')}</h1>${chip(invoice.status)}</div>
   <p class="muted" style="margin-top:4px">Invoice ${esc(invoice.number)}${invoice.sent_at ? ` · sent ${esc(prettyDate(memphisSentDay(invoice.sent_at)))}` : ' · not sent yet'}</p>
-  ${flash ? `<div class="notice ok" style="font-size:1.1rem"><strong>${esc(flash)}</strong></div>` : ''}${error ? `<div class="notice err">${esc(error)}</div>` : ''}
+  ${flash ? `<div class="notice ok" style="font-size:1.1rem"><strong>${esc(flash)}</strong></div>` : ''}${error && error !== unread ? `<div class="notice err">${esc(error)}</div>` : ''}${unread ? `<div class="notice err" data-unread>${esc(unread)}</div>` : ''}
   ${sentCopiesHtml(invoice.id, sentCopies)}
   ${voided ? '<div class="stamp" data-void-stamp aria-label="This invoice is void">VOID</div><div class="notice warn">This invoice is void. It cannot be sent or marked paid, and it is off the calendar. It keeps its number.</div>' : ''}
   ${!voided && invoice.status === 'draft' ? paymentWarning(pay) : ''}
@@ -2429,15 +2430,15 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   <details class="disclose"><summary${tip('iv.more')}>More options</summary>
     <div class="actions">
       ${voided ? '' : `<a class="btn ghost" href="/admin/invoices/${id}/edit"${tip('iv.edit')}>Change the invoice</a>`}
-      <a class="btn ghost" href="/admin/invoices/${id}/preview" target="_blank" rel="noopener"${tip('iv.seeEmail')}>See the email</a>
+      ${unread ? '' : `<a class="btn ghost" href="/admin/invoices/${id}/preview" target="_blank" rel="noopener"${tip('iv.seeEmail')}>See the email</a>
       <a class="btn ghost" href="${pdfUrl}?dl=1" download="${esc(pdfName)}"${tip('iv.downloadPdf')}>Download the PDF</a>
-      <a class="btn ghost" href="${pdfUrl}" target="_blank" rel="noopener"${tip('iv.openPdf')}>Open the PDF</a>
-      ${voided ? '' : sendForm('Send a test copy to hello@porchandparty901.com', 'ghost', 'iv.test', true)}
+      <a class="btn ghost" href="${pdfUrl}" target="_blank" rel="noopener"${tip('iv.openPdf')}>Open the PDF</a>`}
+      ${voided || unread ? '' : sendForm('Send a test copy to hello@porchandparty901.com', 'ghost', 'iv.test', true)}
       ${voided || invoice.status === 'done' ? '' : status('done', 'Job finished (mark done)', 'iv.done')}
     </div>
     <p class="muted">Email: ${esc(invoice.customer_email || 'none')}${invoice.customer_phone ? ` · Phone: ${esc(invoice.customer_phone)}` : ''}</p>
-    <label for="sms">Text message to send with the PDF</label><textarea id="sms" readonly rows="14">${esc(smsText)}</textarea>
-    <button type="button" class="btn ghost" data-copy="sms"${tip('iv.copySms')}>Copy the message</button>
+    ${unread ? '' : `<label for="sms">Text message to send with the PDF</label><textarea id="sms" readonly rows="14">${esc(smsText)}</textarea>
+    <button type="button" class="btn ghost" data-copy="sms"${tip('iv.copySms')}>Copy the message</button>`}
   </details>
   <script>${SHARE_JS}</script>`, { screen: 'invoice', back: { href: '/admin/invoices', label: 'Back to invoices' } });
 }

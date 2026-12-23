@@ -293,7 +293,11 @@ must(/[?&]cx=/.test(res.location) && res.location.endsWith(`#c-${C1.rk}`), `Canc
 pg = await s.get(res.location.split('#')[0]);
 const cCard = cardOf(pg.text, C1.key);
 must(/id="cancelled-list" data-remember="cancelled" open data-forced/.test(pg.text) && /data-ended="cancelled"/.test(cCard) && cCard.includes('data-ended-money>Nothing owed · invoice voided · $100 refunded · $50 kept<') && cCard.includes(`✕ CANCELLED · ${V.endedDay(cSt.cancelled_at)}`), 'the cancelled card does not read "Nothing owed · invoice voided · $100 refunded · $50 kept"');
-// Not cancelled after all.
+// Not cancelled after all: refused while $100 is recorded as sent back; allowed once that row is removed.
+await s.post('/admin/requests/uncancel', { r: C1.rk });
+must((await s.one('SELECT status FROM invoices WHERE id = ?1', C1.id)).status === 'void', 'Not cancelled after all brought back an invoice with money recorded as sent back');
+const c1Refund = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'refund' AND voided_at IS NULL", C1.id);
+await s.post('/admin/requests/edit/payment-remove', { r: C1.rk, id: String((c1Refund || {}).id) });
 await s.post('/admin/requests/uncancel', { r: C1.rk });
 const uSt = await s.one('SELECT status, cancelled_at FROM request_status WHERE request_key = ?1', C1.key);
 must((await s.one('SELECT status FROM invoices WHERE id = ?1', C1.id)).status === 'draft' && uSt.status !== 'void' && !uSt.cancelled_at
@@ -443,6 +447,61 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
   await giveBack(O2.id, 16000, '150');
   const card = cardOf((await s.get('/admin/?f=cancelled')).text, O2.key) || '';
   must(/\$10(\.00)? kept/.test(card) && !/\$160(\.00)? kept/.test(card), `the cancelled card still says all of it was kept (${(card.match(/.{40}kept.{10}/) || [''])[0]})`);
+
+  // Money recorded as sent back AT Void: none of the three ways back takes that record off.
+  const said = (res) => decodeURIComponent(String(res.location).replace(/\+/g, ' '));
+  const moneyRows = async (id) => JSON.stringify(await s.all('SELECT amount_cents, kind, note, voided_at FROM payments WHERE invoice_id = ?1 ORDER BY id', id));
+  const WAYS = [
+    ['the invoice page', (f) => s.post(`/admin/invoices/${f.id}/status`, { action: 'unvoid' })],
+    ['the edit page', (f) => s.post('/admin/requests/edit/status', { r: f.rk, step: 'invoiced' })],
+    ["the card's undo", (f) => s.post('/admin/requests/uncancel', { r: f.rk })],
+  ];
+  let day = 30;
+  for (const [label, more, amount] of [['all refunded', { how: 'refund', held: '16000' }, '$160'], ['part refunded', { how: 'part', amount: '40.50', held: '16000' }, '$40.50']]) {
+    day += 1;
+    const F = await fixture(`Ref ${day}`, `ref.${day}@example.com`, { jobDone: false, booking: addDays(today, day) });
+    await voidIt(F.id, more);
+    must(await stat(F.id) === 'void' && (await extra(F.id)).some((x) => x.kind === 'refund'), `${label}: Void did not record the refund`);
+    const before = await moneyRows(F.id);
+    for (const [way, press] of WAYS) {
+      const res = await press(F);
+      must(await stat(F.id) === 'void' && await moneyRows(F.id) === before, `${label}: ${way} brought the invoice back and changed the money rows`);
+      must(said(res).includes(`You recorded ${amount} sent back`) && said(res).includes('Make a new invoice instead'), `${label}: ${way} does not say why it stays void (${said(res).slice(0, 120)})`);
+    }
+    // Recorded by mistake: the edit page's Remove this payment frees it, and the row is kept.
+    const refund = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'refund' AND voided_at IS NULL", F.id);
+    await s.post('/admin/requests/edit/payment-remove', { r: F.rk, id: String((refund || {}).id) });
+    must(await stat(F.id) === 'void', `${label}: removing the refund un-voided the invoice`);
+    await WAYS[0][1](F);
+    must(await stat(F.id) !== 'void', `${label}: after Remove this payment the invoice still does not come back`);
+  }
+
+  // The money answer saves and the void after it fails: plain words, one record, a second press finishes.
+  const real = s.db.prepare.bind(s.db);
+  const failVoid = async (sql, run) => {
+    s.db.prepare = (q) => { if (sql.test(q)) throw new Error('D1_ERROR: network'); return real(q); };
+    try { return await run(); } catch (e) { return { location: String(e && e.message) }; } finally { s.db.prepare = real; }
+  };
+  for (const [label, how, sql, press, words] of [
+    ['Void', 'refund', /^UPDATE invoices SET status=\?1/, (f, m) => voidIt(f.id, m), 'The refund is saved. The invoice is not voided yet. Press Void again.'],
+    ['Cancel', 'refund', /^UPDATE invoices SET status = 'void'/, (f, m) => s.post('/admin/requests/cancel', { r: f.rk, ...m }), 'The refund is saved. The invoice is not voided yet. Press Cancel this job again.'],
+    ['Void, money kept', 'keep', /^UPDATE invoices SET status=\?1/, (f, m) => voidIt(f.id, m), 'The money you kept is saved. The invoice is not voided yet. Press Void again.'],
+  ]) {
+    day += 1;
+    const F = await fixture(`Half ${day}`, `half.${day}@example.com`, { jobDone: false, booking: addDays(today, day) });
+    const res = await failVoid(sql, () => press(F, { how, held: '16000' }));
+    must(said(res).includes(words) && await stat(F.id) !== 'void', `${label}: a failed void after the money saved says "${said(res).slice(0, 140)}"`);
+    await press(F, {});
+    must(await stat(F.id) === 'void' && (await extra(F.id)).length === 1, `${label}: the second press did not finish with one money record (${(await extra(F.id)).length})`);
+  }
+
+  // The double-record notice names something a voided invoice can do.
+  const T1 = await fixture('Tia Two', 'tia.two@example.com', { jobDone: false, booking: addDays(today, 50) });
+  await voidIt(T1.id, { how: 'keep', held: '16000' });
+  const T2 = await fixture('Tia Again', 'tia.again@example.com', { jobDone: false, booking: addDays(today, 51) });
+  await s.db.prepare("UPDATE invoices SET customer_email = 'tia.two@example.com' WHERE id IN (?1, ?2)").bind(T1.id, T2.id).run();
+  const note = ((await view(T1.id)).match(/data-twice>([^<]*)</) || ['', ''])[1];
+  must(/Remove this payment/.test(note) && !/not paid/.test(note), `the double-record notice still suggests what a voided invoice cannot do (${note})`);
 }
 
 // ---- 5. Done and Cancelled stay quiet -----------------------------------------------------------

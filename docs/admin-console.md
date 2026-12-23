@@ -383,7 +383,7 @@ the top of every screen, and a printable guide at `/admin/help`.
   asks what happens to it first (all refunded, all kept, part refunded), the same question the
   card's Cancel asks, and refuses without an answer; the edit page's Status picker sends her to
   that button. Money sent back later is recorded on the voided invoice ("I sent money back"),
-  once even on a double tap; while it is recorded the invoice cannot be brought back. An invoice
+  once even on a double tap; while any money is recorded as sent back (at Void or later) the invoice cannot be brought back. An invoice
   whose payment is also on a voided or live invoice of the same customer says so. A void invoice keeps its number,
   cannot be sent or marked paid, gets a VOID stamp (page and PDF), and the bookings it created
   leave the calendar and the feed (bookings she made by hand stay, unlinked). "More options"
@@ -1130,7 +1130,11 @@ customer bar, Customer 4 card), `phone-menu-open.jpg`, `phone-scrolled-customer-
   refunded or kept), has Put away, and **"↩ Not cancelled after all"** in the same bottom spot (the
   invoice comes back as a draft, the status back to `prev_status` (`admin-endings.mjs
   restoredStatus`; "scheduled" with an invoice reads as new, since Cancel took its bookings off),
-  the Cancel rows voided; a Done card goes back to Done, a put-away card stays put away). Guarded
+  any kept-money row from Cancel voided; a Done card goes back to Done, a put-away card stays put
+  away). **It is refused when money was recorded as sent back** (at Void or Cancel, or later), on
+  all three ways back (this undo, Bring back on the invoice page, the edit page's status): the
+  invoice stays void and the screen says to make a new invoice, or, if the money was not sent back,
+  to remove that refund on Edit first (`ledger.mjs bringBackRefusal`). Guarded
   by `validate:admin-endings` (every stage, real routes for put-away and Done).
 - **Quiet**: Done and Cancelled requests are left out of the 7 AM to-do email, the callback list,
   the reminders and the missed-job alarms: ONE test, `util.mjs isEnded` (put away, void or done),

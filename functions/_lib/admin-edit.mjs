@@ -27,7 +27,7 @@ import { esc, money, redirect, htmlResponse, b64urlText, fromB64urlText, shortDa
 import { loadRequests, logEvent, eventsFor, DETAIL_FIELDS, ADDRESS_RE, NOTES_RE, DELIVERY_LABELS, detailAnswer, deliveryOf } from './requests.mjs';
 import { chicagoDate } from './reminders.mjs';
 import * as C from './calendar.mjs';
-import { cancelledInvoiceWords, balanceOf, paidByInvoice, linesFromForm, saveLines, syncMoneyStatus, recordPayment, dueWords, cancelHeldCents, depositHeld, voidTagged, CANCEL_TAG, returnedAfterCancel, returnedWords } from './ledger.mjs';
+import { cancelledInvoiceWords, balanceOf, paidByInvoice, linesFromForm, saveLines, syncMoneyStatus, recordPayment, dueWords, cancelHeldCents, depositHeld, voidTagged, CANCEL_TAG, bringBackRefusal } from './ledger.mjs';
 import { servicesOf, TAKEDOWN_PLANS, CARD_SERVICES } from './cards.mjs';
 import { rebuildAutoDraft } from './auto-draft.mjs';
 import { serviceOfKind } from './kinds.mjs';
@@ -37,7 +37,8 @@ import { deriveSteps, loadStored, depositOutcomes } from './steps.mjs';
 import { takedownState, loadTakedownFacts, TAKEDOWN_KINDS } from './takedown.mjs';
 import { tip } from './helptext.mjs';
 import * as V from './views.mjs';
-import { TRACK_TABLE } from './prices.mjs';
+import { PRICE_TABLE, TRACK_TABLE } from './prices.mjs';
+import { keepPermissionLine, PERMISSION_LINE } from './invoice-note.mjs';
 import { depositLeft, depositReceived } from './deposit-paid.mjs';
 import { confirmHold } from './holds.mjs';
 import { planEventDateChange, eventDateOf, STAYS, EVENT_RE } from './event-date.mjs';
@@ -330,7 +331,7 @@ function answersSection(d, rk) {
 export function customerValues(r) {
   const a = detailAnswer(r, ADDRESS_RE); const n = detailAnswer(r, NOTES_RE);
   const dl = deliveryOf(r);
-  return { name: r.name || '', phone: r.phone || '', email: r.email || '', address: a ? String(a.item.value || '') : '', notes: n ? String(n.item.value || '') : '', delivery_name: dl.name, delivery_address: dl.address };
+  return { name: r.name || '', phone: r.phone || '', email: r.email || '', address: a ? String(a.item.value || '') : '', notes: n ? String(n.item.value || '') : '', others_place: String((r.detailsEdits || {}).others_place || ''), delivery_name: dl.name, delivery_address: dl.address };
 }
 function customerSection(d, rk) {
   const v = customerValues(d.r);
@@ -344,6 +345,8 @@ function customerSection(d, rk) {
       <div class="two">${field('cdn', 'Business name', `<input id="cdn" name="delivery_name" value="${esc(v.delivery_name)}" autocomplete="off">`)}
       ${field('cda', 'Delivery address (empty = they pick up)', `<input id="cda" name="delivery_address" value="${esc(v.delivery_address)}" autocomplete="off">`)}</div>
       <p class="muted">With an address, the calendar, Day sheet and card say Delivery and Collect at that address. Add "+ Delivery fee" on the invoice for the charge.</p></fieldset>` : ''}
+      ${d.services.some((k) => k === 'porch' || k === 'party') ? field('cop', "Is it someone else's home, or a rental home?", `<select id="cop" name="others_place"><option value="">No</option><option value="Yes"${v.others_place === 'Yes' ? ' selected' : ''}>Yes</option></select>
+      <p class="muted" data-permission-help>Yes adds "${esc(PERMISSION_LINE)}" to a quote not sent yet. Hotel rooms get it without this. Quotes already sent do not change.</p>`) : ''}
       <p class="muted">Their bookings and any invoice not yet void change to match. Nothing is sent to them.</p>
       ${save('edit.saveCustomer', 'Save contact details')}`)}</section>`;
 }
@@ -683,8 +686,8 @@ async function saveStatus({ db, f, d, key, rk }) {
   const method = Object.keys(METHOD_WORDS).includes(String(f.get('method') || '')) ? String(f.get('method')) : 'other';
   if ([...STEP_KEYS, 'void'].includes(target) && target !== now) {
     if (inv && inv.status === 'void' && target !== 'void') {
-      const later = await returnedAfterCancel(db, inv.id);
-      if (later) return back(rk, 'status', returnedWords(later, inv.number), true);
+      const refusal = await bringBackRefusal(db, inv.id, inv.number);
+      if (refusal) return back(rk, 'status', refusal, true);
     }
     if (target === 'void') {
       if (inv && inv.status !== 'void') {
@@ -703,6 +706,7 @@ async function saveStatus({ db, f, d, key, rk }) {
         // Money: an invoice is sent from step 2; the deposit is in from step 3; paid in full at 6.
         if (idx === 0) invStatus = 'draft';
         else if (invStatus === 'draft') invStatus = 'sent';
+        if (invStatus !== 'draft') await keepPermissionLine(db, inv.id, d.r, PRICE_TABLE);
         await db.prepare(`UPDATE invoices SET status = ?2, sent_at = CASE WHEN ?2 = 'draft' THEN sent_at ELSE COALESCE(sent_at, datetime('now')) END, updated_at = datetime('now') WHERE id = ?1`).bind(inv.id, invStatus).run();
         const live = d.payments.filter((p) => !p.voided_at && p.kind === 'payment');
         if (idx < 2 && live.length) {
@@ -737,7 +741,7 @@ async function saveCustomer({ db, f, d, key, rk }) {
   const was = customerValues(d.r);
   const next = {};
   for (const k of DETAIL_FIELDS) next[k] = String(f.get(k) ?? was[k]).trim().slice(0, k === 'notes' ? 4000 : 500);
-  const out = DETAIL_FIELDS.filter((k) => next[k] !== was[k]).map((k) => changed({ name: 'Name', phone: 'Phone', email: 'Email', address: 'Address', notes: 'Their notes', delivery_name: 'Business delivery name', delivery_address: 'Business delivery address' }[k], was[k], next[k]));
+  const out = DETAIL_FIELDS.filter((k) => next[k] !== was[k]).map((k) => changed({ name: 'Name', phone: 'Phone', email: 'Email', address: 'Address', notes: 'Their notes', delivery_name: 'Business delivery name', delivery_address: 'Business delivery address', others_place: "Someone else's home, or a rental home" }[k], was[k], next[k]));
   if (!out.length) return back(rk, 'customer', 'Nothing changed.');
   const edits = { ...(d.r.detailsEdits || {}) };
   for (const k of DETAIL_FIELDS) if (next[k] !== was[k]) edits[k] = next[k];
