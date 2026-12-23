@@ -450,6 +450,90 @@ must(/Fill in the blank before you send: "[^"]*\$__[^"]*"/.test(x.card?.warning 
 x = await ask('text Omar thanks', 'Omar', { quick: 'got' });
 must(Boolean(x.card) && !/blank/.test(x.card.warning), `a full text is said to have a blank: ${all(x)}`);
 must(/no phone number/.test((await ask('text Noel hello', 'Noel', { words: 'hello' })).say), 'a text was offered with no number');
+// Dictated words, as the live page heard them on 2026-12-23: whatever follows "and say" and its
+// like is the text, whether the model picks a ready-made one or copies the words with or without it.
+const dictate = `we are on our way`;
+const said = (w) => `${w}\n${SIGN_OFF}`;
+for (const q of [
+  `can you text Omar Lane and say ${dictate}`,
+  `text Omar and say ${dictate}`,
+  `text Omar saying ${dictate}`,
+  `text Omar to say ${dictate}`,
+  `send Omar a text that says ${dictate}`,
+  `text Omar and tell him ${dictate}`,
+  `text Omar and tell her ${dictate}`,
+  `text Omar and tell them ${dictate}`,
+  `text Omar and let him know ${dictate}`,
+  `text Omar to tell him ${dictate}`,
+  `text Omar, and say: ${dictate}`,
+  `text Omar and say "${dictate}"`,
+  `text Omar - and say ${dictate}`,
+]) {
+  for (const model of [{ quick: 'omw' }, { words: dictate }, { words: q.slice(q.indexOf('Omar') + 4).trim() }, { words: 'something else' }]) {
+    x = await ask(q, 'Omar', model);
+    must(x.card?.quote === said(dictate), `dictated words are not the text: ${q} / ${JSON.stringify(model)} ${all(x)}`);
+  }
+}
+x = await ask('text Omar and say that we are late', 'Omar', { words: 'we are late' });
+must(x.card?.quote === said('that we are late'), `"that" was taken out of her words: ${all(x)}`);
+// After a colon every word is hers, and a longer word is not a command.
+x = await ask('text Omar: say hi to your mom', 'Omar', { words: 'say hi to your mom' });
+must(x.card?.quote === said('say hi to your mom'), `words after a colon were cut: ${all(x)}`);
+x = await ask('text Omar: say hi to your mom', 'Omar', { words: 'hi to your mom' });
+must(noCard(x, A.ACT_SAY.textWords), `a text that lost a word got a card: ${all(x)}`);
+x = await ask('text Omar: saying goodbye is hard', 'Omar', { words: 'saying goodbye is hard' });
+must(x.card?.quote === said('saying goodbye is hard'), `"saying" after a colon was cut: ${all(x)}`);
+x = await ask('text Omar sayings are fun', 'Omar', { words: 'sayings are fun' });
+must(x.card?.quote === said('sayings are fun'), `a longer word was read as "saying": ${all(x)}`);
+// A note keeps all of it.
+x = await typed('add a note for Omar to say thank you', { tool: 'add_note', who: 'Omar', note: 'to say thank you' });
+must(x.card?.quote === 'to say thank you', `a note lost its first words: ${all(x)}`);
+// A name inside what she dictates is never the customer.
+x = await ask('text Omar and say Dana is running late', 'Omar', { quick: 'late' });
+must(x.card?.title.endsWith('Omar L.') && x.card.quote === said('Dana is running late'), `the wrong customer or words: ${all(x)}`);
+x = await ask('text Omar and say Dana is running late', 'Dana', { words: 'is running late' });
+must(!x.card, `a name inside her message got a card: ${all(x)}`);
+// Cut off at the limit: no card, never a ready-made text in its place.
+x = await ask(`text Omar and say ${'very '.repeat(70)}late`, 'Omar', { quick: 'late' });
+must(!x.card && x.say === A.ACT_SAY.tooLong && x.again, `a cut dictation got a card: ${all(x)}`);
+x = await ask(`text Dana and say ${'very '.repeat(70)}late`, 'Dana', { quick: 'late' });
+must(!x.card && x.say === A.ACT_SAY.tooLong && !x.buttons, `a cut dictation asked "which Dana?": ${all(x)}`);
+// Through "which Dana?" the words come with it.
+x = await ask(`text Dana and say ${dictate}`, 'Dana', { quick: 'omw' });
+pick = await tap({ tool: 'draft_text', ...(x.buttons?.[0]?.inputs || {}) });
+must(pick.card?.quote === said(dictate), `her words were lost at "which Dana?": ${all(x)} ${all(pick)}`);
+
+// A ready-made text never asks her for a number she already typed.
+for (const [q, quick, part] of [
+  ['let Omar know we are running 10 minutes late', 'late', 'about 10 minutes behind'],
+  ['let Omar Lane know we are on our way, 15 minutes out', 'omw', 'about 15 minutes out'],
+  ['send Omar the running late text, 20 min', 'late', 'about 20 minutes behind'],
+  ['let Omar know we are 15 out', 'omw', 'about 15 minutes out'],
+  ['let Omar know we are running an hour late', 'late', 'about an hour behind'],
+  ['let Omar know we are running 1 minute late', 'late', 'about 1 minute behind'],
+  ['let Omar know we are running ten minutes late', 'late', 'about ten minutes behind'],
+  // No time, two times, or a clock time: the blank stays hers to fill.
+  ['send Omar the running late text', 'late', 'about __ minutes behind'],
+  ['let Omar know we are 10 minutes out and need 30 minutes to set up', 'omw', 'about __ minutes out'],
+  ['send Omar the running late text for the 5:30 pickup', 'late', 'about __ minutes behind'],
+]) {
+  x = await ask(q, 'Omar', { quick });
+  must(x.card?.quote.includes(part), `the blank is wrong: ${q} ${all(x)}`);
+}
+// Words she typed beat a ready-made text with a blank in it.
+x = await ask('let Omar know we are running 10 minutes late', 'Omar', { quick: 'late', words: 'we are running 10 minutes late' });
+must(x.card?.quote === said('we are running 10 minutes late'), `a blank text took the place of her words: ${all(x)}`);
+// From "Which text?", the time still comes with the tap.
+x = await ask('let Omar know 10 minutes', 'Omar', {});
+pick = await tap({ tool: 'draft_text', ...(x.buttons?.find((b) => b.inputs.quick === 'late')?.inputs || {}) });
+must(pick.card?.quote.includes('about 10 minutes behind'), `"Which text?" lost her number: ${all(x)} ${all(pick)}`);
+
+// Two people at once: one plain line, no card, and her sentence goes back in the box.
+const { SAY } = await mod('functions/_lib/pearl-tools.mjs');
+x = await typed('let Omar Lane know we are running 10 minutes late, tell Marcus too', { tool: 'two_people', who: 'Omar Lane and Marcus' });
+must(!x.card && x.say === SAY.onePerson && x.again === true && !x.buttons, `two people at once: ${all(x)}`);
+must(/one person at a time/.test(SAY.onePerson) && P.SYSTEM('2026-12-23', 'Wednesday', false).includes('\ntwo_people:'), 'the model is never told how to say two people');
+
 // send_invoice_copy
 const omarInv = (await one("SELECT id FROM invoices WHERE request_key = 'omar'")).id;
 let m = await typed('email Omar his invoice again', { tool: 'send_invoice_copy', who: 'Omar' });

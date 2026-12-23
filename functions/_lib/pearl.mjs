@@ -54,7 +54,7 @@ export async function withPearl(env, request, res) {
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-const SYSTEM = (today, weekday, jobOpen) => `You turn ONE typed question from the admin of a small party and porch-decor rental business into ONE JSON object. Reply with the JSON only.
+export const SYSTEM = (today, weekday, jobOpen) => `You turn ONE typed question from the admin of a small party and porch-decor rental business into ONE JSON object. Reply with the JSON only.
 Today is ${weekday} ${today} (Memphis).${jobOpen ? ' A customer\'s job is open on the screen: "her", "him", "them", "that one" mean that job.' : ''}
 Tools:
 day_list: what is on a day or span of days.
@@ -72,8 +72,9 @@ add_note: write a note on one customer's job. "note" is everything typed after t
 mark_called: one customer was called back ("mark the call done").
 tick_step: tick one step of one customer's job. "step" is takedown, pickup (grazing), picked (rental games picked up), returned, setup, called, invoiced, deposit, paid or deposit_back.
 draft_invoice: make a draft invoice for one customer. It is not sent.
-draft_text: get a text to one customer ready. "quick" is the saved text that fits (always use one for anything about money), or "words" is the message the person typed for the customer: everything typed after the customer's name, copied letter for letter (keep "not" and "that"). Never write or reword a message. Saved texts: ${QUICK_TEXTS.map((q) => `${q.id} (${q.t})`).join(', ')}.
+draft_text: get a text to one customer ready. "quick" is the saved text that fits (always use one for anything about money), or "words" is the message the person typed for the customer: everything typed after the customer's name, copied letter for letter (keep "not" and "that"). Never write or reword a message. If the person typed what to say ("and say we are on our way", "let Ann know we are 10 minutes late"), use "words", not a saved text. Saved texts: ${QUICK_TEXTS.map((q) => `${q.id} (${q.t})`).join(', ')}.
 send_invoice_copy: email one customer another copy of their invoice.
+two_people: a message or note meant for more than one person ("text Ann we are late, tell Bo too", "text Ann and Bo").
 not_allowed: the question asks to cancel, delete, refund, mark paid or record money, change a price, date, phone, email or password, send anything else, or make two changes at once.
 not_sure: you cannot tell what is asked.
 unknown: it is about something else.
@@ -90,6 +91,8 @@ async function fromModel(env, reply, ctx, copy) {
   const db = env.DB;
   const inputs = inputsOf(reply);
   if (reply.tool === 'not_sure') return { say: SAY.notSure };
+  // No card for either of them, and the sentence goes back in the box.
+  if (reply.tool === 'two_people') return { say: SAY.onePerson, again: true };
   if (reply.tool === 'not_allowed') {
     // Where she can do it herself: the customer's card when one is clear, else the page.
     if (inputs.who) {
