@@ -270,6 +270,67 @@ pick = await tap({ tool: 'draft_text', ...(x.buttons?.[0]?.inputs || {}) });
 must(noCard(pick, A.ACT_SAY.textWords), `the start was dropped after the name pick: ${all(x)} ${all(pick)}`);
 x = await ask('text Dana do not ring the bell', 'Dana', { words: 'You owe seven dollars' });
 must(noCard(x, A.ACT_SAY.textWords), `the model's words were kept for the name pick: ${all(x)}`);
+// The name as the finder reads it: accents, "'s", a plural, no space after a mark.
+await customer('zoe', 'Zo\u00eb Hart', ['porch'], '9015554444');
+await customer('miller', 'Pat Miller', ['porch'], '9015556666');
+for (const [q, who, mine] of [
+  ['text Zoe we are late', 'Zoe', 'we are late'],
+  ['text Zo\u00eb we are late', 'Zoe', 'we are late'],
+  ['text the Millers we are late', 'the Millers', 'we are late'],
+  ["text Millers' job: we are late", 'Millers', 'we are late'],
+  ['text Omar:we are late', 'Omar', 'we are late'],
+  ['text Omar\u2019s job: we are late', 'Omar', 'we are late'],
+  ["text Omar's job is running late", 'Omar', 'job is running late'],
+  ['text Omar Lane. we are late', 'Omar', 'we are late'],
+]) {
+  x = await ask(q, who, { words: mine });
+  must(x.card?.quote === `${mine}\n${SIGN_OFF}`, `the finder knew the name and her words were refused: ${q} ${all(x)}`);
+}
+let n = await typed("add a note to Omar's job: gate code 5", { tool: 'add_note', who: 'Omar', note: 'gate code 5' });
+must(n.card?.quote === 'gate code 5', `a note for "Omar's job" was refused: ${all(n)}`);
+// "Did you mean Omar Lane?" then the tap: her own words, after the name as she typed it.
+for (const [q, who] of [['text Omer we are late', 'Omer'], ['text Omer Lane we are late', 'Omer Lane'], ['text Omer Lane we are late', 'Omer']]) {
+  x = await ask(q, who, { words: 'we are late' });
+  must(x.say === 'Did you mean\u2026?' && x.buttons?.length === 1, `no "did you mean": ${all(x)}`);
+  const meant = await tap({ tool: 'draft_text', ...x.buttons[0].inputs });
+  must(meant.card?.quote === `we are late\n${SIGN_OFF}`, `her words were refused after "did you mean": ${q} ${all(meant)}`);
+}
+n = await typed('add a note to Omer: gate code 5', { tool: 'add_note', who: 'Omer', note: 'gate code 5' });
+n = await tap({ tool: 'add_note', ...(n.buttons?.[0]?.inputs || {}) });
+must(n.card?.quote === 'gate code 5', `a note was refused after "did you mean": ${all(n)}`);
+// A pronoun is the customer only right after the command. The last one opened here is Kit.
+for (const [q, mine] of [
+  ['text her we are late', 'we are late'],
+  ['send a text to them: we are late', 'we are late'],
+  ['please send him a payment reminder', ''],
+]) {
+  await typed('find Kit', { tool: 'find_job', who: 'Kit' });
+  x = await ask(q, q.split(/\W+/).find((w) => ['her', 'him', 'them'].includes(w)), mine ? { words: mine } : { quick: 'got' });
+  must(/Kit/.test(x.card?.title || ''), `the pronoun after the command was refused: ${q} ${all(x)}`);
+}
+n = await typed('add a note for them: use the back gate', { tool: 'add_note', who: 'them', note: 'use the back gate' });
+must(n.card?.quote === 'use the back gate', `"note for them" was refused: ${all(n)}`);
+for (const [q, who, more] of [
+  ['text Omar do not let them park at the side gate', 'them', { words: 'park at the side gate' }],
+  ['text Omar do not let them park at the side gate', 'them', { words: 'do not let them park at the side gate' }],
+  ['text Omar do not let them park at the side gate', 'them', { quick: 'got' }],
+  ['text Omar do not let them park at the side gate', 'them', { words: 'park', quick: 'got' }],
+  ['text Omar do not let them park at the side gate', '', { words: 'park at the side gate' }],
+  ['text Omar tell them to park at the side gate', 'them', { words: 'to park at the side gate' }],
+]) {
+  x = await ask(q, who, more);
+  must(noCard(x, A.ACT_SAY.textWords) && !x.buttons, `a "them" inside the message picked the last customer: ${who} ${all(more)} ${all(x)}`);
+}
+n = await typed('add a note to Omar: do not call her before noon', { tool: 'add_note', who: 'her', note: 'before noon' });
+must(noCard(n, A.ACT_SAY.noteWords), `a "her" inside the note picked the last customer: ${all(n)}`);
+// Every refusal over her words asks the screen to give the sentence back.
+for (const [what, r] of [
+  ['text', await ask('text Omar do not pay until we call', 'Omar', { words: 'pay until we call' })],
+  ['note', await typed('add a note to Omar: do not call', { tool: 'add_note', who: 'Omar', note: 'call' })],
+  ['name pick', await ask('text Dana do not ring the bell', 'Dana', { words: 'You owe seven dollars' })],
+  ['pronoun', await ask('text Omar do not let them park', 'them', { words: 'park' })],
+  ['too long', await ask(long, 'Omar', { words: long.slice(10, 300).trim() })],
+]) must(r.again === true && !r.card, `the ${what} refusal does not give her sentence back: ${all(r)}`);
 // A blank is named on the card, before she can open Messages, and again after.
 x = await ask('text Omar we are on the way', 'Omar', { quick: 'omw' });
 must(/Fill in the blank before you send: "We're on our way, about __ minutes out\."/.test(x.card?.warning || ''), `the blank is not named: ${all(x)}`);

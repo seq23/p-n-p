@@ -60,7 +60,7 @@ const cardButton = (key) => ({ label: 'Open card', href: card(key) });
 
 // ---- names -----------------------------------------------------------------------------------
 export const words = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]s\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
-const same = (asked, have) => asked === have || asked === `${have}s` || (/(s|x|z|ch|sh)$/.test(have) && asked === `${have}es`); // Millers, Joneses
+export const same = (asked, have) => asked === have || asked === `${have}s` || (/(s|x|z|ch|sh)$/.test(have) && asked === `${have}es`); // Millers, Joneses
 // One letter wrong, missing, extra or swapped.
 export function near(a, b) {
   if (a.length < 3 || b.length < 3 || Math.abs(a.length - b.length) > 1) return false;
@@ -70,7 +70,7 @@ export function near(a, b) {
   const [s, l] = a.length < b.length ? [a, b] : [b, a];
   return s.slice(i) === l.slice(i + 1);
 }
-const POINTING = new Set(['her', 'him', 'them', 'she', 'he', 'they', 'that', 'this', 'one', 'it']);
+export const POINTING = new Set(['her', 'him', 'them', 'she', 'he', 'they', 'that', 'this', 'one', 'it']);
 
 // ---- the jobs ----------------------------------------------------------------------------------
 async function loadJobs(db, ctx) {

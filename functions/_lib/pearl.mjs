@@ -110,7 +110,7 @@ function tapped(form, today) {
   if (ACTIONS.includes(tool)) {
     // "said" is her own sentence, carried through "which Dana?". The model is never asked for it.
     const max = { ...INPUTS, pick: 200, said: 300 };
-    return { tool, inputs: Object.fromEntries(['pick', 'note', 'step', 'quick', 'words', 'said'].filter((k) => form.get(k)).map((k) => [k, String(form.get(k)).slice(0, max[k])])) };
+    return { tool, inputs: Object.fromEntries(['pick', 'note', 'step', 'quick', 'words', 'said', 'who'].filter((k) => form.get(k)).map((k) => [k, String(form.get(k)).slice(0, max[k])])) };
   }
   const day = form.get('day');
   const span = day === 'tomorrow' ? { from: addDays(today, 1), to: addDays(today, 1) } : (day === 'weekend' ? weekend(today) : {});

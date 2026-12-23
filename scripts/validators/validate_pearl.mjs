@@ -370,6 +370,13 @@ must(ui.parts['[data-pearl-out]'].children[0].textContent === '<img src=x onerro
 ui.tools[0].onclick();
 must(ui.sent.length === 2, 'the buttons stayed stuck after an answer');
 must(!/innerHTML|insertAdjacentHTML|document\.write/.test(V.PEARL_JS), 'data can reach the page as markup');
+// A refusal over her words puts the sentence back in the box; any other answer leaves it empty.
+const form = screen();
+const input = form.parts['[data-pearl-q]'];
+const submit = async (q, a) => { input.value = q; form.parts['[data-pearl-form]'].onsubmit({ preventDefault() {} }); const sent = input.value; form.answer(a); await new Promise((r) => setTimeout(r, 0)); return sent; };
+must(await submit('text Omar do not', { say: 'no card', again: true }) === '' && input.value === 'text Omar do not', `the refused sentence was not put back: "${input.value}"`);
+await submit('who owes me?', { say: 'Nothing.' });
+must(input.value === '', `an answered question stayed in the box: "${input.value}"`);
 const sheet = V.pearlSheet({ who: 'owner' });
 must(V.PEARL_BUTTONS.every(([label]) => sheet.includes(`>${label}</button>`)) && !sheet.includes('<div data-pearl-who'), 'the six buttons are not all there');
 
@@ -390,7 +397,9 @@ const MAY_IMPORT = new Set(['calendar#addDays', 'calendar#listBookings', 'calend
 const MAY_ACT = new Set([...MAY_IMPORT, 'util#lineTotal', 'util#invoiceTotal', 'util#needsPrice', 'admin-edit#loadEdit', 'auto-draft#previewAutoDraft',
   'auto-draft#makeAutoDraft', 'auto-draft#hasInvoice', 'steps#tickHow', 'steps#applyTick', 'steps#setHandTick', 'steps#markCalled', 'steps#stepLabel',
   'steps#MONEY_STEPS', 'calendar#addNote', 'requests#logEvent', 'quick-texts#menuFor', 'quick-texts#fullText', 'quick-texts#quickCtx',
-  'quick-texts#smsHref', 'quick-texts#dayWords', 'quick-texts#SIGN_OFF', 'quick-texts#BLANK', 'phone-requests#rentalDates']);
+  'quick-texts#smsHref', 'quick-texts#dayWords', 'quick-texts#SIGN_OFF', 'quick-texts#BLANK', 'phone-requests#rentalDates',
+  // The finder's name matching: pure string functions, so her sentence is split where the finder found the name.
+  'pearl-tools#words', 'pearl-tools#same', 'pearl-tools#near', 'pearl-tools#POINTING']);
 const ACTS_ON = ['booking_notes', 'request_steps', 'bookings', 'invoices', 'request_status'];
 const reaches = (source, may = MAY_IMPORT) => {
   const src = source.replace(/^\s*\/\/.*$/gm, '');

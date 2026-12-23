@@ -15,7 +15,7 @@ import { normalizePhone, chicagoDate } from './reminders.mjs';
 import { menuFor, fullText, quickCtx, smsHref, dayWords, BLANK, SIGN_OFF } from './quick-texts.mjs';
 import { currentHolds } from './holds.mjs';
 import { rentalDates } from './phone-requests.mjs';
-import { findJob, SAY } from './pearl-tools.mjs';
+import { findJob, SAY, words, same, near, POINTING } from './pearl-tools.mjs';
 
 export const ACTIONS = ['add_note', 'mark_called', 'tick_step', 'draft_invoice', 'draft_text', 'send_invoice_copy'];
 export const CARD_MINUTES = 10;
@@ -57,6 +57,8 @@ export const ACT_SAY = {
 const cardLink = (key, label = 'Open the card') => ({ label, href: `/admin/#c-${b64urlText(key)}` });
 const invoiceLink = (id) => ({ label: 'Open the invoice', href: `/admin/invoices/${id}` });
 const say = (text, buttons) => ({ answer: { say: text, ...(buttons ? { buttons } : {}) } });
+// No card over her words: the screen puts what she typed back in the box.
+const again = (text) => ({ answer: { say: text, again: true } });
 const iso = (ms) => new Date(ms).toISOString();
 const phoneDigits = (p) => normalizePhone(p).replace(/\D/g, '');
 const gone = (d) => Boolean(d.pr.void || d.st.status === 'void' || (d.inv && d.inv.status === 'void'));
@@ -82,25 +84,45 @@ const straight = (s) => String(s).replace(/[‘’‛′ʼ]/g, "'").replace(/[�
 // For comparing only: quote shapes, spacing, capitals, outer quotes and the closing stop made equal.
 const plain = (s) => straight(s || '').replace(/\s+/g, ' ').trim().replace(/^["']+|["'.!?\s]+$/g, '').toLowerCase();
 const RECIPIENT = new Set(['her', 'him', 'them']);
+// "her", "him" or "them" is the customer only where the command puts it, at the very start:
+// "text her", "note for them". Anywhere later it is part of the message and names nobody.
+const TO_THEM = /^\s*(?:please\s+)?(?:add\s+(?:a\s+)?note\s+(?:to|for)|send\s+(?:a\s+|the\s+)?(?:\w+\s+){0,2}?(?:text|message|note|reminder)\s+to|note(?:\s+(?:to|for))?|text|tell|message|remind|send)\s+(?:her|him|them)\b/i;
+// Her sentence word by word, split as the finder splits a name, so "Omar:we" is two words.
+const WORD = /[\p{L}\p{M}\p{N}]+(?:'s(?![\p{L}\p{N}])|(?<=s)'(?![\p{L}\p{N}]))?/giu;
+const NAME_ENDS = /[:,–—]|\s-|-\s/;
 
-// Everything after the first place the name (or "her", "him", "them") stands in what she typed.
-function afterName(question, name, who) {
-  const bare = (t) => straight(t).toLowerCase().replace(/[:,.\-–—]+$/, '');
-  const pointed = bare(String(who || '').trim());
-  const parts = RECIPIENT.has(pointed) ? [pointed] : String(name || '').split(/\s+/).map(bare).filter(Boolean);
-  const tokens = [...String(question).matchAll(/\S+/g)];
-  let i = tokens.findIndex((t) => parts.includes(bare(t[0])));
-  if (i < 0) return '';
-  let j = parts.indexOf(bare(tokens[i][0]));
+// Where the customer's name ends in her sentence, found the way the finder found the customer:
+// its own words (accents, 's and plurals), and the one-letter slip she confirmed on a name button.
+function nameEnd(text, name, who) {
+  const named = words(who).filter((w) => w.length > 1);
+  if (named.length > 1 && named[0] === 'the') named.shift();
+  if (!named.length || named.every((w) => POINTING.has(w))) return (text.match(TO_THEM) || [''])[0].length;
+  const said = [...text.matchAll(WORD)].map((m) => ({ w: words(m[0])[0], own: m[0].includes("'"), start: m.index, end: m.index + m[0].length }));
+  let i = said.findIndex((t) => named.some((w) => same(t.w, w) || same(w, t.w)));
+  if (i < 0) return 0;
+  const full = words(name);
+  let j = full.findIndex((n) => same(said[i].w, n) || near(said[i].w || '', n));
+  let k = named.indexOf(said[i].w);
   // "Omar Lane" and "Omar L." are one name; a colon, comma or dash ends it.
-  while (tokens[i + 1] && !/[:,\-–—]$/.test(tokens[i][0])) {
-    const next = bare(tokens[i + 1][0]);
-    const last = parts[j + 1];
-    if (!last || !(next === last || (next === last[0] && tokens[i + 1][0].includes('.')))) break;
+  while (said[i + 1] && !NAME_ENDS.test(text.slice(said[i].end, said[i + 1].start))) {
+    const next = said[i + 1];
+    const last = j < 0 ? '' : full[j + 1];
+    if (last && (same(next.w, last) || (next.w === last[0] && text[next.end] === '.'))) j += 1;
+    else if (k >= 0 && next.w && next.w === named[k + 1]) k += 1;
+    else break;
     i += 1;
-    j += 1;
   }
-  const rest = String(question).slice(tokens[i].index + tokens[i][0].length).replace(/^[\s:,\-–—]+/, '').trim();
+  // "Omar's job: the gate code" names the job, not the start of her words.
+  if (said[i].own && said[i + 1]?.w === 'job' && /^\s*[:,\-–—]/.test(text.slice(said[i + 1].end))) i += 1;
+  return text[said[i].end] === '.' ? said[i].end + 1 : said[i].end;
+}
+
+// Everything after the name (or the command's "her", "him", "them") in what she typed.
+function afterName(question, name, who) {
+  // straight() swaps one mark for one mark, so a place in the copy is the same place in hers.
+  const end = nameEnd(straight(question), name, who);
+  if (!end) return '';
+  const rest = String(question).slice(end).replace(/^[\s:,\-–—]+/, '').trim();
   return rest.replace(/^(?:"(.*)"|“(.*)”)$/s, (all, a, b) => a ?? b);
 }
 
@@ -128,7 +150,7 @@ async function textFacts(db, key, d) {
 const PLAN = {
   async add_note({ env, inputs, ctx, job, d }) {
     const note = typedBy(inputs, 'note', ctx, d.r.name).slice(0, NOTE_MAX);
-    if (!note) return say(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.noteWords);
+    if (!note) return again(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.noteWords);
     const n = (await jobNotes(env.DB, job.key)).filter((x) => !x.hidden_at).length;
     return { title: 'Add this note', before: n ? `${n} note${n === 1 ? '' : 's'} on this job` : 'No notes yet', after: 'This note is added', quote: note, payload: { note } };
   },
@@ -184,7 +206,7 @@ const PLAN = {
     const items = [...menu.best.items, ...menu.groups.flatMap((g) => g.items)];
     const own = inputs.words ? typedBy(inputs, 'words', ctx, d.r.name) : '';
     // Words of hers that could not be copied whole never turn into a saved text: she is asked again.
-    if (inputs.words && !own && !inputs.quick) return say(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.textWords);
+    if (inputs.words && !own && !inputs.quick) return again(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.textWords);
     const q = inputs.words && !own ? null : items.find((x) => x.id === inputs.quick);
     const words = q ? '' : own;
     if (!q && !words) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id } })));
@@ -229,16 +251,20 @@ export async function propose(env, tool, inputs, ctx, copy) {
   // Code can arrive before migration 0037: then there is nowhere to keep a card, so none is offered.
   const ready = await db.prepare('SELECT 1 FROM pearl_actions UNION ALL SELECT hidden_at FROM booking_notes LIMIT 1').first().then(() => true, (e) => { if (/no such (table|column)/i.test(String(e && e.message))) return false; throw e; });
   if (!ready) return { say: ACT_SAY.notYet, buttons: [{ label: 'Open the home page', href: '/admin/' }] };
+  const own = tool === 'add_note' ? 'note' : (tool === 'draft_text' ? 'words' : '');
+  // A "her" inside the message never stands for whoever was opened last.
+  if (own && !ctx.tapped && words(inputs.who).some((w) => RECIPIENT.has(w)) && !TO_THEM.test(straight(ctx.question))) {
+    return again(own === 'note' ? ACT_SAY.noteWords : ACT_SAY.textWords).answer;
+  }
   const found = await findJob(db, tool, { who: inputs.who, pick: inputs.pick }, ctx);
   if (found.answer) {
     // "Which Dana?" keeps what was asked for, so one tap on a name is enough. A copy that is not how
     // her sentence ends cannot be hers whole, whoever she picks, so she is asked to type it again.
-    const own = tool === 'add_note' ? 'note' : (tool === 'draft_text' ? 'words' : '');
-    if (own && inputs[own] && ctx.cut) return { say: ACT_SAY.tooLong };
-    if (own && inputs[own] && !plain(ctx.question).endsWith(plain(inputs[own]))) return { say: own === 'note' ? ACT_SAY.noteWords : ACT_SAY.textWords };
+    if (own && inputs[own] && ctx.cut) return again(ACT_SAY.tooLong).answer;
+    if (own && inputs[own] && !plain(ctx.question).endsWith(plain(inputs[own]))) return again(own === 'note' ? ACT_SAY.noteWords : ACT_SAY.textWords).answer;
     const keep = {};
     for (const k of ['step', 'quick', own]) if (k && inputs[k]) keep[k] = inputs[k];
-    if (own && keep[own]) keep.said = ctx.question;
+    if (own && keep[own]) Object.assign(keep, { said: ctx.question, who: inputs.who });
     return { ...found.answer, buttons: found.answer.buttons?.map((b) => (b.tool === tool ? { ...b, inputs: { ...b.inputs, ...keep } } : b)) };
   }
   const { job } = found;
