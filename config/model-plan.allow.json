@@ -10,6 +10,7 @@
     { "glob": "data/offers/service_ai_images.json", "group": "B", "reason": "the service picture settings: media has no kind in the plan, pending her ruling" },
     { "glob": "scripts/validators/validate_service_ai_image_budget.mjs", "group": "D", "reason": "the picture budget guard: names the image model it caps" },
     { "glob": "scripts/llm/validate_zero_paid_llm.mjs", "group": "D", "reason": "the zero-paid guard: its patterns and fixtures name models" },
+    { "glob": "scripts/validators/validate_pearl.mjs", "group": "D", "reason": "Ask Pearl test: stand-in model ids in its fixtures, it calls no model" },
     { "glob": "data/**/*.json", "group": "D", "reason": "recorded observations and evidence queries naming the engine asked, not a caller" }
   ]
 }

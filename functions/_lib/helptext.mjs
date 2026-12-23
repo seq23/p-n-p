@@ -23,6 +23,7 @@ export const SCREENS = [
   ['money', 'Money'],
   ['archive', 'Put away (at the bottom of the main page)'],
   ['settings', 'Settings'],
+  ['pearl', 'Ask Pearl'],
   ['inventory', 'Inventory (your rental items, In and Out)'],
   ['gcal', 'Link my Google Calendar'],
   ['pricing', 'Quick Pricing Summary'],
@@ -49,6 +50,7 @@ export const STEPS = {
   invoiceCopy: ['Pick email or text.', 'For email, check the address, then tap Yes, send it.', 'It then shows under What we sent.'],
   checklist: ['Walk through the event with the customer.', 'Tick boxes and type notes. It saves by itself.', 'Tap Create invoice when you are done.'],
   settings: ['Type your Zelle and Cash App.', 'Add your payment QR code.', 'Tap Save.'],
+  pearl: ['Turn this phone on and say who uses it.', 'Open any other screen.', 'Tap Ask Pearl, then tap a button or type.'],
   idPhoto: ['Check the photo matches the customer.', 'Back to the card when you are done.', 'Nothing to do after that: a website-form ID deletes itself 90 days after they have paid (and the games are back).'],
   idKeep: ['See the day this ID deletes itself.', 'Tap how much longer to keep it.', 'Or tap ✕ Close, change nothing.'],
   inventoryList: ['See what is In and what is Out today.', 'Tap an item for its bookings, Edit or Remove.', 'Edit games (folded under the list): add a game or item; the website updates by itself.'],
@@ -79,6 +81,7 @@ const H = (screen, label, title, helper, more, warn = '') => ({ screen, label, t
 export const HELP = {
   'pay.theyPaid': H('payment', '✓ They paid the deposit', 'Opens the payment confirmation on their card. Nothing is recorded yet.', '', 'Check the amount and day, choose how they paid, then tap Yes, record it.', 'Money: only record what they have actually paid.'),
   'pay.recordDeposit': H('payment', 'Yes, record it', 'Records the amount, day and payment method shown above.', '', 'Returns to the same card. A complete deposit removes the waiting reminder; a smaller payment leaves the amount still due.', 'Money: check the amount, day and how they paid before saving.'),
+  'pearl.ask': H('pearl', 'Ask Pearl', 'Answers questions about jobs, customers and money owed.', '', 'Tap a button or type your question. It only looks things up: it changes nothing and sends nothing.'),
   // On every screen
   'nav.brand': H('every', 'Porch & Party', 'Goes back to the main page (Customers).', '', 'The name at the very top. Tap it any time to get back to the main page.'),
   'nav.requests': H('every', 'Customers (main page)', 'The main page: every request, newest first.', '', 'The main list. New requests from the website form show up here within a minute. The main page has no ← Back because it is home.'),
