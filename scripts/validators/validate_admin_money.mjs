@@ -78,6 +78,14 @@ must(R.chicagoDate(new Date('2027-01-01T05:30:00Z')) === '2026-12-31', 'a paymen
   must(Object.values(ro.byCategory).reduce((a, b) => a + b, 0) === ro.revenue, 'categories do not add up after a cancelled refund');
   must(M.depositsHeldAt(rf, '2026-10-31') === M.depositsHeldAt(data, '2026-10-31'), 'a cancelled refund changed the deposits held');
   must(ry.voided[0].words === 'Invoice cancelled. $500 received, $200 returned, $300 not returned.', `words: ${ry.voided[0].words}`);
+  const cancelledRow = S.yearRows(rf, 2026).find((r) => r[3] === ry.voided[0].words);
+  must(cancelledRow && cancelledRow[0] === ry.voided[0].number, 'the Sheet year tab does not say what a cancelled invoice took in');
+  const bytes = Buffer.from(await renderYearPdf(ry));
+  const { inflateSync } = await import('node:zlib');
+  const text = bytes.toString('latin1').split(/\bstream\r?\n/).slice(1).map((part) => {
+    try { return inflateSync(Buffer.from(part.split('endstream')[0], 'latin1')).toString('latin1'); } catch { return ''; }
+  }).join('').replace(/<([0-9A-Fa-f]+)> Tj/g, (_, h) => Buffer.from(h, 'hex').toString('latin1'));
+  must(text.includes(ry.voided[0].words) && text.includes('$500.00'), 'the year PDF does not say what a cancelled invoice took in');
   const VM = await mod('functions/_lib/views-money.mjs');
   const page = (what) => VM.detailPage({ month: '2026-10', what, t: ro, byInv: rf.byInv });
   must(/cancelled invoice<\/span>/.test(page('received')) && page('received').includes('$500.00'), 'the Money received list does not show the cancelled invoice money');
