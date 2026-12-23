@@ -198,7 +198,7 @@ const PAGES = [
   {
     ...base,
     key: 'hotel-valentines', file: 'services/valentines-day-hotel-room-setup-memphis.html', url: '/services/valentines-day-hotel-room-setup-memphis',
-    title: `Valentine\'s Hotel Room Decoration in Memphis | From ${fromMoney(BASIC.total)}`,
+    title: `Valentine\'s Hotel Room Decoration in Memphis | From ${fromMoney(BASIC.total)} | Porch &amp; Party`,
     description: `Valentine's hotel room decoration in Memphis: rose petals, LED candles and heart balloons, set while you are out. Tell us your night; from ${fromMoney(BASIC.total)}.`,
     eyebrow: 'Valentine\'s Hotel Room', h1: 'Valentine\'s hotel room decoration in Memphis', crumb: 'Valentine\'s Hotel Room',
     targets: ['valentines day hotel room setup memphis', 'valentines hotel room decorations', 'valentines room decor memphis'],
