@@ -162,11 +162,11 @@ const TD_PAGES = ['pricing.html', 'how-it-works.html', 'contact.html', 'index.ht
   'services/porch-decorating.html', 'services/fall-porch-decorating.html',
   'services/small-porch-decorating.html', 'services/front-door-styling.html',
   'llms.txt', 'llms-full.txt', 'llms-services.txt', 'llms-answers.txt'];
-const TD_QUOTE = new RegExp(`(Takedown starts at|takedown, from|takedown for seasonal porch installs and event decor starts at) \\$${TD_PRICE}\\+`);
+const TD_QUOTE = new RegExp(`(Takedown is|takedown,|takedown for seasonal porch installs and event decor is) \\$${TD_PRICE}\\b(?!\\+)`);
 for (const rel of TD_PAGES) {
   const t = read(rel);
   if (!t) { fail(`${rel} is missing`); continue; }
-  if (!TD_QUOTE.test(t)) fail(`${rel} does not quote takedown from $${TD_PRICE}`);
+  if (!TD_QUOTE.test(t)) fail(`${rel} does not quote takedown at $${TD_PRICE}`);
 }
 // The Christmas page says January takedown is included instead (owner, 16 Nov 2026: Christmas decor
 // is ours and reused; data/offers/porch_packages.json christmas customLine).
