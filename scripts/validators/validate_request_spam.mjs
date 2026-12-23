@@ -260,6 +260,74 @@ const porch = (n, extra = {}) => ({ service: 'porch', porch_season: 'Fall / Hall
   for (const name of ['Mary-Jo', 'José', "O'Brien"]) must(M.first(`${name} Lee`) === name, `the real first name ${name} is not kept`);
 }
 
+// ---- 7. Junk lead domains (the BLOCKED_LEAD_DOMAINS setting) -------------------------------
+{
+  const w = await world({ keys: false });
+  const totals = async () => ({
+    requests: (await w.s.one('SELECT COUNT(*) AS n FROM requests')).n,
+    tried: (await w.s.one('SELECT COUNT(*) AS n FROM form_failures')).n,
+    mail: w.s.env.sent.length,
+  });
+  const RECEIPT = /\/request\/received\?k=[0-9a-f]{32}$/;
+  w.s.env.BLOCKED_LEAD_DOMAINS = ' Blocked.Example.COM , @second.example.org ,, ';
+  const listed = ['a@blocked.example.com', 'B@BLOCKED.Example.com', 'c@mail.blocked.example.com', 'd@second.example.org'];
+  for (const [i, email] of listed.entries()) {
+    const before = await totals();
+    const r = await w.send(porch(900 + i, { email }));
+    const after = await totals();
+    must(r.status === 303 && RECEIPT.test(r.location), `the listed domain of address ${i} got a different answer: ${r.status} ${r.location}`);
+    must(JSON.stringify(after) === JSON.stringify(before), `the listed domain of address ${i} stored or sent something: ${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
+  }
+  const kept = async (n, email, why) => {
+    const r = await w.send(porch(n, { email }));
+    const st = await w.state(email);
+    must(r.status === 303 && st.row && st.customerMail === 1, `${why}: not kept and emailed (${r.status}, ${st.customerMail} emails)`);
+  };
+  await kept(910, 'e@example.com', 'an unlisted domain');
+  await kept(911, 'f@notblocked.example.com', 'a domain that only ends the same as a listed one');
+  // Commas are not the only separator, and an entry with no dot never blocks a whole ending.
+  w.s.env.BLOCKED_LEAD_DOMAINS = 'other.example.net;blocked.example.com\nthird.example.net';
+  {
+    const before = await totals();
+    await w.send(porch(920, { email: 'i@blocked.example.com' }));
+    must(JSON.stringify(await totals()) === JSON.stringify(before), 'a list split by ; or a new line blocked nothing');
+  }
+  w.s.env.BLOCKED_LEAD_DOMAINS = 'com,@.com';
+  await kept(921, 'j@example.com', 'a list entry with no dot');
+  delete w.s.env.BLOCKED_LEAD_DOMAINS;
+  await kept(912, 'g@blocked.example.com', 'the setting unset');
+  w.s.env.BLOCKED_LEAD_DOMAINS = ' , ';
+  await kept(913, 'h@blocked.example.com', 'the setting empty');
+}
+
+// A refusal must read the same for a listed and an unlisted domain, or refusals reveal the list.
+{
+  const w = await world();
+  w.s.env.BLOCKED_LEAD_DOMAINS = 'blocked.example.com';
+  const pair = async (n, extra, opts = () => ({})) => {
+    const out = [];
+    for (const [k, host] of ['blocked.example.com', 'example.com'].entries()) {
+      const r = await w.send(porch(n + k, { email: `p${n}@${host}`, ...extra }), opts(k));
+      out.push(`${r.status} ${/robot check did not pass/.test(r.text) ? 'robot' : ''}`);
+    }
+    return out;
+  };
+  const forged = await pair(930, {}, () => ({ token: 'forged-token' }));
+  must(forged[0] === forged[1] && forged[0].startsWith('400'), `a forged token is answered differently for a listed domain: ${forged}`);
+  const invalid = await pair(932, { name: '' }, () => ({ token: w.cf.issue() }));
+  must(invalid[0] === invalid[1] && invalid[0].startsWith('400'), `a missing name is answered differently for a listed domain: ${invalid}`);
+  // Past the hourly IP limit the listed domain is turned away like anyone: it counts its own tries.
+  const codes = async (host, ip) => {
+    const out = [];
+    for (let i = 0; i <= w.s.RS.RATE.ipHardHour; i += 1) out.push((await w.send(porch(940 + i, { email: `q${i}@${host}` }), { ip, token: w.cf.issue() })).status);
+    return out.join(' ');
+  };
+  const listedCodes = await codes('blocked.example.com', '203.0.113.60');
+  const openCodes = await codes('example.com', '203.0.113.61');
+  must(openCodes.endsWith('429'), `the IP limit was never reached: ${openCodes}`);
+  must(listedCodes === openCodes, `a listed domain is limited differently: ${listedCodes} vs ${openCodes}`);
+}
+
 if (checks < 50) fails.push(`only ${checks} checks ran (expected at least 50): the validator did less than it should`);
 if (fails.length) { for (const f of fails) console.error(`VALIDATION FAIL: ${f}`); process.exit(1); }
-console.log(`validate_request_spam: OK (${checks} checks: forged token refused with nothing stored; no token, Cloudflare down/slow/erroring, replayed token and our own bad secret kept for Valerie with no email or hold; verified rental gets both emails, draft, hold, bookings; IP, email, site and owner-notice limits; plain-letters name)`);
+console.log(`validate_request_spam: OK (${checks} checks: forged token refused with nothing stored; no token, Cloudflare down/slow/erroring, replayed token and our own bad secret kept for Valerie with no email or hold; verified rental gets both emails, draft, hold, bookings; IP, email, site and owner-notice limits; plain-letters name; junk lead domains)`);

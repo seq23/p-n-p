@@ -530,6 +530,9 @@ another tab/retry queue, the cron hook).
   refused (with a retry and the phone number). Past 20 an hour from one IP the form stops storing
   and asks them to call; past 40 owner notices in 24 hours the notice waits on /admin. The
   customer's name in the confirmation email is plain letters only (`first()` in `messages.mjs`).
+  Junk lead domains: the Pages setting `BLOCKED_LEAD_DOMAINS` (comma-separated, entries need a dot; production and
+  preview; never written in this repo) makes a request from a listed domain or its subdomains get
+  the usual "received" answer with nothing stored, sent or held. Unset or empty blocks nobody.
 - **Tries that did not go through (9 Dec 2026)**: the honeypot box is `HONEYPOT` in
   `request-form.mjs` (a name no autofill knows, `autocomplete="new-password"`, the password
   managers' ignore marks; it used to be `website`, which autofill could fill, dropping a real

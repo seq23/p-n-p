@@ -143,6 +143,17 @@ function fieldsOf(form) {
   return out;
 }
 
+// Junk lead domains (owner ruling, 26 Oct 2026). The list lives only in the deployment's
+// BLOCKED_LEAD_DOMAINS setting (comma-separated), never in this public repo. Unset or empty blocks
+// nobody. A listed domain covers its subdomains.
+function isBlockedLeadDomain(email, list) {
+  const domain = String(email || '').trim().toLowerCase().split('@')[1] || '';
+  return String(list ?? '').split(/[\s,;]+/)
+    .map((entry) => entry.trim().toLowerCase().replace(/^[@.]+|\.+$/g, ''))
+    .filter((entry) => entry.includes('.')) // a stray "com" must never block every .com
+    .some((entry) => domain === entry || domain.endsWith(`.${entry}`));
+}
+
 /**
  * The robot check, at the server -> 'ok' | 'missing' | 'bad' | 'unavailable' | 'not_configured'.
  * Only 'ok' (or 'not_configured', the named note) can earn the full flow; 'bad' is refused;
@@ -345,6 +356,9 @@ async function submitInner(context, stage) {
   const now = Date.now();
   if (!heldBack && await emailCount(env, now, clean.email) >= RATE.perEmailDay) heldBack = 'email';
   await env.DB.prepare('INSERT INTO form_attempts (ip_hash, ts) VALUES (?1, ?2)').bind(ipHash, Math.floor(now / 1000)).run();
+  // A junk lead domain is answered like a sent request, with nothing about it stored, sent or held.
+  // It comes after every refusal and is counted against the IP limit, so it is treated like anyone.
+  if (isBlockedLeadDomain(clean.email, env.BLOCKED_LEAD_DOMAINS || '')) return new Response(null, { status: 303, headers: { Location: `/request/received?k=${randomId()}`, 'Cache-Control': 'no-store' } });
   const settings = await getSettings(env.DB);
   const submitted = sqlTime(now);
   const key = `site|${submitted}|${clean.email.toLowerCase()}`;
