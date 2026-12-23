@@ -190,8 +190,8 @@ function measure() {
 function check(m, where) {
   const e = [];
   if (m.error) return [`${where}: ${m.error}`];
-  // The page body scrolling sideways is outside this header fix: reported, with its widest element.
-  if (m.docScroll > m.vw) warns.push(`${where}: page body is ${m.docScroll} px wide (widest: ${m.widest})`);
+  // A page that scrolls sideways on a phone fails, naming its widest element; on wider screens it is reported.
+  if (m.docScroll > m.vw) (PHONES.includes(m.vw) ? e : warns).push(`${where}: page body is ${m.docScroll} px wide (widest: ${m.widest})`);
   if (m.headerScroll > m.vw) e.push(`${where}: header is ${m.headerScroll} px wide on a ${m.vw} px screen`);
   let prev = null;
   for (const c of m.controls) {
