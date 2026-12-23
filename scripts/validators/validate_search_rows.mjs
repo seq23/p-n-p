@@ -63,6 +63,12 @@ for (const rel of drafts) {
   }
 }
 
+// The drafting model is told what we do not do, in both places it reads the business from.
+const LIMIT = 'Porch & Party does not offer full-service party or wedding planning, book venues, cater or coordinate an event.';
+const config = JSON.parse(read('search-loop.config.json'));
+if (!String(config.voice).includes(LIMIT)) errors.push('search-loop.config.json: the voice no longer says what we do not offer');
+if (!(config.product?.facts || []).includes(LIMIT)) errors.push('search-loop.config.json: the facts no longer say what we do not offer');
+
 const services = list('services', '.html');
 let prices = 0;
 for (const rel of services) {
