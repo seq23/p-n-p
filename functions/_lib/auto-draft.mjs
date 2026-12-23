@@ -81,12 +81,9 @@ export async function hasInvoice(db, key) {
   return Boolean(row || (st && st.invoice_id));
 }
 
-// Make the auto draft for a new request. extra: { lines, depositCents, dueDate } when the caller
-// already priced part of it (the website's rental quote); the rest of the prefill (porch, party,
-// grazing) is added after those lines. -> invoice id, or null when the request already has one.
-export async function makeAutoDraft(env, key, { who = 'website form', quote = null } = {}) {
-  const db = env.DB;
-  if (await hasInvoice(db, key)) return null;
+// What the draft for this request would hold, writing nothing (the auto draft below, and the card
+// Pearl shows before she says yes). null when there is no request or nothing to put on it.
+export async function previewAutoDraft(db, key, { quote = null } = {}) {
   const r = await requestFor(db, key);
   if (!r) return null;
   let lines; let depositCents = null; let dueDate = await dueDateFor(db, key);
@@ -96,7 +93,18 @@ export async function makeAutoDraft(env, key, { who = 'website form', quote = nu
     lines = [...quote.lines.map((l) => ({ ...l, auto: l.refundable ? 'deposit' : 'rental' })), ...(r.wantsDecor ? decorOnly : [])];
     depositCents = quote.depositCents; dueDate = quote.dueDate || dueDate;
   } else lines = prefillLines(r, PRICE_TABLE);
-  if (!lines.length) return null;
+  return lines.length ? { r, lines, depositCents, dueDate } : null;
+}
+
+// Make the auto draft for a new request. extra: { lines, depositCents, dueDate } when the caller
+// already priced part of it (the website's rental quote); the rest of the prefill (porch, party,
+// grazing) is added after those lines. -> invoice id, or null when the request already has one.
+export async function makeAutoDraft(env, key, { who = 'website form', quote = null } = {}) {
+  const db = env.DB;
+  if (await hasInvoice(db, key)) return null;
+  const draft = await previewAutoDraft(db, key, { quote });
+  if (!draft) return null;
+  const { r, lines, depositCents, dueDate } = draft;
   const id = await createDraftInvoice(env, { key, name: r.name, email: r.email, phone: r.phone, lines, depositCents, dueDate, auto: 1 });
   // Bookings already made for it (a phone booking, an auto-booked takedown) carry the invoice.
   await db.prepare('UPDATE bookings SET invoice_id = ?1 WHERE request_key = ?2 AND invoice_id IS NULL').bind(id, key).run();

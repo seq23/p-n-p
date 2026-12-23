@@ -109,6 +109,7 @@ for (const [inv, want, not] of [
   must(!changed(before, await snapshot()).length, `${inv.number}: a copy changed ${changed(before, await snapshot())}`);
   const list = (await s.get(`/admin/invoices/${inv.id}`)).text;
   must(new RegExp(`data-sent-copies[\\s\\S]*copy to ${inv.customer_email.replace('.', '\\.')}`).test(list), `${inv.number}: the copy is not marked in What we sent`);
+  must(list.indexOf('>Sent copies</p>') > 0 && list.indexOf('>Sent copies</p>') < list.indexOf('data-sent-copies'), `${inv.number}: no "Sent copies" heading for Pearl's "Check Sent copies" to point at`);
   const row = await s.one("SELECT * FROM invoice_copy_sends WHERE invoice_id = ?1 AND channel = 'email'", inv.id);
   must(row && row.state === 'sent' && row.to_email === inv.customer_email && /^\d{4}-\d\d-\d\dT/.test(row.at) && row.sent_copy_id, `${inv.number}: log row ${JSON.stringify(row)}`);
 }

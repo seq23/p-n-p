@@ -136,7 +136,7 @@
     "validate:admin-customer-nav": "node --no-warnings scripts/validators/validate_admin_customer_nav.mjs",
     "validate:admin-missed-jobs": "node --no-warnings scripts/validators/validate_admin_missed_jobs.mjs",
     "validate:admin-phone": "node --no-warnings scripts/validators/validate_admin_phone.mjs",
-    "validate:pearl": "node --no-warnings scripts/validators/validate_pearl.mjs",
+    "validate:pearl": "node --no-warnings scripts/validators/validate_pearl.mjs && node scripts/validators/validate_pearl_actions.mjs",
     "validate:admin-edit": "node --no-warnings scripts/validators/validate_admin_edit.mjs",
     "validate:admin-edit-everything": "node --no-warnings scripts/validators/validate_admin_edit_everything.mjs",
     "validate:admin-takedown-inline": "node --no-warnings scripts/validators/validate_admin_takedown_inline.mjs",

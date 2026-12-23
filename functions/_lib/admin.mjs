@@ -264,8 +264,8 @@ async function dashboard(env, url) {
   const { results: evRows } = await env.DB.prepare('SELECT request_key, at, what, who FROM request_events ORDER BY id').all();
   for (const e of evRows || []) (events[e.request_key] = events[e.request_key] || []).push(e);
   const notes = {};
-  const { results: noteRows } = await env.DB.prepare('SELECT id, request_key, body, created_at FROM booking_notes WHERE request_key IS NOT NULL ORDER BY id').all();
-  for (const n of noteRows || []) (notes[n.request_key] = notes[n.request_key] || []).push(n);
+  const noteRows = await C.shownNotes(env.DB, 'SELECT id, request_key, body, created_at FROM booking_notes WHERE request_key IS NOT NULL AND {shown} ORDER BY id');
+  for (const n of noteRows) (notes[n.request_key] = notes[n.request_key] || []).push(n);
   const { reminders, tomorrowLabel } = await AC.remindersAndOverdue(env.DB);
   // Missed jobs (missed.mjs, owner-approved mock-up panel 7): the thin red strip on top (late
   // returns included, so the old Overdue returns box is not shown twice) and the card's MISSED tag.
@@ -553,7 +553,7 @@ export function copyAddress(raw) {
 }
 
 // Why this invoice has no copy to send ('' = it can).
-function copyBlocker(invoice, lines) {
+export function copyBlocker(invoice, lines) {
   if (invoice.status === 'void') return 'This invoice is void, so there is no copy to send.';
   if (invoice.status === 'draft') return 'This invoice has not been sent yet, so there is no copy. Open it and tap Send invoice.';
   if (!lines.length) return 'This invoice has no lines, so there is nothing to copy.';
@@ -1239,7 +1239,7 @@ async function routeAdmin(context) {
   // Put away left the main nav (JOB B): it is the collapsed section at the bottom of Requests.
   if (segs[0] === 'archive' && segs.length === 1 && method === 'GET') return redirect(`/admin/?pa=1${url.searchParams.get('m') ? `&m=${encodeURIComponent(url.searchParams.get('m'))}` : ''}#put-away`);
   if (segs[0] === 'search' && method === 'GET') return AC.searchRoute(env, url);
-  if (segs[0] === 'pearl') return pearlRoute(env, request, segs, method);
+  if (segs[0] === 'pearl') return pearlRoute(env, request, segs, method, { copy: { send: sendInvoiceCopy, address: copyAddress, blocker: copyBlocker } });
   if (segs[0] === 'day' && segs[1]) {
     if (segs.length === 2 && method === 'GET') return AC.dayPage(env, url, segs[1]);
     if (segs[2] === 'email' && method === 'POST') return AC.emailDay(env, url, segs[1]);

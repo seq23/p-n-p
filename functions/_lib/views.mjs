@@ -2318,7 +2318,7 @@ function sentCopiesHtml(id, copies = []) {
     const to = `<span class="muted">${c.copy ? 'copy ' : ''}to ${esc(c.to_email)}</span>`;
     return c.id ? `<li><a href="/admin/invoices/${id}/sent/${c.id}"${tip('iv.sentCopy')}>What we sent ✉ ${esc(c.when)}</a> ${to}</li>` : `<li>Sent ✉ ${esc(c.when)} ${to}</li>`;
   };
-  return `<ul class="sentcopies" data-sent-copies>${copies.map(line).join('')}</ul>`;
+  return `<p class="muted" style="margin-bottom:0">Sent copies</p><ul class="sentcopies" data-sent-copies>${copies.map(line).join('')}</ul>`;
 }
 
 // The share-menu button. log: the address that records a copy was opened for texting ('' = a first

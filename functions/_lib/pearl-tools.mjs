@@ -26,7 +26,7 @@ export const SAY = {
   notSure: "I'm not sure what you mean. Try one of these.",
   notAllowed: "I can't do that one. You can do it here.",
   dontHave: "I don't have that.",
-  noModel: "I can't read typed questions right now. The buttons still work.",
+  noModel: "I can't reach Pearl right now. Nothing was changed. The buttons still work.",
   whichCustomer: 'Which customer?',
 };
 export const PAGES = {
