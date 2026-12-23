@@ -145,6 +145,7 @@ function page({ mode, device, flash }) {
     <form method="post" action="/admin/pearl"><button class="btn" name="device" value="valerie">Turn on for this phone: Valerie</button>
     <button class="btn ghost" name="device" value="owner" style="margin-top:10px">Turn on for this phone: Owner</button></form>`;
   return layout('Ask Pearl', `${flash ? `<div class="notice">${esc(flash)}</div>` : ''}<h2>Ask Pearl</h2>
+    <style>.set-row{display:flex;align-items:center;gap:10px;min-height:48px;color:var(--ink)}.set-row input{width:24px;height:24px;min-height:24px;flex:none}</style>
     <p>Pearl looks things up. It does not change anything and it does not send anything.</p>
     <form method="post" action="/admin/pearl">${radio('off', 'Off', 'nobody sees the button')}${radio('test', 'Test', 'only phones turned on below')}${radio('on', 'On', 'every phone signed in here')}
     <button class="btn" type="submit" style="margin-top:10px">Save</button></form>

@@ -104,6 +104,10 @@ must(calls.length === before, 'an unsigned request reached a model');
 // ---- 2. off, test, on --------------------------------------------------------------------------
 must((await P.pearlMode(db)) === 'test', 'with no setting Pearl is not in test');
 must(!(await get('/admin/')).text.includes('data-pearl'), 'test mode showed the button on a phone that was not turned on');
+const settingPage = await get('/admin/pearl');
+must(settingPage.status === 200 && settingPage.text.includes('value="valerie"') && settingPage.text.includes('name="mode"'), `the Ask Pearl setting page does not open: ${settingPage.status} ${settingPage.text.slice(0, 80)}`);
+const helpPage = await get('/admin/help');
+must(helpPage.status === 200 && helpPage.text.includes('data-help-entry="pearl.ask"'), 'Ask Pearl is not on the help page');
 must((await ask({ tool: 'who_owes' }, { phone: '' })).status === 403, 'test mode answered a phone that was not turned on');
 const chosen = await post('/admin/pearl', { device: 'valerie' });
 must(chosen.status === 303, `turning a phone on answered ${chosen.status}`);

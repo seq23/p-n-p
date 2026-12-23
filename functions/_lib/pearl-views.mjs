@@ -15,7 +15,8 @@ body.pearlon{overflow:hidden}
 .pearlmid h3{font-size:18px;margin:14px 0 4px}
 .pearlmid p{margin:0 0 8px}
 .pearlrow{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-a.pearlrow::after{content:" \\203A";color:var(--accent);font-weight:700}
+a.pearlrow{position:relative;padding-right:24px}
+a.pearlrow::after{content:"\\203A";position:absolute;right:4px;top:10px;color:var(--accent);font-weight:700}
 .pearlrow small{display:block;color:var(--muted);font-size:16px}
 .pearlacts{display:grid;gap:8px;margin-top:12px}
 .pearlfoot{border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom));display:grid;gap:8px;background:var(--cream)}
