@@ -109,16 +109,75 @@ const hotel = await job({ party_where: 'Hotel room' });
   must(N.handTyped({ notes: LINE }) === false && N.handTyped({ notes: `Hi.\n${LINE}` }) === true, 'the line alone counts as her own note, which would drop the rental pickup words');
 }
 
-// ---- 6. The request cannot be read: nothing goes out without the line ----------------------------
+// ---- 6. The request cannot be read: she stays on the invoice, told nothing changed ---------------
+const UNREAD = 'Not sent. We could not read the request. Nothing was changed; please try again in a minute.';
+const realPrepare = s.db.prepare.bind(s.db);
+async function readDown(run) {
+  s.db.prepare = (sql) => { if (/FROM requests WHERE deleted_at IS NULL/.test(sql)) throw new Error('D1_ERROR: requests read down'); return realPrepare(sql); };
+  try { return await run(); } catch (e) { return { status: 500, location: '', text: String(e && e.message) }; } finally { s.db.prepare = realPrepare; }
+}
+const told = (res) => decodeURIComponent(res.location || '').includes(UNREAD);
 {
   const j = await job({ party_where: 'Hotel room' });
-  const real = s.db.prepare.bind(s.db);
-  s.db.prepare = (sql) => { if (/FROM requests WHERE deleted_at IS NULL/.test(sql)) throw new Error('requests read down'); return real(sql); };
+  const snap = async () => JSON.stringify(await row(j.id));
+  const was = await snap();
   const before = env.sent.length;
-  let status = 0;
-  try { status = (await s.post(`/admin/invoices/${j.id}/send`, { confirm: 'yes' })).status; } catch { status = 500; }
-  s.db.prepare = real;
-  must(env.sent.length === before && !(await row(j.id)).sent_at, `a send went out while the request could not be read (status ${status}, ${env.sent.length - before} emails)`);
+  const sent = await readDown(() => s.post(`/admin/invoices/${j.id}/send`, { confirm: 'yes' }));
+  must(env.sent.length === before && told(sent), `send with the request unreadable: status ${sent.status}, ${sent.location || sent.text.slice(0, 120)}, ${env.sent.length - before} emails`);
+  const texted = await readDown(() => s.post(`/admin/invoices/${j.id}/status`, { action: 'texted', confirm: 'yes' }));
+  must(told(texted), `marking it texted: status ${texted.status}, ${texted.location || texted.text.slice(0, 120)}`);
+  must(await snap() === was, 'a failed read changed the invoice');
+  const view = await readDown(() => s.get(`/admin/invoices/${j.id}`));
+  must(view.status === 200 && view.text.includes(UNREAD), `opening the invoice: status ${view.status}, ${view.text.slice(0, 120)}`);
+  must(!view.text.includes(`/admin/invoices/${j.id}/send`) && !view.text.includes('value="texted"') && !view.text.includes('id="sms"') && !view.text.includes('invoice.pdf') && !view.text.includes('srcdoc='),
+    'the unreadable invoice still offers send, mark as texted, the text, the PDF or the email');
+  for (const path of ['invoice.pdf', 'preview']) {
+    const r = await readDown(() => s.get(`/admin/invoices/${j.id}/${path}`));
+    must(told(r), `opening /${path}: status ${r.status}, ${r.location || r.text.slice(0, 120)}`);
+  }
+}
+
+// ---- 7. Read once, before the email: a later read failing never leaves it unsent and re-sendable -
+{
+  // Count the reads a good send makes after the email has gone, then fail each one in turn.
+  const readsAfterMail = async (failAt) => {
+    const j = await job({ party_where: 'Hotel room' });
+    const before = env.sent.length;
+    let reads = 0;
+    s.db.prepare = (sql) => {
+      if (env.sent.length > before && /^\s*(SELECT|WITH)\b/i.test(sql)) { reads += 1; if (reads === failAt) throw new Error('D1_ERROR: read down'); }
+      return realPrepare(sql);
+    };
+    try { await s.post(`/admin/invoices/${j.id}/send`, { confirm: 'yes' }); } catch { /* judged below */ } finally { s.db.prepare = realPrepare; }
+    const total = reads;
+    const after = await row(j.id);
+    // the second tap
+    await s.post(`/admin/invoices/${j.id}/send`, { confirm: 'yes' });
+    return { total, sent: Boolean(after.sent_at), notes: after.notes, mails: env.sent.length - before };
+  };
+  const good = await readsAfterMail(0);
+  must(good.sent && good.mails === 1 && good.notes === LINE, `a good send: ${JSON.stringify(good)}`);
+  for (let k = 1; k <= good.total; k += 1) {
+    const r = await readsAfterMail(k);
+    must(r.sent && r.mails === 1 && r.notes === LINE, `read ${k} of ${good.total} after the email failed: sent ${r.sent}, ${r.mails} emails after a second tap`);
+  }
+}
+
+// ---- 8. Typed by her, without the stop or with a small "y": printed once, not twice --------------
+{
+  const times = (s2) => (String(s2 || '').replace(/&#39;/g, "'").match(/arrange\s+permission/gi) || []).length;
+  for (const typed of ['You arrange permission with the hotel or host', 'you arrange permission with the hotel or host.', 'See you Friday. You arrange  permission with the hotel or host']) {
+    const j = await job({ party_where: 'Hotel room' });
+    await s.db.prepare('UPDATE invoices SET notes = ?1 WHERE id = ?2').bind(typed, j.id).run();
+    const page = (await s.get(`/admin/invoices/${j.id}`)).text;
+    const email = (page.match(/srcdoc="([^"]*)"/) || [])[1];
+    const sms = (page.match(/<textarea id="sms"[^>]*>([\s\S]*?)<\/textarea>/) || [])[1];
+    const res = await call(s.routed, env, 'GET', `/admin/invoices/${j.id}/invoice.pdf`, { headers: { Cookie: s.cookie } });
+    const pdf = pdfTextItems(new Uint8Array(await res.arrayBuffer())).join(' ');
+    const counts = [times(page.split('<iframe')[0]), times(email), times(pdf), times(sms)];
+    must(counts.every((c) => c === 1), `"${typed}": page, email, pdf, text printed it ${counts.join(', ')} times`);
+  }
+  must(N.handTyped({ notes: 'you arrange permission with the hotel or host' }) === false, 'her own typing of the line alone would drop the rental pickup words');
 }
 
 if (fails.length) { console.error(`validate_permission_line FAILED ${fails.length}/${checks}\n- ${fails.join('\n- ')}`); process.exit(1); }

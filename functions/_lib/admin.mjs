@@ -25,7 +25,7 @@ import { PRICE_TABLE, TRACK_TABLE, CONTACT } from './prices.mjs';
 import { renderInvoicePdf, textMessage } from './pdf.mjs';
 import { keepSentCopy, sentCopies, sentCopy, sentFile } from './sent-copies.mjs';
 import { prefillLines, porchPrefill, isRentalInvoice, isRoomSetup } from './pricing.mjs';
-import { pickupNote, businessDelivery, withPermission, keepPermissionLine } from './invoice-note.mjs';
+import { pickupNote, businessDelivery, withPermission } from './invoice-note.mjs';
 import { renderInvoiceEmail, paymentStatus } from './email.mjs';
 import * as V from './views.mjs';
 import * as FF from './form-failures.mjs';
@@ -453,28 +453,35 @@ async function noteFor(env, invoice, lines, { view = false } = {}) {
   return pickupNote(lines, PRICE_TABLE, { invoice, paidCents: paid, delivery: businessDelivery(req), view });
 }
 
-// The request behind a not-yet-sent invoice. A failed read throws: nothing goes out rather than
-// a quote quietly missing its permission line (invoice-note.mjs withPermission).
-async function unsentRequest(env, invoice) {
-  return invoice && !invoice.sent_at && invoice.request_key ? (await loadRequests(env)).find((r) => r.key === invoice.request_key) || null : null;
-}
+// A not-yet-sent invoice as it is written, permission line included. The request is read ONCE per
+// screen or send, and the answer is what the email, the PDF and the saved note all use. When it
+// cannot be read, `unread` is true and nothing goes out: a quote never quietly misses its line.
+const UNREAD = 'Not sent. We could not read the request. Nothing was changed; please try again in a minute.';
 async function asWritten(env, invoice, lines) {
-  return withPermission(invoice, lines, await unsentRequest(env, invoice), PRICE_TABLE);
+  if (!invoice || invoice.sent_at || !invoice.request_key) return { invoice, unread: false };
+  try {
+    const request = (await loadRequests(env)).find((r) => r.key === invoice.request_key) || null;
+    return { invoice: withPermission(invoice, lines, request, PRICE_TABLE), unread: false };
+  } catch (e) {
+    console.error('permission line: request not read', invoice.id, e && e.message);
+    return { invoice, unread: true };
+  }
 }
+const unsentBack = (id) => redirect(`/admin/invoices/${id}?e=${encodeURIComponent(UNREAD)}`);
 
 // The words that go with the PDF when it is texted.
 async function invoiceText(env, loaded, settings, pickup) {
-  return textMessage({ invoice: await asWritten(env, loaded.invoice, loaded.lines), lines: loaded.lines, settings, meet: PRICE_TABLE.pickupWhere, jobDate: await jobDateOf(env, loaded.invoice), pickup, ...(await paidFor(env, loaded.invoice)) });
+  return textMessage({ invoice: loaded.invoice, lines: loaded.lines, settings, meet: PRICE_TABLE.pickupWhere, jobDate: await jobDateOf(env, loaded.invoice), pickup, ...(await paidFor(env, loaded.invoice)) });
 }
 
 // The invoice PDF as it reads now: the /invoice.pdf route and the copy kept when it is emailed.
 async function invoicePdf(env, invoice, lines, settings) {
-  return renderInvoicePdf({ invoice: await asWritten(env, invoice, lines), lines, settings, contact: CONTACT, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)) });
+  return renderInvoicePdf({ invoice, lines, settings, contact: CONTACT, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)) });
 }
 
 async function emailParts(env, invoice, lines, settings, forPreview, { copy = false } = {}) {
   const qrSrc = settings.qr_png ? (forPreview ? '/api/admin/qr.png' : 'cid:pnp-payment-qr') : null;
-  const rendered = renderInvoiceEmail({ invoice: await asWritten(env, invoice, lines), lines, settings, contact: CONTACT, qrSrc, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)), copy });
+  const rendered = renderInvoiceEmail({ invoice, lines, settings, contact: CONTACT, qrSrc, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)), copy });
   // A paid-in-full copy says nothing about how to pay, so it carries no QR either.
   const attachments = settings.qr_png && !forPreview && rendered.howToPay ? [{
     contentBase64: settings.qr_png, filename: settings.qr_type === 'image/jpeg' ? 'payment-qr.jpg' : 'payment-qr.png',
@@ -504,7 +511,9 @@ async function deliver(env, id, test) {
   if (!test && unpriced.length) return { ok: false, error: `Not sent yet: ${unpriced.map((l) => l.description).join(', ')} has no price. Tap Change the invoice, then Change what goes into the total, type the price, then send.` };
   if (!env.MAILER) return { ok: false, error: 'Email is not connected on this copy of the site, so nothing was sent.' };
   const settings = await getSettings(env.DB);
-  const parts = await emailParts(env, invoice, lines, settings, false);
+  const written = await asWritten(env, invoice, lines);
+  if (written.unread) return { ok: false, error: UNREAD };
+  const parts = await emailParts(env, written.invoice, lines, settings, false);
   const payload = {
     to: test ? FROM_EMAIL : invoice.customer_email,
     ...(test ? {} : ownerCopy('invoice')),
@@ -517,11 +526,10 @@ async function deliver(env, id, test) {
   if (test) return { ok: true, message: `Test copy sent ✓ to ${FROM_EMAIL}` };
   // Keep the exact copy (sent-copies.mjs): the HTML and text the mailer got, and the PDF as it reads now.
   let pdfBytes = null;
-  try { pdfBytes = await invoicePdf(env, invoice, lines, settings); } catch (e) { console.error('sent copy pdf', e && e.message); }
+  try { pdfBytes = await invoicePdf(env, written.invoice, lines, settings); } catch (e) { console.error('sent copy pdf', e && e.message); }
   await keepSentCopy(env, { invoiceId: id, payload, pdfBytes });
   const status = invoice.status === 'draft' ? 'sent' : invoice.status;
-  await keepPermissionLine(env.DB, id, await unsentRequest(env, invoice), PRICE_TABLE);
-  await env.DB.prepare("UPDATE invoices SET status=?1, sent_at=datetime('now'), updated_at=datetime('now') WHERE id=?2").bind(status, id).run();
+  await env.DB.prepare("UPDATE invoices SET status=?1, notes=COALESCE(?3, notes), sent_at=datetime('now'), updated_at=datetime('now') WHERE id=?2").bind(status, id, written.invoice === invoice ? null : written.invoice.notes).run();
   if (invoice.request_key && invoice.status === 'draft') await setRequestStatus(env.DB, invoice.request_key, 'invoiced', id);
   await syncInvoiceBookings(env, id);
   if (invoice.request_key) await syncExtraGames(env.DB, invoice.request_key);
@@ -586,10 +594,12 @@ export async function sendInvoiceCopy(env, { invoiceId, to, key }) {
     return prior.state === 'sent' ? { ok: true, message: `Copy sent ✓ to ${address}` } : no(`That copy to ${address} was already started and is not confirmed yet. Check What we sent in a minute before sending another.`, { unsure: true });
   }
   const release = () => env.DB.prepare('DELETE FROM invoice_copy_sends WHERE send_key = ?1').bind(key).run().catch((e) => console.error('copy release', invoice.id, e && e.message));
-  let settings; let payload;
+  let settings; let payload; let written;
   try {
     settings = await getSettings(env.DB);
-    const parts = await emailParts(env, invoice, lines, settings, false, { copy: true });
+    written = await asWritten(env, invoice, lines);
+    if (written.unread) throw new Error('request not read');
+    const parts = await emailParts(env, written.invoice, lines, settings, false, { copy: true });
     payload = { to: address, ...ownerCopy('invoice'), replyTo: FROM_EMAIL, subject: parts.subject, html: parts.html, text: parts.text, attachments: parts.attachments };
   } catch (e) {
     await release();
@@ -604,7 +614,7 @@ export async function sendInvoiceCopy(env, { invoiceId, to, key }) {
     return no(`The copy did not send. Nothing was logged or changed; try again in a minute. (${out.error})`);
   }
   let pdfBytes = null;
-  try { pdfBytes = await invoicePdf(env, invoice, lines, settings); } catch (e) { console.error('sent copy pdf', e && e.message); }
+  try { pdfBytes = await invoicePdf(env, written.invoice, lines, settings); } catch (e) { console.error('sent copy pdf', e && e.message); }
   const kept = await keepSentCopy(env, { invoiceId: invoice.id, payload, pdfBytes, tag: key.slice(0, 8) });
   try {
     await env.DB.prepare("UPDATE invoice_copy_sends SET state = 'sent', sent_copy_id = (SELECT id FROM invoice_sent_copies WHERE r2_prefix = ?2) WHERE send_key = ?1").bind(key, kept.prefix || '').run();
@@ -630,7 +640,7 @@ async function copyRoute(env, request, id, url) {
   if (form && form.get('channel') === 'text') return new Response(null, { status: (await logInvoiceText(env, id)) ? 204 : 409 });
   const back = (error) => redirect(`/admin/invoices/${id}/copy?e=${encodeURIComponent(error)}`);
   const balance = (await balances(env.DB))[id];
-  const blocked = copyBlocker(invoice, lines);
+  let blocked = copyBlocker(invoice, lines);
   if (form && !blocked) {
     const to = String(form.get('to') || '');
     const address = copyAddress(to);
@@ -639,7 +649,9 @@ async function copyRoute(env, request, id, url) {
     const result = await sendInvoiceCopy(env, { invoiceId: id, to: address, key: String(form.get('key') || '') });
     return result.ok ? afterSend(id, result) : back(result.error);
   }
-  const smsText = blocked ? '' : await invoiceText(env, loaded, await getSettings(env.DB), await noteFor(env, invoice, lines, { view: true }));
+  const written = await asWritten(env, invoice, lines);
+  if (written.unread) blocked = blocked || UNREAD;
+  const smsText = blocked ? '' : await invoiceText(env, { ...loaded, invoice: written.invoice }, await getSettings(env.DB), await noteFor(env, invoice, lines, { view: true }));
   return htmlResponse(V.copyPage({ eventDate: await jobDateOf(env, invoice), invoice, balance, blocked, smsText, onFile: copyAddress(invoice.customer_email), sentCopies: await sentCopies(env.DB, id), error: url.searchParams.get('e') || '' }));
 }
 
@@ -675,13 +687,14 @@ async function changeStatus(env, request, id) {
   if (invoice.status === 'void' && action !== 'unvoid') return go('e', 'This invoice is void. It cannot be sent or marked paid. Tap Bring back (undo Void) first.');
   if (invoice.status !== 'void' && action === 'unvoid') return go('m', 'This invoice is not void.');
   const method = String(form.get('method') || '').slice(0, 20);
+  const written = action === 'texted' ? await asWritten(env, invoice, lines) : null;
+  if (written && written.unread) return go('e', UNREAD);
   let recorded = 0;
   if (action === 'deposit_paid') recorded = await recordPayment(env.DB, invoice, lines, 'deposit', method);
   if (action === 'paid') recorded = await recordPayment(env.DB, invoice, lines, 'full', method);
   if (action === 'unpaid') await voidPayments(env.DB, id);
   if (action === 'unvoid') await voidTagged(env.DB, id, CANCEL_TAG);
-  if (action === 'texted') await keepPermissionLine(env.DB, id, await unsentRequest(env, invoice), PRICE_TABLE);
-  if (action === 'texted') await env.DB.prepare("UPDATE invoices SET status='sent', sent_at=datetime('now'), updated_at=datetime('now') WHERE id=?1").bind(id).run();
+  if (action === 'texted') await env.DB.prepare("UPDATE invoices SET status='sent', notes=COALESCE(?2, notes), sent_at=datetime('now'), updated_at=datetime('now') WHERE id=?1").bind(id, written.invoice === invoice ? null : written.invoice.notes).run();
   else await env.DB.prepare("UPDATE invoices SET status=?1, updated_at=datetime('now') WHERE id=?2").bind(next, id).run();
   if (action === 'void') await C.removeInvoiceBookings(env.DB, id);
   if (invoice.request_key) {
@@ -1286,13 +1299,14 @@ async function routeAdmin(context) {
         const loaded = await loadInvoice(env.DB, id);
         if (!loaded) return htmlResponse(V.layout('Not found', '<p>No such invoice.</p>', { screen: 'notfound', back: { href: '/admin/invoices', label: 'Back to invoices' } }), 404);
         const settings = await getSettings(env.DB);
-        const emailHtml = (await emailParts(env, loaded.invoice, loaded.lines, settings, true)).html;
+        const written = await asWritten(env, loaded.invoice, loaded.lines);
+        const emailHtml = written.unread ? '' : (await emailParts(env, written.invoice, loaded.lines, settings, true)).html;
         const pickup = await noteFor(env, loaded.invoice, loaded.lines, { view: true });
-        const smsText = await invoiceText(env, loaded, settings, pickup);
+        const smsText = written.unread ? '' : await invoiceText(env, { ...loaded, invoice: written.invoice }, settings, pickup);
         const balance = (await balances(env.DB))[id];
         if (balance) Object.assign(balance, await depositHeld(env.DB, id));
         const payments = (await paymentsByInvoice(env.DB))[id] || [];
-        return htmlResponse(V.invoiceViewPage({ ...loaded, invoice: await asWritten(env, loaded.invoice, loaded.lines), emailHtml, smsText, pickup, balance, payments, sentCopies: await sentCopies(env.DB, id), pay: paymentStatus(settings), flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
+        return htmlResponse(V.invoiceViewPage({ ...loaded, invoice: written.invoice, unread: written.unread ? UNREAD : '', emailHtml, smsText, pickup, balance, payments, sentCopies: await sentCopies(env.DB, id), pay: paymentStatus(settings), flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
       }
       if (segs[2] === 'edit' && method === 'GET') {
         const loaded = await loadInvoice(env.DB, id);
@@ -1323,14 +1337,18 @@ async function routeAdmin(context) {
       if (segs[2] === 'invoice.pdf' && method === 'GET') {
         const loaded = await loadInvoice(env.DB, id);
         if (!loaded) return htmlResponse('Not found', 404);
-        const bytes = await invoicePdf(env, loaded.invoice, loaded.lines, await getSettings(env.DB));
+        const written = await asWritten(env, loaded.invoice, loaded.lines);
+        if (written.unread) return unsentBack(id);
+        const bytes = await invoicePdf(env, written.invoice, loaded.lines, await getSettings(env.DB));
         const filename = `Porch-and-Party-Invoice-${loaded.invoice.number}.pdf`;
         return new Response(bytes, { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `${url.searchParams.get('dl') === '1' ? 'attachment' : 'inline'}; filename="${filename}"`, 'Cache-Control': 'no-store' } });
       }
       if (segs[2] === 'preview' && method === 'GET') {
         const loaded = await loadInvoice(env.DB, id);
         if (!loaded) return htmlResponse('Not found', 404);
-        const parts = await emailParts(env, loaded.invoice, loaded.lines, await getSettings(env.DB), true);
+        const written = await asWritten(env, loaded.invoice, loaded.lines);
+        if (written.unread) return unsentBack(id);
+        const parts = await emailParts(env, written.invoice, loaded.lines, await getSettings(env.DB), true);
         return htmlResponse(parts.html);
       }
     }

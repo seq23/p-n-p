@@ -35,6 +35,8 @@ export const DELIVERY_LINE = /^delivery fee\b/i;
 // someone else owns, say it. Never on game rentals or a customer's own porch or home. THE one place
 // the sentence lives: the invoice page, the email, the text and the PDF all print it from here.
 export const PERMISSION_LINE = 'You arrange permission with the hotel or host.';
+// That one sentence as she might type it herself: any case or spacing, with or without the full stop.
+const TYPED = new RegExp(PERMISSION_LINE.replace(/\.$/, '').split(' ').join('\\s+') + '\\.?', 'gi');
 
 // A hotel room by the form's own "Where is it?" answer, or Valerie's "someone else's place" answer
 // (Contact details): the form cannot tell whether a "Home" is theirs, so it never guesses.
@@ -51,7 +53,8 @@ export function withPermission(invoice, lines, request, table) {
   const work = (lines || []).filter((l) => !DELIVERY_LINE.test(String(l.description || '')));
   if (table && work.length && work.every((l) => isRentalInvoice([l], table))) return invoice;
   const notes = String(invoice.notes || '').trim();
-  if (notes.includes(PERMISSION_LINE)) return invoice;
+  // Already there in her own typing (any case or spacing, with or without the full stop): once only.
+  if (notes.search(TYPED) !== -1) return invoice;
   return { ...invoice, notes: notes ? `${notes}\n${PERMISSION_LINE}` : PERMISSION_LINE };
 }
 
@@ -65,7 +68,7 @@ export async function keepPermissionLine(db, invoiceId, request, table) {
 }
 
 export function handTyped(invoice) {
-  const n = String((invoice && invoice.notes) || '').replace(PERMISSION_LINE, '').trim();
+  const n = String((invoice && invoice.notes) || '').replace(TYPED, '').trim();
   return Boolean(n) && n !== LEGACY_DRAFT_NOTE;
 }
 

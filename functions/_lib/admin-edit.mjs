@@ -345,7 +345,7 @@ function customerSection(d, rk) {
       <div class="two">${field('cdn', 'Business name', `<input id="cdn" name="delivery_name" value="${esc(v.delivery_name)}" autocomplete="off">`)}
       ${field('cda', 'Delivery address (empty = they pick up)', `<input id="cda" name="delivery_address" value="${esc(v.delivery_address)}" autocomplete="off">`)}</div>
       <p class="muted">With an address, the calendar, Day sheet and card say Delivery and Collect at that address. Add "+ Delivery fee" on the invoice for the charge.</p></fieldset>` : ''}
-      ${d.services.some((k) => k === 'porch' || k === 'party') ? field('cop', "Someone else's home or a rental?", `<select id="cop" name="others_place"><option value="">No</option><option value="Yes"${v.others_place === 'Yes' ? ' selected' : ''}>Yes</option></select>
+      ${d.services.some((k) => k === 'porch' || k === 'party') ? field('cop', "Is it someone else's home, or a rental home?", `<select id="cop" name="others_place"><option value="">No</option><option value="Yes"${v.others_place === 'Yes' ? ' selected' : ''}>Yes</option></select>
       <p class="muted" data-permission-help>Yes adds "${esc(PERMISSION_LINE)}" to a quote not sent yet. Hotel rooms get it without this. Quotes already sent do not change.</p>`) : ''}
       <p class="muted">Their bookings and any invoice not yet void change to match. Nothing is sent to them.</p>
       ${save('edit.saveCustomer', 'Save contact details')}`)}</section>`;
@@ -731,7 +731,7 @@ async function saveCustomer({ db, f, d, key, rk }) {
   const was = customerValues(d.r);
   const next = {};
   for (const k of DETAIL_FIELDS) next[k] = String(f.get(k) ?? was[k]).trim().slice(0, k === 'notes' ? 4000 : 500);
-  const out = DETAIL_FIELDS.filter((k) => next[k] !== was[k]).map((k) => changed({ name: 'Name', phone: 'Phone', email: 'Email', address: 'Address', notes: 'Their notes', delivery_name: 'Business delivery name', delivery_address: 'Business delivery address', others_place: "Someone else's home or a rental" }[k], was[k], next[k]));
+  const out = DETAIL_FIELDS.filter((k) => next[k] !== was[k]).map((k) => changed({ name: 'Name', phone: 'Phone', email: 'Email', address: 'Address', notes: 'Their notes', delivery_name: 'Business delivery name', delivery_address: 'Business delivery address', others_place: "Someone else's home, or a rental home" }[k], was[k], next[k]));
   if (!out.length) return back(rk, 'customer', 'Nothing changed.');
   const edits = { ...(d.r.detailsEdits || {}) };
   for (const k of DETAIL_FIELDS) if (next[k] !== was[k]) edits[k] = next[k];
