@@ -19,7 +19,7 @@ export function takedownKindFor(services = []) {
   return '';
 }
 
-// A form answer ("Yes, take it down (from $75)", "No, I'll handle it", "Not sure yet", the old
+// A form answer ("Yes, take it down ($75)", the older "(from $75)" ones, "No, I'll handle it", "Not sure yet", the old
 // Google Form's "Yes"/"No") -> takedown_plan. "Not sure" first: it also starts with "No".
 export function planFromAnswer(value) {
   const s = String(value || '').trim();

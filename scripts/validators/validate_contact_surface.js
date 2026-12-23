@@ -153,7 +153,7 @@ for (const rel of ['contact.html', 'rentals/index.html', 'llms.txt', 'llms-servi
 // Takedown add-on: one price, one line, everywhere it is quoted.
 const TD = (offers.addOns || {}).takedown || {};
 const TD_PRICE = 75; // owner-approved 2026-10-14 (corrected from $95 the same day); change with services.json, never alone
-if (TD.fromPrice !== TD_PRICE || TD.line !== `Takedown starts at $${TD_PRICE}+, quoted with your setup.`) fail(`services.json addOns.takedown is not the owner-approved $${TD_PRICE} line`);
+if (TD.fromPrice !== TD_PRICE || TD.line !== `Takedown is $${TD_PRICE}, quoted with your setup.`) fail(`services.json addOns.takedown is not the owner-approved $${TD_PRICE} line`);
 if (JSON.stringify(TD.appliesTo) !== JSON.stringify(['porch', 'celebration'])) fail('services.json addOns.takedown.appliesTo is not porch + celebration (rentals have no takedown)');
 if (offers.services.porch.notes[0] !== TD.line) fail('services.json porch notes[0] is not the takedown line');
 const faqTd = require(path.join(ROOT, 'data/faqs/faqs.json')).find((q) => /take-?down/i.test(q.question));
@@ -180,7 +180,7 @@ for (const rel of ['services/christmas-porch-decorating.html']) {
 // package). A block is the smallest panel, card, FAQ item, list item group or <details> around the
 // line (else its <section>), a FAQPage Question node, or one line of an llms*.txt file.
 if (!/January takedown is included/.test(TD.christmasLine || '')) fail('services.json addOns.takedown.christmasLine does not say January takedown is included');
-const TD_ANY = new RegExp(`(Takedown starts at|takedown, from|Optional takedown, from) \\$${TD_PRICE}\\b`, 'g');
+const TD_ANY = new RegExp(`(Takedown is|takedown,|Optional takedown,) \\$${TD_PRICE}\\b`, 'g');
 const BLOCK_RES = [/<details\b[\s\S]*?<\/details>/g, /<article\b[\s\S]*?<\/article>/g, /<div class="(?:info-panel|pricing-card|faq-item|card-body)[^"]*">[\s\S]*?<\/div>/g, /<section\b[\s\S]*?<\/section>/g, /\{"@type":"Question"[\s\S]*?\}\}/g];
 function blockAt(src, at) {
   let best = null;
@@ -229,15 +229,15 @@ for (const rel of [...pages, 'llms.txt', 'llms-full.txt', 'llms-services.txt', '
 if (xmasTdSections < 3) fail(`Rule 0: only ${xmasTdSections} Christmas sections with a takedown line were read`);
 {
   const before = errors.length;
-  const caught = christmasTakedownErrors('<section><p>Custom porch installs for fall, Halloween, Christmas. Starting at $600+. Takedown starts at $75+, quoted with your setup.</p></section>', 'probe.html').length > 0
-    && christmasTakedownErrors('- Christmas porches. Takedown starts at $75+, quoted with your setup.', 'probe.txt').length > 0
-    && christmasTakedownErrors(`<section><p>Christmas porches. Takedown starts at $75+, quoted with your setup. ${TD.christmasLine}</p></section>`, 'probe.html').length === 0
-    && christmasTakedownErrors(`<section><details><p>Christmas porches.</p></details><details><p>Party decor. Takedown starts at $75+, quoted with your setup.</p></details></section>`, 'probe.html').length === 0
-    && christmasTakedownErrors(`<section><p>Christmas. Takedown starts at $75+, quoted with your setup. ${TD.christmasLine}</p><p>${TD.christmasLine}</p></section>`, 'probe.html').length > 0
-    && christmasTakedownErrors('<div class="info-panel"><h2>What is included in the setup?</h2><ul><li>Front-entry visual styling</li><li>Optional takedown, from $75+, quoted with your setup</li></ul></div>', PORCH_PK.pages[0]).length > 0
-    && christmasTakedownErrors('<section><details><p>Party decor from Porch &amp; Party. Takedown starts at $75+, quoted with your setup.</p></details></section>', 'probe.html').length === 0
-    && christmasTakedownErrors('<div class="faq-item"><h3>Do you offer take-down for seasonal porch decorating?</h3><p>Yes. Takedown starts at $75+, quoted with your setup.</p></div>', 'probe.html').length > 0
-    && christmasTakedownErrors(`<div class="info-panel"><h3>Materials and add-ons</h3><p class="muted">Takedown starts at $75+, quoted with your setup. It applies to ${offers.services.porch.name} and ${offers.services.celebration.name}.</p></div>`, 'probe.html').length > 0;
+  const caught = christmasTakedownErrors('<section><p>Custom porch installs for fall, Halloween, Christmas. Starting at $600+. Takedown is $75, quoted with your setup.</p></section>', 'probe.html').length > 0
+    && christmasTakedownErrors('- Christmas porches. Takedown is $75, quoted with your setup.', 'probe.txt').length > 0
+    && christmasTakedownErrors(`<section><p>Christmas porches. Takedown is $75, quoted with your setup. ${TD.christmasLine}</p></section>`, 'probe.html').length === 0
+    && christmasTakedownErrors(`<section><details><p>Christmas porches.</p></details><details><p>Party decor. Takedown is $75, quoted with your setup.</p></details></section>`, 'probe.html').length === 0
+    && christmasTakedownErrors(`<section><p>Christmas. Takedown is $75, quoted with your setup. ${TD.christmasLine}</p><p>${TD.christmasLine}</p></section>`, 'probe.html').length > 0
+    && christmasTakedownErrors('<div class="info-panel"><h2>What is included in the setup?</h2><ul><li>Front-entry visual styling</li><li>Optional takedown, $75, quoted with your setup</li></ul></div>', PORCH_PK.pages[0]).length > 0
+    && christmasTakedownErrors('<section><details><p>Party decor from Porch &amp; Party. Takedown is $75, quoted with your setup.</p></details></section>', 'probe.html').length === 0
+    && christmasTakedownErrors('<div class="faq-item"><h3>Do you offer take-down for seasonal porch decorating?</h3><p>Yes. Takedown is $75, quoted with your setup.</p></div>', 'probe.html').length > 0
+    && christmasTakedownErrors(`<div class="info-panel"><h3>Materials and add-ons</h3><p class="muted">Takedown is $75, quoted with your setup. It applies to ${offers.services.porch.name} and ${offers.services.celebration.name}.</p></div>`, 'probe.html').length > 0;
   errors.length = before;
   if (!caught) fail('self-test: the Christmas takedown check passed a Christmas section with the $75 line alone, or failed a fixed one');
 }
@@ -251,8 +251,8 @@ for (const rel of [...pages, 'llms.txt', 'llms-full.txt', 'llms-services.txt', '
   if (UNPRICED.test(t)) fail(`${rel} still quotes takedown without the $${TD_PRICE} price`);
 }
 if (!tdScanned) fail('takedown scan read 0 files');
-// The takedown price is said one way (23 Dec 2026): "starts at $75+" or "from $75+", never
-// "is $75" or "a flat $75". Read sentence by sentence; "$75 travel" is the travel fee.
+// The takedown price is a flat $75 (owner, 8 Nov and 21 Dec 2026): never "$75+", "from $75" or
+// "starts at $75". Read sentence by sentence; "$75 travel" is the travel fee.
 function takedownPrices(src) {
   const text = src.replace(/<meta\b[^>]*\bcontent="([^"]*)"[^>]*>/gi, '\n$1\n')
     .replace(/<\/?(?:p|li|h\d|div|section|td|th|tr|ul|ol|details|summary|br|title|a)\b[^>]*>/gi, '\n')
@@ -262,30 +262,34 @@ function takedownPrices(src) {
     if (!/take-?down|taken down|take (?:it|them|everything) down/i.test(s)) continue;
     for (const m of s.matchAll(new RegExp(`\\$${TD_PRICE}(?!\\d|,\\d)(?!\\+? travel)`, 'g'))) {
       out.read += 1;
-      const starting = /(?:starts at|starting at|from) $/i.test(s.slice(0, m.index)) && s[m.index + m[0].length] === '+';
-      if (!starting) out.bad.push(s.replace(/\s+/g, ' ').trim().slice(0, 160));
+      const starting = /(?:starts? at|starting at|starting from|from) $/i.test(s.slice(0, m.index))
+        || /^(?:\+| and up| or more)/i.test(s.slice(m.index + m[0].length));
+      if (starting) out.bad.push(s.replace(/\s+/g, ' ').trim().slice(0, 160));
     }
   }
   return out;
 }
 {
-  const wrong = ['<p>Takedown is a flat $75 if you want it cleared away.</p>', '<p>Takedown is optional: $75 for a hotel room.</p>',
-    '<p>Takedown is $75+.</p>', '<p>Takedown starts at $75, quoted with your setup.</p>', '<meta name="description" content="Takedown is $75.">',
-    '{"text":"For a hotel room takedown is optional and $75."}'];
-  const right = ['<p>Takedown starts at $75+, quoted with your setup.</p>', '<li>Optional takedown, from $75+</li>',
-    '<p>Takedown is optional, starting at $75+ for a hotel room.</p>', '<p>Takedown is included; packages start at $750+.</p>'];
+  const wrong = ['<p>Takedown is $75+.</p>', '<li>Optional takedown, from $75</li>', '<p>Takedown starts at $75, quoted with your setup.</p>',
+    '<p>Takedown is optional, starting at $75 for a hotel room.</p>', '<meta name="description" content="Takedown is $75 and up.">',
+    '{"text":"For a hotel room takedown is optional: from $75+."}'];
+  const right = ['<p>Takedown is $75, quoted with your setup.</p>', '<li>Optional takedown, $75</li>', '<label>Yes, take it down ($75)</label>',
+    '<p>Takedown is optional: $75 for a hotel room.</p>', '<p>Packages start at $450+, with optional takedown for $75.</p>'];
   const missed = wrong.filter((p) => !takedownPrices(p).bad.length);
   const refused = right.filter((p) => takedownPrices(p).bad.length);
   if (missed.length || refused.length) fail(`self-test: takedown price wording check passed ${JSON.stringify(missed)} or refused ${JSON.stringify(refused)}`);
 }
+// Pages, llms files, and the sources that reach a person without being a page.
+const TD_SOURCES = ['data/offers/services.json', 'data/offers/porch_packages.json', 'functions/_lib/assets/walkthrough-checklist.html.txt', 'docs/listings/facebook-marketplace.md'];
 let tdPricesRead = 0;
-for (const rel of [...pages, 'llms.txt', 'llms-full.txt', 'llms-services.txt', 'llms-answers.txt']) {
+for (const rel of [...pages, 'llms.txt', 'llms-full.txt', 'llms-services.txt', 'llms-answers.txt', ...TD_SOURCES]) {
   const found = takedownPrices(read(rel) || '');
+  if (TD_SOURCES.includes(rel) && !found.read) fail(`${rel}: takedown price wording check read no price there`);
   tdPricesRead += found.read;
-  for (const b of found.bad) fail(`${rel}: takedown price is not "starts at $${TD_PRICE}+" or "from $${TD_PRICE}+": "${b}"`);
+  for (const b of found.bad) fail(`${rel}: takedown is a flat $${TD_PRICE}, not "${b}"`);
 }
 if (tdPricesRead < 10) fail(`takedown price wording check read only ${tdPricesRead} prices`);
-if (/takedown starts/i.test(read('rentals/index.html') || '')) fail('rentals/index.html offers the takedown add-on; rentals have no takedown, the renter returns them');
+if (/takedown (starts|is \$|is optional)|optional takedown/i.test(read('rentals/index.html') || '')) fail('rentals/index.html offers the takedown add-on; rentals have no takedown, the renter returns them');
 
 if (!read(`${PRIMARY_ROUTE.href.replace(/^\//, '')}.html`)) fail(`primary route ${PRIMARY_ROUTE.href} has no published file`);
 if (errors.length) {

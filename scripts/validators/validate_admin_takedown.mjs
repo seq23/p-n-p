@@ -108,7 +108,7 @@ for (const svc of ['porch', 'party']) {
 
 // ---- 2. Mapping at source ------------------------------------------------------------------
 for (const [answer, plan] of [['Yes', 'scheduled'], ['yes please', 'scheduled'], ['No', 'customer_handles'], ['Not sure', 'not_sure'], ['Not sure yet', 'not_sure'], ['Maybe', 'not_sure'], ['', ''],
-  ['Yes, take it down (from $75)', 'scheduled'], ["No, I'll handle it", 'customer_handles']]) {
+  ['Yes, take it down ($75)', 'scheduled'], ['Yes, take it down (from $75)', 'scheduled'], ['Yes, take it down (from $75+)', 'scheduled'], ["No, I'll handle it", 'customer_handles']]) {
   must(TD.planFromAnswer(answer) === plan, `answer "${answer}" maps to "${TD.planFromAnswer(answer)}", expected "${plan}"`);
 }
 {

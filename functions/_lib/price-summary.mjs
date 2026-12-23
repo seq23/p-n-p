@@ -67,7 +67,7 @@ export function priceSummary({ games, services, porchPackages, holdHours }) {
   const porchRows = pk.tierOrder.map((t) => ({ label: pk.tiers[t].name, note: String(pk.tiers[t].picturing || ''), price: tierPrice(t) }));
   const bundleSeason = seasons.find((s) => s.key === pk.bundle.appliesTo);
   if (pk.bundle && pk.bundle.percentOff) porchRows.push({ label: pk.bundle.checkbox || 'Book both seasons', note: `${seasons.map((s) => s.short).join(' and ')} together${bundleSeason ? `, off the ${bundleSeason.short} package` : ''}`, price: `${pk.bundle.percentOff}% off` });
-  const porchTakedown = (takedown.appliesTo || []).includes('porch') && takedown.fromPrice ? [{ label: 'Takedown', note: 'quoted with your setup', price: `${usd(takedown.fromPrice)}+` }] : [];
+  const porchTakedown = (takedown.appliesTo || []).includes('porch') && takedown.fromPrice ? [{ label: 'Takedown', note: 'quoted with your setup', price: usd(takedown.fromPrice) }] : [];
   const porch = {
     key: 'porch', title: 'Seasonal porch decorating', short: 'Porch',
     headline: `From ${seasons.map((s) => `${usd(Math.min(...pk.tierOrder.map((t) => s.tiers[t].from)))} (${s.short})`).join(' · ')}`,
@@ -82,7 +82,7 @@ export function priceSummary({ games, services, porchPackages, holdHours }) {
 
   // ---- Celebration setups ----------------------------------------------------------------
   const cel = S.celebration || {};
-  const celTakedown = (takedown.appliesTo || []).includes('celebration') && takedown.fromPrice ? [{ label: 'Takedown', note: 'quoted with your setup', price: `${usd(takedown.fromPrice)}+` }] : [];
+  const celTakedown = (takedown.appliesTo || []).includes('celebration') && takedown.fromPrice ? [{ label: 'Takedown', note: 'quoted with your setup', price: usd(takedown.fromPrice) }] : [];
   const party = {
     key: 'party', title: 'Celebration setups', short: 'Party & decor',
     headline: `From ${usd(fromOf(cel.price))}`,

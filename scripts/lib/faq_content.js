@@ -78,7 +78,7 @@ const SECTIONS = [
       ['Do I need to be home?',
         'No. We can work from the street side with your okay. Christmas lights that need an outlet need the outlet switched on.'],
       ['Do I keep the decor?',
-        "Fall: yes, the pumpkins and mums are yours, and if you want it cleared away, takedown starts at $75+, quoted with your setup. Christmas: January takedown is included and the decor goes back with us. To keep your Christmas decor, add $150 (Stoop), $300 (Classic), $500 (Grand) or $850 (Showstopper)."],
+        "Fall: yes, the pumpkins and mums are yours, and if you want it cleared away, takedown is $75, quoted with your setup. Christmas: January takedown is included and the decor goes back with us. To keep your Christmas decor, add $150 (Stoop), $300 (Classic), $500 (Grand) or $850 (Showstopper)."],
       ['Will it hold up in weather?',
         'Pumpkins, faux florals and lanterns are chosen to sit outside for the season. Real mums need watering; we tell you how much.'],
       ['How far ahead should I book a porch?',

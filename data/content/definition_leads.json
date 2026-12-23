@@ -15,11 +15,11 @@
           "\"price\":\"{christmasFromNumber}\",\"description\":\"Christmas porch decorating starts at {christmasFrom}; final quote depends on scope.\""
         ],
         [
-          "<p>Seasonal porch decorating starts at $350+. Final quotes depend on materials, porch size, season, setup complexity, and location. Takedown starts at $75+, quoted with your setup.</p>",
+          "<p>Seasonal porch decorating starts at $350+. Final quotes depend on materials, porch size, season, setup complexity, and location. Takedown is $75, quoted with your setup.</p>",
           "<p>Christmas porch decorating starts at {christmasFrom}. Final quotes depend on materials, porch size, setup complexity, and location. January takedown is included in every Christmas package.</p>"
         ],
         [
-          "<li>Optional takedown, from $75+, quoted with your setup</li>",
+          "<li>Optional takedown, $75, quoted with your setup</li>",
           "<li>January takedown, included</li>"
         ],
         [
@@ -37,16 +37,16 @@
       "lead": "Fall porch decorating in Memphis is a seasonal front-entry install Porch &amp; Party designs, brings and sets up for you: pumpkins and gourds in mixed sizes, a door accent, planters and layered height across the porch and the steps. Fall packages start at {fallFrom}.",
       "replace": [
         [
-          "Takedown starts at $75+, quoted with your setup.</p></div><div class=\"info-pan",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></div><div class=\"info-pan"
+          "Takedown is $75, quoted with your setup.</p></div><div class=\"info-pan",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p></div><div class=\"info-pan"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup.</p></div></div></div></section",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></div></div></div></section"
+          "Takedown is $75, quoted with your setup.</p></div></div></div></section",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p></div></div></div></section"
         ],
         [
-          "<li>Optional takedown, from $75+, quoted with your setup</li>",
-          "<li>Optional takedown, from $75+, quoted with your setup. {takedownChristmas}</li>"
+          "<li>Optional takedown, $75, quoted with your setup</li>",
+          "<li>Optional takedown, $75, quoted with your setup. {takedownChristmas}</li>"
         ]
       ]
     },
@@ -55,12 +55,12 @@
       "lead": "Front door styling in Memphis is the smallest of the seasonal porch setups. Porch &amp; Party brings and hangs a wreath or door accent and styles the step in front of it, with no full porch display. The Stoop package it comes from starts at {fallFrom}.",
       "replace": [
         [
-          "location. Takedown starts at $75+, quoted with your setup.</p>",
-          "location. Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p>"
+          "location. Takedown is $75, quoted with your setup.</p>",
+          "location. Takedown is $75, quoted with your setup. {takedownChristmas}</p>"
         ],
         [
-          "<li>Optional takedown, from $75+, quoted with your setup</li>",
-          "<li>Optional takedown, from $75+, quoted with your setup. {takedownChristmas}</li>"
+          "<li>Optional takedown, $75, quoted with your setup</li>",
+          "<li>Optional takedown, $75, quoted with your setup. {takedownChristmas}</li>"
         ]
       ]
     },
@@ -70,12 +70,12 @@
       "lead": "Small porch decorating in Memphis is a seasonal setup sized to a stoop or a narrow entry. Porch &amp; Party styles the door, the step and a planter or two rather than a full porch and walkway. Fall packages start at {fallFrom} and Christmas at {christmasFrom}.",
       "replace": [
         [
-          "location. Takedown starts at $75+, quoted with your setup.</p>",
-          "location. Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p>"
+          "location. Takedown is $75, quoted with your setup.</p>",
+          "location. Takedown is $75, quoted with your setup. {takedownChristmas}</p>"
         ],
         [
-          "<li>Optional takedown, from $75+, quoted with your setup</li>",
-          "<li>Optional takedown, from $75+, quoted with your setup. {takedownChristmas}</li>"
+          "<li>Optional takedown, $75, quoted with your setup</li>",
+          "<li>Optional takedown, $75, quoted with your setup. {takedownChristmas}</li>"
         ]
       ]
     },
@@ -84,20 +84,20 @@
       "lead": "Porch &amp; Party's starting prices are the lowest each service begins at: porch decorating from {porchFrom}, celebration setups from {celebFrom} and party games at {rentalDay} a day. Every final quote depends on the date, the city and how much is being styled.",
       "replace": [
         [
-          "<p class=\"muted\">Final pricing depends on location, setup size, and visual complexity.</p><p class=\"muted\">Takedown starts at $75+, quoted with your setup.</p>",
+          "<p class=\"muted\">Final pricing depends on location, setup size, and visual complexity.</p><p class=\"muted\">Takedown is $75, quoted with your setup.</p>",
           "<p class=\"muted\">Final pricing depends on location, setup size, and visual complexity.</p>"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup.\"}}",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}\"}}"
+          "Takedown is $75, quoted with your setup.\"}}",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}\"}}"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup.</p><p",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p><p"
+          "Takedown is $75, quoted with your setup.</p><p",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p><p"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup.</p></",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></"
+          "Takedown is $75, quoted with your setup.</p></",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p></"
         ]
       ]
     },
@@ -106,20 +106,20 @@
       "lead": "Working with Porch &amp; Party is four steps: you send the date and what you are planning, we quote it, a deposit holds the date, and we bring everything and set it up on the day. Decor is quoted; party games are booked online at {rentalDay} a day.",
       "replace": [
         [
-          "Takedown starts at $75+, quoted with your setup.\"}}",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}\"}}"
+          "Takedown is $75, quoted with your setup.\"}}",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}\"}}"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup.</p></div></div></div></section><",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></div></div></div></section><"
+          "Takedown is $75, quoted with your setup.</p></div></div></div></section><",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p></div></div></div></section><"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup. It",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas} It"
+          "Takedown is $75, quoted with your setup. It",
+          "Takedown is $75, quoted with your setup. {takedownChristmas} It"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup.</p></div></div></div></section>\n",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></div></div></div></section>\n"
+          "Takedown is $75, quoted with your setup.</p></div></div></div></section>\n",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p></div></div></div></section>\n"
         ]
       ]
     },
@@ -135,12 +135,12 @@
       "lead": "Contacting Porch &amp; Party is a short request: tell us the date, the place and what you are planning, whether that is a seasonal porch install, a celebration setup or party game rentals. We review it and follow up with next steps and pricing, and you can also call, text or email us.",
       "replace": [
         [
-          "Takedown starts at $75+, quoted with your setup.\"}}",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}\"}}"
+          "Takedown is $75, quoted with your setup.\"}}",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}\"}}"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup.</p",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p"
+          "Takedown is $75, quoted with your setup.</p",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p"
         ]
       ]
     },
@@ -159,35 +159,35 @@
     "index.html": {
       "replace": [
         [
-          "Takedown starts at $75+, quoted with your setup.\"}}",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}\"}}"
+          "Takedown is $75, quoted with your setup.\"}}",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}\"}}"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup.</p><p><a href=\"/services/porc",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p><p><a href=\"/services/porc"
+          "Takedown is $75, quoted with your setup.</p><p><a href=\"/services/porc",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p><p><a href=\"/services/porc"
         ],
         [
-          "Takedown starts at $75+, quoted with your setup.</p></article><article class=\"",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p></article><article class=\""
+          "Takedown is $75, quoted with your setup.</p></article><article class=\"",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p></article><article class=\""
         ]
       ]
     },
     "about.html": {
       "replace": [
         [
-          "Takedown starts at $75+, quoted with your setup.</p",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas}</p"
+          "Takedown is $75, quoted with your setup.</p",
+          "Takedown is $75, quoted with your setup. {takedownChristmas}</p"
         ]
       ]
     },
     "services/porch-decorating.html": {
       "replace": [
         [
-          "Takedown starts at $75+, quoted with your setup. Final pricing depends on porch size",
-          "Takedown starts at $75+, quoted with your setup. {takedownChristmas} Final pricing depends on porch size"
+          "Takedown is $75, quoted with your setup. Final pricing depends on porch size",
+          "Takedown is $75, quoted with your setup. {takedownChristmas} Final pricing depends on porch size"
         ],
         [
-          "complexity.</p><p class=\"muted\">Takedown starts at $75+, quoted with your setup.</p></div>",
+          "complexity.</p><p class=\"muted\">Takedown is $75, quoted with your setup.</p></div>",
           "complexity.</p></div>"
         ],
         [
