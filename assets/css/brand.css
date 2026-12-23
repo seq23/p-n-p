@@ -286,6 +286,12 @@ a.card-media { display: block; }
   .hero-minimal-inner > .price-tools-line { order: 3; margin: 0 0 10px; }
   .hero-photo-real img { aspect-ratio: 16 / 10; }
 }
+/* The smallest phones (320x568): the first price is on the first screen of home and porch decorating. */
+@media (max-width: 359px) {
+  .hero-minimal { padding-top: 8px; }
+  .hero-photo-real img { aspect-ratio: 16 / 9; }
+  .breadcrumb-bar + .section { padding-top: 24px; }
+}
 
 /* ---------- home service-area section: the bridge banner (the one stock photo, credited) ---------- */
 .area-banner { margin: 22px auto 0; max-width: 1080px; }
