@@ -6,7 +6,7 @@ import { paidHref, PAID_LABEL, PAID_HINT } from './deposit-paid.mjs';
 // and link carries a title from helptext.mjs.
 import { esc, money, shortDate, prettyDate, b64urlText, STATUS_LABELS } from './util.mjs';
 import { tip, hint, STEPS, PANELS } from './helptext.mjs';
-import { layout, act, chip, confirmStep, hiddenInputs, BACK_REQUESTS, CARD_CSS, bookYesForm } from './views.mjs';
+import { layout, act, chip, confirmStep, hiddenInputs, BACK_REQUESTS, CARD_CSS, bookYesForm, invoiceDates } from './views.mjs';
 import { KINDS, KIND_LABELS, prettyTime, addDays, returnKeyOf, firstLine, usageOn, namesText, outBetween } from './calendar.mjs';
 import { serviceInfo, serviceKey, SERVICE_KINDS } from './kinds.mjs';
 import { gamesAskedOn } from './requested.mjs';
@@ -811,6 +811,8 @@ export function searchResults({ q, groups, capped }) {
     ${g.items.length ? `<p data-customer-total><strong>${g.items.filter((i) => i.type === 'booking').length} ${g.items.filter((i) => i.type === 'booking').length === 1 ? 'booking' : 'bookings'} · ${esc(money(g.paid))} paid${g.owed ? ` · ${esc(money(g.owed))} still owed` : ''}</strong></p>` : ''}
     ${(g.bills || []).map((b) => `<div class="booking" data-found-invoice="${b.id}">
       <strong>Invoice ${esc(b.number)}</strong>${b.status === 'void' ? ' <span class="chip void">Void</span>' : ''}
+      <div data-dates>${esc(invoiceDates(b.issued, b.event))}</div>
+      ${b.email ? `<div class="muted" data-invoice-email style="overflow-wrap:anywhere">${esc(b.email)}</div>` : ''}
       <div>${esc(b.status === 'void' ? '' : (b.status === 'draft' ? 'Not sent yet' : b.words))}</div>
       ${b.status === 'draft' || b.status === 'void' ? act(`<a class="btn ghost inline" href="/admin/invoices/${b.id}"${tip('find.invoice')}>Open invoice</a>`, 'find.invoice')
     : act(`<a class="btn inline" href="/admin/invoices/${b.id}/copy"${tip('find.copy')}>Send a copy</a>`, 'find.copy')}</div>`).join('')}

@@ -82,6 +82,11 @@ Phone-first invoicing console for Valerie (bookings). Owner-approved 14 Oct 2026
   The invoice shows "What we sent ✉ Sat 25 Oct, 1:43 PM", which opens that copy
   (`/admin/invoices/:id/sent/:copy`). Test sends keep none. Invoices already Bcc hello@ (ownerCopy).
   Proof: `npm run validate:admin-invoice-lists`.
+- **Send a copy** (owner, 22 Dec 2026): on the invoice and on each invoice in Find a customer
+  (`/admin/invoices/:id/copy`): email on file, another typed email (that copy only), or text the
+  PDF. It moves no money, status or sent time. Each tap is kept in D1 `invoice_copy_sends`
+  (migration 0035, additive). Paid in full: the email, text and PDF ask for nothing.
+  Proof: `node scripts/validators/validate_admin_invoice_copies.mjs`.
 - **Main page on a phone** (owner, 24 Oct 2026): list → Done → Cancelled → Put away → tomorrow's
   reminders → "1·2·3 Shortcuts · Tap to open ▾" (closed; always open on a computer, on top) →
   "Delete customer ID photos (N ready) · Tap to open ▾" (closed; `#ids-ready` opens it).

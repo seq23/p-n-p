@@ -7,6 +7,7 @@ import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import { money, lineTotal, invoiceTotal, prettyDate, FROM_EMAIL } from './util.mjs';
 import { payStepsOf, customerSteps } from './pay-steps.mjs';
 import { invoiceView, linesText, noteRowsText } from './invoice-view.mjs';
+import { standingWords } from './ledger.mjs';
 
 const INK = rgb(0.23, 0.19, 0.16);
 const ACCENT = rgb(0.72, 0.37, 0.25);
@@ -32,7 +33,8 @@ function cashtag(value) {
 export function payLines({ invoice, lines, pickup = '', paid = 0, payments = [] }) {
   const ps = payStepsOf(invoice, lines, { paid, payments });
   const cs = customerSteps(ps);
-  return { total: ps.total, plan: ps.plan, now: ps.now, pickup, head: cs.head, rows: cs.rows, sum: cs.sum, totalWords: cs.totalWords, owed: cs.owed,
+  // Paid in full: nothing may ask for money again, so the text and the PDF say what came in instead.
+  return { paidWords: ps.paidInFull ? standingWords(ps.balance) : '', total: ps.total, plan: ps.plan, now: ps.now, pickup, head: cs.head, rows: cs.rows, sum: cs.sum, totalWords: cs.totalWords, owed: cs.owed,
     words: [cs.head, ...cs.rows.map((r) => `${r.mark} ${r.words}: ${money(r.cents)}${r.tag ? ` ${r.tag}` : ''}`), cs.sum, cs.owed].filter(Boolean).join(' ') };
 }
 
@@ -58,7 +60,7 @@ export function textMessage({ invoice, lines, settings, pickup = '', paid = 0, p
     [`Hi ${first},`, `Here is your ${business} invoice ${invoice.number} for your ${what}${day ? ` on ${day}` : ''} (PDF attached).`],
     [linesText(view, { refundableWords: '(refundable)' })],
     [`Total: ${money(p.total)}${p.totalWords ? ` (${p.totalWords})` : ''}`, p.head, ...p.rows.map((r) => `${r.mark} ${r.words}: ${money(r.cents)}${r.tag ? ` ${r.tag}` : ''}`), p.sum, p.owed],
-    [how ? `Pay by ${how}, with ${invoice.number} in the note.` : ''],
+    [p.paidWords || (how ? `Pay by ${how}, with ${invoice.number} in the note.` : '')],
     [p.pickup, atPolice ? `Pickup place: ${meet}.` : ''],
     [noteRowsText(view.notes)],
     ['Thank you!', business],
@@ -180,26 +182,32 @@ export async function renderInvoicePdf({ invoice, lines, settings, contact, pick
   pickupRows.forEach((r, i) => text(r, left + 14, by - i * 14, { size: 10.5 }));
   y -= boxH + 22;
 
-  // How to pay (with the QR on the right)
-  let qr = null;
-  if (settings.qr_png) {
-    try {
-      const bytes = Uint8Array.from(atob(settings.qr_png), (c) => c.charCodeAt(0));
-      qr = settings.qr_type === 'image/jpeg' ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
-    } catch (e) { qr = null; }
-  }
-  const qrSize = qr ? 120 : 0;
-  const textWidth = width - (qr ? qrSize + 20 : 0);
-  ensure(Math.max(qrSize, 90) + 20);
-  const sectionTop = y;
-  text('How to pay', left, y, { font: serifBold, size: 16 }); y -= 20;
-  const items = [settings.zelle ? `Zelle: ${settings.zelle}` : '', tag ? `Cash App: ${tag}` : ''].filter(Boolean);
-  if (!items.length) items.push('Payment details coming. We will follow up with how to pay.');
-  for (const it of items) { text(it, left, y, { size: 11.5 }); y -= 16; }
-  for (const r of wrap(`Please put ${invoice.number} in the payment note.`, sans, 9.5, textWidth)) { text(r, left, y, { size: 9.5, color: MUTED }); y -= 13; }
-  if (qr) {
-    page.drawImage(qr, { x: right - qrSize, y: sectionTop - qrSize + 6, width: qrSize, height: qrSize });
-    y = Math.min(y, sectionTop - qrSize);
+  // How to pay (with the QR on the right). Paid in full: neither, only what came in.
+  if (pay.paidWords) {
+    ensure(30);
+    // The standard PDF fonts have no check mark.
+    text(pay.paidWords.replace(' ✓', ''), left, y, { font: serifBold, size: 16 }); y -= 20;
+  } else {
+    let qr = null;
+    if (settings.qr_png) {
+      try {
+        const bytes = Uint8Array.from(atob(settings.qr_png), (c) => c.charCodeAt(0));
+        qr = settings.qr_type === 'image/jpeg' ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
+      } catch (e) { qr = null; }
+    }
+    const qrSize = qr ? 120 : 0;
+    const textWidth = width - (qr ? qrSize + 20 : 0);
+    ensure(Math.max(qrSize, 90) + 20);
+    const sectionTop = y;
+    text('How to pay', left, y, { font: serifBold, size: 16 }); y -= 20;
+    const items = [settings.zelle ? `Zelle: ${settings.zelle}` : '', tag ? `Cash App: ${tag}` : ''].filter(Boolean);
+    if (!items.length) items.push('Payment details coming. We will follow up with how to pay.');
+    for (const it of items) { text(it, left, y, { size: 11.5 }); y -= 16; }
+    for (const r of wrap(`Please put ${invoice.number} in the payment note.`, sans, 9.5, textWidth)) { text(r, left, y, { size: 9.5, color: MUTED }); y -= 13; }
+    if (qr) {
+      page.drawImage(qr, { x: right - qrSize, y: sectionTop - qrSize + 6, width: qrSize, height: qrSize });
+      y = Math.min(y, sectionTop - qrSize);
+    }
   }
   y -= 14;
 

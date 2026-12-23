@@ -710,9 +710,17 @@ export async function searchData(env, q) {
   const found = all.filter((i) => inGroup.has(i.id) || C.normName(i.customer_name).includes(needle) || String(i.customer_email || '').toLowerCase().includes(needle)
     || (digits.length >= 3 && C.digitsOf(i.customer_phone).includes(digits)));
   const bal = found.length ? await balances(env.DB) : {};
-  for (const i of found.slice(0, 50)) {
+  const shown = found.slice(0, 50);
+  // Each invoice's event date: its job's first booked day (one query for the whole list).
+  const jobDays = shown.length ? (await env.DB.prepare(`SELECT i.id AS id, MIN(b.date) AS d FROM invoices i JOIN bookings b ON b.invoice_id = i.id OR (i.request_key <> '' AND b.request_key = i.request_key)
+    WHERE i.id IN (${shown.map((_, n) => `?${n + 1}`).join(',')}) GROUP BY i.id`).bind(...shown.map((i) => i.id)).all()).results || [] : [];
+  const eventOf = new Map(jobDays.map((r) => [r.id, r.d]));
+  for (const i of shown) {
     const g = inGroup.get(i.id) || group(i.customer_name, i.customer_phone, i.customer_email);
-    (g.bills = g.bills || []).push({ id: i.id, number: i.number, status: i.status, issued: i.issue_date, words: standingWords(bal[i.id]) });
+    // The card's money counts every invoice listed on it, booked or not, once each.
+    const b = bal[i.id];
+    if (b && !g.invoices.has(i.id)) { g.invoices.add(i.id); g.paid += b.void ? 0 : b.paid; g.owed += b.owed; }
+    (g.bills = g.bills || []).push({ id: i.id, number: i.number, status: i.status, issued: i.issue_date, event: eventOf.get(i.id) || '', email: i.customer_email, words: standingWords(b) });
   }
   return { groups: [...groups.values()], capped: capped || found.length > 50 };
 }

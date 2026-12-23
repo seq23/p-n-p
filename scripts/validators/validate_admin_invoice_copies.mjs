@@ -2,7 +2,8 @@
 // customer lost their oringial email"): the real router and guard over a fresh local database, with a
 // fake mailer. Made-up people only.
 import { session } from './lib/admin_scenario.mjs';
-import { mod } from './lib/admin_harness.mjs';
+import { mod, call } from './lib/admin_harness.mjs';
+import { pdfTextItems } from './lib/pdf_streams.mjs';
 
 const s = await session();
 const { env } = s;
@@ -262,6 +263,46 @@ for (const bad of ['a@example.com\r\nBcc: x@example.net', 'a@example.com\nx@exam
   for (const inv of [unpaid, part, paid, nomail]) must(new RegExp(`href="/admin/invoices/${inv.id}/copy"[^>]*>Send a copy</a>`).test(all), `search: the ${inv.number} button does not read Send a copy`);
   must((await find('part@example')).includes('$130 due · $130 received'), 'search row does not show what is paid and owed');
   must(!(await find('Zzyzx')).includes('data-found-invoice'), 'search shows invoices for a name nobody has');
+}
+
+// Paid in full: the texted words and the PDF ask for nothing. Anything still owed (a deposit too): they do.
+await U.putSetting(s.db, 'zelle', 'pay@example.com');
+await U.putSetting(s.db, 'cashapp', '$ExamplePay');
+await U.putSetting(s.db, 'qr_png', 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpWgwAAAABJRU5ErkJggg==');
+await U.putSetting(s.db, 'qr_type', 'image/png');
+for (const [inv, full, standing] of [[paid, true, 'Paid in full'], [part, false, '$130'], [unpaid, false, '$130']]) {
+  const page = decode((await s.get(`/admin/invoices/${inv.id}/copy`)).text);
+  const sms = (page.match(/data-text="([^"]*)"/) || [])[1] || '';
+  const res = await call(s.routed, env, 'GET', `/admin/invoices/${inv.id}/invoice.pdf`, { headers: { Cookie: s.cookie } });
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const pdf = pdfTextItems(bytes).join(' | ');
+  const qr = Buffer.from(bytes).includes('/Subtype /Image');
+  must(sms.includes(inv.number) && pdf.includes(inv.number), `${inv.number}: no text or PDF to read`);
+  must(sms.includes('Pay by Zelle pay@example.com') !== full, `${inv.number}: the text ${full ? 'asks a paid customer to pay' : 'lost how to pay'}`);
+  must(pdf.includes('How to pay') !== full && pdf.includes('Zelle: pay@example.com') !== full && qr !== full, `${inv.number}: the PDF how-to-pay or QR is wrong (qr ${qr})`);
+  if (full) must(sms.includes(`${standing} ✓ · $260 received`) && pdf.includes(`${standing} · $260 received`), `${inv.number}: does not say it is paid in full`);
+}
+
+// Which invoice is it: one customer, two invoices, two dates, on the row, the copy page and the confirm card.
+{
+  const first = await invoice('Twice Sample', 'twice@example.com', '555-0177');
+  const second = await invoice('Twice Sample', 'twice@example.com', '555-0177', { pay: '' });
+  await s.db.prepare("UPDATE invoices SET issue_date = '2026-11-03' WHERE id = ?1").bind(second.id).run();
+  await s.db.prepare("INSERT INTO bookings (kind, date, customer_name, phone, email, items, invoice_id, name_norm, phone_digits) VALUES ('porch_install', '2026-11-14', 'Twice Sample', '555-0177', 'twice@example.com', 'Porch refresh', ?1, 'twice sample', '5550177')").bind(second.id).run();
+  const found = decode((await s.get('/admin/search?q=Twice')).text);
+  const row = (id) => (found.split(`data-found-invoice="${id}"`)[1] || '').split('data-found-invoice=')[0].split('class="act"')[0];
+  const want = { [first.id]: 'Issued Sun 18 Oct 2026 · No event date on the calendar', [second.id]: 'Issued Tue 3 Nov 2026 · Event Sat 14 Nov 2026' };
+  for (const inv of [first, second]) {
+    must(row(inv.id).includes(want[inv.id]), `search row ${inv.number}: missing "${want[inv.id]}"`);
+    must(row(inv.id).includes('twice@example.com'), `search row ${inv.number}: no email on the row`);
+    must(decode((await s.get(`/admin/invoices/${inv.id}/copy`)).text).includes(want[inv.id]), `copy page ${inv.number}: missing its dates`);
+    const confirm = await s.post(`/admin/invoices/${inv.id}/copy`, { to: 'twice@example.com' });
+    must(decode(confirm.text).includes('data-copy-confirm') && decode(confirm.text).includes(want[inv.id]), `confirm card ${inv.number}: missing its dates`);
+  }
+  // The card total counts an invoice with no booking too.
+  await s.post(`/admin/invoices/${first.id}/status`, { action: 'paid', confirm: 'yes' });
+  const after = decode((await s.get('/admin/search?q=Twice')).text);
+  must(/1 booking · \$260\.00 paid/.test(after), 'search card total leaves out an invoice with no booking');
 }
 
 if (fails.length) {

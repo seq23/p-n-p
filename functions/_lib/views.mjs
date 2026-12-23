@@ -2316,11 +2316,17 @@ function textPdfButton(invoice, smsText, cls, { log = false } = {}) {
 
 const COPY_CSS = '.copyto{overflow-wrap:anywhere;word-break:break-word;height:auto;white-space:normal}';
 
-export function copyPage({ invoice, balance, blocked, smsText, onFile, sentCopies = [], error }) {
+// Which invoice this is, in her words ("the one from last month"): when it was made and the job's day.
+export function invoiceDates(issued, event) {
+  const day = (iso) => `${shortDate(iso)} ${String(iso).slice(0, 4)}`;
+  return `Issued ${day(issued)} · ${event ? `Event ${day(event)}` : 'No event date on the calendar'}`;
+}
+
+export function copyPage({ eventDate = '', invoice, balance, blocked, smsText, onFile, sentCopies = [], error }) {
   const id = invoice.id;
   const action = `/admin/invoices/${id}/copy`;
   const head = `<style>${COPY_CSS}</style><h1 style="margin:0">Send a copy</h1>
-  <p class="muted" style="margin-top:4px">Invoice ${esc(invoice.number)} · ${esc(invoice.customer_name || 'No name')}${blocked ? '' : ` · <strong data-standing>${esc(standingWords(balance))}</strong>`}</p>
+  <p class="muted" style="margin-top:4px">Invoice ${esc(invoice.number)} · ${esc(invoice.customer_name || 'No name')}${blocked ? '' : ` · <strong data-standing>${esc(standingWords(balance))}</strong>`}<br><span data-dates>${esc(invoiceDates(invoice.issue_date, eventDate))}</span></p>
   ${error ? `<div class="notice err">${esc(error)}</div>` : ''}`;
   const body = blocked ? `<div class="notice warn" data-copy-blocked>${esc(blocked)}</div><a class="btn ghost" href="/admin/invoices/${id}"${tip('iv.copyOpen')}>Open the invoice</a>` : `
   <div class="card"><h3 style="margin-top:0">By email</h3>
@@ -2337,12 +2343,12 @@ export function copyPage({ invoice, balance, blocked, smsText, onFile, sentCopie
   return layout('Send a copy', `${head}${body}${sentCopiesHtml(id, sentCopies)}<script>${SHARE_JS}</script>`, { screen: 'invoiceCopy', back: { href: `/admin/invoices/${id}`, label: 'Back to the invoice' } });
 }
 
-export function copyConfirmPage({ invoice, balance, to, sendKey }) {
+export function copyConfirmPage({ eventDate = '', invoice, balance, to, sendKey }) {
   const id = invoice.id;
   const onFile = String(invoice.customer_email || '').trim();
   return layout('Send this copy?', `<style>${COPY_CSS}</style><h1>Send this copy?</h1>
   <div class="card" data-copy-confirm>
-    <p class="muted" style="margin-top:0">Invoice ${esc(invoice.number)} for ${esc(invoice.customer_name || 'No name')}</p>
+    <p class="muted" style="margin-top:0">Invoice ${esc(invoice.number)} for ${esc(invoice.customer_name || 'No name')}<br><span data-dates>${esc(invoiceDates(invoice.issue_date, eventDate))}</span></p>
     <p style="margin-bottom:0">To</p>
     <p class="copyto" style="margin-top:2px;font-size:1.3rem;font-weight:700" data-copy-to>${esc(to)}</p>
     <p>Subject: Copy of your invoice ${esc(invoice.number)}<br>It says: ${esc(standingWords(balance))}</p>

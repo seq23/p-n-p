@@ -624,12 +624,12 @@ async function copyRoute(env, request, id, url) {
     const to = String(form.get('to') || '');
     const address = copyAddress(to);
     if (!address) return back(to.trim() ? `"${to.trim().slice(0, 120)}" is not one email address, so nothing was sent.` : 'Type an email address first.');
-    if (form.get('confirm') !== 'yes') return htmlResponse(V.copyConfirmPage({ invoice, balance, to: address, sendKey: newSendKey() }));
+    if (form.get('confirm') !== 'yes') return htmlResponse(V.copyConfirmPage({ eventDate: await jobDateOf(env, invoice), invoice, balance, to: address, sendKey: newSendKey() }));
     const result = await sendInvoiceCopy(env, { invoiceId: id, to: address, key: String(form.get('key') || '') });
     return result.ok ? afterSend(id, result) : back(result.error);
   }
   const smsText = blocked ? '' : await invoiceText(env, loaded, await getSettings(env.DB), await noteFor(env, invoice, lines, { view: true }));
-  return htmlResponse(V.copyPage({ invoice, balance, blocked, smsText, onFile: copyAddress(invoice.customer_email), sentCopies: await sentCopies(env.DB, id), error: url.searchParams.get('e') || '' }));
+  return htmlResponse(V.copyPage({ eventDate: await jobDateOf(env, invoice), invoice, balance, blocked, smsText, onFile: copyAddress(invoice.customer_email), sentCopies: await sentCopies(env.DB, id), error: url.searchParams.get('e') || '' }));
 }
 
 async function sendInvoice(env, request, id) {
