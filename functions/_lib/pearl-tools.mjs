@@ -26,6 +26,7 @@ export const SAY = {
   notSure: "I'm not sure what you mean. Try one of these.",
   notAllowed: "I can't do that one. You can do it here.",
   onePerson: 'I do one person at a time, so I made no card. Type it for one person, then the next.',
+  noList: "I don't keep a to-do list, so nothing was saved. I can put a note on a customer's card: type add a note, their name, then the note.",
   dontHave: "I don't have that.",
   noModel: "I can't reach Pearl right now. Nothing was changed. The buttons still work.",
   whichCustomer: 'Which customer?',
