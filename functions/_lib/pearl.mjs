@@ -64,7 +64,7 @@ job_money: what one customer owes or paid, and their invoice.
 who_owes: everyone who has not paid yet.
 money_in: money received in a month.
 call_backs: who is waiting for a call back.
-not_done: what was forgotten or not ticked off.
+not_done: a question about what was forgotten or not ticked off.
 games_out: which rental games are out.
 open_page: open an admin page. page is one of ${Object.keys(PAGES).join(', ')}.
 today: what needs doing today.
@@ -75,6 +75,7 @@ draft_invoice: make a draft invoice for one customer. It is not sent.
 draft_text: get a text to one customer ready. "quick" is the saved text that fits (always use one for anything about money), or "words" is the message the person typed for the customer: everything typed after the customer's name, copied letter for letter (keep "not" and "that"). Never write or reword a message. If the person typed what to say ("and say we are on our way", "let Ann know we are 10 minutes late"), use "words", not a saved text. Saved texts: ${QUICK_TEXTS.map((q) => `${q.id} (${q.t})`).join(', ')}.
 send_invoice_copy: email one customer another copy of their invoice.
 two_people: a message or note meant for more than one person ("text Ann we are late, tell Bo too", "text Ann and Bo").
+no_list: they want something NEW kept that is not a note on a named customer ("add a to-do for tomorrow: buy ice", "remind me to call the bank", "put balloons on my list").
 not_allowed: the question asks to cancel, delete, refund, mark paid or record money, change a price, date, phone, email or password, send anything else, or make two changes at once.
 not_sure: you cannot tell what is asked.
 unknown: it is about something else.
@@ -93,6 +94,8 @@ async function fromModel(env, reply, ctx, copy) {
   if (reply.tool === 'not_sure') return { say: SAY.notSure };
   // No card for either of them, and the sentence goes back in the box.
   if (reply.tool === 'two_people') return { say: SAY.onePerson, again: true };
+  // Nothing here saves a to-do: say so, never the nearest look-up ("Nothing forgotten" read as saved, 23 Dec 2026).
+  if (reply.tool === 'no_list') return { say: SAY.noList, again: true };
   if (reply.tool === 'not_allowed') {
     // Where she can do it herself: the customer's card when one is clear, else the page.
     if (inputs.who) {

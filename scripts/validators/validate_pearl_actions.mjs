@@ -536,6 +536,10 @@ const { SAY } = await mod('functions/_lib/pearl-tools.mjs');
 x = await typed('let Omar Lane know we are running 10 minutes late, tell Marcus too', { tool: 'two_people', who: 'Omar Lane and Marcus' });
 must(!x.card && x.say === SAY.onePerson && x.again === true && !x.buttons, `two people at once: ${all(x)}`);
 must(/one person at a time/.test(SAY.onePerson) && P.SYSTEM('2026-12-23', 'Wednesday', false).includes('\ntwo_people:'), 'the model is never told how to say two people');
+// A to-do has nowhere to go: she is told nothing was saved, never shown a look-up that reads as "done".
+x = await typed('add a to-do for tomorrow: check the cooler', { tool: 'no_list' });
+must(!x.card && x.say === SAY.noList && x.again === true && !x.buttons, `a to-do: ${all(x)}`);
+must(/nothing was saved/.test(SAY.noList) && P.SYSTEM('2026-12-23', 'Wednesday', false).includes('\nno_list:'), 'the model is never told how to say it keeps no list');
 
 // send_invoice_copy
 const omarInv = (await one("SELECT id FROM invoices WHERE request_key = 'omar'")).id;
