@@ -659,11 +659,11 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
   must((await s.all('SELECT kind FROM payments WHERE invoice_id = ?1 AND voided_at IS NULL', T1.id)).length === 0, 'the "money kept" row still counts money that was never received');
   must(Boolean(await s.one("SELECT 1 AS x FROM request_events WHERE request_key = ?1 AND event LIKE '%twice%'", T1.key).catch(() => null)) || (await s.all('SELECT * FROM request_events WHERE request_key = ?1', T1.key).catch(() => [])).some((e) => JSON.stringify(e).includes('written down twice')), 'nothing in the history says the record was taken off');
   // Two equal payments on the voided invoice and one on the live one: only one is extra.
-  const Q1 = await fixture('Tia Twice', 'tia.twice@example.com', { jobDone: false, booking: addDays(today, 53), paid: 5000 });
+  const Q1 = await fixture('Ora Twice', 'ora.twice@example.com', { jobDone: false, booking: addDays(today, 53), paid: 5000 });
   await s.db.prepare("INSERT INTO payments (invoice_id, amount_cents, received_on, method, note, kind) VALUES (?1, 5000, '2026-10-03', 'cash', 'paid', 'payment')").bind(Q1.id).run();
   await voidIt(Q1.id, { how: 'keep', held: '10000' });
-  const Q2 = await fixture('Tia Again', 'tia.again@example.com', { jobDone: false, booking: addDays(today, 54), paid: 5000 });
-  await s.db.prepare("UPDATE invoices SET customer_email = 'tia.twice@example.com' WHERE id IN (?1, ?2)").bind(Q1.id, Q2.id).run();
+  const Q2 = await fixture('Ora Again', 'ora.again@example.com', { jobDone: false, booking: addDays(today, 54), paid: 5000 });
+  await s.db.prepare("UPDATE invoices SET customer_email = 'ora.twice@example.com' WHERE id IN (?1, ?2)").bind(Q1.id, Q2.id).run();
   const qRows = await s.all("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment' ORDER BY id", Q1.id);
   await take(Q1.id, qRows[0].id);
   await take(Q1.id, qRows[1].id);
