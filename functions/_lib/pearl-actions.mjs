@@ -63,6 +63,15 @@ const again = (text) => ({ answer: { say: text, again: true } });
 const iso = (ms) => new Date(ms).toISOString();
 const phoneDigits = (p) => normalizePhone(p).replace(/\D/g, '');
 const gone = (d) => Boolean(d.pr.void || d.st.status === 'void' || (d.inv && d.inv.status === 'void'));
+// The saved texts that tell the customer something happened, and where the card shows it did.
+const NOT_YET = {
+  conf: { why: 'The card shows no deposit in yet', shown: (d) => d.s.depositIn },
+  depback: { why: "The card doesn't show everything back in good shape", shown: (d) => d.s.returned && !(d.ret && d.ret.damaged) },
+  today: {
+    why: "The card doesn't show the games due back today",
+    shown: (d, facts) => (facts.dates.ret || (d.bookings.find((b) => b.kind === 'rental_return') || {}).date) === d.s.today,
+  },
+};
 function closed(d, job) {
   if (gone(d)) return say(`${shortName(d.r.name)}'s job is cancelled, so I left it alone.`, [cardLink(job.key)]);
   if (d.st.archived_at) return say('That card is put away. Bring it back first.', [cardLink(job.key)]);
@@ -321,7 +330,12 @@ const PLAN = {
     if (q && own) { if (namesSaved(own, q)) own = ''; else q = null; }
     const words = q ? '' : own;
     const asked = sentence ? { said: sentence, who: inputs.who || '' } : {};
-    if (!q && !words) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id, ...asked } })));
+    const button = (x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id, ...asked } });
+    // A saved text that states a fact is never picked for her unless the card shows that fact.
+    // Her own tap on it is her say-so.
+    const notYet = q && !ctx.tapped && NOT_YET[q.id];
+    if (notYet && !notYet.shown(d, facts)) return say(`${notYet.why}, so I didn't pick "${q.t}". Which text?`, [...menu.best.items.filter((x) => x.id !== q.id), q].map(button));
+    if (!q && !words) return say('Which text?', menu.best.items.map(button));
     const body = words ? `${words}\n${SIGN_OFF}` : timed(fullText(q, c), sentence ? afterName(sentence, d.r.name, inputs.who) : '');
     const warning = [blankNote(body), 'Nothing is sent until you press Send in Messages.', words && 'These are your words, as you typed them. Read it before you send.'].filter(Boolean).join(' ');
     return { title: 'Get this text ready', before: 'No text', after: 'It opens in your Messages', quote: body, warning, payload: { body, ...(words ? { words } : { quick: q.id }) } };
