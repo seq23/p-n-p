@@ -9,7 +9,7 @@ const { env, get, post, rk, siteRequest, one } = s;
 await mod('functions/_lib/id-auto.mjs');
 
 const JPG = (n) => new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, n, 0xff, 0xd9]);
-const made = await siteRequest({ service: 'rentals', name: 'Mo Sample', phone: '901-555-0100', email: 'mo@example.com', rentals: 'Giant Uno', event_date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), location: '1 Example St, Memphis, TN 38104', delivery: 'pickup' });
+const made = await siteRequest({ service: 'rentals', name: 'Mo Sample', phone: '901-555-0100', email: 'mo@example.com', games: ['giant-uno'], duration: 'day', rental_date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10), pickup_when: 'morning', return_when: 'after' });
 const key = made.row.request_key;
 for (const n of [2, 3]) await post('/admin/requests/id/upload', { r: rk(key), id_photo: new File([JPG(20 + n)], 'id', { type: 'image/jpeg' }) });
 const keys = async () => { const r = await one('SELECT id_object, extra_ids FROM requests WHERE request_key = ?1', key); return [r.id_object, ...JSON.parse(r.extra_ids || '[]').map((x) => x.o)].filter(Boolean); };
