@@ -62,7 +62,7 @@ for (const [engine, type] of [['chromium', chromium], ['webkit', webkit]]) {
             show(list);
             if (open) {
               let d = target.querySelector(open);
-              if (openText) d = [...target.querySelectorAll(open)].find((x) => x.querySelector('summary').textContent.trim() === openText);
+              if (openText) { d = [...document.querySelectorAll(open)].find((x) => x.querySelector('summary').textContent.trim() === openText); while (d && !target.contains(d)) target = target.parentElement; }
               if (!d) return { missing: `no confirm ${openText || open}` };
               show(d);
             }
