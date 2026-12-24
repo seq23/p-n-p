@@ -17,7 +17,7 @@ import { chicagoDate } from './reminders.mjs';
 import { expireHolds, confirmHold, extendHold, keepHolding, releaseHold, currentHolds, endingSoon, holdSettings, getHold, fromSql, HOLD_DEFAULT_HOURS, HOLD_EXTEND_DAYS, HOLD_EXTEND_MAX_DAYS } from './holds.mjs';
 import { messageCtx, autoConfirm, smsFor } from './customer-messages.mjs';
 import { isPhone, rentalDates, PHONE_SOURCE } from './phone-requests.mjs';
-import { cleanImage } from './image-clean.mjs';
+import { attachId, extraIds } from './id-attach.mjs';
 import { sendMessage } from './messages.mjs';
 import * as VM2 from './views-messages.mjs';
 import { hasEmail } from './reminders.mjs';
@@ -424,7 +424,7 @@ async function updateInvoice(env, request, id) {
   const current = await env.DB.prepare('SELECT status, deposit_due_date FROM invoices WHERE id = ?1').bind(id).first();
   const { invoice, lines } = parseInvoiceForm(form, current ? current.deposit_due_date : null);
   if (current && current.status === 'void') return redirect(`/admin/invoices/${id}?e=${encodeURIComponent('This invoice is void. Bring it back first (Payment box), then change it.')}`);
-  await env.DB.prepare(`UPDATE invoices SET customer_name=?1, customer_email=?2, customer_phone=?3, issue_date=?4, due_date=?5, deposit_due_cents=?6, notes=?7, pay_plan=?9, name_norm=?10, deposit_due_date=?11, updated_at=datetime('now') WHERE id=?8`)
+  await env.DB.prepare(`UPDATE invoices SET customer_name=?1, customer_email=?2, customer_phone=?3, issue_date=?4, due_date=?5, deposit_due_cents=?6, notes=?7, pay_plan=?9, name_norm=?10, deposit_due_date=?11, updated_at=datetime('now'), edited_at=datetime('now') WHERE id=?8`)
     .bind(invoice.customer_name, invoice.customer_email, invoice.customer_phone, invoice.issue_date, invoice.due_date, invoice.deposit_due_cents, invoice.notes, id, invoice.pay_plan, C.normName(invoice.customer_name), invoice.deposit_due_date ?? null).run();
   await saveLines(env.DB, id, lines);
   // An extra game added (or removed) here is held for (or freed from) the rental's days at once.
@@ -781,7 +781,6 @@ async function changePassword(env, request) {
 
 // The site form's ID photo, from the private R2 bucket (binding IDS). Signed-in only (guard),
 // never cached, never public: the bucket has no public URL and this is its only reader.
-const extraIds = (row) => { try { const l = JSON.parse((row && row.extra_ids) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 async function idPhoto(env, url) {
   const key = decodeKey(url.searchParams.get('r') || '');
   const row = key ? await env.DB.prepare('SELECT id_object, id_type, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first() : null;
@@ -908,32 +907,12 @@ async function addId(env, request) {
   const back = key ? `#c-${b64urlText(key)}` : '';
   const toEdit = idBackTo(form, key);
   const go = (k, m) => (toEdit ? toEdit(k, m) : redirect(`/admin/?${k}=${encodeURIComponent(m)}${back}`));
-  const read = () => env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1 AND deleted_at IS NULL').bind(key).first();
-  let row = key ? await read() : null;
-  if (!row) return redirect(`/admin/?e=${encodeURIComponent('That request was not found.')}`);
-  const file = form.get('id_photo');
-  if (!env.IDS || !file || typeof file !== 'object' || !file.size) return go('e', 'Pick a photo of their ID first.');
-  if (file.size > 10 * 1024 * 1024) return go('e', 'That photo is too big. Take it again with your phone camera.');
-  const image = cleanImage(new Uint8Array(await file.arrayBuffer()), file.type || 'image/jpeg');
-  if (!image) return go('e', 'That file is not a photo we can use. Use a JPG or PNG.');
-  const idObject = `ids/${[...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')}.${image.type === 'image/png' ? 'png' : 'jpg'}`;
-  await env.IDS.put(idObject, image.bytes, { httpMetadata: { contentType: image.type } });
-  // Written only if the card still reads as it did: a delete or another upload in between is read again,
-  // and a card deleted meanwhile takes no photo (nothing would ever delete it). A photo no card took is
-  // named nowhere, so the hourly orphan sweep deletes it (id-auto.mjs).
-  const unchanged = 'request_key = ?1 AND deleted_at IS NULL AND id_object IS ?2 AND extra_ids IS ?3 AND id_deleted_at IS ?4';
-  for (let tries = 0; row && tries < 4; tries += 1, row = await read()) {
-    // An ID already on file: this one is added beside it (owner, 6 Dec 2026), never replaces it.
-    const extra = Boolean(row.id_object || (row.id_file && !row.id_deleted_at));
-    const seen = [key, row.id_object, row.extra_ids, row.id_deleted_at];
-    // A new first photo starts fresh: no clock, no keep, not "deleted automatically" (id-auto.mjs).
-    const write = extra
-      ? env.DB.prepare(`UPDATE requests SET extra_ids = ?5 WHERE ${unchanged}`).bind(...seen, JSON.stringify([...extraIds(row), { o: idObject, t: image.type }]))
-      : env.DB.prepare(`UPDATE requests SET id_object = ?5, id_type = ?6, id_size = ?7, id_deleted_at = NULL, id_deleted_auto = 0, id_ready_since = NULL, id_keep_until = NULL, id_keep_forever = 0 WHERE ${unchanged}`).bind(...seen, idObject, image.type, image.bytes.length);
-    if (!(await write.run()).meta.changes) continue;
-    await logEvent(env.DB, key, `${extra ? 'Another ID' : 'ID'} photo added by Valerie (kept in private storage)`, 'Valerie');
-    return go('m', extra ? 'Another ID photo added ✓' : 'ID photo added ✓');
-  }
+  const out = await attachId(env, key, form.get('id_photo'), { by: 'Valerie', who: 'Valerie' });
+  if (out.ok) return go('m', out.extra ? 'Another ID photo added ✓' : 'ID photo added ✓');
+  if (out.reason === 'card') return redirect(`/admin/?e=${encodeURIComponent('That request was not found.')}`);
+  if (out.reason === 'nofile') return go('e', 'Pick a photo of their ID first.');
+  if (out.reason === 'big') return go('e', 'That photo is too big. Take it again with your phone camera.');
+  if (out.reason === 'type') return go('e', 'That file is not a photo we can use. Use a JPG or PNG.');
   return go('e', 'That photo was not added: the card changed. Look again.');
 }
 

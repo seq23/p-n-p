@@ -21,6 +21,27 @@ export function winAnsi(text) {
   return String(text == null ? '' : text).replace(/[^\x20-\x7e\xa1-\xff]/g, (c) => SWAP[c] || '');
 }
 
+// Words broken to fit a column; also used by the agreement copy (agreement-pdf.mjs).
+export function wrapText(s, font, size, maxWidth) {
+  const out = []; let line = '';
+  const words = [];
+  for (const w of winAnsi(s).split(/\s+/).filter(Boolean)) {
+    // A word wider than the column (a long link, a run of letters) is cut into pieces that fit.
+    let rest = w;
+    while (font.widthOfTextAtSize(rest, size) > maxWidth && rest.length > 1) {
+      let n = rest.length - 1; while (n > 1 && font.widthOfTextAtSize(rest.slice(0, n), size) > maxWidth) n -= 1;
+      words.push(rest.slice(0, n)); rest = rest.slice(n);
+    }
+    words.push(rest);
+  }
+  for (const word of words) {
+    const probe = line ? `${line} ${word}` : word;
+    if (font.widthOfTextAtSize(probe, size) <= maxWidth || !line) line = probe; else { out.push(line); line = word; }
+  }
+  if (line) out.push(line);
+  return out;
+}
+
 function cashtag(value) {
   const v = String(value || '').trim();
   return v ? (v.startsWith('$') ? v : `$${v}`) : '';
@@ -98,25 +119,7 @@ export async function renderInvoicePdf({ invoice, lines, settings, contact, pick
     page.drawText(t, { x: align === 'right' ? x - w : x, y: yy, size, font, color });
     return w;
   };
-  const wrap = (s, font, size, maxWidth) => {
-    const out = []; let line = '';
-    const words = [];
-    for (const w of winAnsi(s).split(/\s+/).filter(Boolean)) {
-      // A word wider than the column (a long link, a run of letters) is cut into pieces that fit.
-      let rest = w;
-      while (font.widthOfTextAtSize(rest, size) > maxWidth && rest.length > 1) {
-        let n = rest.length - 1; while (n > 1 && font.widthOfTextAtSize(rest.slice(0, n), size) > maxWidth) n -= 1;
-        words.push(rest.slice(0, n)); rest = rest.slice(n);
-      }
-      words.push(rest);
-    }
-    for (const word of words) {
-      const probe = line ? `${line} ${word}` : word;
-      if (font.widthOfTextAtSize(probe, size) <= maxWidth || !line) line = probe; else { out.push(line); line = word; }
-    }
-    if (line) out.push(line);
-    return out;
-  };
+  const wrap = wrapText;
   const ensure = (h) => { if (y - h < PAGE.margin + 40) { page = doc.addPage([PAGE.w, PAGE.h]); y = PAGE.h - PAGE.margin; } };
   const rule = (yy, color = LINE) => page.drawLine({ start: { x: left, y: yy }, end: { x: right, y: yy }, thickness: 0.8, color });
 
