@@ -38,10 +38,12 @@ const addId = (key, bytes, type) => post('/admin/requests/id/upload', { r: rk(ke
 const delOne = (key, o, extra = {}, opts) => post('/admin/requests/id/delete-one', { r: rk(key), o, ...extra }, opts);
 
 // A customer with `n` IDs, through the real public form and the real Add another ID.
+let booked = 0; // one game, so each customer books their own week
 async function customer(name, n) {
-  const made = await siteRequest({ service: 'rentals', name, phone: '901-555-0100', email: `${name.split(' ')[0].toLowerCase()}@example.com`, games: ['giant-uno'], duration: 'day', rental_date: addDays(R.chicagoDate(), 30), pickup_when: 'morning', return_when: 'after' });
+  booked += 1;
+  const made = await siteRequest({ service: 'rentals', name, phone: '901-555-0100', email: `${name.split(' ')[0].toLowerCase()}@example.com`, games: ['giant-uno'], duration: 'day', rental_date: addDays(R.chicagoDate(), 7 * booked + 3), pickup_when: 'morning', return_when: 'after' });
   const key = made.row && made.row.request_key;
-  if (!key) throw new Error(`setup: no request for ${name} (${made.status})`);
+  if (!key) throw new Error(`setup: no request for ${name} (${made.status}) ${(made.text.match(/id="err-[^>]*>[^<]*/g) || []).join(' ')}`);
   for (let i = 1; i < n; i += 1) await addId(key, i === 1 ? PNG : JPG(10 + i), i === 1 ? 'image/png' : 'image/jpeg');
   const have = keysOf(await row(key));
   if (have.length !== n || !have.every((o) => env.idObjects.has(o))) throw new Error(`setup: ${name} has ${have.length} of ${n} IDs`);
