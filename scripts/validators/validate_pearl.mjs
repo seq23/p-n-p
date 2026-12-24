@@ -140,6 +140,7 @@ must(chosen.status === 303, `turning a phone on answered ${chosen.status}`);
 for (const page of ['/admin/', '/admin/money', '/admin/settings', '/admin/invoices']) {
   const r = await get(page, { headers: { Cookie: login } });
   must(r.status === 200 && r.text.includes('data-pearl-open'), `no Ask Pearl button on ${page} for a turned-on phone (${r.status})`);
+  must(/<header class="top"[^>]*>(?:(?!<\/header>)[^])*data-pearl-top/.test(r.text), `finish 6: no Ask Pearl button in the top bar on ${page}`);
 }
 must((await get('/admin/settings')).text.includes('href="/admin/pearl"'), 'Settings does not link to the Pearl page');
 await mode('off');
@@ -401,7 +402,7 @@ must(/purgePearl\(env\.DB, nowMs\)/.test(fs.readFileSync(path.join(ROOT, 'functi
 
 // ---- 11. the screen: a double tap, text never markup -------------------------------------------
 // A small stand-in for the page: enough of the DOM for the very script the phone runs.
-function screen({ width = 390, keyboard = 0 } = {}) {
+function screen({ width = 390, keyboard = 0, corner = null } = {}) {
   const log = { focus: [], keys: null, view: {} };
   const node = (attrs = {}, name = '') => ({ name, attrs, children: [], hidden: false, _text: '', className: '', value: '', offsetTop: 0, scrollHeight: 999, scrollTop: 0, css: {}, classes: new Set(),
     get textContent() { return this._text; }, set textContent(v) { this._text = String(v); this.children = []; },
@@ -423,6 +424,15 @@ function screen({ width = 390, keyboard = 0 } = {}) {
   const net = (url, init) => { sent.push(init.body); return new Promise((ok, ko) => { answer = (a) => ok({ status: 200, json: async () => a }); fail = () => ko(new TypeError('offline')); }); };
   const vv = { height: 800 - keyboard, offsetTop: 0, scale: 1, addEventListener: (type, fn) => { log.view[type] = fn; } };
   const win = { innerHeight: 800, visualViewport: vv, matchMedia: () => ({ matches: width < 700 }) };
+  if (corner) {
+    const rect = (top) => () => ({ left: 316, right: 376, top, bottom: top + 60, width: 60, height: 60 });
+    parts['[data-pearl-open]'].getBoundingClientRect = rect(700);
+    const topb = { getBoundingClientRect: () => ({ bottom: corner.topBottom }) };
+    doc.querySelector = (q) => (q === '[data-pearl-top]' ? topb : root);
+    doc.querySelectorAll = () => corner.controls.map((top) => ({ getBoundingClientRect: rect(top) }));
+    win.addEventListener = (type, fn) => { log.view[`win ${type}`] = fn; };
+    win.requestAnimationFrame = (fn) => fn();
+  }
   new Function('document', 'window', 'fetch', 'navigator', 'URLSearchParams', V.PEARL_JS)(doc, win, net, { onLine: true }, URLSearchParams);
   const click = (k) => parts[`[data-pearl-${k}]`].onclick();
   return { parts, tools, sent, log, body, click, vv, answer: (a) => answer(a), fail: () => fail(), out: parts['[data-pearl-out]'], sheet: parts['[data-pearl-sheet]'] };
@@ -499,7 +509,36 @@ seen.tools[0].onclick();
 seen.answer({ card: { id: 'c1', title: 'TEST card', rows: [] } });
 await settled();
 must(seen.parts['[data-pearl-mid]'].scrollTop === 999, `the card's buttons were not scrolled into view: ${seen.parts['[data-pearl-mid]'].scrollTop}`);
+// Her words stay hers: back in the box after an answer that did nothing, and after a failed send.
+for (const [name, finish, kept] of [['nothing was done', (s) => s.answer({ say: 'Which customer?', again: true }), true], ['the send failed', (s) => s.fail(), true], ['it worked', (s) => s.answer({ say: 'Done.' }), false]]) {
+  const phone = screen();
+  const box = phone.parts['[data-pearl-q]'];
+  box.value = 'tell Dana we are ten minutes out';
+  phone.parts['[data-pearl-form]'].onsubmit({ preventDefault() {} });
+  must(box.value === '', 'finish 3: the box is not cleared while Pearl answers');
+  finish(phone);
+  await settled();
+  must(box.value === (kept ? 'tell Dana we are ten minutes out' : ''), `finish 3: when ${name} the box holds "${box.value}"`);
+}
+// "Which one first?" puts the sentence for that person in the box and sends nothing by itself.
+{
+  const phone = screen();
+  phone.tools[0].onclick();
+  phone.answer({ say: 'One at a time.', buttons: [{ label: 'Text Dana', fill: 'text Dana we are late' }] });
+  await settled();
+  const find = (n) => (n.textContent === 'Text Dana' && n.onclick ? n : n.children.map(find).find(Boolean));
+  const button = find(phone.out);
+  const sends = phone.sent.length;
+  button?.onclick();
+  must(button && phone.parts['[data-pearl-q]'].value === 'text Dana we are late' && phone.sent.length === sends, `finish 5: the button for one person did not fill the box: ${phone.parts['[data-pearl-q]'].value}`);
+}
+// The round corner button shows only past the top bar, and only where it covers nothing to tap.
+for (const [name, corner, shown] of [['at the top of a page', { topBottom: 40, controls: [] }, false], ['over a Card button', { topBottom: -10, controls: [720] }, false], ['over a clear stretch', { topBottom: -10, controls: [200] }, true]]) {
+  const phone = screen({ corner });
+  must(phone.parts['[data-pearl-open]'].classes.has('pearlshow') === shown, `finish 6: the corner button is wrong ${name}`);
+}
 const sheet = V.pearlSheet({ who: 'owner' });
+must(/\.pearlpill:not\(\.pearlshow\)\{display:none\}/.test(sheet) || /\.pearlpill\{display:none/.test(sheet) || /\.pearlpill\.pearlshow\{/.test(sheet), 'finish 6: the corner button shows without being asked');
 must(/@media \(min-width:700px\)[^]*?body:has\(\.undo-slot>\*\) \.pearlsheet\{bottom:calc\(96px/.test(sheet), 'the Undo bar no longer lifts the computer window clear of itself');
 must(V.PEARL_BUTTONS.every(([label]) => sheet.includes(`>${label}</button>`)) && !sheet.includes('<div data-pearl-who'), 'the six buttons are not all there');
 must(/<button type="button" class="pearlpill" data-pearl-open aria-haspopup="dialog" aria-label="Ask Pearl"><svg [^]*?<span>Pearl<\/span><\/button>/.test(sheet), 'the corner button is not a chat bubble named Pearl');
@@ -523,6 +562,8 @@ const MAY_IMPORT = new Set(['calendar#deliveryAddress', 'calendar#addDays', 'cal
   // Part B: the chat may offer a card and pass its tap on. The writing is all in pearl-actions.mjs.
   'pearl-actions#ACTIONS', 'pearl-actions#ACT_SAY', 'pearl-actions#propose', 'pearl-actions#confirm', 'pearl-actions#cancel', 'pearl-actions#undo', 'pearl-actions#purgeActions']);
 // pearl-actions.mjs alone records and changes, through the rules the admin's own buttons use.
+// Pure helpers for the page she is on and the header button.
+for (const n of ['util#fromB64urlText', 'pearl-views#PEARL_TOP']) MAY_IMPORT.add(n);
 const MAY_ACT = new Set([...MAY_IMPORT, 'util#lineTotal', 'util#invoiceTotal', 'util#needsPrice', 'admin-edit#loadEdit', 'auto-draft#previewAutoDraft',
   'auto-draft#makeAutoDraft', 'auto-draft#hasInvoice', 'steps#tickHow', 'steps#applyTick', 'steps#setHandTick', 'steps#markCalled', 'steps#stepLabel',
   'steps#MONEY_STEPS', 'calendar#addNote', 'requests#logEvent', 'quick-texts#menuFor', 'quick-texts#fullText', 'quick-texts#quickCtx',

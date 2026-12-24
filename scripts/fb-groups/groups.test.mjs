@@ -36,6 +36,15 @@ test("a group rests min days between our posts; its own rules can ask for longer
   assert.deepEqual(p28.slots.map((s) => s.group_name), ["Group 2", "Group 1"], "28 days and 45 days are due; the longest wait goes first");
 });
 
+test("a group still sitting on our last post goes after every group that approves them", () => {
+  const list = { groups: [g(1), g(2)] };
+  const posts = [post(1, "2026-10-01", { status: "pending" }), post(2, "2026-11-01", { status: "live" })];
+  const p = plan({ list, posts, photos: PHOTOS, today: TODAY, config });
+  assert.deepEqual(p.slots.map((s) => s.group_name), ["Group 2", "Group 1"], "Group 1 waited longer, but its admins never passed our last post");
+  const cleared = plan({ list, posts: [...posts, post(1, "2026-10-20", { status: "live" })], photos: PHOTOS, today: TODAY, config });
+  assert.equal(cleared.slots[0].group_name, "Group 1", "a later post that went up clears it");
+});
+
 test("only local groups whose rules allow business posts are ever planned", () => {
   const list = { groups: [g(1, { business_posts: "unclear" }), g(2, { business_posts: "no" }), g(3, { local: false }), g(4)] };
   assert.deepEqual(plan({ list, posts: [], photos: PHOTOS, today: TODAY, config }).slots.map((s) => s.group_name), ["Group 4"]);

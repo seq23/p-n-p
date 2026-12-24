@@ -4,8 +4,12 @@
 // page as text (textContent), never as markup. No mic button: the iPhone keyboard has one. A change
 // Pearl offers is a card with Yes, do it and Not now; only the newest card's buttons act.
 const CSS = `
-.pearlpill{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:60px;height:60px;margin:0;padding:0;border:0;border-radius:50%;background:var(--ink);color:#fff;font:600 13px/1.1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,30,20,.28);cursor:pointer}
+.pearlpill{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:60px;height:60px;margin:0;padding:0;border:0;border-radius:50%;background:var(--ink);color:#fff;font:600 13px/1.1 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,30,20,.28);cursor:pointer}
+.pearlpill.pearlshow{display:flex}
 body:has(.pearlroot){padding-bottom:92px}
+.pearltop{display:inline-flex;align-items:center;gap:6px;min-height:48px;margin:0 0 0 auto;padding:0 12px;border:0;border-radius:24px;background:var(--ink);color:#fff;font:600 1rem Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+header.top:has(.pearltop){gap:4px 8px}
+@media(max-width:359px){header.top:has(.pearltop) .brand{font-size:1.15rem}header.top:has(.pearltop) .menubtn{padding:0 8px;font-size:1rem}.pearltop{padding:0 10px}.pearltop svg{display:none}}
 body:has(input:not([type=radio]):not([type=checkbox]):focus,textarea:focus,select:focus,.idview:not([hidden]),#admin-menu:target,[data-menu-btn][aria-expanded="true"],.undo-slot>*) .pearlpill,body.pearlon .pearlpill{display:none}
 .pearlshade{position:fixed;inset:0;z-index:49;background:rgba(30,24,18,.45);cursor:pointer}
 .pearlshade[hidden]{display:none}
@@ -85,6 +89,7 @@ function settle(c,text){c.acts.textContent='';c.note.textContent=text;if(live===
 function retire(){if(live)settle(live,live.tried?"I couldn't hear back on this one. Check the job to see if it happened.":live.yes?'Not done. A newer card took its place.':'');}
 function row(x){var n=el(x.href?'a':'div','pearlrow',x.t);if(x.href)n.setAttribute('href',x.href);if(x.d)n.appendChild(el('small',null,x.d));return n;}
 function button(b){if(b.href){var a=el('a','pbtn',b.label);a.setAttribute('href',b.href);return a;}
+  if(b.fill)return tap(b.label,null,function(){box.value=b.fill;focus(box);});
   return tap(b.label,null,function(){var p={tool:b.tool};for(var k in (b.inputs||{}))p[k]=b.inputs[k];send(p,b.label);});}
 function post(path,params){return fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params).toString()})
   .then(function(r){if(r.redirected||r.status===401)throw new Error('signin');return r.json();});}
@@ -112,10 +117,10 @@ function draw(a,bubble){if(a.card){fill(bubble,[card(a.card)]);return;}
     mine.acts.appendChild(tap('Undo',null,function(){act('undo',a.undo,mine,"I couldn't hear back. Tap Undo again.");}));nodes.push(mine.note,mine.acts);}
   if(held.length){var all=tap('See the whole list',null,function(){held.forEach(function(w){w.hidden=false;});all.textContent='That is the whole list.';all.onclick=null;});acts.appendChild(all);}
   nodes.push(acts);fill(bubble,nodes);}
-function send(params,asked){if(busy)return;busy=true;var was=params.q||params.said;
+function send(params,asked){if(busy)return;busy=true;var was=params.q||params.said;if(win.location)params.page=win.location.pathname+win.location.search;
   var mine=asked?say('pearlme',[el('p',null,asked)]):null,b=say('pearlher',[el('p',null,'Looking...')]);see(mine||b);
   post('/admin/pearl/ask',params)
-  .then(function(a){busy=false;draw(a,b);see(mine||b);if(a.again&&was&&!box.value)box.value=was;},function(e){busy=false;if(params.tool==='today')opened=false;fill(b,[el('p',null,e&&e.message==='signin'?'Please sign in again.':(navigator.onLine===false||(e&&e.name==='TypeError')?'No internet. Try again.':"That didn't work. Try again."))]);see(mine||b);});}
+  .then(function(a){busy=false;draw(a,b);see(mine||b);if(a.again&&was&&!box.value)box.value=was;},function(e){busy=false;if(was&&!box.value)box.value=was;if(params.tool==='today')opened=false;fill(b,[el('p',null,e&&e.message==='signin'?'Please sign in again.':(navigator.onLine===false||(e&&e.name==='TypeError')?'No internet. Try again.':"That didn't work. Try again."))]);see(mine||b);});}
 /* On a phone the keyboard covers the bottom of the page: the sheet moves up to sit on top of it. */
 function fit(){if(!vv||sheet.hidden||vv.scale>1.05)return;var under=Math.max(0,Math.round(win.innerHeight-vv.height-vv.offsetTop));
   sheet.style.setProperty('--pearlkb',under+'px');sheet.style.setProperty('--pearlvh',Math.round(vv.height)+'px');sheet.classList.toggle('kb',win.innerHeight-vv.height>150);}
@@ -124,8 +129,28 @@ function open(){sheet.hidden=false;shade.hidden=false;document.body.classList.ad
   if(phone())sheet.setAttribute('aria-modal','true');else sheet.removeAttribute('aria-modal');
   fit();if(!opened&&!who){opened=true;send({tool:'today'});}
   focus(phone()?sheet:box);}
-function close(){sheet.hidden=true;shade.hidden=true;document.body.classList.remove('pearlon');focus(pill);}
-pill.onclick=open;
+function close(){sheet.hidden=true;shade.hidden=true;document.body.classList.remove('pearlon');focus(from);}
+var from=pill,topb=document.querySelector('[data-pearl-top]');
+pill.onclick=function(){from=pill;open();};
+if(topb)topb.onclick=function(){from=topb;open();};
+/* The header button is the one she sees first. The round corner one shows only once that has
+   scrolled away, and only where it lies on no button, link or box (24 Dec 2026). */
+function corner(){
+  pill.classList.remove('pearlshow');
+  if(topb&&topb.getBoundingClientRect&&topb.getBoundingClientRect().bottom>0)return;
+  pill.classList.add('pearlshow');
+  var p=pill.getBoundingClientRect(),n=document.querySelectorAll('a[href],button,input,select,textarea,summary,label'),i,r;
+  for(i=0;i<n.length;i++){
+    if(n[i]===pill)continue;
+    r=n[i].getBoundingClientRect();
+    if(r.width&&r.height&&r.left<p.right&&r.right>p.left&&r.top<p.bottom&&r.bottom>p.top){pill.classList.remove('pearlshow');return;}
+  }
+}
+if(win.addEventListener&&win.requestAnimationFrame){
+  var due=false,later=function(){if(due)return;due=true;win.requestAnimationFrame(function(){due=false;corner();});};
+  ['scroll','resize','load','click','toggle'].forEach(function(t){win.addEventListener(t,later,true);});
+  later();
+}
 shade.onclick=close;
 root.querySelector('[data-pearl-close]').onclick=close;
 if(document.addEventListener)document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sheet.hidden&&(phone()||(root.contains&&root.contains(e.target))))close();});
@@ -134,6 +159,8 @@ var more=root.querySelector('[data-pearl-more]');more.onclick=function(){more.pa
 root.querySelector('[data-pearl-form]').onsubmit=function(e){e.preventDefault();var q=box.value.trim();if(!q||busy)return;if(phone())box.blur();send({q:q},q);box.value='';};
 if(who)who.querySelectorAll('button').forEach(function(b){b.onclick=function(){fetch('/admin/pearl',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'device='+b.getAttribute('data-person')}).then(function(){who.remove();who=null;opened=true;send({tool:'today'});},function(){say('pearlher',[el('p',null,'No internet. Try again.')]);});};});
 })();`;
+
+export const PEARL_TOP = '<button type="button" class="pearltop" data-pearl-top aria-haspopup="dialog" aria-label="Ask Pearl"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>Pearl</button>';
 
 export function pearlSheet({ who = '' } = {}) {
   const buttons = PEARL_BUTTONS.map(([label, tool, day], i) => `<button type="button"${i > 2 ? ' class="pearlx"' : ''} data-tool="${tool}"${day ? ` data-day="${day}"` : ''}>${label}</button>`).join('');

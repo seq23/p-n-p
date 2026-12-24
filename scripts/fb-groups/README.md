@@ -34,6 +34,10 @@ held the run ends `NAMED STOP [NO_POST_PASSED_THE_GATES]` and opens one repair j
 
 The model never comments, reacts, replies, messages, joins or leaves; it posts only the text the checks passed.
 
+**Posts the group's admins have not passed yet:** if any post of hers is still waiting in a group, the writer and the
+poster both skip that group (a stated SKIP, nothing posted). A group whose last post of ours is recorded as pending is
+planned after every other group that is due. Nothing deletes a waiting post.
+
 **Who plans:** Camille owns the schedule and stands in while Noelle is off. Group posting is Noelle's area (her ruling
 5 Dec 2026: sparingly, never annoying), so the planning passes to Noelle the day she is switched on.
 

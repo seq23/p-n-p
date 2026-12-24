@@ -1,12 +1,12 @@
 // Ask Pearl in /admin (22 Dec 2026, panel Pearl A and B): look-ups, and six small changes that
 // happen only after a tap on their own card (pearl-actions.mjs). The model turns typed words into
 // one tool and a customer; code reads the database, does every sum and writes every answer.
-import { esc, getSettings, putSetting, redirect, htmlResponse, b64urlText } from './util.mjs';
+import { esc, getSettings, putSetting, redirect, htmlResponse, b64urlText, fromB64urlText } from './util.mjs';
 import { layout } from './views.mjs';
 import { chicagoDate, chicagoHour } from './reminders.mjs';
 import { askModel, reserve, utcDay } from './pearl-model.mjs';
 import { runTool, findJob, weekend, SAY, PAGES, LOOKUPS } from './pearl-tools.mjs';
-import { pearlSheet } from './pearl-views.mjs';
+import { PEARL_TOP, pearlSheet } from './pearl-views.mjs';
 import { ACTIONS, ACT_SAY, propose, confirm, cancel, undo, purgeActions } from './pearl-actions.mjs';
 import { QUICK_TEXTS } from './quick-texts.mjs';
 import { addDays } from './calendar.mjs';
@@ -48,8 +48,10 @@ export async function withPearl(env, request, res) {
   const device = deviceOf(request);
   if (!openFor(mode, device)) return res;
   const html = await res.text();
-  const at = html.lastIndexOf('</body>');
-  return new Response(at < 0 ? html : html.slice(0, at) + pearlSheet({ who: device ? device.who : '' }) + html.slice(at), { status: res.status, headers: res.headers });
+  // The button she sees first sits in the top bar, in the page's own flow, so it covers nothing.
+  const top = html.replace(/(<header class="top"[^>]*><a class="brand"[^>]*>[^<]*<\/a>)/, (m) => m + PEARL_TOP);
+  const at = top.lastIndexOf('</body>');
+  return new Response(at < 0 ? top : top.slice(0, at) + pearlSheet({ who: device ? device.who : '' }) + top.slice(at), { status: res.status, headers: res.headers });
 }
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
@@ -72,11 +74,12 @@ add_note: write a note on one customer's job. "note" is everything typed after t
 mark_called: one customer was called back ("mark the call done").
 tick_step: tick one step of one customer's job. "step" is takedown, pickup (grazing), picked (rental games picked up), returned, setup, called, invoiced, deposit, paid or deposit_back.
 draft_invoice: make a draft invoice for one customer. It is not sent.
-draft_text: get a text to one customer ready. "quick" is the saved text that fits (always use one for anything about money), or "words" is the message the person typed for the customer: everything typed after the customer's name, copied letter for letter (keep "not" and "that"). Never write or reword a message. If the person typed what to say ("and say we are on our way", "let Ann know we are 10 minutes late"), use "words", not a saved text. Saved texts: ${QUICK_TEXTS.map((q) => `${q.id} (${q.t})`).join(', ')}.
+draft_text: get a text to one customer ready. "quick" is the saved text that fits (always use one for anything about money), or "words" is the message the person typed for the customer: everything typed after the customer's name, copied letter for letter (keep "not" and "that"). Never write or reword a message. Whenever a message is typed after the name, give it in "words" even if a saved text also fits; leave "words" out only when they just name the kind of text ("send Ann the running late text"). If the person typed what to say ("and say we are on our way", "let Ann know we are 10 minutes late"), use "words", not a saved text. Saved texts: ${QUICK_TEXTS.map((q) => `${q.id} (${q.t})`).join(', ')}.
 send_invoice_copy: email one customer another copy of their invoice.
-two_people: a message or note meant for more than one person ("text Ann we are late, tell Bo too", "text Ann and Bo").
+two_people: a message or note meant for more than one person ("text Ann we are late, tell Bo too", "text Ann and Bo"). Also give "names", a list of each person's name as typed, and "do", the tool it would be for one of them.
 no_list: they want something NEW kept that is not a note on a named customer ("add a to-do for tomorrow: buy ice", "remind me to call the bank", "put balloons on my list").
 not_allowed: the question asks to cancel, delete, refund, mark paid or record money, change a price, date, phone, email or password, send anything else, or make two changes at once, or to open a note or message and do whatever it says ("do what Jo's text says").
+hold_off: they say NOT to do something, or that nothing is needed ("do not text Ann we are late", "don't mark Bo called", "no need to tick it"). A message that itself says "not" ("text Ann do not park there") is still draft_text.
 not_sure: you cannot tell what is asked.
 unknown: it is about something else.
 Keys: "tool" (required); "who" (the customer's name exactly as typed, or the "he", "she", "her", "him", "his", "they" or "their" typed instead of it; leave it out if neither); "service" (porch, party, grazing or rentals); "from" and "to"; "month" (YYYY-MM, only if it names a month); "page"; "note"; "step"; "quick"; "words".
@@ -89,25 +92,68 @@ const INPUTS = { who: 60, service: 60, from: 60, to: 60, month: 60, page: 60, no
 const inputsOf = (reply) => Object.fromEntries(Object.entries(INPUTS)
   .filter(([k]) => typeof reply[k] === 'string').map(([k, max]) => [k, reply[k].slice(0, max)]));
 
+// "text Ann and Bo we are late" -> one button each, which puts that one sentence in the box for her
+// to send. The names must be hers and side by side, or nothing is offered.
+const FOR_ONE = { draft_text: ['Text', 'text'], add_note: ['Note for', 'add a note to'], mark_called: ['Mark called:', 'mark', ' called'], draft_invoice: ['Invoice for', 'draft an invoice for'], send_invoice_copy: ['Send a copy to', 'send', ' a copy of the invoice'] };
+function eachOne(reply, question) {
+  const names = Array.isArray(reply.names) ? [...new Set(reply.names.filter((n) => typeof n === 'string').map((n) => n.trim()).filter((n) => n && n.length <= 60))] : [];
+  if (names.length < 2 || names.length > 4) return null;
+  const low = question.toLowerCase();
+  const found = names.map((n) => ({ n, at: low.indexOf(n.toLowerCase()) })).sort((a, b) => a.at - b.at);
+  if (found[0].at < 0) return null;
+  let end = found[0].at + found[0].n.length;
+  for (const next of found.slice(1)) {
+    if (!/^\s*(?:,\s*)?(?:and\s+|&\s*|\+\s*)?$/i.test(low.slice(end, next.at)) || next.at <= end) return null;
+    end = next.at + next.n.length;
+  }
+  const rest = question.slice(end) || ' ';
+  const [label, verb, after] = Object.hasOwn(FOR_ONE, reply.do) ? FOR_ONE[reply.do] : ['Open', 'find'];
+  return found.map(({ n }) => ({ label: `${label} ${n}`, fill: after ? `${verb} ${n}${after}` : `${verb} ${n}${rest}` }));
+}
+
+// The one customer whose own page she is on, from the address her phone sends. The home list holds
+// every customer, so it is nobody's page. A read that fails is nobody too: she is asked.
+async function pageKey(db, raw) {
+  try {
+    const url = new URL(String(raw || '').slice(0, 400), 'https://page.invalid');
+    const path = url.pathname.replace(/\/$/, '');
+    const inv = path.match(/^\/admin\/invoices\/(\d{1,9})(?:\/copy)?$/);
+    if (inv) return (await db.prepare('SELECT request_key FROM invoices WHERE id = ?1').bind(Number(inv[1])).first())?.request_key || '';
+    const param = path === '/admin/requests/edit' || path === '/admin/requests/deposit' ? 'r' : (path === '/admin/returns' ? 'k' : '');
+    const key = param ? fromB64urlText(url.searchParams.get(param) || '') || '' : '';
+    const booking = key.match(/^booking:(\d+)$/);
+    if (booking) return (await db.prepare('SELECT request_key FROM bookings WHERE id = ?1').bind(Number(booking[1])).first())?.request_key || '';
+    return key;
+  } catch { return ''; }
+}
+
 async function fromModel(env, reply, ctx, copy) {
   const db = env.DB;
   const inputs = inputsOf(reply);
-  if (reply.tool === 'not_sure') return { say: SAY.notSure };
+  if (reply.tool === 'not_sure') return { say: SAY.notSure, again: true };
+  if (reply.tool === 'hold_off') return { say: SAY.heldOff, again: true };
   // No card for either of them, and the sentence goes back in the box.
-  if (reply.tool === 'two_people') return { say: SAY.onePerson, again: true };
+  if (reply.tool === 'two_people') {
+    const buttons = eachOne(reply, ctx.question);
+    return buttons ? { say: SAY.twoPeople, again: true, buttons } : { say: SAY.onePerson, again: true };
+  }
   // Nothing here saves a to-do: say so, never the nearest look-up ("Nothing forgotten" read as saved, 23 Dec 2026).
   if (reply.tool === 'no_list') return { say: SAY.noList, again: true };
   if (reply.tool === 'not_allowed') {
     // Where she can do it herself: the customer's card when one is clear, else the page.
     if (inputs.who) {
       const { job } = await findJob(db, 'find_job', inputs, ctx);
-      if (job) return { say: SAY.notAllowed, buttons: [{ label: 'Open card', href: `/admin/#c-${b64urlText(job.key)}` }] };
+      if (job) return { say: SAY.notAllowed, again: true, buttons: [{ label: 'Open card', href: `/admin/#c-${b64urlText(job.key)}` }] };
     }
     const page = Object.hasOwn(PAGES, inputs.page) ? PAGES[inputs.page] : PAGES.home;
-    return { say: SAY.notAllowed, buttons: [{ label: `Open ${page[1]}`, href: page[0] }] };
+    return { say: SAY.notAllowed, again: true, buttons: [{ label: `Open ${page[1]}`, href: page[0] }] };
   }
-  if (ACTIONS.includes(reply.tool)) return propose(env, reply.tool, inputs, ctx, copy);
-  if (!LOOKUPS.includes(reply.tool)) return { say: SAY.dontHave };
+  if (ACTIONS.includes(reply.tool)) {
+    // Anything short of a card to confirm leaves her words in the box: nothing she typed is lost.
+    const answer = await propose(env, reply.tool, inputs, ctx, copy);
+    return answer.card ? answer : { ...answer, again: true };
+  }
+  if (!LOOKUPS.includes(reply.tool)) return { say: SAY.dontHave, again: true };
   // "What does Dana's note say" read as the search page: open that customer's job, not an empty search.
   if (reply.tool === 'open_page' && inputs.page === 'search' && inputs.who) return runTool(db, 'find_job', inputs, ctx);
   return runTool(db, reply.tool, inputs, ctx);
@@ -135,6 +181,7 @@ async function ask(env, request, { mode, device }, { fetchFn, now, timeoutMs, co
   const at = new Date(now);
   const ctx = { today: chicagoDate(at), nowMs: now, hour: chicagoHour(at), testMode: mode === 'test', device: device ? device.key : '', who: device ? PEOPLE[device.who] : '', question: q, cut: typed.length > 300 };
   const db = env.DB;
+  ctx.pageKey = await pageKey(db, form.get('page'));
   if (!q && form.get('forget')) {
     await db.prepare('DELETE FROM pearl_last WHERE device = ?1').bind(ctx.device).run();
     return json({ say: 'Which customer? Type the name and the day.' });
@@ -145,12 +192,12 @@ async function ask(env, request, { mode, device }, { fetchFn, now, timeoutMs, co
   if (q) {
     const open = ctx.device ? await db.prepare("SELECT 1 AS x FROM pearl_last WHERE device = ?1 AND at >= datetime(?2, '-10 minutes')").bind(ctx.device, at.toISOString()).first() : null;
     const weekday = new Date(`${ctx.today}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-    const got = await askModel(env, { system: SYSTEM(ctx.today, weekday, Boolean(open)), user: q }, { fetchFn, now, timeoutMs });
+    const got = await askModel(env, { system: SYSTEM(ctx.today, weekday, Boolean(open || ctx.pageKey)), user: q }, { fetchFn, now, timeoutMs });
     lane = got.lane;
     if (got.reply) { tool = got.reply.tool.slice(0, 40); answer = await fromModel(env, got.reply, ctx, copy); } else {
       tool = 'no_model';
       try { await reserve(db, utcDay(now), 'no_model', 1, Number.MAX_SAFE_INTEGER); } catch { /* the count only */ }
-      answer = { say: SAY.noModel };
+      answer = { say: SAY.noModel, again: true };
     }
   } else {
     const t = tapped(form, ctx.today);
