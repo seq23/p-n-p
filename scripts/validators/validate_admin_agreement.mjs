@@ -585,10 +585,10 @@ const edit = (id, over = {}) => s.post(`/admin/invoices/${id}`, { customer_name:
       'If you agree to an invoice on our agreement page, that page is part of your agreement with us. If it says something different from these Terms, that page wins.',
     ],
     'privacy-policy.html': [
-      'We delete your photo ID 90 days after your job is done and paid, or cancelled. Want it deleted sooner? Just ask.',
+      'We delete your photo ID 90 days after your job is done and paid, or cancelled. If a payment, return or problem is still open, we may keep it until that is settled. Want it deleted sooner? Just ask.',
       'When you agree to an invoice online, we keep the name you typed, the time, the agreement you saw, and the internet address and browser it came from, as our record of the agreement.',
     ],
-    'rules.html': ['We delete your photo ID 90 days after your job is done and paid, or cancelled. Want it deleted sooner? Just ask.'],
+    'rules.html': ['We delete your photo ID 90 days after your job is done and paid, or cancelled. If a payment, return or problem is still open, we may keep it until that is settled. Want it deleted sooner? Just ask.'],
   };
   for (const [file, lines] of Object.entries(says)) for (const line of lines) must(text(file).includes(line), `${file} no longer says: ${line}`);
   for (const file of Object.keys(says)) must(!/by hand|after your final payment/i.test(text(file)), `${file} still says IDs are deleted by hand or after the final payment`);

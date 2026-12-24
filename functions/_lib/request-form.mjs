@@ -22,7 +22,7 @@ export const RULES_VERSION = '2026-12-24';
 export const RULES_PATH = '/rules';
 export const TERMS_PATH = '/terms-and-conditions';
 // Owner wording, 18 Oct 2026, right above the ID upload on every path.
-export const ID_NOTE = 'Your photo ID is for our safety and security. We never share it. We delete your photo ID 90 days after your job is done and paid, or cancelled. Want it deleted sooner? Just ask.';
+export const ID_NOTE = 'Your photo ID is for our safety and security. We never share it. We delete your photo ID 90 days after your job is done and paid, or cancelled. If a payment, return or problem is still open, we may keep it until that is settled. Want it deleted sooner? Just ask.';
 export const AGREE_LABEL = "I have read and agree to Porch & Party's Rules & Responsibilities and Terms & Conditions";
 export const PARTY_PARENTHETICAL = '(hotel-room surprises, home celebrations, showers, event spaces — big or small)';
 export const MAX_ID_BYTES = 10 * 1024 * 1024;

@@ -163,7 +163,7 @@ export function agreedPage(d, { code, pay, settings, when, ask = false, mailed =
   if (idNote === 'ok') id.push('<p class="note" role="status">Got it. Your photo is stored privately.</p>');
   if (idNote === 'no') id.push('<p class="note" role="alert">That photo did not go through. Try again, or text us.</p>');
   if (ask) {
-    id.push(`<h2>Add your photo ID</h2><p>It lets us confirm who we are working with. Only Porch &amp; Party sees it. It goes to private storage, never shows on this page, and is deleted 90 days after your job is done and paid.</p>
+    id.push(`<h2>Add your photo ID</h2><p>It lets us confirm who we are working with. Only Porch &amp; Party sees it. It goes to private storage, never shows on this page, and is deleted 90 days after your job is done and paid, or cancelled. If a payment, return or problem is still open, we may keep it until that is settled.</p>
 <form method="post" action="/agree/${esc(code)}" enctype="multipart/form-data"><input type="hidden" name="action" value="id">
 <label for="id_photo">Your photo</label><input type="file" id="id_photo" name="id_photo" accept="image/jpeg,image/png" required>
 <button class="btn" type="submit">Add a photo</button></form>`);

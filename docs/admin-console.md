@@ -1236,7 +1236,7 @@ invoice page: it only shows an invoice the operator made.
 
 - **Switch:** Settings > Your payment details > "Agreement page" (`agree_page`). OFF by default. Off: the
   text, the email, the PDF and the cards are what they were before, and no link opens. It refuses to
-  turn on until migration 0038 is in the database: after the merge run `npm run admin:migrate` first.
+  turn on until migration 0038 is in the database: run `npm run admin:migrate` BEFORE the merge (saving an invoice edit needs the new columns).
 - **Before switching it on, once:** run `npm run cloudflare:html-cache` (with the Cloudflare token from
   the vault). It tells Cloudflare never to store `/agree/` pages; until it has run, the live cache rule
   would keep a customer's page for 10 minutes, so a tap would look ignored and a turned-off link would
