@@ -11,7 +11,7 @@ import {
   sendAgreementCopy, allowTry, agreedWhen,
 } from './agreement.mjs';
 import { closedPage, failedPage, unreadPage, slowPage, signPage, contractPage, agreedPage } from './agreement-page.mjs';
-import { attachId, extraIds, ID_MAX_BYTES } from './id-attach.mjs';
+import { attachId, cardHasId, ID_MAX_BYTES } from './id-attach.mjs';
 import { paidByInvoice, paymentsByInvoice } from './ledger.mjs';
 import { payStepsOf } from './pay-steps.mjs';
 import { getSettings, htmlResponse } from './util.mjs';
@@ -37,7 +37,7 @@ async function idAsked(env, invoice) {
   const card = await env.DB.prepare('SELECT id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1 AND deleted_at IS NULL').bind(invoice.request_key).first();
   if (!card) return false;
   if (invoice.ask_id === 1) return true;
-  return !(card.id_object || (card.id_file && !card.id_deleted_at) || extraIds(card).length);
+  return !cardHasId(card);
 }
 
 // -> { code, id, d, settings, state } ; state 'closed' for every code that opens nothing.

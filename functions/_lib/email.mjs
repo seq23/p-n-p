@@ -36,7 +36,7 @@ function cashtag(value) {
 // paid / payments: what has come in when it goes out (ledger.mjs), so a paid step reads "✓ paid".
 // copy: the customer asked for it again (Send a copy): its own subject and opening, what is paid
 // and owed today, and no how-to-pay once it is paid in full.
-export function renderInvoiceEmail({ invoice, lines, settings, contact, qrSrc, pickup = '', paid = 0, payments = [], copy = false }) {
+export function renderInvoiceEmail({ invoice, lines, settings, contact, qrSrc, pickup = '', paid = 0, payments = [], copy = false, agreeLink = '' }) {
   const total = invoiceTotal(lines);
   // "How you pay" (owner-approved mock-up, 20 Oct 2026; pay-steps.mjs): ① Deposit now (holds your
   // date), ② The rest, by Wed 28 Oct, the sum written out. Replaces the one-number "due now" band.
@@ -96,7 +96,8 @@ export function renderInvoiceEmail({ invoice, lines, settings, contact, qrSrc, p
           <td align="right" style="padding:14px 0 4px;font-family:${SERIF};font-size:22px;font-weight:600;color:${C.ink};">${money(total)}</td></tr>
       ${cs.totalWords ? `<tr><td colspan="2" style="font-family:${SANS};font-size:13px;color:${C.muted};padding-bottom:4px;" data-total-split>${esc(cs.totalWords)}</td></tr>` : ''}
     </table>
-  </td></tr>
+  </td></tr>${agreeLink ? `
+  <tr><td align="center" style="padding:8px 24px;" data-agree-button><a href="${esc(agreeLink)}" style="display:inline-block;background:${C.ink};color:#ffffff;font-family:${SANS};font-size:17px;font-weight:600;line-height:20px;text-decoration:none;padding:14px 34px;border-radius:10px;">Read and agree</a></td></tr>` : ''}
   <tr><td style="padding:8px 24px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef4fb;border:1px solid #b9cfe8;border-radius:10px;" data-pay-steps>
       <tr><td style="padding:16px;font-family:${SANS};font-size:15px;color:${C.ink};">
@@ -131,6 +132,7 @@ export function renderInvoiceEmail({ invoice, lines, settings, contact, qrSrc, p
     `Total: ${money(total)}`,
     ...(cs.totalWords ? [cs.totalWords] : []),
     '',
+    ...(agreeLink ? [`Read and agree: ${agreeLink}`, ''] : []),
     'How you pay',
     ...(cs.head ? [cs.head] : []),
     ...cs.rows.map((r) => `${r.mark} ${r.words}: ${money(r.cents)}${r.tag ? ` ${r.tag}` : ''}`),

@@ -173,7 +173,14 @@ for (const [f, re] of Object.entries(OUTREACH_ROUTES)) {
 }
 { const o = read(path.join('functions', '_lib', 'outreach.mjs'));
   if (!/'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'/.test(o) || !/reason: 'Unauthorized\.' \}, 401\)/.test(o) || !/tokenMatches\(token\[1\], env\.PNP_OUTREACH_TOKEN\)/.test(o)) errors.push('outreach.mjs must answer no-store + noindex and 401 without PNP_OUTREACH_TOKEN'); }
-for (const f of outside) if (![...icsFiles, ...syncFiles, ...Object.keys(FORM_ROUTES), ...Object.keys(PHOTO_ROUTES), ...Object.keys(FEED_ROUTES), ...Object.keys(OUTREACH_ROUTES), path.join('functions', '_middleware.js')].includes(f)) errors.push(`${f} is a route outside the guard that is neither the ICS feed, the sync hook, the owner feed, the outreach API, a request-form route nor the duplicate-host 301 middleware`);
+// The customer's private page for one invoice (24 Dec 2026): opened by an unguessable code, never
+// indexed, cached or framed; validate:admin-agreement holds its behaviour.
+const AGREE_ROUTE = path.join('functions', 'agree', '[code].js');
+{ const src = fs.existsSync(path.join(ROOT, AGREE_ROUTE)) ? read(AGREE_ROUTE) : '';
+  if (!/export const onRequest = \(context\) => handleAgree\(context\);/.test(src) || !/from '\.\.\/_lib\/agreement-route\.mjs'/.test(src) || src.trim().split('\n').length !== 3) errors.push(`${AGREE_ROUTE} must be the one-line call into agreement-route.mjs`);
+  const o = read(path.join('functions', '_lib', 'agreement-route.mjs'));
+  if (!/'Cache-Control': 'no-store'/.test(o) || !/'X-Robots-Tag': 'noindex, nofollow'/.test(o) || !/frame-ancestors 'none'/.test(o)) errors.push('agreement-route.mjs must answer no-store + noindex and refuse framing'); }
+for (const f of outside) if (![...icsFiles, ...syncFiles, ...Object.keys(FORM_ROUTES), ...Object.keys(PHOTO_ROUTES), ...Object.keys(FEED_ROUTES), ...Object.keys(OUTREACH_ROUTES), AGREE_ROUTE, path.join('functions', '_middleware.js')].includes(f)) errors.push(`${f} is a route outside the guard that is neither the ICS feed, the sync hook, the owner feed, the outreach API, a request-form route, the customer's agreement page nor the duplicate-host 301 middleware`);
 
 if (errors.length) {
   console.error('VALIDATION FAIL: admin console noindex / guard');

@@ -244,17 +244,63 @@ export function agreedWhen(iso, { long = false } = {}) {
   return long ? `${shortDate(w.date)} ${w.date.slice(0, 4)} at ${prettyTime(w.time)}` : `${shortDate(w.date)}, ${prettyTime(w.time)}`;
 }
 
-// The card's line: { kind: 'own' | 'agreed' | 'changed' | 'waiting' | 'none', at, name, differs, id }.
+// The card's line: { kind, at, name, differs, id }.
+//   agreed | changed      what they agreed to is, or is no longer, what the invoice says
+//   waiting | nolink      a link went out and is not agreed / it was sent with no link on it
+//   own                   needs its own contract
+//   past                  void now; the copy of what they agreed to is still readable
 export function cardState(d) {
-  if (!d || d.invoice.status === 'void') return { kind: 'none' };
+  if (!d) return { kind: 'none' };
   const { latest, invoice, facts } = d;
   const signed = latest ? {
     id: latest.id, at: agreedWhen(latest.agreed_at), name: latest.typed_name,
     differs: normName(latest.typed_name) !== normName(invoice.customer_name || ''),
   } : {};
+  if (invoice.status === 'void') return latest ? { kind: 'past', ...signed } : { kind: 'none' };
   if (needsOwnContract(invoice, facts)) return { kind: 'own', ...signed };
   if (latest) return { kind: latest.fingerprint === d.fingerprint ? 'agreed' : 'changed', ...signed };
-  return { kind: invoice.sent_at || invoice.agree_opened_at ? 'waiting' : 'none' };
+  // agree_opened_at = a link really left the console (email, text or copy that carried it).
+  if (invoice.agree_code && invoice.agree_opened_at) return { kind: 'waiting' };
+  return { kind: invoice.sent_at ? 'nolink' : 'none' };
+}
+
+// The card line of many invoices at once, in a fixed number of reads (the dashboard):
+// entries = [{ id, request }] -> { [id]: cardState }.
+export async function cardStates(env, entries) {
+  const ids = JSON.stringify(entries.map((e) => e.id));
+  if (!entries.length) return {};
+  const db = env.DB;
+  const all = async (sql, ...binds) => (await db.prepare(sql).bind(...binds).all()).results || [];
+  const invoices = await all('SELECT * FROM invoices WHERE id IN (SELECT value FROM json_each(?1))', ids);
+  const lines = await all('SELECT * FROM invoice_lines WHERE invoice_id IN (SELECT value FROM json_each(?1)) ORDER BY position, id', ids);
+  const bookings = await all('SELECT * FROM bookings ORDER BY id');
+  const signed = await all('SELECT id, invoice_id, fingerprint, typed_name, agreed_at FROM invoice_agreements WHERE invoice_id IN (SELECT value FROM json_each(?1)) ORDER BY id', ids);
+  const out = {};
+  for (const { id, request = null } of entries) {
+    const invoice = invoices.find((i) => i.id === id);
+    if (!invoice) continue;
+    const mine = lines.filter((l) => l.invoice_id === id);
+    const facts = factsOf({ invoice, lines: mine, bookings: bookings.filter((b) => b.invoice_id === id || (invoice.request_key && b.request_key === invoice.request_key)), request });
+    out[id] = cardState({ invoice, facts, fingerprint: await fingerprintOf(mine, facts), latest: signed.filter((s) => s.invoice_id === id).pop() || null });
+  }
+  return out;
+}
+
+// The link to go out with this invoice as it is written now: { url, changed, ...facts } — or null
+// (switch off, nothing to agree to, no link to be had, or a read failed: the invoice then goes
+// exactly as it did before there was an agreement page).
+export async function linkToSend(env, invoiceId, settings, now = Date.now()) {
+  if (!agreementsOn(settings) || !invoiceId) return null;
+  try {
+    const d = await loadAgreement(env, invoiceId);
+    // Judged as if it had just gone out: what the page would show the person who gets it.
+    if (!d || pageState({ ...d, invoice: { ...d.invoice, agree_code: d.invoice.agree_code || 'new', agree_opened_at: d.invoice.agree_opened_at || 'now' } }, settings, now) !== 'sign') return null;
+    const code = await ensureCode(env.DB, invoiceId);
+    return code ? { url: agreeUrl(env, code), changed: Boolean(d.latest), now: d.facts.now, rest: d.facts.rest, date: d.facts.date } : null;
+  } catch (e) {
+    console.error('agreement link not read', invoiceId, e && e.message);
+    return null;
+  }
 }
 
 // ---- The copy ------------------------------------------------------------------------------------

@@ -6,6 +6,7 @@ import { logEvent } from './requests.mjs';
 
 export const ID_MAX_BYTES = 10 * 1024 * 1024;
 export const extraIds = (row) => { try { const l = JSON.parse((row && row.extra_ids) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+export const cardHasId = (row) => Boolean(row && (row.id_object || (row.id_file && !row.id_deleted_at) || extraIds(row).length));
 
 const readRow = (db, key) => db.prepare('SELECT source, id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1 AND deleted_at IS NULL').bind(key).first();
 

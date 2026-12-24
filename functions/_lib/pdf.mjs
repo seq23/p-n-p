@@ -65,7 +65,7 @@ export function payLines({ invoice, lines, pickup = '', paid = 0, payments = [] 
 // how to pay (Cash App link); the pickup line + "Pickup place: <police station, address>";
 // sign-off. meet: PRICE_TABLE.pickupWhere (games.json pickup), only on a pickup (not delivery) note.
 // jobDate: the job's first booked day (YYYY-MM-DD), '' when none is booked yet.
-export function textMessage({ invoice, lines, settings, pickup = '', paid = 0, payments = [], meet = '', jobDate = '' }) {
+export function textMessage({ invoice, lines, settings, pickup = '', paid = 0, payments = [], meet = '', jobDate = '', agree = null }) {
   const business = settings.business_name || 'Porch & Party';
   const p = payLines({ invoice, lines, pickup, paid, payments });
   const first = (invoice.customer_name || '').split(' ')[0] || 'there';
@@ -74,6 +74,20 @@ export function textMessage({ invoice, lines, settings, pickup = '', paid = 0, p
   const day = jobDate ? dayShort(jobDate) : '';
   const what = pickup ? 'game rental' : 'booking';
   const atPolice = pickup && meet && /Mt\. Moriah Station/.test(pickup);
+  // With the agreement page on (agreement.mjs linkToSend) the text is the link: everything it used
+  // to list is on that page, and the PDF still goes with it.
+  if (agree && agree.changed) return `Hi ${first}! I updated your invoice. Please look it over and tap I agree again: ${agree.url}`;
+  if (agree) {
+    const on = dayShort(agree.date || jobDate);
+    const deposit = agree.now > 0 && agree.rest > 0 && paid < agree.now ? `Deposit to hold your date: ${money(agree.now)}` : '';
+    return [
+      [`Hi ${first}! Here is your ${business} invoice ${invoice.number}${on ? ` for ${on}` : ''}.`],
+      [`Total: ${money(p.total)}`, deposit],
+      ['Everything is on one page: what you get, setup time, payment dates and refunds. Please read it, type your name and tap I agree:', agree.url],
+      [p.paidWords ? 'Questions? Just text me back.' : 'How to pay is on the same page after you agree. Questions? Just text me back.'],
+      ['Thank you!', business],
+    ].map((g) => g.filter(Boolean).join('\n')).join('\n\n');
+  }
   // The lines (with their notes) and the invoice's own note come from the one view model
   // (invoice-view.mjs), in the invoice page's order: lines, total, payments, pickup, note.
   const view = invoiceView({ invoice, lines });

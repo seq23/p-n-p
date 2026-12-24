@@ -138,6 +138,7 @@ details.disclose[open]>summary::before{content:"\\25BE"}
 .confirmbox{margin-top:10px;padding:14px;border:2px solid var(--warn);border-radius:12px;background:#fff8ea}
 .confirmbox p{margin:0 0 10px;font-size:1.05rem}
 .confirmbox .actions{margin-top:0}
+.agline{margin:8px 0;font-size:1rem;overflow-wrap:anywhere}.agline a{display:inline-block;min-height:44px;padding:10px 0;line-height:1.5;color:var(--ink)}.agl-agreed a{color:var(--ok);font-weight:600}.agl-changed a{color:var(--warn);font-weight:600}.agl-changed a+a{margin-left:12px;color:var(--muted);font-weight:400}.agl-waiting,.agl-own,.agl-nolink{color:var(--muted)}
 .paybox{border:2px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;background:#fff}
 .paybox h3{margin:0 0 4px}.paybox .words{font-size:1.1rem;font-weight:600;margin:0 0 10px}
 .chip.void{background:#e6e6e6;border-color:#c4c4c4;color:#444}.chip.step{background:#e8eefa;border-color:#b9c7ea;color:#2a3b70}.chip.job_done{background:#ececec;color:#333}
@@ -337,7 +338,22 @@ export function payWords(status, { rest = 0, hasInvoice = true } = {}) {
 }
 
 // target: { action, field, extra } where field is 'action' (invoice) or 'status' (request).
-export function paymentBox({ who, status, plan = 'half', rest = 0, hasInvoice = true, number = '', target, balanceLine = '', omit = '', cancelHeld = 0 }) {
+// The one line about the agreement page (agreement.mjs cardState). '' when there is nothing to say.
+function agreementLine(id, a) {
+  if (!a || a.kind === 'none') return '';
+  const copy = (words) => `<a href="/admin/invoices/${id}/agreement/${a.id}.pdf" target="_blank" rel="noopener"${tip('iv.signed')}>${words}</a>`;
+  const body = {
+    agreed: () => copy(`✓ Agreed ${esc(a.at)}${a.differs ? ` signed as ${esc(a.name)}` : ''}`),
+    changed: () => `<a href="/admin/invoices/${id}/copy"${tip('iv.resend')}>⚠ Changed since they agreed. Send it again.</a> ${copy('See what they agreed to')}`,
+    waiting: () => 'Agreement: sent, not agreed yet',
+    own: () => `Needs its own contract. No agree button on their page.${a.id ? ` ${copy('See the copy')}` : ''}`,
+    nolink: () => 'Agreement: no link on this invoice yet. Send a copy to add it.',
+    past: () => copy(`They had agreed ${esc(a.at)}. See the copy.`),
+  }[a.kind];
+  return body ? `<p class="agline agl-${a.kind}" data-agreement="${a.kind}">${body()}</p>` : '';
+}
+
+export function paymentBox({ who, status, plan = 'half', rest = 0, hasInvoice = true, number = '', target, balanceLine = '', omit = '', cancelHeld = 0, agreement = '' }) {
   const send = (value) => hiddenInputs({ ...target.extra, [target.field]: value });
   const isInvoice = target.field === 'action';
   const v = (inv, req) => (isInvoice ? inv : req);
@@ -365,7 +381,7 @@ export function paymentBox({ who, status, plan = 'half', rest = 0, hasInvoice = 
       out.push(`<div class="act"><details class="confirm" data-void-money><summary class="btn danger"${tip('pay.void')}>Void</summary><div class="confirmbox">${box}</div></details></div>`);
     } else out.push(confirmStep({ key: 'pay.void', yesKey: 'pay.voidYes', label: 'Void', question: voidQ, action: target.action, hidden: send('void'), danger: true }));
   }
-  return `<section class="paybox" data-payment><h3>Payment</h3><p class="words" data-pay-words>${esc(payWords(status, { rest, hasInvoice }))}</p>${balanceLine ? `<p data-balance>${balanceLine}</p>` : ''}<div class="actions">${out.join('')}</div></section>`;
+  return `<section class="paybox" data-payment><h3>Payment</h3><p class="words" data-pay-words>${esc(payWords(status, { rest, hasInvoice }))}</p>${balanceLine ? `<p data-balance>${balanceLine}</p>` : ''}${agreement}<div class="actions">${out.join('')}</div></section>`;
 }
 
 // ---- Requests --------------------------------------------------------------------------
@@ -679,14 +695,15 @@ function cardPaymentBox(r, st, inv, primary, ctx) {
   }[p.state] || '';
   // Paid in full: no box at all (owner, 18 Oct 2026: the progress line already says it; the undo
   // is the small link on the progress line and on the Edit page).
-  if (p.state === 'paid') return '';
-  if (p.state === 'none' || p.state === 'draft') return `<p class="payline muted" data-payment data-pay-state="${p.state}" data-pay-words>${esc(words)}</p>`;
+  const agreed = inv ? agreementLine(inv.id, inv.agreement) : '';
+  if (p.state === 'paid') return inv && inv.agreement && ['agreed', 'changed'].includes(inv.agreement.kind) ? agreed : '';
+  if (p.state === 'none' || p.state === 'draft') return `<p class="payline muted" data-payment data-pay-state="${p.state}" data-pay-words>${esc(words)}</p>${agreed}`;
   const out = [];
   if (p.button) out.push(cardButton(p.button, ctx, false, { helper: false }));
   if (p.undo) out.push(confirmStep({ key: 'pay.unpaid', yesKey: 'pay.unpaidYes', label: 'That was a mistake: mark as not paid', question: `Mark ${who} as not paid? Only do this to fix a mistake.`, action: t.action, hidden: hiddenInputs({ ...t.extra, [t.field]: 'unpaid' }), link: true }));
   // "How <first name> pays", the same numbered box as the invoice page (pay-steps.mjs).
   const steps = inv && inv.lines ? payStepsHtml(payStepsOf(inv, inv.lines, { paid: bal && !bal.void ? bal.paid : 0, payments: inv.payments || [] }), { who: firstName(r.name), compact: true }) : '';
-  return `<section class="paybox calm" data-payment data-pay-state="${p.state}"><p class="words" data-pay-words>${esc(words + dmg)}</p>${steps ? `<style>${PAY_STEPS_CSS}</style>${steps}` : ''}${out.length ? `<div class="payacts">${out.join('')}</div>` : ''}</section>`;
+  return `<section class="paybox calm" data-payment data-pay-state="${p.state}"><p class="words" data-pay-words>${esc(words + dmg)}</p>${agreed}${steps ? `<style>${PAY_STEPS_CSS}</style>${steps}` : ''}${out.length ? `<div class="payacts">${out.join('')}</div>` : ''}</section>`;
 }
 
 // "✕ Cancel this job" (owner, 21 Oct 2026: "all jobs should be able to be cancelled with 2 taps -
@@ -2250,7 +2267,23 @@ function addMenu(q) {
 }
 
 const PLAN_CHOICES = [['half', 'Half now', 'plan-amt-half'], ['full', 'All now', 'plan-amt-full'], ['custom', 'Other deposit', ''], ['none', 'No deposit', 'plan-amt-none']];
-export function invoiceEditorPage({ invoice, lines, request, action, title, warnings = [], pay, mode = 'new', backHref = '/admin/', quick = null }) {
+// The agreement page's answers, under How they pay. Nothing while the switch is off (agree = null).
+function agreeFieldsHtml(agree, invoice) {
+  if (!agree) return '';
+  const choice = (type, name, value, checked, words) => `<label class="plan"><input type="${type}" name="${name}" value="${value}"${checked ? ' checked' : ''}><span>${words}</span></label>`;
+  const after = invoice.balance_when === 'after';
+  const job = agree.rental ? '' : `<p style="margin:12px 0 0"><strong${tip('ed.restWhen')}>The rest is paid</strong></p>
+      <div class="plans list">${choice('radio', 'balance_when', 'before', !after, 'Before we start setting up')}${choice('radio', 'balance_when', 'after', after, 'After setup, once they look it over')}</div>
+      <p style="margin:0"><strong${tip('ed.setup')}>Setup</strong></p>
+      <label for="ss">Start (optional)</label><input id="ss" name="setup_start" type="time" value="${esc(invoice.setup_start || '')}">
+      <label for="rb">Ready by</label><input id="rb" name="ready_by" type="time" value="${esc(agree.readyBy)}">
+      <input type="hidden" name="ready_by_from" value="${esc(agree.readyByFrom)}">`;
+  const askId = agree.askId === null ? '' : `<input type="hidden" name="ask_id_from" value="${agree.askId ? 1 : 0}">${choice('checkbox', 'ask_id', '1', agree.askId, 'Ask for a photo ID on their page')}`;
+  return `<div data-agree-fields><input type="hidden" name="agree_fields" value="1">${job}
+      <details><summary${tip('ed.more')}>More</summary><div class="plans list">${askId}${choice('checkbox', 'own_contract', '1', Boolean(invoice.own_contract), 'Needs its own contract')}${agree.hasLink ? choice('checkbox', 'link_off', '1', false, 'Turn off this link') : ''}</div></details></div>`;
+}
+
+export function invoiceEditorPage({ invoice, lines, request, action, title, warnings = [], pay, mode = 'new', backHref = '/admin/', quick = null, agree = null }) {
   const blank = { description: '', qty: 1, unit_cents: 0, note: '', refundable: 0 };
   const total = invoiceTotal(lines);
   const plan = invoice.pay_plan || 'half';
@@ -2289,6 +2322,7 @@ export function invoiceEditorPage({ invoice, lines, request, action, title, warn
         <p class="muted" id="dep-due-words" style="margin:6px 0 0;font-size:.92rem" data-deposit-due-words>${depDue ? `The deposit is due by ${esc(shortDate(depDue))}.` : 'Today means the deposit is due now.'}</p></div>` : ''}`).join('')}</div>
       <label for="dd">Due date</label><input id="dd" name="due_date" type="date" value="${esc(invoice.due_date)}">
       <p class="muted" style="margin:6px 0 0;font-size:.92rem">The amounts in grey update as you add lines.</p>
+      ${agreeFieldsHtml(agree, invoice)}
       <input type="hidden" name="issue_date" value="${esc(invoice.issue_date)}"></section>
     <section class="card sumbox" data-ed-summary>
       <div class="notice err" id="price-needed"${priceNeeded.length ? '' : ' hidden'}><strong>Add a price first:</strong> <span>${esc(priceNeeded.map((l) => l.description).join(', '))}</span>. Tap ✏️ Change on the line, type the price, then send.</div>
@@ -2391,7 +2425,7 @@ export function copyConfirmPage({ eventDate = '', invoice, balance, to, sendKey 
   <script>document.addEventListener('submit',function(e){var b=e.target.querySelector('[data-once]');if(b)setTimeout(function(){b.disabled=true;b.textContent='Sending...';},0);});</script>`, { screen: 'invoiceCopy', back: { href: `/admin/invoices/${id}/copy`, label: 'Back' } });
 }
 
-export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], returned = 0, atVoid = { open: [], undone: [] }, twice = [], copy = null, sentCopies = [], unread = '' }) {
+export function invoiceViewPage({ invoice, lines, agreement = null, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], returned = 0, atVoid = { open: [], undone: [] }, twice = [], copy = null, sentCopies = [], unread = '' }) {
   const total = invoiceTotal(lines);
   const view = invoiceView({ invoice, lines });
   const plan = payPlanOf(invoice, total);
@@ -2406,14 +2440,15 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   const hasEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(invoice.customer_email || '');
   const pdfUrl = `/admin/invoices/${id}/invoice.pdf`;
   const pdfName = `Porch-and-Party-Invoice-${invoice.number}.pdf`;
-  const textBtn = (cls) => textPdfButton(invoice, smsText, cls, { log: invoice.status !== 'draft' });
+  // A draft's text is logged when it carries the agreement link: that opens its page.
+  const textBtn = (cls) => textPdfButton(invoice, smsText, cls, { log: invoice.status !== 'draft' || smsText.includes('/agree/') });
   let main = '';
   // The request could not be read: no send, share or PDF until it can (admin.mjs asWritten).
   if (voided || unread) main = '';
   else if (invoice.status === 'draft' && !hasEmail) main = `<p class="muted" style="margin:0 0 8px">No email on this invoice, so send the PDF by text. Then tap Mark as sent.</p><div class="actions">${act(textBtn('primary'), 'iv.text')}${act(status('texted', 'Mark as sent by text', 'iv.texted'), 'iv.texted')}</div>`;
   else if (invoice.status === 'draft') main = `<div class="actions">${act(sendForm(`Send invoice to ${esc(who)}`, 'primary', 'iv.send'), 'iv.send')}${act(textBtn('ghost'), 'iv.text')}${act(status('texted', 'Mark as sent by text', 'iv.texted'), 'iv.texted')}</div>`;
   else main = `<div class="actions">${act(`<a class="btn ghost" href="/admin/invoices/${id}/copy"${tip('iv.copy')}>Send a copy</a>`, 'iv.copy')}${act(textBtn('ghost'), 'iv.text')}</div>`;
-  const payment = paymentBox({ who: invoice.customer_name || 'this customer', status: invoice.status, plan, rest: balance && !balance.draft ? balance.remaining : ps.rest, number: invoice.number,
+  const payment = paymentBox({ agreement: agreementLine(invoice.id, agreement), who: invoice.customer_name || 'this customer', status: invoice.status, plan, rest: balance && !balance.draft ? balance.remaining : ps.rest, number: invoice.number,
     balanceLine: balance && balance.void ? esc(cancelledInvoiceWords(balance)) : balance ? esc([balanceWords(balance), balance.paid ? `${money(balance.paid)} received` : '', balance.refundable ? `Damage deposit ${money(balance.refundable)}, refundable` : ''].filter(Boolean).join(' · ')) : '',
     target: { action: `/admin/invoices/${id}/status`, field: 'action', extra: {} }, cancelHeld: balance && !voided ? cancelHeldCents(balance, balance) : 0 });
   // What to do depends on which side this page is: only the voided side can take its copy off.

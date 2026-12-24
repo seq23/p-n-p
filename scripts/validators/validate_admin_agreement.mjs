@@ -303,6 +303,116 @@ const main = await invoice('Testa Person');
   must(stored() === held + 2 && !(await visit(inv.code)).text.includes('Add your photo ID'), 'a photo was taken with asking switched off');
 }
 
+// ---- 12. Her side: the switch, the words that carry the link, the card -----------------------------
+const view = async (id) => (await s.get(`/admin/invoices/${id}`)).text;
+const invoiceRow = (id) => s.one('SELECT * FROM invoices WHERE id = ?1', id);
+const mailed = () => { const m = env.sent[env.sent.length - 1] || {}; return `${m.html || ''}\n${m.text || ''}`; };
+const manual = async (name, over = {}) => {
+  const res = await s.post('/admin/invoices', { customer_name: name, customer_email: '', customer_phone: '(901) 555-0111', issue_date: day(0), due_date: day(20), pay_plan: 'half', deposit: '', notes: '', go: 'save', line_desc: ['Porch refresh'], line_qty: ['1'], line_price: ['260.00'], line_note: [''], line_refundable: ['0'], ...over });
+  return Number((res.location.match(/\/admin\/invoices\/(\d+)/) || [])[1]);
+};
+const edit = (id, over = {}) => s.post(`/admin/invoices/${id}`, { customer_name: 'Testa Editor', customer_email: '', customer_phone: '(901) 555-0111', issue_date: day(0), due_date: day(20), pay_plan: 'half', deposit: '', notes: '', go: 'save', line_desc: ['Porch refresh'], line_qty: ['1'], line_price: ['260.00'], line_note: [''], line_refundable: ['0'], ...over });
+{
+  await U.putSetting(s.db, 'agree_page', 'off');
+  const inv = await invoice('Testa Switchoff');
+  must(env.sent.length > 0 && !mailed().includes('/agree/') && !mailed().includes('data-agree-button'), 'switch off: the email carries the link');
+  const html = await view(inv.id);
+  must(!html.includes('/agree/') && !html.includes('data-agreement='), 'switch off: the invoice page speaks of the agreement');
+  const editor = (await s.get(`/admin/invoices/${inv.id}/edit`)).text;
+  must(editor.includes('name="due_date"') && !editor.includes('name="agree_fields"'), 'switch off: the editor shows agreement choices');
+  await U.putSetting(s.db, 'agree_page', 'on');
+}
+{
+  const inv = await invoice('Testa Carrier');
+  const url = `/agree/${inv.code}`;
+  must(mailed().includes(url) && mailed().includes('data-agree-button') && mailed().includes('Read and agree'), 'the email does not carry the link by itself');
+  must((await invoiceRow(inv.id)).agree_opened_at, 'sending did not open the page');
+  const html = await view(inv.id);
+  must(html.includes(url) && html.includes('data-agreement="waiting"'), 'the invoice page has no link in its text, or no waiting line');
+  await agree(inv, 'Other Name');
+  const signed = await view(inv.id);
+  must(signed.includes('data-agreement="agreed"') && signed.includes('signed as Other Name'), 'the card does not say Agreed, and who signed');
+  const aid = (await s.one('SELECT id FROM invoice_agreements WHERE invoice_id = ?1', inv.id)).id;
+  const pdf = await s.get(`/admin/invoices/${inv.id}/agreement/${aid}.pdf`);
+  must(pdf.status === 200 && pdf.headers.get('Content-Type') === 'application/pdf' && pdf.headers.get('Cache-Control') === 'no-store', `her copy does not open (${pdf.status})`);
+  const other = await invoice('Testa Neighbor');
+  const wrong = await s.get(`/admin/invoices/${other.id}/agreement/${aid}.pdf`);
+  must(wrong.status === 404 && !wrong.text.startsWith('%PDF'), 'another invoice opens the signed copy');
+  const anon = await s.get(`/admin/invoices/${inv.id}/agreement/${aid}.pdf`, { auth: false });
+  must(anon.status !== 200 && !anon.text.startsWith('%PDF'), 'the signed copy opens without signing in');
+  await s.db.prepare('UPDATE invoice_lines SET unit_cents = 40000 WHERE invoice_id = ?1').bind(inv.id).run();
+  const changed = await view(inv.id);
+  must(changed.includes('data-agreement="changed"') && changed.includes('I updated your invoice'), 'a change after agreeing is not said, on the card and in the text');
+  await s.post(`/admin/invoices/${inv.id}/status`, { action: 'void' });
+  must((await invoiceRow(inv.id)).agree_code === null && (await visit(inv.code)).status === 404, 'Void leaves the link open');
+  await s.post(`/admin/invoices/${inv.id}/status`, { action: 'unvoid' });
+  must((await visit(inv.code)).status === 404 && await rows(inv.id) === 1, 'the old address came back, or the record was lost');
+}
+{
+  // A draft with no email: she texts it. Opening the share menu is what opens the page.
+  const id = await manual('Testa Textonly');
+  const code = await G.ensureCode(s.db, id);
+  must((await visit(code)).status === 404, 'a draft nobody was sent is open');
+  const html = await view(id);
+  must(html.includes(`/agree/${code}`) && html.includes(`data-log="/admin/invoices/${id}/copy"`), 'the draft text button does not tell the server');
+  const tap = await s.post(`/admin/invoices/${id}/copy`, { channel: 'text' });
+  must(tap.status === 204 && (await visit(code)).status === 200, `the texted draft does not open (${tap.status})`);
+  must(await count('SELECT COUNT(*) AS n FROM invoice_copy_sends WHERE invoice_id = ?1', id) === 0, 'a draft text is logged as a copy sent');
+  const marked = await manual('Testa Marked');
+  const second = await G.ensureCode(s.db, marked);
+  await s.post(`/admin/invoices/${marked}/status`, { action: 'texted' });
+  must((await visit(second)).status === 200, 'Mark as sent does not open the page');
+}
+{
+  const id = await manual('Testa Editor');
+  const shown = (await s.get(`/admin/invoices/${id}/edit`)).text;
+  must(['agree_fields', 'balance_when', 'setup_start', 'ready_by', 'own_contract'].every((n) => shown.includes(`name="${n}"`)), 'the editor lacks a choice');
+  must(!shown.includes('name="link_off"') && !shown.includes('name="ask_id"'), 'the editor offers a link or ID choice with none to act on');
+  await edit(id, { agree_fields: '1', balance_when: 'after', setup_start: '10:00', ready_by: '13:00', ready_by_from: '', own_contract: '1' });
+  let row = await invoiceRow(id);
+  must(row.balance_when === 'after' && row.setup_start === '10:00' && row.ready_by === '13:00' && row.own_contract === 1 && row.ask_id === null, 'the editor choices are not saved');
+  await edit(id);
+  row = await invoiceRow(id);
+  must(row.balance_when === 'after' && row.ready_by === '13:00' && row.own_contract === 1, 'a save without the choices wiped them');
+  await edit(id, { agree_fields: '1', balance_when: 'x<y', setup_start: '99:99', ready_by: '15:00', ready_by_from: '15:00' });
+  row = await invoiceRow(id);
+  must(row.balance_when === 'before' && row.setup_start === '' && row.ready_by === '' && row.own_contract === 0, 'forged or untouched values were stored');
+  const code = await G.ensureCode(s.db, id);
+  await G.markOpened(s.db, id);
+  must((await s.get(`/admin/invoices/${id}/edit`)).text.includes('name="link_off"'), 'no way to turn the link off');
+  await edit(id, { agree_fields: '1', link_off: '1' });
+  must((await invoiceRow(id)).agree_code === null && (await visit(code)).status === 404, 'Turn off this link does not close it');
+}
+{
+  // The home page card for a request.
+  const sent = await s.siteRequest({ service: 'rentals', name: 'Testa Card', phone: '901-555-0100', email: 'card@example.com', games: ['giant-uno'], duration: 'day', rental_date: day(33), pickup_when: 'morning', return_when: 'after' });
+  const req = (await mod('functions/_lib/requests.mjs'));
+  const request = (await req.loadRequests(env)).find((r) => r.key === sent.row.request_key);
+  const made = await s.invoiceFor(request);
+  await s.db.prepare('UPDATE invoices SET due_date = ?2 WHERE id = ?1').bind(made.id, day(20)).run();
+  await s.post(`/admin/invoices/${made.id}/send`, { confirm: 'yes' });
+  must((await s.get('/admin/')).text.includes('data-agreement="waiting"'), 'the home card has no waiting line');
+  await agree({ code: await G.ensureCode(s.db, made.id) }, 'Testa Card');
+  must((await s.get('/admin/')).text.includes('data-agreement="agreed"'), 'the home card does not say Agreed');
+}
+{
+  // The agreement records cannot be read: the invoice still goes, without a link, and the card says so.
+  const id = await manual('Testa Broken', { customer_email: 'broken@example.com' });
+  const real = env.DB.prepare;
+  const quiet = console.error;
+  console.error = () => {};
+  env.DB.prepare = (sql) => { if (/invoice_agreements/.test(sql)) throw new Error('D1 down'); return real.call(env.DB, sql); };
+  const before = env.sent.length;
+  let res; let page;
+  try {
+    res = await s.post(`/admin/invoices/${id}/send`, { confirm: 'yes' });
+    page = await s.get(`/admin/invoices/${id}`);
+  } finally { env.DB.prepare = real; console.error = quiet; }
+  must(env.sent.length === before + 1 && !mailed().includes('/agree/'), `a failed read stopped the send, or sent a link (${res.status})`);
+  must(page.status === 200 && !page.text.includes('data-agreement="agreed"'), 'a failed read breaks the invoice page or claims Agreed');
+  must((await view(id)).includes('data-agreement="nolink"'), 'the card does not say the link is missing');
+}
+
 if (fails.length) {
   console.error(`validate_admin_agreement FAILED (${fails.length} of ${checks})`);
   for (const f of fails) console.error(` - ${f}`);
