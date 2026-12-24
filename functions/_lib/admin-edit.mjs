@@ -465,9 +465,17 @@ async function saveEventDate({ db, f, d, key, rk }) {
   }
   const warns = [];
   const today = d.today;
-  const { results: invs } = await db.prepare('SELECT id, number, status, sent_at, due_date FROM invoices WHERE request_key = ?1').bind(key).all();
+  const { results: invs } = await db.prepare('SELECT * FROM invoices WHERE request_key = ?1').bind(key).all();
   for (const inv of invs || []) {
-    if (inv.status === 'void' || !isDate(inv.due_date) || inv.due_date <= newDate) continue;
+    if (inv.status === 'void' || !isDate(inv.due_date)) continue;
+    // Paid after setup: the due day is the setup day, earlier or later, sent or not.
+    if (inv.balance_when === 'after') {
+      if (inv.due_date === newDate) continue;
+      await db.prepare("UPDATE invoices SET due_date = ?2, updated_at = datetime('now') WHERE id = ?1").bind(inv.id, newDate).run();
+      await log(db, key, changed(`Invoice${inv.number ? ` ${inv.number}` : ''} due date (after setup)`, shortDate(inv.due_date), shortDate(newDate)));
+      continue;
+    }
+    if (inv.due_date <= newDate) continue;
     if (inv.status === 'draft' && !inv.sent_at) {
       if (newDate < today) continue;
       await db.prepare("UPDATE invoices SET due_date = ?2, updated_at = datetime('now') WHERE id = ?1 AND status = 'draft' AND sent_at IS NULL").bind(inv.id, newDate).run();

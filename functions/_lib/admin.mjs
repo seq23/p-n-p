@@ -23,7 +23,7 @@ import * as VM2 from './views-messages.mjs';
 import { hasEmail } from './reminders.mjs';
 import { PRICE_TABLE, TRACK_TABLE, CONTACT } from './prices.mjs';
 import { renderInvoicePdf, textMessage } from './pdf.mjs';
-import { agreementsOn, linkToSend, markOpened, closeLink, cardStates, cardState, loadAgreement, agreementPdf } from './agreement.mjs';
+import { agreementsOn, agreementsReady, linkToSend, markOpened, closeLink, cardStates, cardState, loadAgreement, agreementPdf } from './agreement.mjs';
 import { keepSentCopy, sentCopies, sentCopy, sentFile } from './sent-copies.mjs';
 import { prefillLines, porchPrefill, isRentalInvoice, isRoomSetup } from './pricing.mjs';
 import { pickupNote, businessDelivery, withPermission } from './invoice-note.mjs';
@@ -399,6 +399,14 @@ async function saveAgreeFields(env, id, form) {
   const readyBy = clock('ready_by') === String(form.get('ready_by_from') || '') ? '' : clock('ready_by');
   await env.DB.prepare('UPDATE invoices SET balance_when = ?2, setup_start = ?3, ready_by = ?4, own_contract = ?5 WHERE id = ?1')
     .bind(id, form.get('balance_when') === 'after' ? 'after' : 'before', clock('setup_start'), readyBy, form.get('own_contract') === '1' ? 1 : 0).run();
+  // After setup: the rest is due the day of setup, never a day before it. A draft she has not sent has
+  // no booking yet, so the day comes from the same facts their page shows.
+  if (form.get('balance_when') === 'after') {
+    try {
+      const d = await loadAgreement(env, id);
+      if (d && d.facts.date && !d.facts.rental) await env.DB.prepare('UPDATE invoices SET due_date = ?2 WHERE id = ?1').bind(id, d.facts.date).run();
+    } catch (e) { console.error('after-setup due day not set', id, e && e.message); }
+  }
   // The photo ID box starts ticked or not from what is on file; only a changed tick is kept.
   const from = form.get('ask_id_from');
   const ask = form.get('ask_id') === '1' ? '1' : '0';
@@ -1501,6 +1509,12 @@ async function routeAdmin(context) {
       const on = form.get('weekly_summary') !== '0';
       await putSetting(env.DB, 'weekly_summary', on ? '1' : '0');
       return redirect(`/admin/settings?m=${encodeURIComponent(on ? 'Your week is back in the Monday email ✓' : 'The Monday email will not have Your week.')}`);
+    }
+    if (segs[1] === 'agree' && method === 'POST') {
+      const on = (await request.formData()).get('agree_page') === 'on';
+      if (on && !(await agreementsReady(env.DB))) return redirect(`/admin/settings?e=${encodeURIComponent('The agreement page is not ready yet, so it stays off. Ask for the database update to be run first.')}`);
+      await putSetting(env.DB, 'agree_page', on ? 'on' : 'off');
+      return redirect(`/admin/settings?m=${encodeURIComponent(on ? 'The agreement page is on ✓ The next invoice you send carries the link.' : 'The agreement page is off. Links already sent are closed.')}`);
     }
     if (segs[1] === 'todo' && method === 'POST') {
       const form = await request.formData();

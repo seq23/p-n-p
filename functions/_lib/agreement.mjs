@@ -13,7 +13,7 @@ import {
   AGREEMENT_VERSION, CONSENT, OWN_CONTRACT_CENTS, agreementSections, refundCutoff, memphisWall,
 } from './agreement-terms.mjs';
 import { b64url, sha256Hex, shortDate, needsPrice, FROM_EMAIL, ownerCopy, esc } from './util.mjs';
-import { prettyTime, bookingsFromInvoice, normName } from './calendar.mjs';
+import { prettyTime, bookingsFromInvoice, normName, SETUP_KINDS } from './calendar.mjs';
 import { payStepsOf, afterSetupWords, dollars } from './pay-steps.mjs';
 import { isRentalInvoice } from './pricing.mjs';
 import { DELIVERY_LINE, businessDelivery } from './invoice-note.mjs';
@@ -25,6 +25,15 @@ import { keepSentCopy } from './sent-copies.mjs';
 import { renderAgreementPdf } from './agreement-pdf.mjs';
 
 export const agreementsOn = (settings) => Boolean(settings) && settings.agree_page === 'on';
+
+// Switching on before the database update (migration 0038) would break saving an invoice.
+export async function agreementsReady(db) {
+  try {
+    await db.prepare('SELECT balance_when, agree_code FROM invoices LIMIT 1').first();
+    await db.prepare('SELECT id FROM invoice_agreements LIMIT 1').first();
+    return true;
+  } catch { return false; }
+}
 export const newCode = () => b64url(crypto.getRandomValues(new Uint8Array(16)));
 export const isCode = (s) => /^[A-Za-z0-9_-]{22}$/.test(String(s || ''));
 export const agreeUrl = (env, code) => `${(env && env.SITE_ORIGIN) || 'https://porchandparty901.com'}/agree/${code}`;
@@ -53,7 +62,6 @@ export async function closeLink(db, invoiceId) {
 }
 
 // ---- The facts on the page ----------------------------------------------------------------------
-const SETUP_KINDS = ['porch_install', 'party_setup', 'grazing_setup', 'other'];
 const where = (request) => String((((request && request.decor) || []).find((x) => x.label === 'Where is it?') || {}).value || '');
 const byDay = (a, b) => String(a.date).localeCompare(String(b.date));
 

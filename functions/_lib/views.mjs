@@ -2017,7 +2017,7 @@ const EDITOR_JS = `
     if(p!=='custom'&&p!=='none'&&dep)dep.value=(now/100).toFixed(2);
     txt('sum-sofar',fmt(t));txt('sum-total',fmt(t));
     txt('plan-amt-half',dol(Math.round(t/2))+' now · '+dol(t-Math.round(t/2))+' by the due date');txt('plan-amt-full',dol(t)+' now');txt('plan-amt-none','Nothing now · all '+dol(t)+' by the due date');
-    var due=form.querySelector('[name=due_date]').value,by=due?'by '+day(due):'by the due date',rows=[];
+    var due=form.querySelector('[name=due_date]').value,by=form.querySelector('[name=balance_when][value=after]:checked')?'after setup, once you look it over':(due?'by '+day(due):'by the due date'),rows=[];
     if(t>0&&now>=t)rows.push([1,'All of it · now',t]);else if(now<=0)rows.push([1,'All of it · '+by,t]);else{var dv=p==='custom'?dd2Val():'';rows.push([1,'Deposit · '+(dv?'by '+day(dv):'now')+' · holds the date',now],[2,'The rest · '+by,t-now]);}
     var dn=document.getElementById('dep-due-words');if(dn){var dv2=dd2Val();dn.textContent=dv2?'The deposit is due by '+day(dv2)+'.':'Today means the deposit is due now.';}
     var box=document.getElementById('pay-steps-live');
@@ -2650,10 +2650,15 @@ export function settingsPage({ settings, flash, error, hasQr, categories = [], p
     <p class="muted">Changing it signs out every other phone or computer.</p>
     <button class="btn" type="submit"${tip('set.passwordSave')}>Change password</button>
   </form>`;
+  const agreeOn = settings.agree_page === 'on';
+  const agree = `<div data-agree-switch><h3>Agreement page</h3>
+    <p>Adds a private link to each invoice text and email, where your customer reads the invoice and the rules and taps “I agree”. A job of $3,000 or more, or full planning, never gets that button. It is <strong>${agreeOn ? 'on' : 'off'}</strong>.</p>
+    <form method="post" action="/admin/settings/agree">${hiddenInputs({ agree_page: agreeOn ? 'off' : 'on' })}${act(`<button class="btn ghost" type="submit"${tip('set.agreeToggle')}>${agreeOn ? 'Turn the agreement page off' : 'Turn the agreement page on'}</button>`, 'set.agreeToggle')}</form>
+  </div>`;
   return layout('Settings', `<style>${SET_CSS}</style><h1>Settings</h1>
   <p><a class="btn inline ghost" href="/admin/pearl">Ask Pearl: on, off and this phone</a></p>
   ${flash ? `<div class="notice ok"><strong>${esc(flash)}</strong></div>` : ''}${error ? `<div class="notice err">${esc(error)}</div>` : ''}
-  ${setSec('pay', T.pay, 'How customers pay you: this goes on every invoice.', pay)}
+  ${setSec('pay', T.pay, 'How customers pay you: this goes on every invoice.', pay + agree)}
   ${setSec('emails', T.emails, 'Where your day list and emails go, the Monday summary, and how long website rentals are held.', emails)}
   ${setSec('inventory', T.inventory, 'Your rental games and items, In or Out today, have their own page.', inventory)}
   ${setSec('gcal', T.gcal, 'Shows all your bookings in your own Google Calendar.', gcal)}

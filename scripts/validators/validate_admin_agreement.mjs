@@ -19,6 +19,22 @@ const rows = (id) => count('SELECT COUNT(*) AS n FROM invoice_agreements WHERE i
 await U.putSetting(s.db, 'qr_png', 'iVBORw0KGgo=');
 await U.putSetting(s.db, 'qr_type', 'image/png');
 await U.putSetting(s.db, 'zelle', 'pay@example.com');
+// The Settings switch: off until she turns it on, and it refuses before the database update is run.
+{
+  const shown = async () => (await s.get('/admin/settings')).text;
+  const stored = async () => (await s.db.prepare("SELECT value FROM settings WHERE key = 'agree_page'").first())?.value;
+  must((await stored()) === undefined && (await shown()).includes('Turn the agreement page on'), 'the agreement page is not off by default');
+  await s.db.prepare('ALTER TABLE invoice_agreements RENAME TO invoice_agreements_away').run();
+  const early = await s.post('/admin/settings/agree', { agree_page: 'on' });
+  must(/not ready/.test(decodeURIComponent(early.location || '')) && (await stored()) === undefined, 'the switch turns on before the database update');
+  await s.db.prepare('ALTER TABLE invoice_agreements_away RENAME TO invoice_agreements').run();
+  await s.post('/admin/settings/agree', { agree_page: 'on' });
+  must((await stored()) === 'on' && (await shown()).includes('Turn the agreement page off'), 'the switch does not turn on');
+  await s.post('/admin/settings/agree', { agree_page: 'off' });
+  must((await stored()) === 'off', 'the switch does not turn off');
+  await s.post('/admin/settings/agree', {});
+  must((await stored()) === 'off', 'an empty post turns the agreement page on');
+}
 await U.putSetting(s.db, 'agree_page', 'on');
 
 const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -369,6 +385,38 @@ const edit = (id, over = {}) => s.post(`/admin/invoices/${id}`, { customer_name:
   const second = await G.ensureCode(s.db, marked);
   await s.post(`/admin/invoices/${marked}/status`, { action: 'texted' });
   must((await visit(second)).status === 200, 'Mark as sent does not open the page');
+}
+{
+  // Paid after setup: the due day is the setup day, so nothing calls it late before the next morning.
+  const N = await mod('functions/_lib/notpaid.mjs');
+  const got = await s.siteRequest({ service: 'party', party_event: 'Birthday', party_where: 'Home', event_date: day(6), location: 'Bartlett', name: 'Testa Afterpay', phone: '901-555-0142', email: 'testa.afterpay@example.com' });
+  must(got.row, 'the TEST request did not arrive');
+  const key = got.row.request_key;
+  const id = (await s.one('SELECT id FROM invoices WHERE request_key = ?1', key)).id;
+  await s.db.prepare('DELETE FROM bookings WHERE request_key = ?1').bind(key).run();
+  const dueDay = async () => (await invoiceRow(id)).due_date;
+  const after = { r: s.rk(key), customer_name: 'Testa Afterpay', customer_email: 'testa.afterpay@example.com', due_date: day(2), line_desc: ['Party setup'], line_qty: ['1'], line_price: ['260.00'], line_note: [''], line_refundable: ['0'], agree_fields: '1', balance_when: 'after' };
+  const newDay = (date) => s.post('/admin/requests/edit/event-date', { r: s.rk(key), date });
+  await edit(id, after);
+  must(await dueDay() === day(6), `after setup, saved with no booking yet: due ${await dueDay()}, the job is ${day(6)}`);
+  await newDay(day(8));
+  must(await dueDay() === day(8), `a later new date leaves an after-setup draft due early (${await dueDay()})`);
+  await s.post(`/admin/invoices/${id}/send`, { confirm: 'yes' });
+  must(await dueDay() === day(8), `sending moved the due day (${await dueDay()})`);
+  const row = await invoiceRow(id);
+  must(N.nextDue(row, 0, day(8)).words === 'Due today' && N.nextDue(row, 0, day(9)).words === '1 day late', 'called late on the wrong morning');
+  await newDay(day(11));
+  must(await dueDay() === day(11), `a later new date leaves a sent after-setup invoice due early (${await dueDay()})`);
+  const setup = await s.one("SELECT id FROM bookings WHERE request_key = ?1 AND kind = 'party_setup'", key);
+  await s.post(`/admin/calendar/bookings/${setup.id}/move`, { date: day(13) });
+  must(await dueDay() === day(13), `moving the setup booking leaves the due day behind (${await dueDay()})`);
+  // Saved with a typed earlier due date: the setup day wins again.
+  await edit(id, after);
+  must(await dueDay() === day(13), `an earlier typed due date stands on an after-setup invoice (${await dueDay()})`);
+  await edit(id, { ...after, balance_when: 'before' });
+  must(await dueDay() === day(2), 'paid before setup: her due date is changed');
+  await s.post(`/admin/calendar/bookings/${setup.id}/move`, { date: day(14) });
+  must(await dueDay() === day(2), `paid before setup: a moved booking changes the due date (${await dueDay()})`);
 }
 {
   const id = await manual('Testa Editor');
