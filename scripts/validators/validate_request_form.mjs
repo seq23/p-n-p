@@ -392,17 +392,20 @@ if (partyInv) { await s.post(`/admin/invoices/${partyInv.id}/status`, { action: 
 dash = await s.get('/admin/');
 const ready = dash.text.slice(dash.text.indexOf('data-ids-ready'), dash.text.indexOf('</section>', dash.text.indexOf('data-ids-ready')));
 must(ready.includes('Casey Path2') && !ready.includes('Casey Path1') && !ready.includes('Casey Path4'), 'IDs ready to delete does not list exactly the paid-in-full requests');
-// ONE code path deletes an ID (owner decision, 20 Oct 2026: IDs delete themselves 90 days after
-// they are ready): only id-auto.mjs deleteIdNow (and sweepOrphanPhotos, below) calls IDS.delete; the button (admin.mjs deleteId)
-// and the pnp-mailer cron (autoDeleteIds) both go through it, and nothing else in the mailer does.
+// ONE module deletes an ID (owner decision, 20 Oct 2026: IDs delete themselves 90 days after
+// they are ready): only id-auto.mjs calls IDS.delete, in three places and no others: deleteIdNow (all of a card's IDs: the
+// button admin.mjs deleteId and the pnp-mailer cron autoDeleteIds), deleteOneIdNow (23 Dec 2026: one file, only after the card
+// check, only from admin.mjs deleteOneId) and sweepOrphanPhotos (below). Nothing else in the mailer deletes.
 const mailerSrc = fs.readFileSync(path.join(ROOT, 'workers/pnp-mailer/src/index.js'), 'utf8');
 const iaSrc = (libSrc.find(([f]) => f === 'id-auto.mjs') || [, ''])[1];
 const adminSrc = (libSrc.find(([f]) => f === 'admin.mjs') || [, ''])[1];
 // The one other delete (9 Dec 2026): sweepOrphanPhotos, for photos NO request names (a failed save).
-must(libSrc.filter(([, t]) => /IDS\.delete\(/.test(t)).map(([f]) => f).join() === 'id-auto.mjs' && (iaSrc.match(/IDS\.delete\(/g) || []).length === 2
+must(libSrc.filter(([, t]) => /IDS\.delete\(/.test(t)).map(([f]) => f).join() === 'id-auto.mjs' && (iaSrc.match(/IDS\.delete\(/g) || []).length === 3
+  && /export async function deleteOneIdNow[\s\S]{0,600}if \(!onCard\(row\)\) return 'not-on-card';[\s\S]{0,200}IDS\.delete\(object\)/.test(iaSrc)
+  && /async function deleteOneId\(env, request\)[\s\S]{0,900}IA\.deleteOneIdNow\(/.test(adminSrc) && (adminSrc.match(/deleteOneIdNow\(/g) || []).length === 1 && !/deleteOneIdNow/.test(mailerSrc)
   && /export async function deleteIdNow[\s\S]{0,200}IDS\.delete\(/.test(iaSrc) && /export async function sweepOrphanPhotos[\s\S]{0,2200}if \(!dryRun\) for \(const k of orphans\) await env\.IDS\.delete\(k\)/.test(iaSrc) && /autoDeleteIds[\s\S]*deleteIdNow\(env, r\.key/.test(iaSrc)
   && /async function deleteId\(env, request\)[\s\S]{0,900}IA\.deleteIdNow\(/.test(adminSrc)
-  && !/IDS\.delete/.test(mailerSrc) && /autoDeleteIds\(env/.test(mailerSrc), 'an ID can be deleted by something other than the one deleteIdNow path (the button and the hourly cron)');
+  && !/IDS\.delete/.test(mailerSrc) && /autoDeleteIds\(env/.test(mailerSrc), 'an ID can be deleted outside the three checked paths in id-auto.mjs (delete all and the cron, delete one, the orphan sweep)');
 
 // ---- 4. Holds, availability, draft invoice ----------------------------------------------
 const rent = made.rentals;
