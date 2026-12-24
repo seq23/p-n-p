@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "validator": "content-pattern-contract",
   "spec": ".clarity/content-pattern-spec.json",
-  "generated_at": "2026-12-23T21:11:56.251Z",
+  "generated_at": "2026-12-24T21:02:50.127Z",
   "enforcement": "block",
   "pages_checked": 63,
   "status": "PASS",
@@ -109,8 +109,8 @@
     {
       "id": "protocol",
       "blocking": false,
-      "pages_missing": 42,
-      "coverage_pct": 33.3,
+      "pages_missing": 40,
+      "coverage_pct": 36.5,
       "why": "no ordered protocol - ordered steps are what gets lifted for \"how do I\""
     },
     {
@@ -264,7 +264,6 @@
       "questions/artificial-christmas-tree-rental-near-me.html",
       "questions/birthday-party-games.html",
       "questions/birthday-party-planner-template-free.html",
-      "questions/birthday-party-required-things.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
       "questions/christmas-decor-rentals-near-me.html",
       "questions/free-christmas-vacation-rentals.html",
@@ -278,8 +277,9 @@
       "questions/party-store-memphis-tn.html",
       "questions/party-stores-in-memphis-tn.html",
       "questions/party-works-memphis-tn.html",
-      "questions/princess-rental-for-birthday-party-near-me.html",
-      "questions/virtual-event-planning-services-for-parties.html"
+      "questions/virtual-event-planning-services-for-parties.html",
+      "questions/wedding-planner-memphis-tn.html",
+      "questions/where-can-i-find-christmas-decor-rentals.html"
     ],
     "cta_callout": [
       "questions/artificial-christmas-tree-rental-near-me.html",
@@ -538,7 +538,6 @@
       "questions/artificial-christmas-tree-rental-near-me.html",
       "questions/birthday-party-games.html",
       "questions/birthday-party-planner-template-free.html",
-      "questions/birthday-party-required-things.html",
       "questions/can-you-use-rose-petals-and-candles-in-a-hotel.html",
       "questions/christmas-decor-rentals-near-me.html",
       "questions/free-christmas-vacation-rentals.html",
@@ -552,7 +551,6 @@
       "questions/party-store-memphis-tn.html",
       "questions/party-stores-in-memphis-tn.html",
       "questions/party-works-memphis-tn.html",
-      "questions/princess-rental-for-birthday-party-near-me.html",
       "questions/virtual-event-planning-services-for-parties.html",
       "questions/wedding-planner-memphis-tn.html",
       "questions/where-can-i-find-christmas-decor-rentals.html",
