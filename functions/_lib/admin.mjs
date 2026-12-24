@@ -836,12 +836,19 @@ async function deleteId(env, request) {
   const form = await request.formData();
   const key = decodeKey(form.get('r'));
   const toEdit = idBackTo(form, key);
-  const row = key ? await env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at, name FROM requests WHERE request_key = ?1').bind(key).first() : null;
+  const row = key ? await env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at, extra_ids, name FROM requests WHERE request_key = ?1').bind(key).first() : null;
   if (!row) return redirect(`/admin/?e=${encodeURIComponent('That request was not found.')}`);
   if (row.id_deleted_at) return toEdit ? toEdit('m', 'That ID was already deleted.') : redirect(`/admin/?m=${encodeURIComponent('That ID was already deleted.')}`);
   const ip = request.headers.get('CF-Connecting-IP') || 'local';
   // The same code path the hourly cron uses (id-auto.mjs deleteIdNow).
-  await IA.deleteIdNow(env, key, row, { who: `signed-in admin (${ip})` });
+  let state = 'file-failed';
+  try { state = await IA.deleteIdNow(env, key, row, { who: `signed-in admin (${ip})` }); }
+  catch (e) { console.error(`ID_DELETE_FAILED: ${String((e && e.message) || e).slice(0, 160)}`); }
+  if (state !== 'deleted') {
+    const many = Boolean(row.extra_ids && row.extra_ids !== '[]');
+    const m = state === 'card-failed' ? `The ${many ? 'photos are' : 'photo is'} deleted, but the card did not update. Try again.` : `Couldn't delete ${many ? 'those IDs' : 'that ID'}, try again.`;
+    return toEdit ? toEdit('e', m) : redirect(`/admin/?e=${encodeURIComponent(m)}`);
+  }
   const msg = row.source !== 'google_form' ? 'ID deleted for good ✓' : 'ID removed from the card ✓ Also delete the photo from the ID folder in Google Drive (Open ID folder at the top).';
   return toEdit ? toEdit('m', msg) : redirect(`/admin/?m=${encodeURIComponent(msg)}`);
 }

@@ -11,8 +11,10 @@
  *  4. two taps or two phones at once bring a deleted ID back or take a second one;
  *  5. the next ID does not move up (so the card and the 90-day delete lose it), the last one does not
  *     end like delete-all, or a Google Form Drive photo is marked gone;
- *  6. delete-all, or the date line when storage cannot be read, breaks.
- * Rule 0: fewer than 45 checks is a failure.
+ *  6. delete-all, or the date line when storage cannot be read, breaks;
+ *  7. "Delete all IDs", a deleted card or the hourly 90-day delete marks an ID deleted while storage is
+ *     missing or failing, drops the photo that did not go from the card, or does not try it again.
+ * Rule 0: fewer than 80 checks is a failure.
  */
 import { mod } from './lib/admin_harness.mjs';
 import { session } from './lib/admin_scenario.mjs';
@@ -197,6 +199,138 @@ now = await row(other.key);
 must(other.ids.every((o) => !env.idObjects.has(o)) && now.id_deleted_at && !now.id_object && !now.extra_ids, 'Delete all IDs: an ID was left');
 must(keysOf(await row(mo.key)).every((o) => env.idObjects.has(o)) && env.idObjects.has(solo.ids[0]), 'Delete all IDs: it reached another customer');
 
-if (checks < 45) errors.push(`Rule 0: only ${checks} checks ran`);
+// ---- 7. Delete all, a deleted card and the 90-day delete never claim what did not happen ----------
+const NOPE = "Couldn't delete those IDs, try again.";
+const fake = env.IDS;
+const trueDelete = fake.delete;
+const failOn = (...keys) => { fake.delete = async (k) => { if (!keys.length || keys.includes(k)) throw new Error('R2 is down'); return trueDelete(k); }; };
+const heal = () => { env.IDS = fake; fake.delete = trueDelete; };
+const delAll = (key) => post('/admin/requests/id/delete', { r: rk(key) });
+const same = async (key, before) => JSON.stringify(await row(key)) === JSON.stringify(before);
+const allThere = (ids) => ids.every((o) => env.idObjects.has(o));
+const allGone = (ids) => ids.every((o) => !env.idObjects.has(o));
+const deletedLines = async (key) => (await one("SELECT COUNT(*) AS n FROM request_events WHERE request_key = ?1 AND (what LIKE '%deleted%' OR what LIKE '%Deleted%')", key)).n;
+
+for (const [how, breakIt] of [['not connected', () => { env.IDS = undefined; }], ['failing', () => failOn()]]) {
+  for (const n of [3, 1]) {
+    const x = await customer(`Nia${how === 'failing' ? 'f' : 'n'}${n} Sample`, n);
+    const before = await row(x.key);
+    breakIt();
+    const res = await delAll(x.key);
+    heal();
+    must(res.status === 303 && /[?&]e=/.test(res.location) && said(res) === (n > 1 ? NOPE : "Couldn't delete that ID, try again."), `storage ${how}, ${n} ID: said "${said(res)}" (${res.status})`);
+    must(await same(x.key, before) && allThere(x.ids) && !before.id_deleted_at, `storage ${how}, ${n} ID: the card or a photo changed`);
+    must(await deletedLines(x.key) === 0, `storage ${how}, ${n} ID: the history says something was deleted`);
+    const again = await delAll(x.key);
+    now = await row(x.key);
+    must(/deleted for good/.test(said(again)) && now.id_deleted_at && !keysOf(now).length && allGone(x.ids), `storage back, ${n} ID: the second tap did not finish`);
+  }
+}
+
+// One file of three fails: the other two go, the card keeps the one that is left.
+for (const stuck of [0, 1, 2]) {
+  const x = await customer(`Lee${stuck} Sample`, 3);
+  failOn(x.ids[stuck]);
+  const res = await delAll(x.key);
+  heal();
+  now = await row(x.key);
+  must(said(res) === NOPE, `ID ${stuck + 1} of 3 fails: said "${said(res)}"`);
+  must(!now.id_deleted_at && JSON.stringify(keysOf(now)) === JSON.stringify([x.ids[stuck]]) && now.id_object === x.ids[stuck], `ID ${stuck + 1} of 3 fails: the card kept ${JSON.stringify(keysOf(now))}, deleted_at ${now.id_deleted_at}`);
+  must(env.idObjects.has(x.ids[stuck]) && allGone(x.ids.filter((_, i) => i !== stuck)), `ID ${stuck + 1} of 3 fails: the wrong files are left`);
+  must(/data-help="card.idDelete"[^>]*>Delete this ID</.test(await card(x.key)), `ID ${stuck + 1} of 3 fails: the card no longer offers to delete what is left`);
+  await delAll(x.key);
+  must((await row(x.key)).id_deleted_at && allGone(x.ids), `ID ${stuck + 1} of 3 fails: the next tap did not finish`);
+}
+
+// The photos go but the card does not save: it says so, and the next tap finishes.
+{
+  const x = await customer('Vic Carddown', 2);
+  const prepare = db.prepare.bind(db);
+  db.prepare = (sql) => { if (/UPDATE requests SET id_object/.test(sql)) throw new Error('D1 is down'); return prepare(sql); };
+  const res = await delAll(x.key);
+  db.prepare = prepare;
+  must(/[?&]e=/.test(res.location) && /card did not update/.test(said(res)) && !(await row(x.key)).id_deleted_at, `card write fails: said "${said(res)}"`);
+  await delAll(x.key);
+  must((await row(x.key)).id_deleted_at && !keysOf(await row(x.key)).length, 'card write fails: the next tap did not finish');
+}
+
+// A new ID added while delete-all is running stays on the card: not marked deleted.
+{
+  const x = await customer('Ray Racer', 2);
+  let added = false;
+  fake.delete = async (k) => { if (!added) { added = true; await addId(x.key, JPG(99), 'image/jpeg'); } return trueDelete(k); };
+  await delAll(x.key);
+  heal();
+  now = await row(x.key);
+  must(added && !now.id_deleted_at && keysOf(now).length === 1 && !x.ids.includes(keysOf(now)[0]) && allThere(keysOf(now)) && allGone(x.ids), `an ID added during delete-all: card has ${JSON.stringify(keysOf(now))}, deleted_at ${now.id_deleted_at}`);
+}
+
+// An old Google Form request with only a Drive link has nothing stored: "I deleted it" still works.
+{
+  const x = await customer('Gil Drive', 1);
+  await db.prepare("UPDATE requests SET source = 'google_form', raw_row = ?2, id_object = NULL, id_file = 'https://drive.google.com/open?id=fake' WHERE request_key = ?1").bind(x.key, raw).run();
+  env.IDS = undefined;
+  const res = await delAll(x.key);
+  heal();
+  must(/removed from the card/.test(said(res)) && (await row(x.key)).id_deleted_at, `Drive-only card with no storage: said "${said(res)}"`);
+}
+
+// Deleting a card takes its IDs: if they do not go, the card stays.
+const gone = async (key) => Boolean((await one('SELECT deleted_at FROM requests WHERE request_key = ?1', key)).deleted_at);
+const putAway = async (name, n = 2) => { const x = await customer(name, n); await post('/admin/requests/archive', { r: rk(x.key) }); return x; };
+for (const [how, breakIt] of [['not connected', () => { env.IDS = undefined; }], ['failing', () => failOn()]]) {
+  const x = await putAway(`Cam${how === 'failing' ? 'f' : 'n'} Sample`);
+  const before = await row(x.key);
+  breakIt();
+  const res = await post('/admin/requests/delete', { r: rk(x.key), confirm: 'yes' });
+  heal();
+  must(/[?&]e=/.test(res.location) && said(res) === 'The card was not deleted: its ID photo would not delete. Try again.', `delete card, storage ${how}: said "${said(res)}"`);
+  must(!(await gone(x.key)) && await same(x.key, before) && allThere(x.ids), `delete card, storage ${how}: the card or an ID went`);
+  await post('/admin/requests/delete', { r: rk(x.key), confirm: 'yes' });
+  must(await gone(x.key) && allGone(x.ids), `delete card, storage back: it did not finish`);
+}
+{
+  const stuck = await putAway('Sam Stuck');
+  const fine = await putAway('Fay Fine');
+  const n = Number(((await get('/admin/?pa=1')).text.match(/data-delete-all="putaway"[^>]*>[\s\S]*?Delete all (\d+) put-away card/) || [])[1]);
+  failOn(stuck.ids[0]);
+  const res = await post('/admin/requests/delete-all', { group: 'putaway', n: String(n), confirm: 'yes' });
+  heal();
+  must(n >= 2 && /[?&]e=/.test(res.location) && said(res) === `Deleted ${n - 1}. Kept 1 whose ID photos would not delete. Try again.`, `Delete all cards with one stuck: said "${said(res)}" of ${n}`);
+  must(!(await gone(stuck.key)) && env.idObjects.has(stuck.ids[0]) && !(await row(stuck.key)).id_deleted_at, 'Delete all cards: the stuck card or its ID went');
+  must(await gone(fine.key) && allGone(fine.ids), 'Delete all cards: one stuck card stopped the others');
+}
+
+// The hourly 90-day delete.
+{
+  const due = async (name, n) => {
+    const x = await customer(name, n);
+    await post('/admin/requests/cancel', { r: rk(x.key) });
+    await db.prepare('UPDATE requests SET id_ready_since = ?2 WHERE request_key = ?1').bind(x.key, '2000-01-01 00:00:00').run();
+    return x;
+  };
+  const a = await due('Ann Due', 2);
+  const b = await due('Bo Due', 1);
+  const before = [await row(a.key), await row(b.key)];
+  for (const [how, breakIt] of [['not connected', () => { env.IDS = undefined; }], ['failing', () => failOn()]]) {
+    breakIt();
+    const run = await IA.autoDeleteIds(env);
+    heal();
+    must(run.ok === false && !run.deleted, `cron, storage ${how}: reported ${JSON.stringify(run)}`);
+    must(await same(a.key, before[0]) && await same(b.key, before[1]) && allThere([...a.ids, ...b.ids]), `cron, storage ${how}: a card or photo changed`);
+  }
+  failOn(a.ids[0]);
+  let run = await IA.autoDeleteIds(env);
+  heal();
+  now = await row(a.key);
+  must(run.ok === false && run.failed === 1 && run.deleted === 1, `cron, one card stuck: reported ${JSON.stringify(run)}`);
+  must(!now.id_deleted_at && JSON.stringify(keysOf(now)) === JSON.stringify([a.ids[0]]) && now.id_ready_since === before[0].id_ready_since && env.idObjects.has(a.ids[0]), 'cron, one file stuck: the card did not keep it, or it is no longer due');
+  must((await row(b.key)).id_deleted_at && allGone(b.ids), 'cron: one stuck card stopped the next one');
+  run = await IA.autoDeleteIds(env);
+  const done = await one('SELECT id_deleted_at, id_deleted_auto FROM requests WHERE request_key = ?1', a.key);
+  must(run.ok === true && run.deleted === 1 && run.failed === 0 && done.id_deleted_at && done.id_deleted_auto === 1 && allGone(a.ids), `cron, next hour: did not retry (${JSON.stringify(run)})`);
+}
+
+if (checks < 80) errors.push(`Rule 0: only ${checks} checks ran`);
 if (errors.length) { console.error(`validate_admin_id_delete_one FAILED (${errors.length}):\n- ${errors.join('\n- ')}`); process.exit(1); }
 console.log(`validate_admin_id_delete_one OK (${checks} checks)`);
