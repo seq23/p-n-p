@@ -169,9 +169,9 @@
       "route": "/services/party-decor-memphis",
       "rendered_file": "services/party-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "11f1a518e744558a55e4f119847725a989c9022e6511b8edf041c6d2cb48843a",
-      "cache_file": "data/release/frozen_accepted_outputs/11f1a518e744558a55e4f119847725a989c9022e6511b8edf041c6d2cb48843a.html.gz",
-      "cache_sha256": "107cfd3cbd8472b6f64eca07d92c863551b6eeee42d8f802e1da8eaa2f79e986",
+      "accepted_sha256": "532f439697de30af6a935501eeba2dee444adf9584438f7dfbbf90c74b5427e6",
+      "cache_file": "data/release/frozen_accepted_outputs/532f439697de30af6a935501eeba2dee444adf9584438f7dfbbf90c74b5427e6.html.gz",
+      "cache_sha256": "4c9c978749dc8ca077e72428b54be37d7d526c11a07aea8c81ca603ef3cc05fa",
       "accepted_at": "2026-07-24"
     },
     {
