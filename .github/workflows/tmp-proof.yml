@@ -1,0 +1,37 @@
+name: tmp pearl money proof
+on:
+  push:
+    branches: ['tmp/pearl-proof-321']
+permissions:
+  contents: read
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: endings validator and related validators
+            run: node --no-warnings scripts/validators/validate_admin_endings.mjs > endings.log 2>&1 || { grep -v TURNSTILE endings.log | tail -20; exit 1; }; echo endings passed; python3 -I tmp-proof/run_related.py
+          - name: money mutations, every one must go red
+            run: node tmp-proof/mutate_money.mjs
+          - name: money screenshots
+            run: node --no-warnings tmp-proof/shots_money.mjs
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+      - run: npm ci
+      - name: proof
+        env:
+          PROOF: ${{ matrix.run }}
+        run: bash -c "$PROOF"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures
+          path: proof-pictures
+          if-no-files-found: ignore
