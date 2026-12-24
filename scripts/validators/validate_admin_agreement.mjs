@@ -53,6 +53,15 @@ async function invoice(name, { price = '260.00', send = true, due = day(20), ema
   return { id, code };
 }
 
+// An invoice with no job day saved still shows the due day the invoice itself gives.
+{
+  const f = { date: '', dueDate: '2027-01-20', after: false, rental: false };
+  must(G.restWhen(f) === 'by Wed 20 Jan', `no job day: the due day is dropped (${G.restWhen(f)})`);
+  must(G.restWhen({ ...f, dueDate: '' }) === 'before we start setting up', 'no job day and no due day: wrong words');
+  must(!/by Wed 20 Jan/.test(G.restWhen({ ...f, after: true })), 'paid after setup: a due day is shown instead');
+  must(/before we start setting up/.test(G.restWhen({ ...f, date: '2027-01-20' })), 'due on the job day: wrong words');
+}
+
 // The day of the job, as the calendar holds it.
 const book = (id, date) => s.db.prepare("INSERT INTO bookings (kind, date, invoice_id) VALUES ('party_setup', ?2, ?1)").bind(id, date).run();
 
