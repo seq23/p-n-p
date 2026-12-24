@@ -186,6 +186,34 @@ function dictated(sentence, name, who) {
   return lead ? trimmed(tail.slice(lead[0].length)) : '';
 }
 
+// A colon, dash or quote mark straight after the name: everything after it is her message.
+const MARKED = /^\s*(?:[:–—"“]|-\s)/;
+// "let Ann know about the deposit" says what to write about, not what to write.
+const TOPIC = /^(?:about|regarding|concerning|re)\b:?\s+(?!(?:\d|to\b|a\s+few|a\s+couple|an?\s+(?:hour|half|minute)|half\b|one\b|two\b|three\b|four\b|five\b|ten\b|fifteen\b|twenty\b|thirty\b|forty\b|fifty\b))/i;
+// "the running late text" names a saved text. Anything more is her message, and hers wins.
+const AROUND = new Set(['the', 'a', 'an', 'my', 'our', 'that', 'saved', 'quick', 'ready', 'text', 'message', 'reminder', 'one']);
+function namesSaved(own, item) {
+  const of = new Set(words(`${item.id} ${item.t}`));
+  return words(own).every((w) => AROUND.has(w) || of.has(w));
+}
+
+// Code's own stop, behind the model's own reading: a "not" sitting on the command itself never
+// ends in a card ("do not text Dana"). A "not" anywhere else is left alone, because "Dana can't
+// make it, text her" and "tell Dana not to park there" both ask for something.
+const HELD_VERB = '(?:text|tell|message|send|let|remind|write|note|add|ask|mark|check|tick|record|log|save|make|create|draft|call|change|move|set|put|update|mind)(?:s|ed|ing)?';
+const BETWEEN = '(?:\\s+(?:need|needs|to|want|you|me|go|ahead|and|even|please|actually|yet|have|be|bother))*';
+const NEGATION = new RegExp(`(?<![\\p{L}\\p{N}])(?:not|never|no|dont|cannot|cant|wont|shouldnt|[a-z]+n't)${BETWEEN}\\s+${HELD_VERB}(?![\\p{L}\\p{N}'])`, 'iu');
+const FIRST_VERB = new RegExp(`(?<![\\p{L}\\p{N}'])${HELD_VERB}(?![\\p{L}\\p{N}'])`, 'iu');
+function heldOff(tool, question) {
+  const text = straight(question);
+  const no = NEGATION.exec(text);
+  if (!no) return false;
+  // In a note or a text her words may say "not" themselves: only the first command counts.
+  if (tool !== 'add_note' && tool !== 'draft_text') return true;
+  const first = FIRST_VERB.exec(text);
+  return first.index >= no.index;
+}
+
 function herWhole(copy, question, name, who) {
   if (!plain(copy)) return '';
   const rest = afterName(question, name, who);
@@ -278,14 +306,19 @@ const PLAN = {
     const told = sentence ? dictated(sentence, d.r.name, inputs.who) : '';
     // Cut off at the limit: part of what she dictated is missing.
     if (told && ctx.cut) return again(ACT_SAY.tooLong);
-    const own = told || (inputs.words ? typedBy(inputs, 'words', ctx, d.r.name) : '');
+    let own = told || (inputs.words ? typedBy(inputs, 'words', ctx, d.r.name) : '');
+    const tail = sentence && !told ? tailAfter(sentence, d.r.name, inputs.who) : '';
+    if (MARKED.test(tail)) own = ctx.cut ? '' : trimmed(tail);
+    const topic = !told && !MARKED.test(tail) && TOPIC.test(own || trimmed(tail));
+    if (topic) own = '';
     // Words of hers that could not be copied whole never turn into a saved text: she is asked again.
-    if (inputs.words && !own && !inputs.quick) return again(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.textWords);
+    const lost = Boolean(inputs.words) && !own && !topic;
+    if (lost && !inputs.quick) return again(ctx.cut ? ACT_SAY.tooLong : ACT_SAY.textWords);
     if (!own && sentence && !meantFor(sentence, d.r.name, inputs.who)) return again(ACT_SAY.textWho);
     if (phoneDigits(d.r.phone).length !== 10) return say(`There is no phone number on file for ${shortName(d.r.name)}, so I can't start a text.`, [cardLink(job.key)]);
-    let q = told || (inputs.words && !own) ? null : items.find((x) => x.id === inputs.quick);
-    // A ready-made text with a blank never takes the place of words she typed herself.
-    if (q && own && fullText(q, c).includes(BLANK)) q = null;
+    let q = told || lost ? null : items.find((x) => x.id === inputs.quick);
+    // Her exact words win over a saved text, unless all they do is name it.
+    if (q && own) { if (namesSaved(own, q)) own = ''; else q = null; }
     const words = q ? '' : own;
     const asked = sentence ? { said: sentence, who: inputs.who || '' } : {};
     if (!q && !words) return say('Which text?', menu.best.items.map((x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id, ...asked } })));
@@ -331,11 +364,12 @@ export async function propose(env, tool, inputs, ctx, copy) {
   const ready = await db.prepare('SELECT 1 FROM pearl_actions UNION ALL SELECT hidden_at FROM booking_notes LIMIT 1').first().then(() => true, (e) => { if (/no such (table|column)/i.test(String(e && e.message))) return false; throw e; });
   if (!ready) return { say: ACT_SAY.notYet, buttons: [{ label: 'Open the home page', href: '/admin/' }] };
   const own = tool === 'add_note' ? 'note' : (tool === 'draft_text' ? 'words' : '');
+  if (!ctx.tapped && heldOff(tool, ctx.question)) return again(SAY.heldOff).answer;
   // A "her" inside the message never stands for whoever was opened last.
   if (own && !ctx.tapped && words(inputs.who).some((w) => RECIPIENT.has(w)) && !TO_THEM.test(straight(ctx.question))) {
     return again(own === 'note' ? ACT_SAY.noteWords : ACT_SAY.textWords).answer;
   }
-  const found = await findJob(db, tool, { who: inputs.who, pick: inputs.pick }, ctx);
+  const found = await findJob(db, tool, { who: inputs.who, pick: inputs.pick }, { ...ctx, changing: true });
   if (found.answer) {
     // "Which Dana?" keeps what was asked for, so one tap on a name is enough. A copy that is not how
     // her sentence ends cannot be hers whole, whoever she picks, so she is asked to type it again.

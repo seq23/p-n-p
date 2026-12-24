@@ -523,6 +523,8 @@ const MAY_IMPORT = new Set(['calendar#deliveryAddress', 'calendar#addDays', 'cal
   // Part B: the chat may offer a card and pass its tap on. The writing is all in pearl-actions.mjs.
   'pearl-actions#ACTIONS', 'pearl-actions#ACT_SAY', 'pearl-actions#propose', 'pearl-actions#confirm', 'pearl-actions#cancel', 'pearl-actions#undo', 'pearl-actions#purgeActions']);
 // pearl-actions.mjs alone records and changes, through the rules the admin's own buttons use.
+// Pure helpers for the page she is on and the header button.
+for (const n of ['util#fromB64urlText', 'pearl-views#PEARL_TOP']) MAY_IMPORT.add(n);
 const MAY_ACT = new Set([...MAY_IMPORT, 'util#lineTotal', 'util#invoiceTotal', 'util#needsPrice', 'admin-edit#loadEdit', 'auto-draft#previewAutoDraft',
   'auto-draft#makeAutoDraft', 'auto-draft#hasInvoice', 'steps#tickHow', 'steps#applyTick', 'steps#setHandTick', 'steps#markCalled', 'steps#stepLabel',
   'steps#MONEY_STEPS', 'calendar#addNote', 'requests#logEvent', 'quick-texts#menuFor', 'quick-texts#fullText', 'quick-texts#quickCtx',

@@ -260,7 +260,9 @@ must(long.length > 300 && noCard(x, A.ACT_SAY.tooLong), `a cut off sentence got 
 x = await ask('text Omar do not pay until we call', 'Omar', { words: 'pay until we call', quick: 'got' });
 must(!x.card && x.say === 'Which text?' && (x.buttons || []).every((b) => b.inputs?.quick), `a saved text stood in for her words: ${all(x)}`);
 x = await ask('text Omar thanks', 'Omar', { words: 'thanks', quick: 'got' });
-must(Boolean(x.card) && !/your words/.test(x.card.warning), `a saved text she asked for was not used: ${all(x)}`);
+must(x.card?.quote.startsWith('thanks\n'), `a saved text stood in for the word she typed: ${all(x)}`);
+x = await ask('send Omar the got your message text', 'Omar', { words: 'the got your message text', quick: 'got' });
+must(Boolean(x.card) && !/your words/.test(x.card.warning), `a saved text she named was not used: ${all(x)}`);
 // Through "which Dana?" the same rule holds, whichever Dana she taps.
 x = await ask('text Dana do not ring the bell', 'Dana', { words: 'do not ring the bell' });
 let pick = await tap({ tool: 'draft_text', ...x.buttons[0].inputs });
@@ -371,7 +373,6 @@ for (const [q, who, words] of [
   ['text Omar do not tell Dana Reed we moved it', 'Dana Reed', 'we moved it'],
   ['text Omar that Dana Reed is coming', 'Dana Reed', 'is coming'],
   ['text Omar, Dana Price is ready', 'Dana Price', 'is ready'],
-  ['do not text Omar we are late', 'Omar', 'we are late'],
 ]) {
   await typed('find Kit', { tool: 'find_job', who: 'Kit' });
   x = await ask(q, who, { words });
@@ -416,7 +417,7 @@ for (const [q, who, more] of [
 ]) {
   await typed('find Kit', { tool: 'find_job', who: 'Kit' });
   x = await ask(q, who, more);
-  must(noCard(x, A.ACT_SAY.textWho) && x.again === true, `a saved text went to a customer she did not name: ${q} / ${who} ${all(x)}`);
+  must([A.ACT_SAY.textWho, 'Which customer?'].some((say) => noCard(x, say)) && x.again === true, `a saved text went to a customer she did not name: ${q} / ${who} ${all(x)}`);
 }
 x = await ask('text Omar that Dana is coming', 'Dana', { quick: 'omw' });
 pick = await tap({ tool: 'draft_text', ...(x.buttons?.[0]?.inputs || {}) });
@@ -480,7 +481,7 @@ must(x.card?.quote === said('that we are late'), `"that" was taken out of her wo
 x = await ask('text Omar: say hi to your mom', 'Omar', { words: 'say hi to your mom' });
 must(x.card?.quote === said('say hi to your mom'), `words after a colon were cut: ${all(x)}`);
 x = await ask('text Omar: say hi to your mom', 'Omar', { words: 'hi to your mom' });
-must(noCard(x, A.ACT_SAY.textWords), `a text that lost a word got a card: ${all(x)}`);
+must(x.card?.quote === said('say hi to your mom'), `a word the model dropped is missing from the text: ${all(x)}`);
 x = await ask('text Omar: saying goodbye is hard', 'Omar', { words: 'saying goodbye is hard' });
 must(x.card?.quote === said('saying goodbye is hard'), `"saying" after a colon was cut: ${all(x)}`);
 x = await ask('text Omar sayings are fun', 'Omar', { words: 'sayings are fun' });
