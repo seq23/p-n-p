@@ -29,7 +29,8 @@ env.IDS = bucket;
 // The same under Delete all cards.
 const b = await make('Bo Sample');
 const n = Number(((await get('/admin/?pa=1')).text.match(/data-delete-all="putaway"[^>]*>[\s\S]*?Delete all (\d+) put-away card/) || [])[1]);
-during('delete', () => addId(b, 32));
+const bId = (await one('SELECT id_object FROM requests WHERE request_key = ?1', b)).id_object;
+env.IDS = { ...bucket, delete: async (k) => { if (k === bId) { env.IDS = bucket; await addId(b, 32); } return bucket.delete(k); } };
 const allCards = await page(await post('/admin/requests/delete-all', { group: 'putaway', n: String(n), confirm: 'yes' }));
 env.IDS = bucket;
 
