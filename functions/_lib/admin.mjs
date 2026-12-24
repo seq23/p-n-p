@@ -686,7 +686,7 @@ export async function sendInvoiceCopy(env, { invoiceId, to, key }) {
   if (linked) await opened(env, invoice.id);
   let pdfBytes = null;
   try { pdfBytes = await invoicePdf(env, written.invoice, lines, settings); } catch (e) { console.error('sent copy pdf', e && e.message); }
-  const kept =await keepSentCopy(env, { invoiceId: invoice.id, payload, pdfBytes, tag: key.slice(0, 8) });
+  const kept = await keepSentCopy(env, { invoiceId: invoice.id, payload, pdfBytes, tag: key.slice(0, 8) });
   try {
     await env.DB.prepare("UPDATE invoice_copy_sends SET state = 'sent', sent_copy_id = (SELECT id FROM invoice_sent_copies WHERE r2_prefix = ?2) WHERE send_key = ?1").bind(key, kept.prefix || '').run();
   } catch (e) { console.error('copy log', invoice.id, e && e.message); }

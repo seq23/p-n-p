@@ -69,7 +69,7 @@ async function visit(code, { method = 'GET', query = '', form = null, headers = 
   const bytes = new Uint8Array(await res.arrayBuffer());
   return { status: res.status, headers: res.headers, location: res.headers.get('Location') || '', bytes, text: new TextDecoder().decode(bytes) };
 }
-const fingerprintOn = (html) => (html.match(/name="f" value="([0-9a-f]+)"/) || [])[1] || '';
+const fingerprintOn = (html) => (html.match(/name="f" value="([^"]+)"/) || [])[1] || '';
 async function agree(inv, name = 'Testa Person', extra = {}) {
   const page = await visit(inv.code);
   return visit(inv.code, { method: 'POST', form: { action: 'agree', f: fingerprintOn(page.text), name }, ...extra });
@@ -152,6 +152,56 @@ const main = await invoice('Testa Person');
   const fresh = await visit(inv.code, { query: '?n=changed' });
   must(fresh.text.includes('Your invoice was just updated') && fresh.text.includes('$400'), 'the new price is not shown after an edit');
   must(await rows(inv.id) === 0, 'a refused tap wrote a row');
+}
+
+// ---- 3b. What was on screen is what is recorded: the 48-hour line and the wording's date ----------
+{
+  const T = await mod('functions/_lib/agreement-terms.mjs');
+  const clock = async (ms, run) => {
+    const real = Date.now;
+    Date.now = () => ms;
+    try { return await run(); } finally { Date.now = real; }
+  };
+  const job = async (name) => {
+    const inv = await invoice(name, { due: day(5) });
+    await book(inv.id, day(5));
+    const { cutoff } = (await G.loadAgreement(env, inv.id)).facts;
+    return { inv, cut: T.memphisInstant(cutoff.date, cutoff.time) };
+  };
+  const send = (inv, f) => visit(inv.code, { method: 'POST', form: { action: 'agree', f, name: 'Testa Person' } });
+  const saved = async (id) => (await G.latestAgreement(s.db, id));
+
+  // Loaded an hour before the line, tapped an hour after it.
+  const { inv, cut } = await job('Testa Cutoff');
+  const early = await clock(cut - 3600000, () => visit(inv.code));
+  must(!early.text.includes(T.LATE_CANCEL), 'the page before the cut-off already shows the late words');
+  const late = await clock(cut + 3600000, () => send(inv, fingerprintOn(early.text)));
+  must(late.location.endsWith('?n=reread'), 'a tap after the cut-off on the earlier page was not sent back');
+  must(await rows(inv.id) === 0, 'a tap after the cut-off recorded words the customer never saw');
+  const again = await clock(cut + 3600000, () => visit(inv.code, { query: '?n=reread' }));
+  must(again.text.includes(T.LATE_CANCEL), 'the page sent back to after the cut-off does not show the late words');
+  must(again.text.includes('your tap was not saved') && !again.text.includes('just updated'), 'the page says the invoice changed when only the cut-off passed');
+  const second = await clock(cut + 3600000, () => send(inv, fingerprintOn(again.text)));
+  must(!second.location.includes('?') && await rows(inv.id) === 1, 'the second tap on the late page was not recorded');
+  const d = await G.loadAgreement(env, inv.id);
+  const frozen = JSON.stringify(JSON.parse((await saved(inv.id)).snapshot).sections);
+  must(frozen === JSON.stringify(T.agreementSections(d.facts, { at: cut + 3600000 })) && frozen !== JSON.stringify(T.agreementSections(d.facts, { at: cut - 3600000 })), 'the saved copy does not hold the late words');
+
+  // Agreed before the line: still agreed after it, on the page and on her card.
+  const kept = await job('Testa Stands');
+  await clock(kept.cut - 3600000, async () => send(kept.inv, fingerprintOn((await visit(kept.inv.code)).text)));
+  must(await rows(kept.inv.id) === 1, 'the tap before the cut-off was not recorded');
+  const after = await G.loadAgreement(env, kept.inv.id);
+  must((await saved(kept.inv.id)).fingerprint === after.fingerprint, 'the saved fingerprint holds more than the invoice facts');
+  must(G.pageState(after, await U.getSettings(s.db), kept.cut + 3600000) === 'agreed', 'an agreement made before the cut-off no longer reads Agreed after it');
+  must(G.cardState(after).kind === 'agreed', 'the card flips after the cut-off');
+
+  // A page from an older wording is refused.
+  const old = await job('Testa Oldwords');
+  const f = fingerprintOn((await visit(old.inv.code)).text);
+  const before = f.replace(T.AGREEMENT_VERSION, '2025-01-01');
+  must(before !== f, 'the form does not carry the wording version');
+  must((await send(old.inv, before)).location.endsWith('?n=reread') && await rows(old.inv.id) === 0, 'a tap on an older wording was recorded');
 }
 
 // ---- 4. An edit that lands between the read and the write records nothing -------------------------

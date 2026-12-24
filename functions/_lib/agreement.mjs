@@ -4,13 +4,13 @@
 // is made from that row. The words are agreement-terms.mjs.
 //
 // Two rules everything here keeps:
-//   1. A row is written only for exactly what was on screen: the form carries the fingerprint, and
-//      the INSERT itself re-checks the invoice's stamp, so an edit landing between load and tap
-//      records nothing.
+//   1. A row is written only for exactly what was on screen: the form carries the fingerprint, the
+//      wording's date and whether the 48-hour line had passed (shownKey), and the INSERT itself
+//      re-checks the invoice's stamp, so an edit landing between load and tap records nothing.
 //   2. Nothing here changes an invoice's money, lines or bookings. A customer can only agree, and
 //      add a photo ID.
 import {
-  AGREEMENT_VERSION, CONSENT, OWN_CONTRACT_CENTS, agreementSections, refundCutoff, memphisWall,
+  AGREEMENT_VERSION, CONSENT, OWN_CONTRACT_CENTS, agreementSections, refundCutoff, memphisWall, shownKey,
 } from './agreement-terms.mjs';
 import { b64url, sha256Hex, shortDate, needsPrice, FROM_EMAIL, ownerCopy, esc } from './util.mjs';
 import { prettyTime, bookingsFromInvoice, normName, SETUP_KINDS } from './calendar.mjs';
@@ -212,16 +212,21 @@ export function snapshotOf(d, { at = Date.now() } = {}) {
 export const cleanName = (s) => String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202f\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
 export const nameOk = (s) => s.length >= 2 && /\p{L}/u.test(s);
 
-// -> { ok: true, id, fresh } or { ok: false, reason: 'name' | 'closed' | 'changed' }. Throws when the
-// database cannot be read or written: the page then says nothing is agreed yet.
+// -> { ok: true, id, fresh } or { ok: false, reason: 'name' | 'closed' | 'changed' | 'reread' }
+// ('changed': the invoice moved; 'reread': the words on the page did). `fingerprint` is the form's
+// shownKey; the row keeps the facts fingerprint alone. Throws when the database cannot be read or
+// written: the page then says nothing is agreed yet.
 export async function recordAgreement(env, invoiceId, { settings, name, fingerprint, ip = '', userAgent = '', now = Date.now() }) {
   const typed = cleanName(name);
   if (!nameOk(typed)) return { ok: false, reason: 'name' };
   const d = await loadAgreement(env, invoiceId);
   const state = pageState(d, settings, now);
   if (state === 'closed' || state === 'contract') return { ok: false, reason: 'closed' };
-  if (String(fingerprint || '') !== d.fingerprint) return { ok: false, reason: 'changed' };
+  const seen = String(fingerprint || '');
+  if (seen.split('.')[0] !== d.fingerprint) return { ok: false, reason: 'changed' };
   if (state === 'agreed') return { ok: true, id: d.latest.id, fresh: false };
+  // The same instant checks the words and freezes them into the snapshot.
+  if (seen !== shownKey(d.fingerprint, d.facts.cutoff, now)) return { ok: false, reason: 'reread' };
   const at = new Date(now).toISOString().replace(/\.\d+Z$/, 'Z');
   // One statement: the invoice is still what was read, and the last row is not already this one.
   const res = await env.DB.prepare(`INSERT INTO invoice_agreements (invoice_id, typed_name, agreed_at, ip, user_agent, version, terms_version, fingerprint, snapshot)

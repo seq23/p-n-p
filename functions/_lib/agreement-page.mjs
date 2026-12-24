@@ -2,7 +2,7 @@
 // 2026); nothing here reads or writes anything. One self-contained page: no script, no outside file,
 // works on a 320px phone with scripts off. The free-text invoice note is never shown (it may hold an
 // address), and neither is any phone, email, street, room or surname.
-import { cancelLines, agreementSections, AGREEMENT_VERSION, CONSENT } from './agreement-terms.mjs';
+import { cancelLines, agreementSections, shownKey, AGREEMENT_VERSION, CONSENT } from './agreement-terms.mjs';
 import { pageSteps, restWhen, firstName } from './agreement.mjs';
 import { dollars } from './pay-steps.mjs';
 import { cashtag } from './pdf.mjs';
@@ -104,6 +104,8 @@ export function signPage(d, { code, notice = '', now = Date.now() } = {}) {
   const f = d.facts;
   const banner = [];
   if (notice === 'failed') banner.push('<p class="note" role="alert">That did not go through, so nothing is agreed yet. Please tap I agree again, or text us.</p>');
+  // The cut-off passed or the wording changed while the page was open: the invoice itself did not.
+  if (notice === 'reread') banner.push('<p class="note" role="status">This page changed while you had it open, so your tap was not saved. Please read it again and tap I agree.</p>');
   if (d.latest) {
     const day = updatedDay(d);
     banner.push(`<p class="note" role="status">We updated your invoice${day ? ` on ${esc(day)}` : ''}. Please read it and agree again. Your earlier copy is still here: <a href="/agree/${esc(code)}?copy=pdf">Save my earlier copy</a>.</p>`);
@@ -118,7 +120,7 @@ ${whenBlock(f)}${whatYouGet(d)}${howYouPay(f)}
 <h2>If plans change</h2><dl class="plans">${cancelLines(f, now).map(([k, v]) => `${k ? `<dt>${esc(k)}</dt>` : ''}<dd>${esc(v)}</dd>`).join('')}</dl>
 <h2>The agreement</h2><div class="card">${sections}</div>
 <form method="post" action="/agree/${esc(code)}">
-<input type="hidden" name="action" value="agree"><input type="hidden" name="f" value="${esc(d.fingerprint)}">
+<input type="hidden" name="action" value="agree"><input type="hidden" name="f" value="${esc(shownKey(d.fingerprint, f.cutoff, now))}">
 <label for="name">Your full name</label>
 <input type="text" id="name" name="name" autocomplete="name" required minlength="2" maxlength="100"${bad ? ' aria-invalid="true" aria-describedby="name-error"' : ''}>
 ${bad ? '<p class="err" id="name-error" role="alert">Please type your full name, then tap I agree.</p>' : ''}

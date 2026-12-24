@@ -53,6 +53,10 @@ export function refundCutoff(date, start, readyBy) {
   return memphisWall(memphisInstant(date, at) - 48 * 3600000);
 }
 export const cutoffPassed = (cut, now = Date.now()) => Boolean(cut) && now > memphisInstant(cut.date, cut.time) + 59999;
+// What the sign form says was on screen: the invoice's facts, the wording's date and whether the
+// 48-hour line had passed. Only the form carries it; a saved agreement keeps the facts fingerprint
+// alone, so it still stands after the cut-off.
+export const shownKey = (fingerprint, cut, at, version = AGREEMENT_VERSION) => `${fingerprint}.${version}.${cutoffPassed(cut, at) ? 'late' : 'open'}`;
 // "Thu 14 Jan, 3:00 PM"
 export const cutoffWords = (cut) => `${shortDate(cut.date)}, ${prettyTime(cut.time)}`;
 
