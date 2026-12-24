@@ -1,0 +1,42 @@
+# Temporary proof run on a tmp/ branch only: mutations and phone pictures. Never merged.
+name: tmp-oneid-proof
+on:
+  push:
+    branches: [tmp/pnp-oneid-proof]
+permissions:
+  contents: read
+jobs:
+  mutations:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          fail=0
+          for s in admin-id-delete-one admin-phone admin-edit-everything admin-card-calm admin-id-auto-delete id-orphan-sweep admin-delete-card admin-requests-phone admin-phone-fixes; do
+            if grep -q "\"validate:$s\"" package.json; then npm run -s "validate:$s" >"/tmp/$s.log" 2>&1 && echo "$s green" || { echo "$s RED"; tail -15 "/tmp/$s.log"; fail=1; }; else echo "$s no-such-script"; fi
+          done
+          exit $fail
+      - if: always()
+        run: node tmp-proof/mutate.mjs
+  pictures:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - run: npm i --no-save --no-package-lock playwright@1.49.1 && npx playwright install --with-deps chromium webkit
+      - run: node tmp-proof/shots.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oneid-shots
+          path: oneid-shots
+          if-no-files-found: error
