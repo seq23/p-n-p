@@ -69,7 +69,7 @@ const NOT_YET = {
   depback: { why: "The card doesn't show everything back in good shape", shown: (d) => d.s.returned && !(d.ret && d.ret.damaged) },
   today: {
     why: "The card doesn't show the games due back today",
-    shown: (d, facts) => (facts.dates.ret || (d.bookings.find((b) => b.kind === 'rental_return') || {}).date) === d.s.today,
+    shown: (d, facts, today) => (facts.dates.ret || (d.bookings.find((b) => b.kind === 'rental_return') || {}).date) === today,
   },
 };
 function closed(d, job) {
@@ -334,7 +334,7 @@ const PLAN = {
     // A saved text that states a fact is never picked for her unless the card shows that fact.
     // Her own tap on it is her say-so.
     const notYet = q && !ctx.tapped && NOT_YET[q.id];
-    if (notYet && !notYet.shown(d, facts)) return say(`${notYet.why}, so I didn't pick "${q.t}". Which text?`, [...menu.best.items.filter((x) => x.id !== q.id), q].map(button));
+    if (notYet && !notYet.shown(d, facts, ctx.today)) return say(`${notYet.why}, so I didn't pick "${q.t}". Which text?`, [...menu.best.items.filter((x) => x.id !== q.id), q].map(button));
     if (!q && !words) return say('Which text?', menu.best.items.map(button));
     const body = words ? `${words}\n${SIGN_OFF}` : timed(fullText(q, c), sentence ? afterName(sentence, d.r.name, inputs.who) : '');
     const warning = [blankNote(body), 'Nothing is sent until you press Send in Messages.', words && 'These are your words, as you typed them. Read it before you send.'].filter(Boolean).join(' ');

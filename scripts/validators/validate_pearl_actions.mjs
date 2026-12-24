@@ -915,10 +915,10 @@ must(!tapsOf(two_cards, 'Yes, do it').length && /You tapped Not now\./.test(thre
   await run("UPDATE bookings SET date = '2027-01-08' WHERE request_key = 'dana1' AND kind = 'rental_return'");
   x = await due();
   must(x.card?.quote.includes('due back today'), `due today, and not written: ${all(x)}`);
-  await run("INSERT INTO rental_returns (return_key, request_key, returned_at, damaged) VALUES ('dana1-back', 'dana1', '2027-01-08 15:00:00', 0)");
+  await run("INSERT INTO rental_returns (return_key, request_key, returned_at, damaged) VALUES ('dana1', 'dana1', '2027-01-08 15:00:00', 0)");
   x = await deposit();
   must(x.card?.quote.includes('deposit is on its way back'), `games are back, and not written: ${all(x)}`);
-  await run("UPDATE rental_returns SET damaged = 1 WHERE return_key = 'dana1-back'");
+  await run("UPDATE rental_returns SET damaged = 1 WHERE return_key = 'dana1'");
   held(await deposit(), "The card doesn't show everything back in good shape", 'Deposit coming back');
   await invoiced('dana1', '2027-01-06 18:00:00');
   const inv1 = (await one("SELECT id FROM invoices WHERE request_key = 'dana1'")).id;
