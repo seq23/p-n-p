@@ -661,13 +661,13 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
   await take(U1.id, uRows[0].id);
   await take(U1.id, uRows[1].id);
   must((await s.all("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment' AND voided_at IS NULL", U1.id)).length === 1, 'both equal payments came off though only one was recorded twice');
-  const V1 = await fixture('Val Differs', 'val.differs@example.com', { jobDone: false, booking: addDays(today, 57), paid: 5000 });
-  await voidIt(V1.id, { how: 'keep', held: '5000' });
-  const V2 = await fixture('Val Other', 'val.other@example.com', { jobDone: false, booking: addDays(today, 58), paid: 7000 });
-  await s.db.prepare("UPDATE invoices SET customer_email = 'val.differs@example.com' WHERE id IN (?1, ?2)").bind(V1.id, V2.id).run();
-  const vPay = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment'", V1.id);
-  const vPage = await view(V1.id);
-  await take(V1.id, vPay.id);
+  const VA = await fixture('Val Differs', 'val.differs@example.com', { jobDone: false, booking: addDays(today, 57), paid: 5000 });
+  await voidIt(VA.id, { how: 'keep', held: '5000' });
+  const VB = await fixture('Val Other', 'val.other@example.com', { jobDone: false, booking: addDays(today, 58), paid: 7000 });
+  await s.db.prepare("UPDATE invoices SET customer_email = 'val.differs@example.com' WHERE id IN (?1, ?2)").bind(VA.id, VB.id).run();
+  const vPay = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment'", VA.id);
+  const vPage = await view(VA.id);
+  await take(VA.id, vPay.id);
   must(!vPage.includes('twice-remove') && (await s.one('SELECT voided_at FROM payments WHERE id = ?1', vPay.id)).voided_at === null, 'a different amount was treated as the same money');
   // A return already recorded on the voided invoice: that money is not offered as a second record.
   const W1 = await fixture('Wes Back', 'wes.back@example.com', { jobDone: false, booking: addDays(today, 55) });
