@@ -6,7 +6,7 @@
 // or a password (validate:pearl keeps it that way).
 import { requestFacts, serviceWords } from './callback-list.mjs';
 import { todoData } from './todo-email.mjs';
-import { listBookings, loadReturns, addDays, daySort, rentalWindows } from './calendar.mjs';
+import { listBookings, loadReturns, addDays, daySort, rentalWindows, deliveryAddress } from './calendar.mjs';
 import { isLiveBooking, JOB_WORDS } from './missed.mjs';
 import { currentHolds } from './holds.mjs';
 import { balances, linesByInvoice, dueWords, owes, cancelledInvoiceWords } from './ledger.mjs';
@@ -72,7 +72,7 @@ export function near(a, b) {
   const [s, l] = a.length < b.length ? [a, b] : [b, a];
   return s.slice(i) === l.slice(i + 1);
 }
-export const POINTING = new Set(['her', 'him', 'them', 'she', 'he', 'they', 'that', 'this', 'one', 'it']);
+export const POINTING = new Set(['her', 'him', 'them', 'she', 'he', 'they', 'his', 'hers', 'their', 'theirs', 'that', 'this', 'one', 'it']);
 
 // ---- the jobs ----------------------------------------------------------------------------------
 async function loadJobs(db, ctx) {
@@ -141,12 +141,23 @@ export async function findJob(db, tool, inputs, ctx) {
 
 const sentDay = (at) => (at ? chicagoDate(new Date(`${String(at).replace(' ', 'T').replace(/Z$/, '')}Z`)) : '');
 
+// Each visit with its day and time, then what is owed: said the same way on every job card.
+function visitLines(j) {
+  if (!j.mine.length) return [`Nothing on the calendar${j.state ? '' : ' yet'}.${j.day ? ` Asked for ${dayWords(j.day)}.` : ''}`];
+  return j.mine.map((b) => `${JOB_WORDS[b.kind] || 'job'} · ${dayWords(b.date)} · ${b.done_at ? 'done ✓' : (timeWords(b.time) || 'time not set')}`);
+}
+function owedLines(bal) {
+  if (!bal) return ['No invoice.'];
+  if (bal.void) return [cancelledInvoiceWords(bal)];
+  if (bal.draft) return ['Invoice not sent yet.'];
+  return [dueWords(bal, money) || (bal.paidInFull ? 'Paid in full ✓' : 'Nothing due.'), bal.paid ? `${money(bal.paid)} received.` : 'Nothing paid yet.'];
+}
+
 function jobAnswer(tool, j) {
   const lines = [];
   const buttons = [cardButton(j.key)];
   if (tool === 'find_job') {
-    for (const b of j.mine) lines.push(`${JOB_WORDS[b.kind] || 'job'} · ${dayWords(b.date)} · ${b.done_at ? 'done ✓' : (timeWords(b.time) || 'time not set')}`);
-    if (!j.mine.length) lines.push(`Nothing on the calendar yet.${j.day ? ` Asked for ${dayWords(j.day)}.` : ''}`);
+    lines.push(...visitLines(j));
   } else if (tool === 'job_status') {
     const steps = j.f ? j.f.s.steps : [];
     const open = steps.find((s) => !s.done);
@@ -155,14 +166,12 @@ function jobAnswer(tool, j) {
     if (done.length) lines.push(`Done: ${done.join(', ')}`);
     if (!steps.length) lines.push(`This job is ${j.state || 'closed'}.`);
     lines.push(idOnFile(j.r) ? 'ID: on file ✓' : (j.r.idDeletedAt ? 'ID: deleted' : 'ID: none on file'));
+    // A takedown time or a balance asked for in words the model reads as "status" is answered here too.
+    lines.push(...visitLines(j), ...owedLines(j.bal));
   } else {
     const bal = j.bal;
-    if (!bal) lines.push('No invoice.');
-    else if (bal.void) lines.push(cancelledInvoiceWords(bal));
-    else if (bal.draft) lines.push('Invoice not sent yet.');
-    else {
-      lines.push(dueWords(bal, money) || (bal.paidInFull ? 'Paid in full ✓' : 'Nothing due.'));
-      lines.push(bal.paid ? `${money(bal.paid)} received.` : 'Nothing paid yet.');
+    lines.push(...owedLines(bal));
+    if (bal && !bal.void && !bal.draft) {
       // A damage deposit (rentals) or a booking deposit (a porch): either one is "the deposit".
       if (bal.refundable > 0 || bal.invoice.deposit_due_cents > 0) lines.push(depositReceived(bal.invoice, bal) ? 'Deposit paid ✓' : 'Deposit not paid yet.');
       const sent = sentDay(bal.invoice.sent_at);
@@ -250,6 +259,9 @@ async function moneyIn(db, inputs, ctx) {
   return { say, items, buttons: [{ label: 'Open Money', href: '/admin/money' }] };
 }
 
+// When the games go out: a business delivery is taken to them, everyone else picks up.
+const outAt = (b, delivered) => `${delivered ? 'Delivery' : 'Pickup'} ${dayWords(b.date)}, ${timeWords(b.time) || 'time not set'}`;
+
 async function gamesOut(db, inputs, ctx) {
   const day = (range(inputs) || { from: ctx.today }).from;
   const [jobs, holds] = await Promise.all([loadJobs(db, ctx), currentHolds(db)]);
@@ -266,13 +278,15 @@ async function gamesOut(db, inputs, ctx) {
     const back = j.mine.filter((b) => b.kind === 'rental_return').pop();
     const held = holds.some((h) => h.request_key === j.key);
     return { t: `${shortName(j.r.name)}${tags(j)} · ${String(pickup.items || 'games').replace(/\s+/g, ' ').slice(0, 120)}`,
-      d: `${back ? `Back ${dayWords(back.date)}${back.date < ctx.today ? ' — late' : ''}` : 'No return day yet'}${held ? ' · deposit not paid yet' : ''}`, href: card(j.key) };
+      d: `${outAt(pickup, deliveryAddress(j.r))} · ${back ? `Back ${dayWords(back.date)}${back.date < ctx.today ? ' — late' : ''}` : 'No return day yet'}${held ? ' · deposit not paid yet' : ''}`, href: card(j.key) };
   });
   // A rental typed in by hand has no request, so it is not among the jobs above.
   const [bookings, returns] = await Promise.all([listBookings(db), loadReturns(db)]);
-  for (const w of rentalWindows(bookings.filter((b) => !b.request_key), returns, PRICE_TABLE)) {
+  const byHand = bookings.filter((b) => !b.request_key);
+  for (const w of rentalWindows(byHand, returns, PRICE_TABLE)) {
     if (w.returnedDay || w.start > day || (w.end < day && day > ctx.today)) continue;
-    items.push({ t: `${shortName(w.name)} · ${w.names.join(', ') || 'games'}`, d: `Back ${dayWords(w.end)}${w.end < ctx.today ? ' — late' : ''}`, href: `/admin/day/${w.end}` });
+    const pickup = byHand.find((b) => b.kind === 'rental_pickup' && b.date === w.start && `m:${String(b.customer_name).toLowerCase()}|${String(b.items).toLowerCase()}` === w.key);
+    items.push({ t: `${shortName(w.name)} · ${w.names.join(', ') || 'games'}`, d: `${pickup ? `${outAt(pickup)} · ` : ''}Back ${dayWords(w.end)}${w.end < ctx.today ? ' — late' : ''}`, href: `/admin/day/${w.end}` });
   }
   return { say: `Games out ${dayWords(day)}`, items: items.length ? items : [{ t: 'No games out.' }] };
 }
@@ -308,7 +322,11 @@ export async function runTool(db, tool, inputs, ctx) {
   if (tool === 'who_owes') return whoOwes(db, inputs, ctx);
   if (tool === 'money_in') return moneyIn(db, inputs, ctx);
   if (tool === 'games_out') return gamesOut(db, inputs, ctx);
-  if (tool === 'today') return todayList(db, ctx);
+  if (tool === 'today') {
+    // Days were named and they are not just today: list those days, never today's list instead.
+    const span = range(inputs);
+    return span && !(span.from === ctx.today && span.to === ctx.today) ? dayList(db, span, ctx) : todayList(db, ctx);
+  }
   if (tool === 'open_page') {
     const page = Object.hasOwn(PAGES, inputs.page) ? PAGES[inputs.page] : null;
     return page ? { say: `Here is ${page[1]}.`, buttons: [{ label: `Open ${page[1]}`, href: page[0] }] } : { say: SAY.dontHave };
