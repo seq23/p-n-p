@@ -144,7 +144,7 @@ function renderRules(F, table) {
     ]],
     ['photo-id', 'How do we handle your photo ID?', [
       F.ID_NOTE,
-      'We ask every customer for a government photo ID on the request form. Only Porch & Party sees it. It is kept in private storage that is not on the public internet, and we delete it by hand after your final payment (for a rental, once the games are back).',
+      'We ask every customer for a government photo ID on the request form. Only Porch & Party sees it. It is kept in private storage that is not on the public internet.',
     ]],
   ];
   return `${head({ title, description, url, image: games.hero.file, imageAlt: games.hero.alt,

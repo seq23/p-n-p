@@ -69,7 +69,7 @@ const blank = F.renderForm({ offers, table: PRICE_TABLE });
   must(sec('rentals').includes(`$${brand.PRICES.gameDay} a game for a day`), 'the rentals section does not show its price');
 }
 for (const sec of ['porch', 'party', 'event', 'rentals', 'contact', 'id', 'agree']) must(blank.includes(`data-section="${sec}"`), `form has no ${sec} section`);
-must(blank.includes(F.ID_NOTE) && F.ID_NOTE === 'Your photo ID is for our safety and security. We never share it, and we delete it after your final payment.', 'the owner ID note is missing or reworded');
+must(blank.includes(F.ID_NOTE) && F.ID_NOTE === 'Your photo ID is for our safety and security. We never share it. We delete your photo ID 90 days after your job is done and paid, or cancelled. Want it deleted sooner? Just ask.', 'the owner ID note is missing or reworded');
 must(blank.indexOf(F.ID_NOTE) < blank.indexOf('name="id_photo"'), 'the ID note is not right above the upload');
 must(/href="\/rules" target="_blank"/.test(blank) && /href="\/terms-and-conditions" target="_blank"/.test(blank), 'the agreement links do not open the rules and terms in a new tab');
 must(new RegExp(`name="${F.HONEYPOT}"[^>]*tabindex="-1"`).test(blank) && blank.includes('class="rq-hp" aria-hidden="true"'), 'no hidden honeypot field');
