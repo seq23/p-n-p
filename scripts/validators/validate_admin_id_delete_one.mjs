@@ -39,7 +39,7 @@ const delOne = (key, o, extra = {}, opts) => post('/admin/requests/id/delete-one
 
 // A customer with `n` IDs, through the real public form and the real Add another ID.
 async function customer(name, n) {
-  const made = await siteRequest({ service: 'rentals', name, phone: '901-555-0100', email: `${name.split(' ')[0].toLowerCase()}@example.com`, rentals: 'Giant Uno', event_date: addDays(R.chicagoDate(), 30), location: '1 Example St, Memphis, TN 38104', delivery: 'pickup' });
+  const made = await siteRequest({ service: 'rentals', name, phone: '901-555-0100', email: `${name.split(' ')[0].toLowerCase()}@example.com`, games: ['giant-uno'], duration: 'day', rental_date: addDays(R.chicagoDate(), 30), pickup_when: 'morning', return_when: 'after' });
   const key = made.row && made.row.request_key;
   if (!key) throw new Error(`setup: no request for ${name} (${made.status})`);
   for (let i = 1; i < n; i += 1) await addId(key, i === 1 ? PNG : JPG(10 + i), i === 1 ? 'image/png' : 'image/jpeg');
