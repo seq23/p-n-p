@@ -455,7 +455,7 @@ function screen({ width = 390, keyboard = 0, corner = null, key = '', store = nu
   const net = (url, init) => { sent.push(init.body); return new Promise((ok, ko) => { answer = (a) => ok({ status: 200, json: async () => a }); fail = () => ko(new TypeError('offline')); }); };
   const vv = { height: 800 - keyboard, offsetTop: 0, scale: 1, addEventListener: (type, fn) => { log.view[type] = fn; } };
   const win = { innerHeight: 800, visualViewport: vv, matchMedia: () => ({ matches: width < 700 }), sessionStorage: store, crypto: globalThis.crypto, addEventListener: (type, fn) => { log.view[`win ${type}`] = fn; } };
-  if (slow) win.setTimeout = (fn) => { log.slow = fn; return 1; };
+  if (slow) win.setTimeout = (fn, ms) => { log.slow = fn; log.slowMs = ms; return 1; };
   if (corner) {
     const rect = (top) => () => ({ left: 316, right: 376, top, bottom: top + 60, width: 60, height: 60 });
     parts['[data-pearl-open]'].getBoundingClientRect = rect(700);
@@ -664,6 +664,8 @@ must(!/localStorage|indexedDB|document\.cookie/.test(V.PEARL_JS), 'the thread is
   // A request that never answers: said plainly after the limit, her words back, Pearl free again.
   const hung = screen({ slow: true });
   type(hung, 'who owes');
+  // Longer than the server's two model tries, and no longer than half a minute of "Looking...".
+  must(hung.log.slowMs > 2 * M.TIMEOUT_MS && hung.log.slowMs <= 30000, `the screen waits ${hung.log.slowMs} ms before it says a question got no answer`);
   hung.log.slow();
   await rest();
   must(flatText(hung.out).includes('That took too long. Try again.') && hung.parts['[data-pearl-q]'].value === 'who owes', `a request that never answered: ${flatText(hung.out)}`);
