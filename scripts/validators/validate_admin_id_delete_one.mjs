@@ -160,9 +160,10 @@ must(/may already be deleted/.test(said(res)), `already gone: ${said(res)}`);
 // An old Google Form request: the Drive photo is not ours to delete.
 const drive = await customer('Dee Example', 2);
 env.idObjects.delete(drive.ids[0]);
-await db.prepare("UPDATE requests SET source = 'google_form', id_object = NULL, id_file = 'https://drive.google.com/open?id=fake' WHERE request_key = ?1").bind(drive.key).run();
+const raw = JSON.stringify({ headers: ['Timestamp', 'Email Address', 'Full Name', 'Photo ID'], row: ['10/1/2026 12:00:00', 'dee@example.com', 'Dee Example', 'https://drive.google.com/open?id=fake'] });
+await db.prepare("UPDATE requests SET source = 'google_form', raw_row = ?2, id_object = NULL, id_file = 'https://drive.google.com/open?id=fake' WHERE request_key = ?1").bind(drive.key, raw).run();
 c = await card(drive.key);
-must((c.match(/data-id-row=/g) || []).length === 1 && /data-id-row="2"/.test(c) && /drive\.google\.com\/open\?id=fake/.test(c) && /Delete all IDs/.test(c), 'Drive ID plus an added one: the added one has no Delete of its own, or the Drive link is gone');
+must((c.match(/data-id-row=/g) || []).length === 1 && /data-id-row="2"/.test(c) && /drive\.google\.com\/open\?id=fake/.test(c) && /Delete all IDs/.test(c), `Drive ID plus an added one: the added one has no Delete of its own, or the Drive link is gone (card ${c.length} chars, rows: ${(c.match(/data-id-row="\d"/g) || ['none']).join(' ')}, drive ${/drive\.google/.test(c)}, all ${/Delete all IDs/.test(c)})`);
 res = await delOne(drive.key, drive.ids[1]);
 now = await row(drive.key);
 must(/deleted for good/.test(said(res)) && !env.idObjects.has(drive.ids[1]) && !now.extra_ids && now.id_file && !now.id_deleted_at, 'Drive ID plus an added one: deleting the added one marked the Drive photo gone');
@@ -176,7 +177,7 @@ must((await row(again.key)).id_deleted_at, 'a new upload beside an old deleted D
 const head = env.IDS.head;
 env.IDS.head = async () => { throw new Error('R2 is down'); };
 const page = await get('/admin/');
-must(page.status === 200 && /date added not known/.test(cardOf(page.text, other.key)), 'storage cannot be read: the card page broke or made up a date');
+must(page.status === 200 && /date added not known/.test(cardOf(page.text, other.key)), `storage cannot be read: the card page broke or made up a date (status ${page.status}, card ${cardOf(page.text, other.key).length} chars, rows: ${(cardOf(page.text, other.key).match(/ID \d: [^<]*/g) || ['none']).join(' | ')})`);
 env.IDS.head = head;
 await post('/admin/requests/id/delete', { r: rk(other.key) });
 now = await row(other.key);
