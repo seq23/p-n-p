@@ -245,6 +245,12 @@ const main = await invoice('Testa Person');
     const tap = await visit(inv.code, { method: 'POST', form: { action: 'agree', f: 'x', name: 'Testa Person' } });
     must(tap.status === 303 && await rows(inv.id) === 0, 'an own-contract job was agreed by a forged tap');
   }
+  // One cent under the line keeps the button, and a refundable deposit does not count toward it.
+  const under = await invoice('Testa Under', { price: '2999.99' });
+  must((await visit(under.code)).text.includes('I agree</button>'), 'a $2,999.99 job has no button');
+  const held = await invoice('Testa Held', { price: '2900.00' });
+  await s.db.prepare("INSERT INTO invoice_lines (invoice_id, position, description, qty, unit_cents, note, refundable) VALUES (?1, 9, 'Refundable deposit', 1, 20000, '', 1)").bind(held.id).run();
+  must((await visit(held.code)).text.includes('I agree</button>'), 'a refundable deposit counted toward the $3,000 line');
 }
 
 // ---- 8. After the job ----------------------------------------------------------------------------
