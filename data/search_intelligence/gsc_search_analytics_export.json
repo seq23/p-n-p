@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-23",
-  "end_date": "2026-12-20",
-  "collected_at": "2026-12-23T21:09:52.509377+00:00",
+  "start_date": "2026-11-24",
+  "end_date": "2026-12-21",
+  "collected_at": "2026-12-24T21:00:48.828053+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -19,8 +19,8 @@
         "party planners near me"
       ],
       "clicks": 1,
-      "impressions": 3,
-      "ctr": 0.3333333333333333,
+      "impressions": 1,
+      "ctr": 1,
       "position": 1
     },
     {
@@ -52,6 +52,15 @@
     },
     {
       "keys": [
+        "birthday events"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 6
+    },
+    {
+      "keys": [
         "birthday party"
       ],
       "clicks": 0,
@@ -70,30 +79,12 @@
     },
     {
       "keys": [
-        "birthday party planner"
-      ],
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
         "birthday party planner memphis"
       ],
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 3,
       "ctr": 0,
-      "position": 3.25
-    },
-    {
-      "keys": [
-        "birthday party planner near me"
-      ],
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 1
+      "position": 4
     },
     {
       "keys": [
@@ -115,6 +106,15 @@
     },
     {
       "keys": [
+        "debutante near me"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 1
+    },
+    {
+      "keys": [
         "engagement party"
       ],
       "clicks": 0,
@@ -124,30 +124,12 @@
     },
     {
       "keys": [
-        "event management"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
         "event management near me"
       ],
       "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 24.5
-    },
-    {
-      "keys": [
-        "event management services near me"
-      ],
-      "clicks": 0,
       "impressions": 1,
       "ctr": 0,
-      "position": 1
+      "position": 48
     },
     {
       "keys": [
@@ -157,33 +139,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 98
-    },
-    {
-      "keys": [
-        "event planning for parties"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 2
-    },
-    {
-      "keys": [
-        "event planning for parties memphis"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "event planning for parties near me"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
     },
     {
       "keys": [
@@ -242,42 +197,6 @@
     {
       "keys": [
         "party planner"
-      ],
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planner memphis"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planner near me"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planners"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planners memphis"
       ],
       "clicks": 0,
       "impressions": 1,
@@ -367,6 +286,15 @@
     },
     {
       "keys": [
+        "spa birthday party"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 5
+    },
+    {
+      "keys": [
         "where to have a birthday party"
       ],
       "clicks": 0,
@@ -380,19 +308,19 @@
       "keys": [
         "https://porchandparty901.com/"
       ],
-      "clicks": 11,
-      "impressions": 123,
-      "ctr": 0.08943089430894309,
-      "position": 9.105691056910569
+      "clicks": 9,
+      "impressions": 110,
+      "ctr": 0.08181818181818182,
+      "position": 10.172727272727272
     },
     {
       "keys": [
         "https://porchandparty901.com/request"
       ],
       "clicks": 0,
-      "impressions": 8,
+      "impressions": 7,
       "ctr": 0,
-      "position": 2.875
+      "position": 3.142857142857143
     }
   ],
   "by_query_page": [
@@ -402,8 +330,8 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 1,
-      "impressions": 3,
-      "ctr": 0.3333333333333333,
+      "impressions": 1,
+      "ctr": 1,
       "position": 1
     },
     {
@@ -438,6 +366,16 @@
     },
     {
       "keys": [
+        "birthday events",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 6
+    },
+    {
+      "keys": [
         "birthday party",
         "https://porchandparty901.com/"
       ],
@@ -458,33 +396,13 @@
     },
     {
       "keys": [
-        "birthday party planner",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
         "birthday party planner memphis",
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 4,
+      "impressions": 3,
       "ctr": 0,
-      "position": 3.25
-    },
-    {
-      "keys": [
-        "birthday party planner near me",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 1
+      "position": 4
     },
     {
       "keys": [
@@ -508,6 +426,16 @@
     },
     {
       "keys": [
+        "debutante near me",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 1
+    },
+    {
+      "keys": [
         "engagement party",
         "https://porchandparty901.com/"
       ],
@@ -518,33 +446,13 @@
     },
     {
       "keys": [
-        "event management",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
         "event management near me",
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 24.5
-    },
-    {
-      "keys": [
-        "event management services near me",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
       "impressions": 1,
       "ctr": 0,
-      "position": 1
+      "position": 48
     },
     {
       "keys": [
@@ -555,36 +463,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 98
-    },
-    {
-      "keys": [
-        "event planning for parties",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 2
-    },
-    {
-      "keys": [
-        "event planning for parties memphis",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "event planning for parties near me",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
     },
     {
       "keys": [
@@ -649,46 +527,6 @@
     {
       "keys": [
         "party planner",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planner memphis",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planner near me",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planners",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 1
-    },
-    {
-      "keys": [
-        "party planners memphis",
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
@@ -808,6 +646,16 @@
     },
     {
       "keys": [
+        "spa birthday party",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 5
+    },
+    {
+      "keys": [
         "where to have a birthday party",
         "https://porchandparty901.com/"
       ],
@@ -818,9 +666,9 @@
     }
   ],
   "counts": {
-    "by_query": 40,
+    "by_query": 32,
     "by_page": 2,
-    "by_query_page": 42
+    "by_query_page": 34
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
