@@ -200,6 +200,27 @@ const main = await invoice('Testa Person');
   must(words.includes('Testa Person') && words.includes('$260') && words.includes('Porch refresh') && !words.includes('Gate code'), 'the PDF does not hold what was agreed');
 }
 
+// Two taps in flight together (both read the invoice before either writes) still make one row.
+{
+  const inv = await invoice('Testa Twice');
+  const f = fingerprintOn((await visit(inv.code)).text);
+  const waiting = [];
+  const together = { ...env, DB: {
+    prepare: (sql) => {
+      if (!sql.startsWith('INSERT INTO invoice_agreements')) return s.db.prepare(sql);
+      return { bind: (...a) => ({ run: async () => {
+        await new Promise((go) => { waiting.push(go); if (waiting.length === 2) waiting.forEach((done) => done()); else setTimeout(go, 2000); });
+        return s.db.prepare(sql).bind(...a).run();
+      } }) };
+    },
+  } };
+  const tap = () => visit(inv.code, { method: 'POST', form: { action: 'agree', f, name: 'Testa Person' }, e: together });
+  const both = await Promise.all([tap(), tap()]);
+  must(waiting.length === 2, 'the two taps were not in flight together');
+  must(both.every((r) => r.status === 303 && r.location === `/agree/${inv.code}`), `a doubled tap did not land on the page (${both.map((r) => r.location)})`);
+  must(await rows(inv.id) === 1, `two taps at once made ${await rows(inv.id)} rows`);
+}
+
 // ---- 6. Changed after agreeing -------------------------------------------------------------------
 {
   const keptBytes = (await visit(main.code, { query: '?copy=pdf' })).bytes;
@@ -324,6 +345,35 @@ const main = await invoice('Testa Person');
   await s.db.prepare('UPDATE invoices SET ask_id = 0, id_uploads = 0 WHERE id = ?1').bind(inv.id).run();
   await up();
   must(stored() === held + 2 && !(await visit(inv.code)).text.includes('Add your photo ID'), 'a photo was taken with asking switched off');
+  // Two photos sent at once both stay on the card.
+  await s.db.prepare("UPDATE requests SET id_object = NULL, id_file = '', extra_ids = NULL WHERE request_key = ?1").bind(sent.row.request_key).run();
+  await s.db.prepare('UPDATE invoices SET ask_id = 1, id_uploads = 0 WHERE id = ?1').bind(inv.id).run();
+  // Both have read the card before either writes: the photo stores wait for each other.
+  const put = env.IDS.put;
+  const arrived = [];
+  env.IDS.put = async (...args) => {
+    await new Promise((go) => { arrived.push(go); if (arrived.length >= 2) arrived.forEach((f) => f()); else setTimeout(go, 2000); });
+    return put.apply(env.IDS, args);
+  };
+  // Three posts at once: two stay on the card, and the third is over the link's limit.
+  const atOnce = stored();
+  await Promise.all([up(), up(), up()]);
+  env.IDS.put = put;
+  must(arrived.length >= 2, 'the photos were not in flight together');
+  const card = await s.one('SELECT id_object, extra_ids FROM requests WHERE request_key = ?1', sent.row.request_key);
+  const onCard = (card.id_object ? 1 : 0) + JSON.parse(card.extra_ids || '[]').length;
+  must(onCard === 2 && stored() === atOnce + 2, `three photos at once left ${onCard} on the card and stored ${stored() - atOnce}`);
+}
+
+// ---- 11b. A typed name that holds HTML stays plain text -------------------------------------------
+{
+  const inv = await invoice('Testa Markup', { email: 'markup@example.com' });
+  const before = env.sent.length;
+  await agree(inv, '<img src=x onerror=alert(1)> Person');
+  const shown = [(await visit(inv.code)).text, (await s.get(`/admin/invoices/${inv.id}`)).text, ...env.sent.slice(before).map((m) => String(m.html || ''))];
+  must(await rows(inv.id) === 1 && env.sent.length === before + 1 && shown[2], 'the markup-name tap was not recorded and mailed');
+  must(shown.every((h) => !h.includes('<img src=x')), 'a typed name reaches the page, card or email as HTML');
+  must(shown[1].includes('&lt;img src=x'), 'the card does not show the typed name');
 }
 
 // ---- 12. Her side: the switch, the words that carry the link, the card -----------------------------
@@ -466,6 +516,26 @@ const edit = (id, over = {}) => s.post(`/admin/invoices/${id}`, { customer_name:
   must(env.sent.length === before + 1 && !mailed().includes('/agree/'), `a failed read stopped the send, or sent a link (${res.status})`);
   must(page.status === 200 && !page.text.includes('data-agreement="agreed"'), 'a failed read breaks the invoice page or claims Agreed');
   must((await view(id)).includes('data-agreement="nolink"'), 'the card does not say the link is missing');
+}
+
+// The public lines the owner said yes to (24 Dec 2026) stay on the pages, word for word.
+{
+  const { readFileSync } = await import('node:fs');
+  const text = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/&#39;|&apos;/g, "'");
+  const says = {
+    'terms-and-conditions.html': [
+      'If we cancel your booking or do not show up, we refund everything you paid within 2 business days and you owe nothing more.',
+      'The rest is due by the time we arrive to set up, unless your invoice says it is due after setup.',
+      'If you agree to an invoice on our agreement page, that page is part of your agreement with us. If it says something different from these Terms, that page wins.',
+    ],
+    'privacy-policy.html': [
+      'We delete your photo ID 90 days after your job is done and paid, or cancelled. Want it deleted sooner? Just ask.',
+      'When you agree to an invoice online, we keep the name you typed, the time, the agreement you saw, and the internet address and browser it came from, as our record of the agreement.',
+    ],
+    'rules.html': ['We delete your photo ID 90 days after your job is done and paid, or cancelled. Want it deleted sooner? Just ask.'],
+  };
+  for (const [file, lines] of Object.entries(says)) for (const line of lines) must(text(file).includes(line), `${file} no longer says: ${line}`);
+  for (const file of Object.keys(says)) must(!/by hand|after your final payment/i.test(text(file)), `${file} still says IDs are deleted by hand or after the final payment`);
 }
 
 if (fails.length) {
