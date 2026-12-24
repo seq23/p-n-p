@@ -2364,8 +2364,8 @@ function sentCopiesHtml(id, copies = []) {
   if (!copies.length) return '';
   const line = (c) => {
     if (c.channel === 'text') return `<li data-copy-text>Copy by text: opened ${esc(c.when)} <span class="muted">(we cannot see who got it or if it sent)</span></li>`;
-    if (c.state === 'sending') return `<li data-copy-unsure>Copy to ${esc(c.to_email)}, ${esc(c.when)} <span class="muted">(not confirmed as sent)</span></li>`;
-    const to = `<span class="muted">${c.copy ? 'copy ' : ''}to ${esc(c.to_email)}</span>`;
+    if (c.state === 'sending') return `<li data-copy-unsure>${c.signed ? 'Signed copy' : 'Copy'} to ${esc(c.to_email)}, ${esc(c.when)} <span class="muted">(not confirmed as sent)</span></li>`;
+    const to = `<span class="muted">${c.signed ? 'signed copy ' : c.copy ? 'copy ' : ''}to ${esc(c.to_email)}</span>`;
     return c.id ? `<li><a href="/admin/invoices/${id}/sent/${c.id}"${tip('iv.sentCopy')}>What we sent ✉ ${esc(c.when)}</a> ${to}</li>` : `<li>Sent ✉ ${esc(c.when)} ${to}</li>`;
   };
   return `<p class="muted" style="margin-bottom:0">Sent copies</p><ul class="sentcopies" data-sent-copies>${copies.map(line).join('')}</ul>`;

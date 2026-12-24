@@ -86,12 +86,12 @@ async function agree(env, request, code, at, form, waitUntil) {
   });
   if (!result.ok) return back(code, result.reason === 'closed' ? '' : `?n=${result.reason}`);
   if (result.fresh) {
-    // The agreement is saved; the copy and its email follow, and the hourly run retries a failed one.
+    // The agreement is saved; the copy and its email follow, and the daily run retries a failed one.
     const send = (async () => {
       const row = await latestAgreement(env.DB, at.id);
       await agreementPdf(env, row);
       await sendAgreementCopy(env, row);
-    })().catch((e) => console.error('agreement copy left for the hourly run', result.id, e && e.message));
+    })().catch((e) => console.error('agreement copy left for the daily run', result.id, e && e.message));
     if (waitUntil) waitUntil(send); else await send;
   }
   return back(code);

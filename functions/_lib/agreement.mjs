@@ -330,7 +330,7 @@ export async function copyEmailed(db, row) {
 const b64 = (bytes) => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s); };
 
 // Emails the signed copy to the address on the invoice, once. A definite "no" from the mailer frees
-// the claim so the hourly run tries again; no answer keeps it, so a copy is never sent twice.
+// the claim so the daily run tries again; no answer keeps it, so a copy is never sent twice.
 export async function sendAgreementCopy(env, row) {
   const invoice = await env.DB.prepare('SELECT * FROM invoices WHERE id = ?1').bind(row.invoice_id).first();
   const to = String((invoice && invoice.customer_email) || '').trim();
@@ -374,7 +374,7 @@ export async function sendAgreementCopy(env, row) {
   return true;
 }
 
-// The hourly run: agreements from the last week whose copy never went.
+// The daily sheet-resync hook (sync-route.mjs): agreements from the last week whose copy never went.
 export async function sendMissingCopies(env, { limit = 10 } = {}) {
   const { results } = await env.DB.prepare(`SELECT a.* FROM invoice_agreements a JOIN invoices i ON i.id = a.invoice_id
       WHERE i.customer_email <> '' AND datetime(a.agreed_at) > datetime('now', '-7 days')
