@@ -3,18 +3,18 @@
   "week": "2026-W52",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-23T19:53:35.230Z",
+  "generated_at": "2026-12-24T19:37:04.977Z",
   "state": "off",
   "published": 0,
   "indexed": 0,
   "pace": 0,
   "ai_visitors": 0,
-  "ai_bot_hits": 352,
+  "ai_bot_hits": 359,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 13,
-  "held_by_cap": 60,
+  "held_by_cap": 50,
   "redirected": [],
   "cap": {
     "max_live_pages": 38,
@@ -26,8 +26,8 @@
     "Search loop is switched off (mode=off)",
     "site config lowers the mode to off",
     "BUILD skipped: mode=off",
-    "REFRESH: /questions/giant-yard-game-rentals the page was edited after its draft was saved, so a re-render would undo that edit; left as it is",
-    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 4 page(s) due, 1 checked, 0 changed"
+    "REFRESH: /questions/how-to-book-birthday-party the page was edited after its draft was saved, so a re-render would undo that edit; left as it is",
+    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 3 page(s) due, 1 checked, 0 changed"
   ],
   "lanes": {
     "ratio": {
@@ -103,7 +103,7 @@
       }
     ],
     "rejected": [],
-    "could_not_tell": 1
+    "could_not_tell": 0
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -129,5 +129,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/51421258351"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/51654172164"
 }
