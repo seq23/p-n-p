@@ -156,7 +156,14 @@
       "indexnow_at": "2026-11-07",
       "inspected_at": "2026-12-18",
       "indexed": false,
-      "modified_at": "2026-11-20"
+      "modified_at": "2026-11-20",
+      "refreshed": {
+        "at": "2026-12-24",
+        "changes": [],
+        "left": [
+          "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"once your date and venue are set the next part of booking your birthda...\", the page does not)"
+        ]
+      }
     },
     {
       "slug": "balloon-party-decorations-near-me",
@@ -836,7 +843,7 @@
       },
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
@@ -909,7 +916,7 @@
       ],
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false,
       "refreshed": {
         "at": "2026-12-23",
@@ -1097,7 +1104,7 @@
         "christmas decor rentals virginia"
       ],
       "indexnow_at": "2026-12-06",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
@@ -1175,7 +1182,7 @@
         "b1 title does not put the search first"
       ],
       "indexnow_at": "2026-12-07",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
@@ -1399,7 +1406,7 @@
         "christmas decorations for rent"
       ],
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
@@ -1606,7 +1613,7 @@
         "potted christmas tree rental near me"
       ],
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
@@ -1668,7 +1675,7 @@
         }
       },
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
@@ -2003,7 +2010,7 @@
         "party connection memphis tn"
       ],
       "indexnow_at": "2026-12-11",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
@@ -2165,7 +2172,7 @@
         }
       },
       "indexnow_at": "2026-12-11",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
@@ -2274,7 +2281,7 @@
         }
       },
       "indexnow_at": "2026-12-11",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
@@ -2450,7 +2457,7 @@
         "birthday party setup ideas"
       ],
       "indexnow_at": "2026-12-11",
-      "inspected_at": "2026-12-23",
+      "inspected_at": "2026-12-24",
       "indexed": false
     },
     {
