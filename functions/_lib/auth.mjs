@@ -67,6 +67,12 @@ function readCookie(request) {
   return null;
 }
 
+// Locks the Pearl thread a tab keeps: tied to this sign-in's cookie, so it opens nothing after sign-out.
+export async function threadKey(env, request) {
+  const value = readCookie(request);
+  return value && env.PNP_ADMIN_SESSION_KEY ? hmac(env.PNP_ADMIN_SESSION_KEY, `pearl-thread:${value}`) : '';
+}
+
 export async function isAuthed(request, env) {
   if (!loginConfigured(env)) return false;
   const value = readCookie(request);

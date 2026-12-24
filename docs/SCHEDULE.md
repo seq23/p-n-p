@@ -32,6 +32,10 @@ hours on this account (0 scheduled runs 03:20-06:00 UTC on 10 Dec), and a watch 
 time is no watch. It emails the owner's alert inbox (Worker secret `WATCH_ALERT_TO`) and Valerie's
 day-list inbox the same hour; proof of each run is a `form_watch_runs` row (migration 0033).
 
+The same hourly run also watches Ask Pearl: if no model could read a typed question on 3 of the last 7
+days, or more than a quarter of 8 or more typed questions ended "not sure", it emails `WATCH_ALERT_TO`
+only, with counts only, at most once in 7 days.
+
 ## Mac jobs (launchd on her Mac, Central)
 
 | Job | Code | When |

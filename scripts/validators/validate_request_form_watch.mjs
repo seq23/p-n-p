@@ -382,5 +382,41 @@ for (const [label, opts, reason] of [
   must(/request-watch\.mjs/.test(fs.readFileSync(path.join(ROOT, 'docs/SCHEDULE.md'), 'utf8')), 'docs/SCHEDULE.md does not list the watch');
 }
 
+// ---- Ask Pearl not keeping up: counts only, the owner's inbox only, once in 7 days -------------------
+{
+  const logged = (w, n, tool, at = NOW - 3600000) => { for (let i = 0; i < n; i += 1) w.d.raw.exec(`INSERT INTO pearl_log (at, device, question, tool, lane, ms) VALUES ('${sqlT(at)}', 'Valerie', 'TEST Zed question', '${tool}', 'x', 1)`); };
+  const pearl = (w) => w.mail.filter((m) => m.subject === 'Ask Pearl is not keeping up');
+  const w = world();
+  logged(w, 6, 'who_owes');
+  logged(w, 2, 'not_sure');
+  await w.run();
+  must(pearl(w).length === 0, 'exactly a quarter "not sure" sent the Pearl email');
+  logged(w, 1, 'not_sure');
+  const failed = await w.run({ sendFails: true });
+  must(/PEARL_SIGNAL_NOT_SENT/.test(failed.log), 'a Pearl email that could not go out said nothing');
+  await w.run();
+  const [mail] = pearl(w);
+  must(pearl(w).length === 1 && mail.to === OWNER && mail.text.includes('Typed questions in the last 7 days: 9') && mail.text.includes('Answered "not sure": 3') && !/Zed|Valerie/.test(JSON.stringify(mail)), `the Pearl email: ${JSON.stringify(pearl(w))}`);
+  await w.run({ nowMs: NOW + 3600000 });
+  must(pearl(w).length === 1, 'the Pearl email was sent again within the week');
+  logged(w, 8, 'not_sure', NOW + 7 * 86400000);
+  await w.run({ nowMs: NOW + 7 * 86400000 + 3600000 });
+  must(pearl(w).length === 2, 'a week later it is still not keeping up and nothing was sent');
+
+  const few = world();
+  logged(few, 7, 'not_sure');
+  await few.run();
+  must(pearl(few).length === 0, 'seven questions raised the alarm');
+  const down = world();
+  logged(down, 1, 'no_model', NOW - 86400000);
+  logged(down, 1, 'no_model', NOW - 2 * 86400000);
+  logged(down, 5, 'no_model', NOW - 8 * 86400000);
+  await down.run();
+  must(pearl(down).length === 0, 'two days with no model (or old ones) raised the alarm');
+  logged(down, 1, 'no_model');
+  await down.run();
+  must(pearl(down).length === 1 && pearl(down)[0].text.includes('Days with no model to read a question: 3'), 'three days with no model sent nothing');
+}
+
 if (fails.length) { console.error(`validate:request-form-watch FAILED (${fails.length} of ${checks}):\n- ${fails.join('\n- ')}`); process.exit(1); }
 console.log(`validate:request-form-watch OK (${checks} checks)`);

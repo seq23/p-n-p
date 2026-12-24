@@ -877,6 +877,7 @@ must(!tapsOf(two_cards, 'Yes, do it').length && /You tapped Not now\./.test(thre
   x = await typed('Omar did not answer, mark him called', { tool: 'mark_called', who: 'Omar' });
   must(x.say !== SAY.heldOff && Boolean(x.card || x.buttons), `finish 2: a "not" elsewhere stopped a tick: ${all(x)}`);
   must(P.SYSTEM('2026-12-24', 'Thursday', false).includes('\nhold_off:'), 'finish 2: the model is never told how to say hold off');
+  must(P.SYSTEM('2026-12-24', 'Thursday', false).includes('Sat 2026-12-26, Sun 2026-12-27'), 'finish 2: the model is left to count the date of a named day itself');
   // 3. Nothing was done, so her sentence goes back in the box.
   for (const [name, model] of [['not sure', { tool: 'not_sure' }], ['not allowed', { tool: 'not_allowed' }], ['unknown tool', { tool: 'made_up' }], ['model down', new Error('down')]]) {
     x = await typed('refund Omar his deposit', model);
@@ -896,6 +897,35 @@ must(!tapsOf(two_cards, 'Yes, do it').length && /You tapped Not now\./.test(thre
     x = await typed(q, { tool: 'two_people', names, do: 'draft_text' });
     must(x.say === SAY.onePerson && !x.buttons && x.again === true, `finish 5: a button was made from names she did not list: ${q} ${all(x)}`);
   }
+}
+
+// A saved text that states a fact is never picked for her unless the card shows the fact.
+{
+  const deposit = () => typed('let Dana Reed know about the deposit', { tool: 'draft_text', who: 'Dana Reed', quick: 'depback' });
+  const booked = () => typed('tell Dana Reed she is booked', { tool: 'draft_text', who: 'Dana Reed', quick: 'conf' });
+  const due = () => typed('remind Dana Reed about the games', { tool: 'draft_text', who: 'Dana Reed', quick: 'today' });
+  const held = (x, why, name) => must(!x.card && x.say.startsWith(why) && x.say.endsWith('Which text?') && x.buttons?.at(-1)?.label === name,
+    `"${name}" was picked for her: ${all(x)}`);
+  x = await deposit();
+  held(x, "The card doesn't show everything back in good shape", 'Deposit coming back');
+  // Her own tap on it is her say-so, and nothing is sent by it.
+  pick = await tap({ tool: 'draft_text', ...x.buttons?.at(-1)?.inputs });
+  must(pick.card?.quote.includes('deposit is on its way back'), `she cannot choose it herself: ${all(pick)}`);
+  held(await booked(), 'The card shows no deposit in yet', "It's confirmed");
+  held(await due(), "The card doesn't show the games due back today", 'Return is today');
+  await run("UPDATE bookings SET date = '2027-01-08' WHERE request_key = 'dana1' AND kind = 'rental_return'");
+  x = await due();
+  must(x.card?.quote.includes('due back today'), `due today, and not written: ${all(x)}`);
+  await run("INSERT INTO rental_returns (return_key, request_key, returned_at, damaged) VALUES ('dana1', 'dana1', '2027-01-08 15:00:00', 0)");
+  x = await deposit();
+  must(x.card?.quote.includes('deposit is on its way back'), `games are back, and not written: ${all(x)}`);
+  await run("UPDATE rental_returns SET damaged = 1 WHERE return_key = 'dana1'");
+  held(await deposit(), "The card doesn't show everything back in good shape", 'Deposit coming back');
+  await invoiced('dana1', '2027-01-06 18:00:00');
+  const inv1 = (await one("SELECT id FROM invoices WHERE request_key = 'dana1'")).id;
+  await run("INSERT INTO payments (invoice_id, amount_cents, received_on) VALUES (?1, 1000000, '2027-01-08')", inv1);
+  x = await booked();
+  must(x.card?.quote.includes('Your deposit came in'), `the deposit is in, and not written: ${all(x)}`);
 }
 
 // ---- 16. half of the migration ---------------------------------------------------------------------

@@ -34,7 +34,7 @@ export const PAD_MS = 2 * 60000;
 export const KEEP_DAYS = 30;
 export const WATCH_CRON = '20 * * * *';
 import { whyWords, eventDateWords, purgeOld } from './form-failures.mjs';
-import { purgePearl } from './pearl.mjs';
+import { purgePearl, pearlSignal } from './pearl.mjs';
 
 const HOUR_MS = 3600000;
 const DAY_MS = 24 * HOUR_MS;
@@ -212,6 +212,17 @@ async function valerieInbox(db) {
 }
 
 // ---- run ------------------------------------------------------------------------------------------
+// Ask Pearl not keeping up: at most one email in 7 days, to the owner's inbox only, counts only.
+async function pearlAlert(db, { nowMs, owner, send, log }) {
+  const s = await pearlSignal(db, nowMs);
+  if (!s) return;
+  if (await db.prepare("SELECT 1 AS y FROM form_watch_alerts WHERE kind = 'pearl' AND emailed_at >= ?1").bind(nowMs - 7 * DAY_MS).first()) return;
+  const lines = [`Typed questions in the last 7 days: ${s.asked}`, `Answered "not sure": ${s.unsure}`, `Days with no model to read a question: ${s.down}`];
+  await send({ to: owner, subject: 'Ask Pearl is not keeping up', text: `${lines.join('\n')}\n\nCounts only. Buttons and lists keep working.`, html: `<p>${lines.join('<br>')}</p><p>Counts only. Buttons and lists keep working.</p>` });
+  await remember(db, [{ key: `pearl:${centralDay(nowMs)}`, kind: 'pearl', hour: null, emailed_at: nowMs }], nowMs);
+  log('EMAILED the Pearl failure signal');
+}
+
 // env: DB, CF_ANALYTICS_TOKEN (zone analytics read), WATCH_ALERT_TO (owner's alert inbox), optional
 // CF_ZONE. send(msg) sends one email ({to, subject, html, text}) and throws when it cannot.
 export async function runRequestWatch(env, { nowMs = Date.now(), fetchFn = fetch, send, formHealth, log = console.log } = {}) {
@@ -223,6 +234,7 @@ export async function runRequestWatch(env, { nowMs = Date.now(), fetchFn = fetch
   try { if (env.DB) await purgeOld(env.DB, nowMs); } catch (e) { log(`FORM_FAILURES_NOT_PURGED: ${String((e && e.message) || e).slice(0, 120)}`); }
   // Ask Pearl's typed questions are kept 30 days, asked or not.
   try { if (env.DB) await purgePearl(env.DB, nowMs); } catch (e) { log(`PEARL_LOG_NOT_PURGED: ${String((e && e.message) || e).slice(0, 120)}`); }
+  try { if (env.DB && owner) await pearlAlert(env.DB, { nowMs, owner, send, log }); } catch (e) { log(`NAMED STOP [PEARL_SIGNAL_NOT_SENT] ${String((e && e.message) || e).slice(0, 120)}`); }
   let stop = null; // the first named stop; D1-only alerts still go out after a Cloudflare stop
   try {
     let cf = [];

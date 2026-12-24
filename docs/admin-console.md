@@ -1303,3 +1303,17 @@ admin links, with the deposit confirmation first; their `link` also opens that
 confirmation for clients that show a single action. Telephone and SMS actions stay
 out of the feed. `validate:admin-deposit-paid` covers the local confirmation,
 ledger/history, partial balances, list/feed/day parity, duplicate taps, and no email.
+
+## Ask Pearl: what the page keeps and what the model is sent
+
+Code: `functions/_lib/pearl.mjs`, `functions/_lib/pearl-views.mjs`; checks: `npm run validate:pearl`.
+
+- The thread follows her from page to page in the same browser tab. It is stored only as cipher text
+  (`sessionStorage` key `pnp_pearl`); the key comes from the sign-in cookie and is never stored beside
+  it. Sign out and the sign-in page remove it, and a new sign-in cannot open an old thread. At most the
+  last 20 entries are kept.
+- A question that gets no answer in 30 seconds says so and puts her words back in the box.
+- "Not sure" offers three buttons for the nearest things Pearl can do.
+- The model (Cloudflare Workers AI only) is sent the typed words, the date and whether a card is open.
+  It is never sent job details; the code reads those from the database. Typed words are also kept 30
+  days in `pearl_log`.
