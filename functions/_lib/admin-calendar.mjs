@@ -87,13 +87,18 @@ export async function archiveRequest(env, request, on) {
 }
 
 // A deleted card takes its ID photos with it (review 6 Dec 2026: a deleted card is in no list, so its
-// ID could never be deleted later). Same one path as Delete this ID and the hourly cron. False = the
-// IDs did not go, so the card must stay.
+// ID could never be deleted later). Same one path as Delete this ID and the hourly cron. The card is
+// hidden here, in one write, only when no stored ID is left on it: a photo added while the others were
+// going stays on the card, and a hidden card naming a photo would keep it for ever (no list, no 90-day
+// run, no orphan sweep). False = an ID is still on it, so the card stays.
 async function dropIdWithCard(env, key) {
   const row = await env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first();
-  if (!row || row.id_deleted_at || !(row.id_object || row.id_file || row.extra_ids)) return true;
-  try { return await deleteIdNow(env, key, row, { who: 'owner (card deleted)' }) === 'deleted'; }
-  catch (e) { console.error(`ID_DELETE_FAILED: ${String((e && e.message) || e).slice(0, 160)}`); return false; }
+  if (row && !row.id_deleted_at && (row.id_object || row.id_file || row.extra_ids)) {
+    try { if (await deleteIdNow(env, key, row, { who: 'owner (card deleted)' }) !== 'deleted') return false; }
+    catch (e) { console.error(`ID_DELETE_FAILED: ${String((e && e.message) || e).slice(0, 160)}`); return false; }
+  }
+  const hid = await env.DB.prepare("UPDATE requests SET deleted_at = datetime('now') WHERE request_key = ?1 AND id_object IS NULL AND COALESCE(extra_ids, '[]') = '[]'").bind(key).run();
+  return hid.meta.changes > 0;
 }
 // Delete a put-away card (owner, 6 Dec 2026). Only a put-away card, only with the second tap
 // ("Yes, delete"). Soft: deleted_at hides it everywhere; its invoices and payments stay on Money.
@@ -107,8 +112,7 @@ export async function deleteRequest(env, request) {
   const cancelled = Boolean(st) && (st.status === 'void' || st.inv_status === 'void');
   if (!st || !(st.archived_at || cancelled)) return redirect('/admin/?e=Only a put-away or cancelled card can be deleted. Put the card away first.');
   const back = st.archived_at ? '/admin/?pa=1&m=Deleted ✓#put-away' : '/admin/?m=Deleted ✓';
-  if (!await dropIdWithCard(env, key)) return redirect(`/admin/?${st.archived_at ? 'pa=1&' : ''}e=${encodeURIComponent('The card was not deleted: its ID photo would not delete. Try again.')}${st.archived_at ? '#put-away' : ''}`);
-  await env.DB.prepare("UPDATE requests SET deleted_at = datetime('now') WHERE request_key = ?1").bind(key).run();
+  if (!await dropIdWithCard(env, key)) return redirect(`/admin/?${st.archived_at ? 'pa=1&' : ''}e=${encodeURIComponent('The card was not deleted: an ID photo is still on it. Try again.')}${st.archived_at ? '#put-away' : ''}`);
   await env.DB.prepare("INSERT INTO request_events (request_key, who, what) VALUES (?1, 'owner', 'deleted the card')").bind(key).run();
   return redirect(back);
 }
@@ -778,9 +782,8 @@ export async function deleteAllRequests(env, request) {
   let kept = 0;
   for (const row of results) {
     if (!await dropIdWithCard(env, row.request_key)) { kept += 1; continue; }
-    await env.DB.prepare("UPDATE requests SET deleted_at = datetime('now') WHERE request_key = ?1").bind(row.request_key).run();
     await env.DB.prepare("INSERT INTO request_events (request_key, who, what) VALUES (?1, 'owner', 'deleted the card (Delete all)')").bind(row.request_key).run();
   }
-  if (kept) return redirect(`${back}e=${encodeURIComponent(`Deleted ${results.length - kept}. Kept ${kept} whose ID photos would not delete. Try again.`)}${anchor}`);
+  if (kept) return redirect(`${back}e=${encodeURIComponent(`Deleted ${results.length - kept}. Kept ${kept} with an ID photo still on the card. Try again.`)}${anchor}`);
   return redirect(`${back}m=${encodeURIComponent(`Deleted ${results.length} ✓`)}${anchor}`);
 }

@@ -908,10 +908,9 @@ async function addId(env, request) {
   const back = key ? `#c-${b64urlText(key)}` : '';
   const toEdit = idBackTo(form, key);
   const go = (k, m) => (toEdit ? toEdit(k, m) : redirect(`/admin/?${k}=${encodeURIComponent(m)}${back}`));
-  const row = key ? await env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first() : null;
+  const read = () => env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1 AND deleted_at IS NULL').bind(key).first();
+  let row = key ? await read() : null;
   if (!row) return redirect(`/admin/?e=${encodeURIComponent('That request was not found.')}`);
-  // An ID already on file: this one is added beside it (owner, 6 Dec 2026), never replaces it.
-  const extra = Boolean(row.id_object || (row.id_file && !row.id_deleted_at));
   const file = form.get('id_photo');
   if (!env.IDS || !file || typeof file !== 'object' || !file.size) return go('e', 'Pick a photo of their ID first.');
   if (file.size > 10 * 1024 * 1024) return go('e', 'That photo is too big. Take it again with your phone camera.');
@@ -919,15 +918,23 @@ async function addId(env, request) {
   if (!image) return go('e', 'That file is not a photo we can use. Use a JPG or PNG.');
   const idObject = `ids/${[...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')}.${image.type === 'image/png' ? 'png' : 'jpg'}`;
   await env.IDS.put(idObject, image.bytes, { httpMetadata: { contentType: image.type } });
-  if (extra) {
-    await env.DB.prepare('UPDATE requests SET extra_ids = ?1 WHERE request_key = ?2').bind(JSON.stringify([...extraIds(row), { o: idObject, t: image.type }]), key).run();
-    await logEvent(env.DB, key, 'Another ID photo added by Valerie (kept in private storage)', 'Valerie');
-    return go('m', 'Another ID photo added ✓');
+  // Written only if the card still reads as it did: a delete or another upload in between is read again,
+  // and a card deleted meanwhile takes no photo (nothing would ever delete it). A photo no card took is
+  // named nowhere, so the hourly orphan sweep deletes it (id-auto.mjs).
+  const unchanged = 'request_key = ?1 AND deleted_at IS NULL AND id_object IS ?2 AND extra_ids IS ?3 AND id_deleted_at IS ?4';
+  for (let tries = 0; row && tries < 4; tries += 1, row = await read()) {
+    // An ID already on file: this one is added beside it (owner, 6 Dec 2026), never replaces it.
+    const extra = Boolean(row.id_object || (row.id_file && !row.id_deleted_at));
+    const seen = [key, row.id_object, row.extra_ids, row.id_deleted_at];
+    // A new first photo starts fresh: no clock, no keep, not "deleted automatically" (id-auto.mjs).
+    const write = extra
+      ? env.DB.prepare(`UPDATE requests SET extra_ids = ?5 WHERE ${unchanged}`).bind(...seen, JSON.stringify([...extraIds(row), { o: idObject, t: image.type }]))
+      : env.DB.prepare(`UPDATE requests SET id_object = ?5, id_type = ?6, id_size = ?7, id_deleted_at = NULL, id_deleted_auto = 0, id_ready_since = NULL, id_keep_until = NULL, id_keep_forever = 0 WHERE ${unchanged}`).bind(...seen, idObject, image.type, image.bytes.length);
+    if (!(await write.run()).meta.changes) continue;
+    await logEvent(env.DB, key, `${extra ? 'Another ID' : 'ID'} photo added by Valerie (kept in private storage)`, 'Valerie');
+    return go('m', extra ? 'Another ID photo added ✓' : 'ID photo added ✓');
   }
-  // A new photo starts fresh: no clock, no keep, not "deleted automatically" (id-auto.mjs).
-  await env.DB.prepare('UPDATE requests SET id_object = ?1, id_type = ?2, id_size = ?3, id_deleted_at = NULL, id_deleted_auto = 0, id_ready_since = NULL, id_keep_until = NULL, id_keep_forever = 0 WHERE request_key = ?4').bind(idObject, image.type, image.bytes.length, key).run();
-  await logEvent(env.DB, key, 'ID photo added by Valerie (kept in private storage)', 'Valerie');
-  return go('m', 'ID photo added ✓');
+  return go('e', 'That photo was not added: the card changed. Look again.');
 }
 
 const BACK_OK = (v) => (/^\/admin\/[A-Za-z0-9/_?=&.%-]*$/.test(String(v || '')) && !String(v).includes('//') ? String(v) : '/admin/');

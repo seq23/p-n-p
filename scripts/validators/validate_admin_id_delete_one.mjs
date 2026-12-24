@@ -13,7 +13,9 @@
  *     end like delete-all, or a Google Form Drive photo is marked gone;
  *  6. delete-all, or the date line when storage cannot be read, breaks;
  *  7. "Delete all IDs", a deleted card or the hourly 90-day delete marks an ID deleted while storage is
- *     missing or failing, drops the photo that did not go from the card, or does not try it again.
+ *     missing or failing, drops the photo that did not go from the card, or does not try it again;
+ *  8. a deleted card ends up naming a stored ID: a photo added while the card's IDs were going, or an
+ *     upload that lands after the card was deleted (nothing would ever delete that photo).
  * Rule 0: fewer than 80 checks is a failure.
  */
 import { mod } from './lib/admin_harness.mjs';
@@ -284,7 +286,7 @@ for (const [how, breakIt] of [['not connected', () => { env.IDS = undefined; }],
   breakIt();
   const res = await post('/admin/requests/delete', { r: rk(x.key), confirm: 'yes' });
   heal();
-  must(/[?&]e=/.test(res.location) && said(res) === 'The card was not deleted: its ID photo would not delete. Try again.', `delete card, storage ${how}: said "${said(res)}"`);
+  must(/[?&]e=/.test(res.location) && said(res) === 'The card was not deleted: an ID photo is still on it. Try again.', `delete card, storage ${how}: said "${said(res)}"`);
   must(!(await gone(x.key)) && await same(x.key, before) && allThere(x.ids), `delete card, storage ${how}: the card or an ID went`);
   await post('/admin/requests/delete', { r: rk(x.key), confirm: 'yes' });
   must(await gone(x.key) && allGone(x.ids), `delete card, storage back: it did not finish`);
@@ -296,9 +298,93 @@ for (const [how, breakIt] of [['not connected', () => { env.IDS = undefined; }],
   failOn(stuck.ids[0]);
   const res = await post('/admin/requests/delete-all', { group: 'putaway', n: String(n), confirm: 'yes' });
   heal();
-  must(n >= 2 && /[?&]e=/.test(res.location) && said(res) === `Deleted ${n - 1}. Kept 1 whose ID photos would not delete. Try again.`, `Delete all cards with one stuck: said "${said(res)}" of ${n}`);
+  must(n >= 2 && /[?&]e=/.test(res.location) && said(res) === `Deleted ${n - 1}. Kept 1 with an ID photo still on the card. Try again.`, `Delete all cards with one stuck: said "${said(res)}" of ${n}`);
   must(!(await gone(stuck.key)) && env.idObjects.has(stuck.ids[0]) && !(await row(stuck.key)).id_deleted_at, 'Delete all cards: the stuck card or its ID went');
   must(await gone(fine.key) && allGone(fine.ids), 'Delete all cards: one stuck card stopped the others');
+}
+
+// ---- 8. A photo added while a card is being deleted ------------------------------------------
+{
+  const delCard = (key) => post('/admin/requests/delete', { r: rk(key), confirm: 'yes' });
+  const stored = () => JSON.stringify([...env.idObjects.keys()].sort());
+  const during = (method, act) => { env.IDS = { ...bucket, [method]: async (...a) => { env.IDS = bucket; await act(); return bucket[method](...a); } }; };
+  const realPrepare = env.DB.prepare;
+  const beforeSql = (start, act) => {
+    env.DB.prepare = (sql) => {
+      const st = realPrepare.call(env.DB, sql);
+      if (!sql.startsWith(start)) return st;
+      env.DB.prepare = realPrepare;
+      return { bind: (...a) => ({ run: async () => { await act(); return st.bind(...a).run(); } }) };
+    };
+  };
+  const refused = 'The card was not deleted: an ID photo is still on it. Try again.';
+
+  const x = await putAway('Odie Upload', 1);
+  during('delete', () => addId(x.key, JPG(61), 'image/jpeg'));
+  let res = await delCard(x.key);
+  heal();
+  let left = keysOf(await row(x.key));
+  must(said(res) === refused && !(await gone(x.key)) && left.length === 1 && left[0] !== x.ids[0] && allThere(left) && allGone(x.ids), `photo added while the card was deleting: said "${said(res)}", card gone ${await gone(x.key)}, names ${left.length}`);
+  res = await delCard(x.key);
+  must(await gone(x.key) && allGone(left), 'photo added while the card was deleting: the second delete did not finish');
+
+  const y = await putAway('Dov Drive', 1);
+  env.idObjects.delete(y.ids[0]);
+  await db.prepare("UPDATE requests SET source = 'google_form', raw_row = ?2, id_object = NULL, id_file = 'https://drive.google.com/open?id=fake' WHERE request_key = ?1").bind(y.key, raw).run();
+  beforeSql('UPDATE requests SET id_object = ?1, extra_ids = ?2', () => addId(y.key, JPG(62), 'image/jpeg'));
+  res = await delCard(y.key);
+  env.DB.prepare = realPrepare;
+  left = keysOf(await row(y.key));
+  must(said(res) === refused && !(await gone(y.key)) && left.length === 1 && allThere(left), `Drive card, photo added mid-delete: said "${said(res)}", card gone ${await gone(y.key)}, names ${left.length}`);
+  await delCard(y.key);
+  must(await gone(y.key) && allGone(left), 'Drive card: the second delete did not finish');
+
+  const z = await putAway('Wes Window', 1);
+  beforeSql("UPDATE requests SET deleted_at", () => addId(z.key, JPG(63), 'image/jpeg'));
+  res = await delCard(z.key);
+  env.DB.prepare = realPrepare;
+  left = keysOf(await row(z.key));
+  must(said(res) === refused && !(await gone(z.key)) && left.length === 1 && allThere(left), `photo added just before the card was hidden: said "${said(res)}", card gone ${await gone(z.key)}`);
+
+  const all = await putAway('Ali Allcards', 1);
+  const n = Number(((await get('/admin/?pa=1')).text.match(/data-delete-all="putaway"[^>]*>[\s\S]*?Delete all (\d+) put-away card/) || [])[1]);
+  env.IDS = { ...bucket, delete: async (k) => { if (k === all.ids[0]) { env.IDS = bucket; await addId(all.key, JPG(64), 'image/jpeg'); } return bucket.delete(k); } };
+  res = await post('/admin/requests/delete-all', { group: 'putaway', n: String(n), confirm: 'yes' });
+  heal();
+  must(/Kept [1-9]\d* with an ID photo still on the card/.test(said(res)) && !(await gone(all.key)) && keysOf(await row(all.key)).length === 1, `Delete all cards, photo added mid-delete: said "${said(res)}"`);
+
+  // The other order: the upload read the card first, and the card was deleted before it wrote.
+  const late = await putAway('Lou Late', 1);
+  const had = stored();
+  during('put', () => delCard(late.key));
+  res = await addId(late.key, JPG(65), 'image/jpeg');
+  heal();
+  must(await gone(late.key) && !keysOf(await row(late.key)).length, 'upload landing after the card was deleted: the card names it');
+  const extraFiles = JSON.parse(stored()).filter((k) => !JSON.parse(had).includes(k));
+  const named = JSON.stringify((await s.all('SELECT id_object, extra_ids FROM requests')));
+  must(/not added/.test(said(res)) && /[?&]e=/.test(res.location) && extraFiles.length === 1 && !named.includes(extraFiles[0]), `upload landing after the card was deleted: said "${said(res)}", or a row names its photo (the orphan sweep could not delete it)`);
+  const then = stored();
+  res = await addId(late.key, JPG(66), 'image/jpeg');
+  must(said(res) === 'That request was not found.' && stored() === then && !keysOf(await row(late.key)).length, `upload to a deleted card: said "${said(res)}"`);
+
+  // Same order on a card whose ID is already gone: deleting it changes nothing but the hide itself.
+  const bare = await putAway('Nia Noid', 1);
+  await delAll(bare.key);
+  during('put', () => delCard(bare.key));
+  res = await addId(bare.key, JPG(68), 'image/jpeg');
+  heal();
+  must(await gone(bare.key) && !keysOf(await row(bare.key)).length && /not added/.test(said(res)), `upload landing after a card with no ID was deleted: said "${said(res)}", card names ${keysOf(await row(bare.key)).length}`);
+
+  // An upload that read the card before "Delete all IDs" finished lands as a first photo, not on a card marked deleted.
+  const m = await customer('Mia Midway', 1);
+  during('put', () => delAll(m.key));
+  res = await addId(m.key, JPG(67), 'image/jpeg');
+  heal();
+  const after = await row(m.key);
+  must(said(res) === 'ID photo added ✓' && !after.id_deleted_at && keysOf(after).length === 1 && allThere(keysOf(after)) && allGone(m.ids), `upload landing after Delete all IDs: said "${said(res)}", card ${JSON.stringify([after.id_deleted_at, keysOf(after).length])}`);
+
+  const kept = await one("SELECT COUNT(*) AS n FROM requests WHERE deleted_at IS NOT NULL AND (id_object IS NOT NULL OR COALESCE(extra_ids, '[]') <> '[]')");
+  must(kept.n === 0, `${kept.n} deleted card(s) still name a stored ID`);
 }
 
 // The hourly 90-day delete.
