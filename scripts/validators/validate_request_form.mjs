@@ -396,14 +396,16 @@ must(ready.includes('Casey Path2') && !ready.includes('Casey Path1') && !ready.i
 // they are ready): only id-auto.mjs calls IDS.delete, in three places and no others: deleteIdNow (all of a card's IDs: the
 // button admin.mjs deleteId and the pnp-mailer cron autoDeleteIds), deleteOneIdNow (23 Dec 2026: one file, only after the card
 // check, only from admin.mjs deleteOneId) and sweepOrphanPhotos (below). Nothing else in the mailer deletes.
+// A card is marked deleted in ONE place, takeOffCard, after the files went (24 Dec 2026).
 const mailerSrc = fs.readFileSync(path.join(ROOT, 'workers/pnp-mailer/src/index.js'), 'utf8');
 const iaSrc = (libSrc.find(([f]) => f === 'id-auto.mjs') || [, ''])[1];
 const adminSrc = (libSrc.find(([f]) => f === 'admin.mjs') || [, ''])[1];
 // The one other delete (9 Dec 2026): sweepOrphanPhotos, for photos NO request names (a failed save).
 must(libSrc.filter(([, t]) => /IDS\.delete\(/.test(t)).map(([f]) => f).join() === 'id-auto.mjs' && (iaSrc.match(/IDS\.delete\(/g) || []).length === 3
-  && /export async function deleteOneIdNow[\s\S]{0,600}if \(!onCard\(row\)\) return 'not-on-card';[\s\S]{0,200}IDS\.delete\(object\)/.test(iaSrc)
+  && /export async function deleteOneIdNow[\s\S]{0,600}if \(!object \|\| !onCard\(row, object\)\) return 'not-on-card';[\s\S]{0,200}IDS\.delete\(object\)/.test(iaSrc)
+  && libSrc.flatMap(([f, t]) => (t.match(/id_deleted_at = \?\d/g) || []).map(() => f)).join() === 'id-auto.mjs' && /async function takeOffCard[\s\S]{0,1800}id_deleted_at = \?\d/.test(iaSrc)
   && /async function deleteOneId\(env, request\)[\s\S]{0,900}IA\.deleteOneIdNow\(/.test(adminSrc) && (adminSrc.match(/deleteOneIdNow\(/g) || []).length === 1 && !/deleteOneIdNow/.test(mailerSrc)
-  && /export async function deleteIdNow[\s\S]{0,200}IDS\.delete\(/.test(iaSrc) && /export async function sweepOrphanPhotos[\s\S]{0,2200}if \(!dryRun\) for \(const k of orphans\) await env\.IDS\.delete\(k\)/.test(iaSrc) && /autoDeleteIds[\s\S]*deleteIdNow\(env, r\.key/.test(iaSrc)
+  && /export async function deleteIdNow[\s\S]{0,300}if \(objects\.length && !env\.IDS\)[\s\S]{0,250}await env\.IDS\.delete\(o\); gone\.push\(o\)/.test(iaSrc) && /export async function sweepOrphanPhotos[\s\S]{0,2200}if \(!dryRun\) for \(const k of orphans\) await env\.IDS\.delete\(k\)/.test(iaSrc) && /autoDeleteIds[\s\S]*deleteIdNow\(env, r\.key/.test(iaSrc)
   && /async function deleteId\(env, request\)[\s\S]{0,900}IA\.deleteIdNow\(/.test(adminSrc)
   && !/IDS\.delete/.test(mailerSrc) && /autoDeleteIds\(env/.test(mailerSrc), 'an ID can be deleted outside the three checked paths in id-auto.mjs (delete all and the cron, delete one, the orphan sweep)');
 

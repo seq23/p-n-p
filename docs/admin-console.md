@@ -517,6 +517,10 @@ another tab/retry queue, the cron hook).
   the signed-in `/admin/requests/id` route; deleted by "Delete this ID" / "Delete all IDs" /
   "Delete now", or by the pnp-mailer hourly cron 90 days after the ID is ready
   (`functions/_lib/id-auto.mjs`).
+- **Never "deleted" when it was not** (24 Dec 2026): a card is marked "ID deleted" only after every
+  photo is gone from storage. If storage is not connected or a delete fails, "Delete all IDs" says
+  "Couldn't delete those IDs, try again." ("that ID" for one), the card keeps what is left, the hourly
+  90-day delete tries it again next hour, and a card being deleted is kept until its IDs go.
 - **One ID of several**: a card with more than one stored ID shows one row each ("ID 2: PNG photo,
   added ...", from the file's own upload time) with its own "Delete this ID", which asks first and
   names it; "Delete all IDs" still removes every one. `POST /admin/requests/id/delete-one`

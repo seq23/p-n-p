@@ -129,43 +129,69 @@ export async function withIdDates(env, requests) {
 // The card is written only if it still reads as it did (two taps, two phones), else read again.
 // -> 'deleted' | 'not-on-card' | 'file-failed' | 'card-failed'
 export async function deleteOneIdNow(env, key, object, { who = '', now = Date.now() } = {}) {
-  const read = () => env.DB.prepare('SELECT id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first();
-  const onCard = (row) => Boolean(row && !row.id_deleted_at && object && (row.id_object === object || asList(row.extra_ids).some((x) => x && x.o === object)));
-  let row = await read();
-  if (!onCard(row)) return 'not-on-card';
+  const row = await readCard(env, key);
+  if (!object || !onCard(row, object)) return 'not-on-card';
   if (!env.IDS) return 'file-failed';
   try { await env.IDS.delete(object); } catch (e) { console.error(`ID_DELETE_FAILED: ${String((e && e.message) || e).slice(0, 160)}`); return 'file-failed'; }
+  const state = await takeOffCard(env, key, [object], { row, now });
+  if (state === 'deleted') await logAfter(env, key, 'One ID photo deleted for good from private storage', who);
+  return state;
+}
+
+const readCard = (env, key) => env.DB.prepare('SELECT id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first();
+const onCard = (row, o) => Boolean(row && !row.id_deleted_at && (row.id_object === o || asList(row.extra_ids).some((x) => x && x.o === o)));
+// The files are gone by now, so a log that cannot be written is said in the Worker log, not to her.
+const logAfter = async (env, key, what, who) => { try { await logEvent(env.DB, key, what, who); } catch (e) { console.error(`ID_DELETE_UNLOGGED: ${String((e && e.message) || e).slice(0, 160)}`); } };
+
+// Take files that are already deleted off the card: the ONE place a card is marked deleted. The card
+// is written only if it still reads as it did (a new upload or a second tap in between is read again,
+// never overwritten), and it says "ID deleted" only when nothing is left on it. `all` (delete-all and
+// the cron) ends a Google Form Drive link too; one ID alone leaves it showing.
+// -> 'deleted' | 'not-on-card' | 'card-failed'
+async function takeOffCard(env, key, gone, { row = null, all = false, auto = false, now = Date.now() } = {}) {
   try {
     for (let tries = 0; tries < 4; tries += 1) {
-      const extras = asList(row.extra_ids).filter((x) => x && x.o && x.o !== object);
-      let first = row.id_object;
+      const card = (tries === 0 && row) || await readCard(env, key);
+      if (!card || card.id_deleted_at || (!all && !gone.some((o) => onCard(card, o)))) return 'not-on-card';
+      const extras = asList(card.extra_ids).filter((x) => x && x.o && !gone.includes(x.o));
+      let first = card.id_object;
       let type = null;
       // The first one went: the next moves up, so the card, the 90-day clock and the orphan sweep still see it.
-      const promoted = first === object;
+      const promoted = Boolean(first) && gone.includes(first);
       if (promoted) { const next = extras.shift(); first = next ? next.o : null; type = next ? next.t : null; }
-      // Nothing stored is left and no Drive copy is showing: the same end state as deleting all.
-      const last = !first && !extras.length && !(!row.id_object && row.id_file);
+      const last = !first && !extras.length && (all || !(!card.id_object && card.id_file));
       const done = await env.DB.prepare(`UPDATE requests SET id_object = ?1, extra_ids = ?2, id_type = CASE WHEN ?3 = 1 THEN ?4 ELSE id_type END, id_size = CASE WHEN ?3 = 1 THEN NULL ELSE id_size END,
-        id_deleted_at = ?5, id_deleted_auto = 0 WHERE request_key = ?6 AND id_object IS ?7 AND extra_ids IS ?8 AND id_deleted_at IS NULL`)
-        .bind(first, extras.length ? JSON.stringify(extras) : null, promoted ? 1 : 0, type, last ? sqlNow(now) : null, key, row.id_object, row.extra_ids).run();
-      if (done.meta.changes) {
-        try { await logEvent(env.DB, key, 'One ID photo deleted for good from private storage', who); } catch (e) { console.error(`ID_DELETE_UNLOGGED: ${String((e && e.message) || e).slice(0, 160)}`); }
-        return 'deleted';
-      }
-      row = await read();
-      if (!onCard(row)) return 'not-on-card';
+        id_deleted_at = ?5, id_deleted_auto = ?6 WHERE request_key = ?7 AND id_object IS ?8 AND extra_ids IS ?9 AND id_deleted_at IS NULL`)
+        .bind(first, extras.length ? JSON.stringify(extras) : null, promoted ? 1 : 0, type, last ? sqlNow(now) : null, last && auto ? 1 : 0, key, card.id_object, card.extra_ids).run();
+      if (done.meta.changes) return 'deleted';
     }
   } catch (e) { console.error(`ID_DELETE_CARD_FAILED: ${String((e && e.message) || e).slice(0, 160)}`); }
   return 'card-failed';
 }
 
-// Delete one ID for good: the ONE code path for "Delete now" / "Delete this ID" and the cron.
+// Delete a card's IDs for good: the ONE code path for "Delete now" / "Delete all IDs", a deleted card
+// and the cron. Storage not connected or failing never marks an ID deleted: a photo that did not go
+// stays on the card (the ones that did go come off it), so the next tap or hourly run tries it again.
+// -> 'deleted' | 'file-failed' | 'card-failed'
 export async function deleteIdNow(env, key, row, { auto = false, who = '', now = Date.now() } = {}) {
-  if (env.IDS) for (const o of await idObjects(env, key, row)) await env.IDS.delete(o);
-  await env.DB.prepare('UPDATE requests SET id_deleted_at = ?1, id_object = NULL, extra_ids = NULL, id_deleted_auto = ?2 WHERE request_key = ?3').bind(sqlNow(now), auto ? 1 : 0, key).run();
+  const objects = await idObjects(env, key, row);
+  if (objects.length && !env.IDS) { console.error('ID_DELETE_FAILED: storage is not connected'); return 'file-failed'; }
+  const gone = [];
+  for (const o of objects) {
+    try { await env.IDS.delete(o); gone.push(o); } catch (e) { console.error(`ID_DELETE_FAILED: ${String((e && e.message) || e).slice(0, 160)}`); }
+  }
+  if (gone.length < objects.length) {
+    if (gone.length && await takeOffCard(env, key, gone, { now }) === 'deleted') await logAfter(env, key, 'Some ID photos deleted for good; one could not be deleted and stays on the card', who || (auto ? AUTO_WHO : ''));
+    return 'file-failed';
+  }
+  const state = await takeOffCard(env, key, gone, { all: true, auto, now });
+  // Gone from the card already (two taps): the end she asked for.
+  if (state === 'not-on-card') return 'deleted';
+  if (state !== 'deleted') return state;
   const what = auto ? AUTO_EVENT
     : (row.source !== 'google_form' ? 'ID photo deleted for good from private storage' : 'ID marked deleted (the Drive copy is deleted by hand from the ID folder)');
-  await logEvent(env.DB, key, what, who || (auto ? AUTO_WHO : ''));
+  await logAfter(env, key, what, who || (auto ? AUTO_WHO : ''));
+  return 'deleted';
 }
 
 // Orphan photos (owner, 9 Dec 2026): the website form and /admin store a photo BEFORE the row that
@@ -216,8 +242,13 @@ export async function autoDeleteIds(env, { now = Date.now(), dryRun = false } = 
   const due = set.ready.filter((r) => canAutoDelete(r) && r.idObject && !r.idDeletedAt && r.idReadySince && deleteDay(r, today) && deleteDay(r, today) <= today);
   const sweep = async (dry) => { try { return await sweepOrphanPhotos(env, { now, dryRun: dry }); } catch (e) { return { ok: false, error: `ORPHAN_SWEEP_FAILED: ${String((e && e.message) || e).slice(0, 160)}` }; } };
   if (dryRun) return { ok: true, dryRun: true, ready: set.ready.length, wouldDelete: due.length, orphans: await sweep(true) };
-  for (const r of due) await deleteIdNow(env, r.key, { source: r.source, id_object: r.idObject }, { auto: true, now });
-  return { ok: true, ready: set.ready.length, clockStarted: clock.started, clockCleared: clock.cleared, deleted: due.length, orphans: await sweep(false) };
+  // One card that will not delete never stops the others; it stays due, so the next hour tries it again.
+  let failed = 0;
+  for (const r of due) {
+    try { if (await deleteIdNow(env, r.key, { source: r.source, id_object: r.idObject }, { auto: true, now }) !== 'deleted') failed += 1; }
+    catch (e) { failed += 1; console.error(`ID_DELETE_FAILED: ${String((e && e.message) || e).slice(0, 160)}`); }
+  }
+  return { ok: !failed, ready: set.ready.length, clockStarted: clock.started, clockCleared: clock.cleared, deleted: due.length - failed, failed, orphans: await sweep(false) };
 }
 
 // "Keep this ID longer": 30 or 90 more days from the day it would delete itself (or today, if
