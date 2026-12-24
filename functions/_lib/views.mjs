@@ -1391,6 +1391,7 @@ export const MISSED_CSS = `.mstrip,.ystrip{border-radius:8px;font-size:.95rem;ma
 .mstrip{background:#c0392b;color:#fff}
 .ystrip{background:#fdf3d0;color:#5c4400;border:1px solid #e9cf7a}
 .mstrip .st,.ystrip .st{flex:1;min-width:0}
+.mstrip .mrow .st,.ystrip .yrow .st{flex:1 0 100%}
 .mstrip>summary .st,.ystrip>summary .st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mstrip a,.mstrip .see{color:#fff;font-weight:700;text-decoration:underline;flex:none}
 .ystrip a,.ystrip .see{color:#5c4400;font-weight:700;flex:none}
