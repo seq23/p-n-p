@@ -1,0 +1,184 @@
+#!/usr/bin/env node
+/**
+ * One ID can be deleted by itself (owner, 23 Dec 2026; functions/_lib/id-auto.mjs deleteOneIdNow,
+ * docs/admin-console.md). Real routes over an in-memory database and bucket, fake names only. Fails when:
+ *  1. a card with one ID changes, or a card with several lacks a Delete per ID whose confirm names it
+ *     (number, type, date added), or loses "Delete all IDs";
+ *  2. anything but the chosen file and its place on the card goes: another customer's, a guessed or an
+ *     empty key, or a request that is not signed in, deletes anything;
+ *  3. storage down or missing reads as deleted, or a card that did not update says it did, or a second
+ *     tap cannot finish it;
+ *  4. two taps or two phones at once bring a deleted ID back or take a second one;
+ *  5. the next ID does not move up (so the card and the 90-day delete lose it), the last one does not
+ *     end like delete-all, or a Google Form Drive photo is marked gone;
+ *  6. delete-all, or the date line when storage cannot be read, breaks.
+ * Rule 0: fewer than 45 checks is a failure.
+ */
+import { mod } from './lib/admin_harness.mjs';
+import { session } from './lib/admin_scenario.mjs';
+
+const errors = [];
+let checks = 0;
+const must = (ok, msg) => { checks += 1; if (!ok) errors.push(msg); };
+
+const IA = await mod('functions/_lib/id-auto.mjs');
+const s = await session();
+const { env, db, get, post, one, rk, siteRequest } = s;
+
+const JPG = (n) => new Uint8Array([0xff, 0xd8, 0xff, 0xda, 0, n, 0xff, 0xd9]);
+const PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
+const row = (key) => one('SELECT id_object, id_type, id_size, extra_ids, id_file, id_deleted_at, id_ready_since, id_keep_until, id_keep_forever FROM requests WHERE request_key = ?1', key);
+const keysOf = (r) => [r.id_object, ...JSON.parse(r.extra_ids || '[]').map((x) => x.o)].filter(Boolean);
+const said = (res) => decodeURIComponent((res.location.match(/[?&][me]=([^&#]*)/) || [])[1] || '');
+const cardOf = (html, key) => { const i = html.indexOf(`id="c-${rk(key)}"`); if (i < 0) return ''; const j = html.indexOf('id="c-', i + 10); return html.slice(i, j < 0 ? undefined : j); };
+const card = async (key) => cardOf((await get('/admin/')).text, key);
+const addId = (key, bytes, type) => post('/admin/requests/id/upload', { r: rk(key), id_photo: new File([bytes], 'id', { type }) });
+const delOne = (key, o, extra = {}, opts) => post('/admin/requests/id/delete-one', { r: rk(key), o, ...extra }, opts);
+
+// A customer with `n` IDs, through the real public form and the real Add another ID.
+async function customer(name, n) {
+  const made = await siteRequest({ service: 'rentals', name, phone: '901-555-0100', email: `${name.split(' ')[0].toLowerCase()}@example.com`, rentals: 'Giant Uno', event_date: '2026-11-14', location: '1 Example St, Memphis, TN 38104', delivery: 'pickup' });
+  const key = made.row && made.row.request_key;
+  if (!key) throw new Error(`setup: no request for ${name} (${made.status})`);
+  for (let i = 1; i < n; i += 1) await addId(key, i === 1 ? PNG : JPG(10 + i), i === 1 ? 'image/png' : 'image/jpeg');
+  const have = keysOf(await row(key));
+  if (have.length !== n || !have.every((o) => env.idObjects.has(o))) throw new Error(`setup: ${name} has ${have.length} of ${n} IDs`);
+  return { key, ids: have };
+}
+
+// ---- 1. What the card shows ------------------------------------------------------------------
+const solo = await customer('Sol Sample', 1);
+let c = await card(solo.key);
+must(!/data-id-list/.test(c) && /data-help="card.idDelete"[^>]*>Delete this ID</.test(c) && !/delete-one/.test(c), 'one ID: the card changed (it keeps the single Delete this ID)');
+
+const mo = await customer('Mo Example', 3);
+const other = await customer('Pat Sample', 2);
+c = await card(mo.key);
+must((c.match(/data-id-row=/g) || []).length === 3, 'three IDs: not three rows');
+must((c.match(/action="\/admin\/requests\/id\/delete-one"/g) || []).length === 3, 'three IDs: not one Delete per ID');
+for (const [i, o] of mo.ids.entries()) {
+  const at = c.indexOf(`data-id-row="${i + 1}"`);
+  const li = c.slice(at, c.indexOf('</li>', at));
+  const kind = i === 1 ? 'PNG' : 'JPG';
+  must(li.includes(`name="o" value="${o}"`) && li.includes(`o=${encodeURIComponent(o)}`), `row ${i + 1}: its Delete or Open is not for its own photo`);
+  must(new RegExp(`Delete Mo Example&#39;s ID ${i + 1} \\(${kind} photo, added \\w{3}, \\w{3} \\d{1,2}, \\d{4}, \\d{1,2}:\\d\\d [AP]M\\) for good\\? The other IDs stay\\. It cannot be brought back\\.`).test(li), `row ${i + 1}: the confirm does not name the ID (number, type, date added): ${(li.match(/<strong>[^<]*/) || [''])[0]}`);
+}
+must(/data-help="card.idDeleteAll"[^>]*>Delete all IDs</.test(c) && /action="\/admin\/requests\/id\/delete"/.test(c), 'three IDs: Delete all IDs is gone');
+const edit = (await get(`/admin/requests/edit?r=${rk(mo.key)}`)).text;
+must((edit.match(/data-id-row=/g) || []).length === 3 && (edit.match(/name="from" value="edit"/g) || []).length >= 4 && /Delete all IDs/.test(edit) && /added \w{3}, /.test(edit), 'Edit page: it does not list each ID with its own Delete');
+const shown = await get(`/admin/requests/id?r=${rk(mo.key)}&o=${encodeURIComponent(mo.ids[1])}`);
+must(shown.status === 200 && shown.headers.get('Content-Type') === 'image/png' && /no-store/.test(shown.headers.get('Cache-Control')), 'Open ID 2: not that photo');
+must((await get(`/admin/requests/id?r=${rk(mo.key)}&o=${encodeURIComponent(other.ids[0])}`)).status === 404, "Open: another customer's ID opened through this card");
+
+// ---- 2. Refusals: nothing goes ----------------------------------------------------------------
+const snapshot = async () => JSON.stringify([await row(mo.key), await row(other.key), [...env.idObjects.keys()].sort()]);
+let before = await snapshot();
+for (const [what, o] of [["another customer's ID", other.ids[0]], ['a guessed key', 'ids/00000000000000000000000000000000.jpg'], ['an empty key', '']]) {
+  const res = await delOne(mo.key, o);
+  must(/not on this card/.test(said(res)) && /Nothing else was deleted/.test(said(res)) && /[?&]e=/.test(res.location), `${what}: not refused in words (${said(res)})`);
+  must(await snapshot() === before, `${what}: something was deleted or changed`);
+}
+const anon = await delOne(mo.key, mo.ids[0], {}, { auth: false });
+must(!/deleted for good/.test(said(anon)) && await snapshot() === before, `not signed in: the ID was deleted (${anon.status} ${anon.location})`);
+
+// ---- 3. Storage down, and a card that does not update ----------------------------------------
+const bucket = env.IDS;
+env.IDS = { ...bucket, delete: async () => { throw new Error('R2 is down'); } };
+let res = await delOne(mo.key, mo.ids[2]);
+must(said(res) === "Couldn't delete that ID, try again." && /[?&]e=/.test(res.location), `storage down: wrong words (${said(res)})`);
+env.IDS = undefined;
+res = await delOne(mo.key, mo.ids[2]);
+must(said(res) === "Couldn't delete that ID, try again.", `no storage binding: wrong words (${said(res)})`);
+env.IDS = bucket;
+must(await snapshot() === before, 'storage down: the card or a file changed');
+
+const prepare = db.prepare.bind(db);
+db.prepare = (sql) => { if (/^UPDATE requests SET id_object = \?1, extra_ids/.test(sql)) throw new Error('D1 is down'); return prepare(sql); };
+res = await delOne(mo.key, mo.ids[2]);
+db.prepare = prepare;
+must(said(res) === 'The photo is deleted, but the card did not update. Tap Delete this ID again.' && !env.idObjects.has(mo.ids[2]) && keysOf(await row(mo.key)).includes(mo.ids[2]), `card not updated: wrong state or words (${said(res)})`);
+c = await card(mo.key);
+must(/ID 3: JPG photo, the photo file is missing: delete it to clear it from the card/.test(c), 'card not updated: the card does not say the file is missing');
+res = await delOne(mo.key, mo.ids[2]);
+must(/deleted for good/.test(said(res)) && !keysOf(await row(mo.key)).includes(mo.ids[2]), `second tap: did not finish it (${said(res)})`);
+let now = await row(mo.key);
+must(JSON.stringify(keysOf(now)) === JSON.stringify(mo.ids.slice(0, 2)) && env.idObjects.has(mo.ids[0]) && env.idObjects.has(mo.ids[1]) && !now.id_deleted_at, 'delete one extra: more or less than that one went');
+must(JSON.stringify(await row(other.key)) === JSON.stringify(JSON.parse(before)[1]) && other.ids.every((o) => env.idObjects.has(o)), "delete one extra: another customer's row or file changed");
+const logged = await one("SELECT COUNT(*) AS n FROM request_events WHERE request_key = ?1 AND what = 'One ID photo deleted for good from private storage'", mo.key);
+must(logged && logged.n === 1, `delete one: ${logged && logged.n} history lines, not 1`);
+
+// ---- 4. Two taps, and two phones ---------------------------------------------------------------
+const tap = await customer('Tap Example', 3);
+let two = await Promise.all([delOne(tap.key, tap.ids[1]), delOne(tap.key, tap.ids[1])]);
+now = await row(tap.key);
+must(JSON.stringify(keysOf(now)) === JSON.stringify([tap.ids[0], tap.ids[2]]) && env.idObjects.has(tap.ids[0]) && env.idObjects.has(tap.ids[2]), 'two taps on one ID: the wrong set is left');
+must(two.filter((r) => /deleted for good/.test(said(r))).length === 1 && two.filter((r) => /may already be deleted/.test(said(r))).length === 1, `two taps: ${two.map(said).join(' | ')}`);
+const pair = await customer('Pair Example', 3);
+two = await Promise.all([delOne(pair.key, pair.ids[1]), delOne(pair.key, pair.ids[2])]);
+now = await row(pair.key);
+must(two.every((r) => /deleted for good/.test(said(r))), `two phones, two IDs: ${two.map(said).join(' | ')}`);
+must(JSON.stringify(keysOf(now)) === JSON.stringify([pair.ids[0]]) && env.idObjects.has(pair.ids[0]), `two phones, two IDs: the card still names a deleted one (${keysOf(now).length} left)`);
+
+// ---- 5. The first one, the last one, and the Drive photo ---------------------------------------
+const up = await customer('Uma Example', 3);
+await db.prepare("UPDATE requests SET id_ready_since = '2026-06-01', id_keep_until = '2026-09-01' WHERE request_key = ?1").bind(up.key).run();
+const stale = await db.prepare('SELECT source, id_object FROM requests WHERE request_key = ?1').bind(up.key).first();
+res = await delOne(up.key, up.ids[0], { from: 'edit' });
+must(/\/admin\/requests\/edit\?r=.*&m=.*&at=id#id$/.test(res.location), `from the Edit page: did not return to it (${res.location})`);
+now = await row(up.key);
+must(now.id_object === up.ids[1] && now.id_type === 'image/png' && !env.idObjects.has(up.ids[0]), 'delete the first ID: the next did not move up with its type');
+must(JSON.stringify(keysOf(now)) === JSON.stringify(up.ids.slice(1)) && !now.id_deleted_at, 'delete the first ID: the rest are not as they were');
+must(now.id_ready_since === '2026-06-01' && now.id_keep_until === '2026-09-01', 'delete the first ID: the 90-day clock or Keep changed');
+c = await card(up.key);
+must((c.match(/data-id-row=/g) || []).length === 2 && /The other ID stays\./.test(c), 'two IDs left: the card does not show two rows');
+// A caller holding the old row (the hourly cron) still takes the file that moved up.
+await IA.deleteIdNow(env, up.key, stale, { who: 'test' });
+now = await row(up.key);
+must(up.ids.every((o) => !env.idObjects.has(o)) && now.id_deleted_at && !now.id_object && !now.extra_ids, 'delete all from an old copy of the row: a photo was left behind');
+
+const ret = await customer('Rita Example', 2);
+await delOne(ret.key, ret.ids[0]);
+await db.prepare("UPDATE requests SET id_ready_since = '2026-01-01', id_keep_until = NULL, id_keep_forever = 0 WHERE request_key = ?1").bind(ret.key).run();
+const all = (await (await mod('functions/_lib/requests.mjs')).loadRequests(env));
+await db.prepare("UPDATE request_status SET status = 'paid' WHERE request_key = ?1").bind(ret.key).run();
+const cron = all.find((r) => r.key === ret.key);
+must(cron && cron.idObject === ret.ids[1] && IA.canAutoDelete(cron), 'retention: the moved-up ID is not one the 90-day delete sees');
+await IA.deleteIdNow(env, ret.key, { source: cron.source, id_object: cron.idObject }, { auto: true });
+must(!env.idObjects.has(ret.ids[1]) && (await row(ret.key)).id_deleted_at, 'retention: the moved-up ID was not deleted');
+
+const last = await customer('Lena Example', 1);
+res = await delOne(last.key, last.ids[0]);
+now = await row(last.key);
+must(/deleted for good/.test(said(res)) && now.id_deleted_at && !now.id_object && !now.extra_ids && !env.idObjects.has(last.ids[0]), 'the last ID: not the same end as delete-all');
+res = await delOne(last.key, last.ids[0]);
+must(/may already be deleted/.test(said(res)), `already gone: ${said(res)}`);
+
+// An old Google Form request: the Drive photo is not ours to delete.
+const drive = await customer('Dee Example', 2);
+env.idObjects.delete(drive.ids[0]);
+await db.prepare("UPDATE requests SET source = 'google_form', id_object = NULL, id_file = 'https://drive.google.com/open?id=fake' WHERE request_key = ?1").bind(drive.key).run();
+c = await card(drive.key);
+must((c.match(/data-id-row=/g) || []).length === 1 && /data-id-row="2"/.test(c) && /drive\.google\.com\/open\?id=fake/.test(c) && /Delete all IDs/.test(c), 'Drive ID plus an added one: the added one has no Delete of its own, or the Drive link is gone');
+res = await delOne(drive.key, drive.ids[1]);
+now = await row(drive.key);
+must(/deleted for good/.test(said(res)) && !env.idObjects.has(drive.ids[1]) && !now.extra_ids && now.id_file && !now.id_deleted_at, 'Drive ID plus an added one: deleting the added one marked the Drive photo gone');
+// An old Drive link already marked deleted, then a new upload: deleting that upload ends it.
+const again = await customer('Ada Example', 1);
+await db.prepare("UPDATE requests SET id_file = 'https://drive.google.com/open?id=old' WHERE request_key = ?1").bind(again.key).run();
+await delOne(again.key, again.ids[0]);
+must((await row(again.key)).id_deleted_at, 'a new upload beside an old deleted Drive link: deleting it left the old link showing as on file');
+
+// ---- 6. Delete all, and a date that cannot be read ---------------------------------------------
+const head = env.IDS.head;
+env.IDS.head = async () => { throw new Error('R2 is down'); };
+const page = await get('/admin/');
+must(page.status === 200 && /date added not known/.test(cardOf(page.text, other.key)), 'storage cannot be read: the card page broke or made up a date');
+env.IDS.head = head;
+await post('/admin/requests/id/delete', { r: rk(other.key) });
+now = await row(other.key);
+must(other.ids.every((o) => !env.idObjects.has(o)) && now.id_deleted_at && !now.id_object && !now.extra_ids, 'Delete all IDs: an ID was left');
+must(keysOf(await row(mo.key)).every((o) => env.idObjects.has(o)) && env.idObjects.has(solo.ids[0]), 'Delete all IDs: it reached another customer');
+
+if (checks < 45) errors.push(`Rule 0: only ${checks} checks ran`);
+if (errors.length) { console.error(`validate_admin_id_delete_one FAILED (${errors.length}):\n- ${errors.join('\n- ')}`); process.exit(1); }
+console.log(`validate_admin_id_delete_one OK (${checks} checks)`);

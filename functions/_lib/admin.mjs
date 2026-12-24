@@ -281,6 +281,7 @@ async function dashboard(env, url) {
   const idsReady = requests.filter((r) => idOnFile(r) && readyToDeleteId(r, statuses[r.key], statuses[r.key] && statuses[r.key].invoice_id ? invoices[statuses[r.key].invoice_id] : null, returns[r.key]));
   // Start the 90-day clock on any ready ID that has none (start only: the hourly cron also stops it).
   try { await IA.syncClock(env.DB, { all: requests, ready: idsReady }); } catch (e) { console.log(`id clock: ${e && e.message ? e.message : e}`); }
+  await IA.withIdDates(env, open);
   const fUrl = await folderUrl(env, settings, requests);
   const week = weekCounts(requests, chicagoDate());
   const holds = await holdsWithButtons(env);
@@ -784,11 +785,12 @@ const extraIds = (row) => { try { const l = JSON.parse((row && row.extra_ids) ||
 async function idPhoto(env, url) {
   const key = decodeKey(url.searchParams.get('r') || '');
   const row = key ? await env.DB.prepare('SELECT id_object, id_type, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first() : null;
-  // ?x=N opens the Nth extra ID (owner, 6 Dec 2026), same private bucket and rules.
-  const xs = url.searchParams.has('x') ? extraIds(row) : null;
-  if (xs) {
-    const x = xs[Number(url.searchParams.get('x'))];
-    const obj = x && !row.id_deleted_at && env.IDS ? await env.IDS.get(x.o) : null;
+  // ?o=<key> opens that one ID, only if it is on this card (by its key, never its place: the picture
+  // opened is the one the Delete beside it removes). Same private bucket and rules.
+  if (url.searchParams.has('o')) {
+    const o = url.searchParams.get('o');
+    const x = row && !row.id_deleted_at ? (row.id_object === o ? { o, t: row.id_type } : extraIds(row).find((e) => e && e.o === o)) : null;
+    const obj = x && env.IDS ? await env.IDS.get(x.o) : null;
     if (!obj) return htmlResponse(V.layout('No ID', '<p>That ID photo is not on file.</p>', { screen: 'notfound', back: { href: '/admin/', label: 'Back to main page' } }), 404);
     return new Response(obj.body, { headers: { 'Content-Type': x.t || 'image/jpeg', 'Cache-Control': 'private, no-store', 'Content-Disposition': 'inline; filename="photo-id"' } });
   }
@@ -815,8 +817,9 @@ async function inspoPhoto(env, url) {
 async function idPhotoView(env, url) {
   const key = decodeKey(url.searchParams.get('r') || '');
   const row = key ? await env.DB.prepare('SELECT name, id_object, id_deleted_at FROM requests WHERE request_key = ?1').bind(key).first() : null;
-  if (!row || !row.id_object || row.id_deleted_at) return htmlResponse(V.layout('No ID', '<p>No ID photo is on file for this request.</p>', { screen: 'notfound', back: { href: key ? `/admin/#c-${b64urlText(key)}` : '/admin/', label: 'Back to main page' } }), 404, { 'Cache-Control': 'private, no-store' });
-  return htmlResponse(V.idPhotoPage(row, b64urlText(key)), 200, { 'Cache-Control': 'private, no-store' });
+  const o = url.searchParams.get('o') || '';
+  if (!row || !(row.id_object || o) || row.id_deleted_at) return htmlResponse(V.layout('No ID', '<p>No ID photo is on file for this request.</p>', { screen: 'notfound', back: { href: key ? `/admin/#c-${b64urlText(key)}` : '/admin/', label: 'Back to main page' } }), 404, { 'Cache-Control': 'private, no-store' });
+  return htmlResponse(V.idPhotoPage(row, b64urlText(key), o), 200, { 'Cache-Control': 'private, no-store' });
 }
 
 // "Delete this ID": permanent, asked first, logged (who and when). Site photos are removed from
@@ -841,6 +844,27 @@ async function deleteId(env, request) {
   await IA.deleteIdNow(env, key, row, { who: `signed-in admin (${ip})` });
   const msg = row.source !== 'google_form' ? 'ID deleted for good ✓' : 'ID removed from the card ✓ Also delete the photo from the ID folder in Google Drive (Open ID folder at the top).';
   return toEdit ? toEdit('m', msg) : redirect(`/admin/?m=${encodeURIComponent(msg)}`);
+}
+
+// "Delete this ID" beside one ID of several (owner, 23 Dec 2026): that photo only. Each answer says
+// what really happened; a storage failure never reads as deleted.
+const ONE_ID_SAYS = {
+  deleted: ['m', 'That one ID is deleted for good ✓'],
+  'not-on-card': ['e', 'That ID is not on this card. It may already be deleted. Nothing else was deleted.'],
+  'file-failed': ['e', "Couldn't delete that ID, try again."],
+  'card-failed': ['e', 'The photo is deleted, but the card did not update. Tap Delete this ID again.'],
+};
+async function deleteOneId(env, request) {
+  const form = await request.formData();
+  const key = decodeKey(form.get('r'));
+  const go = idBackTo(form, key) || ((k, m) => redirect(`/admin/?${k}=${encodeURIComponent(m)}`));
+  const ip = request.headers.get('CF-Connecting-IP') || 'local';
+  let state = 'file-failed';
+  try {
+    if (key) state = await IA.deleteOneIdNow(env, key, String(form.get('o') || ''), { who: `signed-in admin (${ip})` });
+    else state = 'not-on-card';
+  } catch (e) { console.error(`ID_DELETE_UNREAD: ${String((e && e.message) || e).slice(0, 160)}`); }
+  return go(...ONE_ID_SAYS[state]);
 }
 
 // "Keep this ID longer" (approved mock-up "ID Auto Delete", frame 2). GET is the confirm screen
@@ -1221,6 +1245,7 @@ async function routeAdmin(context) {
   if (segs[0] === 'requests' && segs[1] === 'id' && segs.length === 2 && method === 'GET') return idPhoto(env, url);
   if (segs[0] === 'requests' && segs[1] === 'id' && segs[2] === 'view' && method === 'GET') return idPhotoView(env, url);
   if (segs[0] === 'requests' && segs[1] === 'id' && segs[2] === 'delete' && method === 'POST') return deleteId(env, request);
+  if (segs[0] === 'requests' && segs[1] === 'id' && segs[2] === 'delete-one' && method === 'POST') return deleteOneId(env, request);
   if (segs[0] === 'requests' && segs[1] === 'id' && segs[2] === 'upload' && method === 'POST') return addId(env, request);
   if (segs[0] === 'requests' && segs[1] === 'id' && segs[2] === 'keep' && method === 'GET') return idKeepPage(env, url);
   if (segs[0] === 'requests' && segs[1] === 'id' && segs[2] === 'keep' && method === 'POST') return idKeep(env, request);

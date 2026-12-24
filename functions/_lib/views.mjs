@@ -24,7 +24,8 @@ import SERVICES_DATA from '../../data/offers/services.json';
 import { isPhone, rentalDates, rentalSpanWords, rentalLength } from './phone-requests.mjs';
 import { lateWords, tiers, stepWords } from './missed.mjs';
 import { dayWords, chicagoDate } from './reminders.mjs';
-import { idRowState, KEEP_CHOICES, ID_AUTO_DAYS } from './id-auto.mjs';
+import { idRowState, KEEP_CHOICES, ID_AUTO_DAYS, storedIds, manyIds } from './id-auto.mjs';
+export { manyIds };
 import { quickMenu, QT_CSS, QT_JS } from './views-quick-texts.mjs';
 import { shortName } from './requested.mjs';
 import { toldFacts, stillToAsk, questionsText, questionsSms, askedWords } from './card-told.mjs';
@@ -133,6 +134,7 @@ details.disclose{margin-top:12px;border-top:1px solid var(--line)}
 details.disclose>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--accent)}
 details.disclose>summary::before{content:"\\25B8";display:inline-block;width:1.2em}
 details.disclose[open]>summary::before{content:"\\25BE"}
+.idlist{list-style:none;margin:8px 0;padding:0}.idlist li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;overflow-wrap:anywhere}.idlist li>a{display:inline-block;padding:8px 0;font-weight:600}.idlist li .act{width:100%}
 .confirmbox{margin-top:10px;padding:14px;border:2px solid var(--warn);border-radius:12px;background:#fff8ea}
 .confirmbox p{margin:0 0 10px;font-size:1.05rem}
 .confirmbox .actions{margin-top:0}
@@ -317,7 +319,7 @@ function confirmStep({ key, yesKey, label, question, action, hidden, danger = fa
       <button type="button" class="btn ghost" onclick="this.closest('details').open=false"${tip('pay.no')}>No, go back</button></div></div></details>${helper && !link ? hint(key) : ''}</div>`;
 }
 const LABEL = { 'dep.refundYes': 'Yes, record the refund', 'dep.keepYes': 'Yes, keep it for damage', 'exp.deleteYes': 'Yes, delete the expense', 'pay.depositYes': 'Yes, mark deposit received', 'pay.paidYes': 'Yes, mark paid in full', 'pay.unpaidYes': 'Yes, mark as not paid', 'pay.voidYes': 'Yes, void it',
-  'day.deleteYes': 'Yes, delete it', 'card.idDeleteYes': 'Yes, delete the ID for good', 'hold.releaseYes': 'Yes, release the games', 'hold.depositYes': 'Yes, mark deposit received', 'set.newTokenYes': 'Yes, make a new link', 'td.jobDoneYes': 'Yes, mark job done', 'note.deleteYes': 'Yes, delete the note', 'ret.undoYes': 'Yes, undo returned',
+  'day.deleteYes': 'Yes, delete it', 'card.idDeleteYes': 'Yes, delete the ID for good', 'card.idDeleteOneYes': 'Yes, delete this one ID', 'card.idDeleteAllYes': 'Yes, delete all the IDs', 'hold.releaseYes': 'Yes, release the games', 'hold.depositYes': 'Yes, mark deposit received', 'set.newTokenYes': 'Yes, make a new link', 'td.jobDoneYes': 'Yes, mark job done', 'note.deleteYes': 'Yes, delete the note', 'ret.undoYes': 'Yes, undo returned',
   'edit.removeBookingYes': 'Yes, remove the booking', 'edit.removePaymentYes': 'Yes, remove this payment', 'tip.deleteYes': 'Yes, remove the tip', 'card.cancelYes': 'Yes, cancel the job', 'void.returnYes': 'Yes, record the return', 'void.twiceYes': 'Yes, take it off', 'void.undoReturnYes': 'Yes, undo the return', 'void.undoRefundYes': 'Yes, undo the refund' };
 
 const hiddenInputs = (obj) => Object.entries(obj).map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('');
@@ -448,10 +450,20 @@ export function idMoreForm(rk, { from = '' } = {}) {
       <label for="idm-${esc(rk)}">Another photo ID</label><input id="idm-${esc(rk)}" type="file" name="id_photo" accept="image/jpeg,image/png" required>
       <button class="btn ghost" type="submit">Add this ID</button></form></details>`;
 }
-// The extra IDs' links: each opens over the card like the first one.
-export function idExtraLinks(r, rk) {
-  const n = (r.extraIds || []).length;
-  return Array.from({ length: n }, (_, i) => ` · <a href="/admin/requests/id?r=${esc(rk)}&amp;x=${i}" data-id-open data-id-extra data-src="/admin/requests/id?r=${esc(rk)}&amp;x=${i}" data-who="${esc(`${r.name || 'Customer'} · ID ${i + 2}`)}"${tip('card.idPhoto')}>Open ID ${i + 2}</a>`).join('');
+// More than one ID on a card (owner, 23 Dec 2026): one row each, with its own Open and Delete, so the
+// blurry one can go alone. The old Google Form's Drive photo has no Delete (the site cannot reach Drive).
+const idKind = (o) => (/\.png$/i.test(o) ? 'PNG' : 'JPG');
+const idAddedWords = (when) => (when ? `added ${memphisWhen(when)}` : when === null ? 'the photo file is missing: delete it to clear it from the card' : 'date added not known');
+function idRows(r, rk, { from = '' } = {}) {
+  const first = !r.idObject && r.idFile ? r.idFile.split(/,\s*/).length : 0;
+  const stored = storedIds(r);
+  const many = stored.length + first > 2 ? 'The other IDs stay.' : 'The other ID stays.';
+  return `<ul class="idlist" data-id-list>${stored.map((o, i) => {
+    const n = first + i + 1;
+    const about = `${idKind(o)} photo, ${idAddedWords(r.idAdded && r.idAdded[o])}`;
+    const src = `?r=${esc(rk)}&amp;o=${esc(encodeURIComponent(o))}`;
+    return `<li data-id-row="${n}"><a href="/admin/requests/id/view${src}" data-id-open data-src="/admin/requests/id${src}" data-who="${esc(`${r.name || 'Customer'} · ID ${n}`)}"${tip('card.idPhoto')}>Open ID ${n === 1 ? 'photo' : n}</a> <span class="muted">ID ${n}: ${esc(about)}</span>${confirmStep({ key: 'card.idDeleteOne', yesKey: 'card.idDeleteOneYes', label: 'Delete this ID', question: `Delete ${r.name || 'this customer'}'s ID ${n} (${about}) for good? ${many} It cannot be brought back.`, action: '/admin/requests/id/delete-one', hidden: hiddenInputs(from ? { r: rk, o, from } : { r: rk, o }), danger: true, helper: false })}</li>`;
+  }).join('')}</ul>`;
 }
 // "deleted automatically on Mon 26 Oct" (the hourly cron, id-auto.mjs): Memphis day of id_deleted_at.
 export const autoDeletedDay = (r) => (r.idDeletedAt ? dayWords(chicagoDate(new Date(`${String(r.idDeletedAt).replace(' ', 'T')}Z`))) : '');
@@ -459,8 +471,10 @@ export function idCell(r, rk, { from = '' } = {}) {
   if (r.idDeletedAt && r.idDeletedAuto) return `<span data-id-auto-deleted>deleted automatically on ${esc(autoDeletedDay(r))}</span>`;
   if (r.idDeletedAt) return esc(`Deleted ${memphisWhen(r.idDeletedAt)}`);
   if (isPhone(r) && !r.idObject) return `<span data-id-phone>Not collected (phone booking)</span>${idUploadForm(rk, { from })}`;
-  if (r.idObject) return `${idOpenLink(r, rk)}${idExtraLinks(r, rk)}${idMoreForm(rk, { from })}`;
-  return r.idFile ? `${r.idFile.split(/,\s*/).map((u, i) => link(u, i ? `Open ID photo ${i + 1}` : 'Open ID photo', 'card.idPhoto')).join('<br>')}${idExtraLinks(r, rk)}${idMoreForm(rk, { from })}` : '';
+  const drive = !r.idObject && r.idFile ? r.idFile.split(/,\s*/).map((u, i) => link(u, i ? `Open ID photo ${i + 1}` : 'Open ID photo', 'card.idPhoto')).join('<br>') : '';
+  if (manyIds(r)) return `${drive}${idRows(r, rk, { from })}${idMoreForm(rk, { from })}`;
+  if (r.idObject) return `${idOpenLink(r, rk)}${idMoreForm(rk, { from })}`;
+  return drive ? `${drive}${idMoreForm(rk, { from })}` : '';
 }
 
 // Inspiration photos (owner, 5 Nov 2026): each opens over the card like the ID photo.
@@ -477,10 +491,10 @@ export function idOpenLink(r, rk) {
 }
 
 // The no-JS page for the photo: the admin bar, the photo, Back to the card.
-export function idPhotoPage(r, rk) {
+export function idPhotoPage(r, rk, o = '') {
   const card = `/admin/#c-${rk}`;
   return layout('Photo ID', `<section class="card idpage" data-id-page><h1>${esc(r.name || 'Customer')}: photo ID</h1>
-    <img src="/admin/requests/id?r=${esc(rk)}" alt="${esc(`${r.name || 'Customer'}'s photo ID`)}">
+    <img src="/admin/requests/id?r=${esc(rk)}${o ? `&amp;o=${esc(encodeURIComponent(o))}` : ''}" alt="${esc(`${r.name || 'Customer'}'s photo ID`)}">
     ${act(`<a class="btn ghost" href="${esc(card)}" data-id-back${tip('card.idBack')}>&larr; Back to the card</a>`, 'card.idBack')}</section>`, { screen: 'idPhoto', back: { href: card }, where: `Photo ID · ${r.name || 'Customer'}` });
 }
 
@@ -500,6 +514,7 @@ v.addEventListener('touchend',function(e){if(y0!=null&&e.changedTouches[0].clien
 
 export function deleteIdStep(r, rk, { from = '' } = {}) {
   if (r.idDeletedAt || !(r.idObject || r.idFile)) return '';
+  if (manyIds(r)) return confirmStep({ key: 'card.idDeleteAll', yesKey: 'card.idDeleteAllYes', label: 'Delete all IDs', question: `Delete all of ${r.name || 'this customer'}'s IDs for good? They cannot be brought back.`, action: '/admin/requests/id/delete', hidden: hiddenInputs(from ? { r: rk, from } : { r: rk }), danger: true });
   return confirmStep({ key: 'card.idDelete', yesKey: 'card.idDeleteYes', label: 'Delete this ID', question: `Delete ${r.name || 'this customer'}'s ID photo for good? It cannot be brought back.`, action: '/admin/requests/id/delete', hidden: hiddenInputs(from ? { r: rk, from } : { r: rk }), danger: true });
 }
 

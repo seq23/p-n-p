@@ -118,7 +118,8 @@ export function makeEnv(db) {
     },
     // The private ID-photo bucket (binding IDS), in memory.
     IDS: {
-      put: async (key, bytes, opts) => { idObjects.set(key, { bytes: new Uint8Array(bytes), type: opts && opts.httpMetadata ? opts.httpMetadata.contentType : '' }); },
+      put: async (key, bytes, opts) => { idObjects.set(key, { bytes: new Uint8Array(bytes), type: opts && opts.httpMetadata ? opts.httpMetadata.contentType : '', uploaded: new Date() }); },
+      head: async (key) => { const o = idObjects.get(key); return o ? { size: o.bytes.length, uploaded: o.uploaded } : null; },
       get: async (key) => { const o = idObjects.get(key); return o ? { body: o.bytes, arrayBuffer: async () => o.bytes.buffer.slice(o.bytes.byteOffset, o.bytes.byteOffset + o.bytes.byteLength) } : null; },
       delete: async (key) => { idObjects.delete(key); },
     },
