@@ -8,14 +8,15 @@
  * `Cache-Control: public, max-age=0, must-revalidate` and the zone's default
  * cache level never stores HTML, so each request (crawler or visitor) went to
  * the Pages origin. No Function runs on content pages (functions/ holds
- * /admin, /api/, /request and /r/; the root _middleware only 301s the
+ * /admin, /agree/, /api/, /request and /r/; the root _middleware only 301s the
  * p-n-p.pages.dev host and passes every real-domain request through, see
  * scripts/validators/validate_edge_cache_rule.mjs), so the fix is one zone Cache
  * Rule in the http_request_cache_settings phase.
  *
  * The rule (idempotent; found by its ref and updated in place):
  *   - caches GET requests on the apex host for every path EXCEPT the Function
- *     routes (/admin, /api/, /request, /r/) and /cdn-cgi/, so Valerie's /admin,
+ *     routes (/admin, /agree/, /api/, /request, /r/) and /cdn-cgi/, so Valerie's /admin,
+ *     the customer's private invoice page,
  *     the quote/booking form and its availability API, and the short-link
  *     redirects are never cached;
  *   - edge TTL 10 minutes, overriding Pages' max-age=0: a deploy reaches every
@@ -32,11 +33,11 @@ import { pathToFileURL } from 'node:url';
 
 export const ZONE = 'porchandparty901.com';
 export const EDGE_TTL_SECONDS = 600;
-export const UNCACHED_PREFIXES = ['/admin', '/designs', '/api/', '/request', '/r/', '/cdn-cgi/'];
+export const UNCACHED_PREFIXES = ['/admin', '/agree/', '/designs', '/api/', '/request', '/r/', '/cdn-cgi/'];
 
 export const RULE = {
   ref: 'public_html_edge_cache',
-  description: 'Public pages from the edge cache, 10 min; never /admin, /designs, /api/, /request, /r/, /cdn-cgi/ (scripts/cloudflare/ensure_html_cache.mjs)',
+  description: 'Public pages from the edge cache, 10 min; never /admin, /agree/, /designs, /api/, /request, /r/, /cdn-cgi/ (scripts/cloudflare/ensure_html_cache.mjs)',
   expression: `(http.host eq "${ZONE}" and http.request.method eq "GET" and ${UNCACHED_PREFIXES.map((p) => `not starts_with(http.request.uri.path, "${p}")`).join(' and ')})`,
   action: 'set_cache_settings',
   action_parameters: {
