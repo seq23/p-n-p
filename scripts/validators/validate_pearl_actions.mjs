@@ -841,6 +841,63 @@ must(!tapsOf(two_cards, 'Yes, do it').length && /You tapped Not now\./.test(thre
   must(read.status === 200 && Boolean(read.say) && read.say !== A.ACT_SAY.notYet, `Pearl cannot even read without the migration: ${all(read)}`);
 }
 
+// ---- finish pass: who, "do not", typed words, her exact words, two people -------------------------
+{
+  const omarCard = (got) => String(got.card?.rows?.find((r) => r[0] === 'Customer')?.[1] || '').startsWith('Omar Lane');
+  const onPage = async (q, model, page) => { reply = model; await run('DELETE FROM pearl_usage'); return route('ask', { q, page }); };
+  const noteModel = { tool: 'add_note', who: 'her', note: 'bring a ladder' };
+  // 1. Nobody named and nobody pointed at: she is asked, never the customer opened last.
+  await typed('find Kit', { tool: 'find_job', who: 'Kit' });
+  x = await typed('add a note: bring a ladder', { ...noteModel, who: '' });
+  must(noCard(x, SAY.whichCustomer) && x.again === true, `finish 1: a change landed on the last customer: ${all(x)}`);
+  // The page she is on beats the customer opened last.
+  for (const page of [`/admin/requests/edit?r=${Buffer.from('omar').toString('base64url')}`, `/admin/invoices/${(await one("SELECT id FROM invoices WHERE request_key = 'omar'")).id}`]) {
+    await typed('find Kit', { tool: 'find_job', who: 'Kit' });
+    x = await onPage('add a note for her: bring a ladder', noteModel, page);
+    must(omarCard(x), `finish 1: the open page was not used: ${page} ${all(x)}`);
+  }
+  x = await onPage('add a note: bring a ladder', { ...noteModel, who: '' }, '/admin/requests/edit?r=nobody');
+  must(noCard(x, SAY.whichCustomer), `finish 1: a made-up page chose a customer: ${all(x)}`);
+  // 2. A "do not" offers nothing, read by the model or by the stop on the command itself.
+  for (const [q, model] of [
+    ['do not text Omar we are late', { tool: 'draft_text', who: 'Omar', words: 'we are late' }],
+    ["please don't mark Omar called", { tool: 'mark_called', who: 'Omar' }],
+    ['no need to tell Omar anything', { tool: 'hold_off' }],
+  ]) {
+    x = await typed(q, model);
+    must(noCard(x, SAY.heldOff) && x.again === true, `finish 2: a "do not" offered an action: ${q} ${all(x)}`);
+  }
+  for (const [q, words] of [
+    ['text Omar we can not make it, never mind the porch', 'we can not make it, never mind the porch'],
+    ['text Omar do not park on the grass', 'do not park on the grass'],
+  ]) {
+    x = await typed(q, { tool: 'draft_text', who: 'Omar', words });
+    must(x.card?.quote === said(words), `finish 2: a text that only mentions "not" was refused: ${q} ${all(x)}`);
+  }
+  x = await typed('Omar did not answer, mark him called', { tool: 'mark_called', who: 'Omar' });
+  must(x.say !== SAY.heldOff && Boolean(x.card || x.buttons), `finish 2: a "not" elsewhere stopped a tick: ${all(x)}`);
+  must(P.SYSTEM('2026-12-24', 'Thursday', false).includes('\nhold_off:'), 'finish 2: the model is never told how to say hold off');
+  // 3. Nothing was done, so her sentence goes back in the box.
+  for (const [name, model] of [['not sure', { tool: 'not_sure' }], ['not allowed', { tool: 'not_allowed' }], ['unknown tool', { tool: 'made_up' }], ['model down', new Error('down')]]) {
+    x = await typed('refund Omar his deposit', model);
+    must(!x.card && x.again === true, `finish 3: typed words were dropped when ${name}: ${all(x)}`);
+  }
+  // 4. Her words beat a saved text the model also named; a saved text she names is still used.
+  x = await typed('text Omar we are running late', { tool: 'draft_text', who: 'Omar', words: 'we are running late', quick: 'late' });
+  must(x.card?.quote === said('we are running late'), `finish 4: a saved text replaced her words: ${all(x)}`);
+  x = await typed('send Omar the running late text', { tool: 'draft_text', who: 'Omar', words: 'the running late text', quick: 'late' });
+  must(Boolean(x.card) && !/your words/.test(x.card.warning), `finish 4: the saved text she named was not used: ${all(x)}`);
+  x = await typed('text Omar about running late', { tool: 'draft_text', who: 'Omar', words: 'about running late', quick: 'late' });
+  must(Boolean(x.card) && !/your words/.test(x.card.warning), `finish 4: a topic was sent as her words: ${all(x)}`);
+  // 5. Two people named side by side: one button each, which only fills the box.
+  x = await typed('text Omar Lane and Kit Moss we are late', { tool: 'two_people', names: ['Omar Lane', 'Kit Moss'], do: 'draft_text' });
+  must(x.say === SAY.twoPeople && x.again === true && x.buttons?.map((b) => b.fill).join('|') === 'text Omar Lane we are late|text Kit Moss we are late', `finish 5: two people got no button each: ${all(x)}`);
+  for (const [q, names] of [['text Omar Lane we saw Kit Moss', ['Omar Lane', 'Kit Moss']], ['text both of them we are late', ['Omar Lane', 'Kit Moss']]]) {
+    x = await typed(q, { tool: 'two_people', names, do: 'draft_text' });
+    must(x.say === SAY.onePerson && !x.buttons && x.again === true, `finish 5: a button was made from names she did not list: ${q} ${all(x)}`);
+  }
+}
+
 // ---- 16. half of the migration ---------------------------------------------------------------------
 await run('ALTER TABLE booking_notes DROP COLUMN hidden_at');
 reply = { tool: 'add_note', who: 'Omar', note: 'bring a ladder' };
