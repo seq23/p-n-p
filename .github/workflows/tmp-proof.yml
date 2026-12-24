@@ -1,0 +1,46 @@
+name: tmp pearl finish proof
+on:
+  push:
+    branches: ['tmp/pearl-proof-322']
+permissions:
+  contents: read
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: related validators
+            id: validators
+            run: python3 -I tmp-proof/run_related.py
+          - name: mutations, every one must go red
+            id: mutations
+            run: node tmp-proof/mutate_finish.mjs; a=$?; node tmp-proof/mutate_late.mjs; b=$?; test $a = 0 -a $b = 0
+          - name: screenshots of the panel
+            id: panel
+            run: node --no-warnings tmp-proof/shots_items.mjs
+          - name: screenshots of the banner
+            id: banner
+            run: node --no-warnings tmp-proof/shots_banner.mjs
+          - name: replay of the six rows marked changed
+            id: replay
+            run: node --no-warnings tmp-proof/replay.mjs
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+      - run: npm ci
+      - name: proof
+        env:
+          PROOF: ${{ matrix.run }}
+        run: bash -c "$PROOF"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.id }}
+          path: proof-pictures
+          if-no-files-found: ignore
