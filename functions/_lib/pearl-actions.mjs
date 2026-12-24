@@ -200,9 +200,9 @@ function namesSaved(own, item) {
 // Code's own stop, behind the model's own reading: a "not" sitting on the command itself never
 // ends in a card ("do not text Dana"). A "not" anywhere else is left alone, because "Dana can't
 // make it, text her" and "tell Dana not to park there" both ask for something.
-const HELD_VERB = '(?:text|tell|message|send|let|remind|write|note|add|ask|mark|check|tick|record|log|save|make|create|draft|call|change|move|set|put|update|mind)(?:s|ed|ing)?';
+const HELD_VERB = '(?:text|tell|message|send|let|remind|write|note|add|ask|mark|check|tick|record|log|save|create|draft|update|mind)(?:s|ed|ing)?';
 const BETWEEN = '(?:\\s+(?:need|needs|to|want|you|me|go|ahead|and|even|please|actually|yet|have|be|bother))*';
-const NEGATION = new RegExp(`(?<![\\p{L}\\p{N}])(?:not|never|no|dont|cannot|cant|wont|shouldnt|[a-z]+n't)${BETWEEN}\\s+${HELD_VERB}(?![\\p{L}\\p{N}'])`, 'iu');
+const NEGATION = new RegExp(`(?<![\\p{L}\\p{N}])(?:not|never|no|don't|dont)${BETWEEN}\\s+${HELD_VERB}(?![\\p{L}\\p{N}'])`, 'iu');
 const FIRST_VERB = new RegExp(`(?<![\\p{L}\\p{N}'])${HELD_VERB}(?![\\p{L}\\p{N}'])`, 'iu');
 function heldOff(tool, question) {
   const text = straight(question);
