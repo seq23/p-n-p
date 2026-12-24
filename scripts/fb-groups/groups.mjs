@@ -130,13 +130,15 @@ export function plan({ list, posts, photos, today, config }) {
     if (last && daysBetween(last, today) < gap) { counts.cooling++; continue; }
     if (g.promo_weekday && g.promo_weekday !== weekdayOf(today)) { counts.other_day++; continue; }
     if (g.promo_nth && Math.ceil(Number(today.slice(8, 10)) / 7) !== g.promo_nth) { counts.other_day++; continue; }
-    due.push({ g, last });
+    // Our last post there never got past the group's admins, as far as we know: other groups go first.
+    const waiting = posts.filter((p) => groupKey(p.group_url) === groupKey(g.url)).pop()?.status === "pending";
+    due.push({ g, last, waiting });
   }
   counts.due = due.length;
   if (room === 0) return { stop: "WEEK_CAP_REACHED", counts };
   if (due.length === 0) return { stop: groups.length ? "NO_GROUP_DUE" : "NO_GROUPS_LISTED", counts };
-  // Never posted first, then the longest wait; name breaks ties so a rerun picks the same groups.
-  due.sort((a, b) => (a.last || "") .localeCompare(b.last || "") || a.g.name.localeCompare(b.g.name));
+  // Groups that approve posts first, then never posted, then the longest wait; name breaks ties so a rerun picks the same groups.
+  due.sort((a, b) => Number(a.waiting) - Number(b.waiting) || (a.last || "") .localeCompare(b.last || "") || a.g.name.localeCompare(b.g.name));
   const chosen = due.slice(0, room);
 
   const recentPhotos = new Set(posts.slice(-6).map((p) => p.photo));
