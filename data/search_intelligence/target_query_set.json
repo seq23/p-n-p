@@ -9,17 +9,17 @@
   "max_targets": 500,
   "measurement_rule": "Every target carries a source (gsc_export | measured_demand) and a positive measured number. Anything unmeasured is dropped, not kept with a null.",
   "gsc_window": {
-    "start_date": "2026-11-23",
-    "end_date": "2026-12-20",
-    "collected_at": "2026-12-23T21:09:52.509377+00:00"
+    "start_date": "2026-11-24",
+    "end_date": "2026-12-21",
+    "collected_at": "2026-12-24T21:00:48.828053+00:00"
   },
-  "target_count": 42,
+  "target_count": 34,
   "targets_by_source": {
     "measured_demand": 2,
-    "gsc_export": 40
+    "gsc_export": 32
   },
-  "party_planner_family_count": 22,
-  "anchored_to_admitted_route_count": 42,
+  "party_planner_family_count": 11,
+  "anchored_to_admitted_route_count": 34,
   "truth_boundary": "A target query is something this loop intends to observe. Its number is the measurement that admitted it, not evidence of ranking, indexing, surfacing, or citation.",
   "dropped_count": 12,
   "dropped": [
@@ -122,26 +122,6 @@
       "owned_route_is_admitted": true
     },
     {
-      "target_id": "pnp_sq_d6ff8093a207",
-      "query": "birthday party planner memphis",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 4,
-      "clicks": 0,
-      "average_position": 3.25,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 4,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
       "target_id": "pnp_sq_be5f4b61f839",
       "query": "bachelorette party",
       "source": "gsc_export",
@@ -152,13 +132,33 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 3,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
       "expected_owned_route": "/services/party-decor-memphis",
       "expected_owned_url": "https://porchandparty901.com/services/party-decor-memphis",
+      "owned_route_is_admitted": true
+    },
+    {
+      "target_id": "pnp_sq_d6ff8093a207",
+      "query": "birthday party planner memphis",
+      "source": "gsc_export",
+      "family": "party_planner",
+      "impressions": 3,
+      "clicks": 0,
+      "average_position": 4,
+      "measurement": {
+        "metric": "impressions_28d",
+        "value": 3,
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
+      },
+      "intent_class": "commercial",
+      "query_kind": "measured_gsc_query",
+      "expected_owned_route": "/services/birthday-party-planner-memphis",
+      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
       "owned_route_is_admitted": true
     },
     {
@@ -172,33 +172,13 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 3,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
       "expected_owned_route": "/",
       "expected_owned_url": "https://porchandparty901.com/",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_39b1892c84d5",
-      "query": "party planners near me",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 3,
-      "clicks": 1,
-      "average_position": 1,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 3,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
       "owned_route_is_admitted": true
     },
     {
@@ -212,93 +192,13 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 2,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
       "expected_owned_route": "/services/party-decor-memphis",
       "expected_owned_url": "https://porchandparty901.com/services/party-decor-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_a97d97ff7d71",
-      "query": "birthday party planner",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 2,
-      "clicks": 0,
-      "average_position": 1,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 2,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_10488c0a79c5",
-      "query": "birthday party planner near me",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 2,
-      "clicks": 0,
-      "average_position": 1,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 2,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_d66f3fec6c9e",
-      "query": "event management near me",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 2,
-      "clicks": 0,
-      "average_position": 24.5,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 2,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_a9b02f5fcc37",
-      "query": "party planner",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 2,
-      "clicks": 0,
-      "average_position": 1,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 2,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
       "owned_route_is_admitted": true
     },
     {
@@ -312,13 +212,33 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
       "expected_owned_route": "/services/birthday-party-planner-memphis",
       "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "owned_route_is_admitted": true
+    },
+    {
+      "target_id": "pnp_sq_dbf9c9658a62",
+      "query": "birthday events",
+      "source": "gsc_export",
+      "family": "other_measured",
+      "impressions": 1,
+      "clicks": 0,
+      "average_position": 6,
+      "measurement": {
+        "metric": "impressions_28d",
+        "value": 1,
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
+      },
+      "intent_class": "commercial",
+      "query_kind": "measured_gsc_query",
+      "expected_owned_route": "/",
+      "expected_owned_url": "https://porchandparty901.com/",
       "owned_route_is_admitted": true
     },
     {
@@ -332,8 +252,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -352,8 +272,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -372,8 +292,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -392,8 +312,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -402,38 +322,38 @@
       "owned_route_is_admitted": true
     },
     {
-      "target_id": "pnp_sq_2c71b4219712",
-      "query": "event management",
+      "target_id": "pnp_sq_d277ec81efa3",
+      "query": "debutante near me",
       "source": "gsc_export",
-      "family": "party_planner",
+      "family": "other_measured",
       "impressions": 1,
       "clicks": 0,
       "average_position": 1,
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "expected_owned_route": "/",
+      "expected_owned_url": "https://porchandparty901.com/",
       "owned_route_is_admitted": true
     },
     {
-      "target_id": "pnp_sq_98532f32ea19",
-      "query": "event management services near me",
+      "target_id": "pnp_sq_d66f3fec6c9e",
+      "query": "event management near me",
       "source": "gsc_export",
       "family": "party_planner",
       "impressions": 1,
       "clicks": 0,
-      "average_position": 1,
+      "average_position": 48,
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -452,68 +372,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_2fbf83107243",
-      "query": "event planning for parties",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 1,
-      "clicks": 0,
-      "average_position": 2,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_49b1e5a00145",
-      "query": "event planning for parties memphis",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 1,
-      "clicks": 0,
-      "average_position": 1,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_892ed4ee20f8",
-      "query": "event planning for parties near me",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 1,
-      "clicks": 0,
-      "average_position": 1,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -532,8 +392,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -552,8 +412,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -572,8 +432,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -592,8 +452,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -612,8 +472,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -632,8 +492,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -642,8 +502,8 @@
       "owned_route_is_admitted": true
     },
     {
-      "target_id": "pnp_sq_8340e0ac4fc9",
-      "query": "party planner memphis",
+      "target_id": "pnp_sq_a9b02f5fcc37",
+      "query": "party planner",
       "source": "gsc_export",
       "family": "party_planner",
       "impressions": 1,
@@ -652,8 +512,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -662,58 +522,18 @@
       "owned_route_is_admitted": true
     },
     {
-      "target_id": "pnp_sq_cd5ba7741796",
-      "query": "party planner near me",
+      "target_id": "pnp_sq_39b1892c84d5",
+      "query": "party planners near me",
       "source": "gsc_export",
       "family": "party_planner",
       "impressions": 1,
-      "clicks": 0,
+      "clicks": 1,
       "average_position": 1,
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_2c273b1864f6",
-      "query": "party planners",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 1,
-      "clicks": 0,
-      "average_position": 1,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_78c45308a948",
-      "query": "party planners memphis",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 1,
-      "clicks": 0,
-      "average_position": 1,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -732,8 +552,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -752,8 +572,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -772,8 +592,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -792,8 +612,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -812,8 +632,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -832,8 +652,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -852,8 +672,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -872,8 +692,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -892,13 +712,33 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
       "expected_owned_route": "/",
       "expected_owned_url": "https://porchandparty901.com/",
+      "owned_route_is_admitted": true
+    },
+    {
+      "target_id": "pnp_sq_d9dd8c6e99dd",
+      "query": "spa birthday party",
+      "source": "gsc_export",
+      "family": "other_measured",
+      "impressions": 1,
+      "clicks": 0,
+      "average_position": 5,
+      "measurement": {
+        "metric": "impressions_28d",
+        "value": 1,
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
+      },
+      "intent_class": "commercial",
+      "query_kind": "measured_gsc_query",
+      "expected_owned_route": "/services/birthday-party-planner-memphis",
+      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
       "owned_route_is_admitted": true
     },
     {
@@ -912,8 +752,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-23..2026-12-20",
-        "collected_at": "2026-12-23T21:09:52.509377+00:00"
+        "window": "2026-11-24..2026-12-21",
+        "collected_at": "2026-12-24T21:00:48.828053+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
