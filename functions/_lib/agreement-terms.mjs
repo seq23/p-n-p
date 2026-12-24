@@ -97,6 +97,18 @@ function cancelWords(f, { late, cut }) {
   return `Cancel ${by} and your deposit is refunded in full. After that, the deposit is kept.`;
 }
 
+// The page's short version of the same promises: [[when, what]].
+export function cancelLines(f, at = Date.now()) {
+  const we = ['We cancel or do not show up:', 'you get everything you paid back.'];
+  if (f.now <= 0) return [['You cancel:', 'tell us by text, call or email.'], we];
+  if (cutoffPassed(f.cutoff, at)) return [['', LATE_CANCEL], we];
+  const by = f.cutoff ? `by ${cutoffWords(f.cutoff)}` : `48 hours or more before your ${f.rental ? 'pickup' : 'setup'} time`;
+  if (f.plan === 'full' && keptDeposit(f) < f.total) {
+    return [[`You cancel ${by}:`, 'you get back everything you paid.'], ['You cancel after that:', `${money(keptDeposit(f))}, your deposit, is kept.`], we];
+  }
+  return [[`You cancel ${by}:`, 'your deposit is refunded in full.'], ['You cancel after that:', 'the deposit is kept.'], we];
+}
+
 const who = ['Who this is between.', 'You and Kerseta LLC, which does business as Porch & Party ("we", "us").'];
 const whatYouGet = ['What you get.', 'Everything listed on this invoice. If something is not on the list, it is not included. Where the list leaves the look to us, we choose the arrangement and use the colors and theme you gave us.'];
 const changes = ['Changes.', 'Changes are made in writing, and a text is fine. If the items, price, date or time change, we send you the updated invoice to agree to again. Until you agree, this version stands.'];

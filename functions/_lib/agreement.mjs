@@ -14,7 +14,7 @@ import {
 } from './agreement-terms.mjs';
 import { b64url, sha256Hex, shortDate, needsPrice, FROM_EMAIL, ownerCopy, esc } from './util.mjs';
 import { prettyTime, bookingsFromInvoice, normName } from './calendar.mjs';
-import { payStepsOf, dollars } from './pay-steps.mjs';
+import { payStepsOf, afterSetupWords, dollars } from './pay-steps.mjs';
 import { isRentalInvoice } from './pricing.mjs';
 import { DELIVERY_LINE, businessDelivery } from './invoice-note.mjs';
 import { PRICE_TABLE } from './prices.mjs';
@@ -107,18 +107,23 @@ export function factsOf({ invoice, lines, bookings, request }) {
   };
 }
 
-// HOW YOU PAY, in the page's words (the panel file): [{ label, cents }].
-export function pageSteps(f) {
+// When the part not paid up front is due, in the page's words.
+export function restWhen(f) {
   const day = f.date ? `, ${shortDate(f.date)}` : '';
   // The invoice's own due day when it is not the day of the job.
   const early = f.dueDate && f.date && f.dueDate !== f.date ? `by ${shortDate(f.dueDate)}` : '';
-  let restWhen = early || `before we start setting up${day}`;
-  if (f.rental) restWhen = early || `at pickup${day}`;
-  else if (f.after) restWhen = `after setup${f.date ? ` on ${shortDate(f.date)}` : ''}, once you look it over`;
-  if (f.now <= 0) return [{ label: `All of it, ${restWhen}`, cents: f.total }];
+  if (f.rental) return early || `at pickup${day}`;
+  if (f.after) return afterSetupWords(f.date ? shortDate(f.date) : '');
+  return early || `before we start setting up${day}`;
+}
+
+// HOW YOU PAY, in the page's words (the panel file): [{ label, cents }].
+export function pageSteps(f) {
+  const when = restWhen(f);
+  if (f.now <= 0) return [{ label: `All of it, ${when}`, cents: f.total }];
   const nowWhen = f.depositDueDate ? `by ${shortDate(f.depositDueDate)}` : 'now';
   if (f.rest <= 0) return [{ label: `All of it ${nowWhen}, holds your date`, cents: f.total }];
-  return [{ label: `Deposit ${nowWhen}, holds your date`, cents: f.now }, { label: `The rest, ${restWhen}`, cents: f.rest }];
+  return [{ label: `Deposit ${nowWhen}, holds your date`, cents: f.now }, { label: `The rest, ${when}`, cents: f.rest }];
 }
 
 const flat = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLowerCase();

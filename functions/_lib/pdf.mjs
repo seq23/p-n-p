@@ -42,7 +42,7 @@ export function wrapText(s, font, size, maxWidth) {
   return out;
 }
 
-function cashtag(value) {
+export function cashtag(value) {
   const v = String(value || '').trim();
   return v ? (v.startsWith('$') ? v : `$${v}`) : '';
 }
