@@ -367,6 +367,14 @@ for (const [how, breakIt] of [['not connected', () => { env.IDS = undefined; }],
   res = await addId(late.key, JPG(66), 'image/jpeg');
   must(said(res) === 'That request was not found.' && stored() === then && !keysOf(await row(late.key)).length, `upload to a deleted card: said "${said(res)}"`);
 
+  // Same order on a card whose ID is already gone: deleting it changes nothing but the hide itself.
+  const bare = await putAway('Nia Noid', 1);
+  await delAll(bare.key);
+  during('put', () => delCard(bare.key));
+  res = await addId(bare.key, JPG(68), 'image/jpeg');
+  heal();
+  must(await gone(bare.key) && !keysOf(await row(bare.key)).length && /not added/.test(said(res)), `upload landing after a card with no ID was deleted: said "${said(res)}", card names ${keysOf(await row(bare.key)).length}`);
+
   // An upload that read the card before "Delete all IDs" finished lands as a first photo, not on a card marked deleted.
   const m = await customer('Mia Midway', 1);
   during('put', () => delAll(m.key));
