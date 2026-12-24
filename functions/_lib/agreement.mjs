@@ -118,8 +118,8 @@ export function factsOf({ invoice, lines, bookings, request }) {
 // When the part not paid up front is due, in the page's words.
 export function restWhen(f) {
   const day = f.date ? `, ${shortDate(f.date)}` : '';
-  // The invoice's own due day when it is not the day of the job.
-  const early = f.dueDate && f.date && f.dueDate !== f.date ? `by ${shortDate(f.dueDate)}` : '';
+  // The invoice's own due day, when it is not the day of the job or no day is saved yet.
+  const early = f.dueDate && f.dueDate !== f.date ? `by ${shortDate(f.dueDate)}` : '';
   if (f.rental) return early || `at pickup${day}`;
   if (f.after) return afterSetupWords(f.date ? shortDate(f.date) : '');
   return early || `before we start setting up${day}`;
