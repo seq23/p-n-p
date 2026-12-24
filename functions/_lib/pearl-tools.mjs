@@ -38,6 +38,9 @@ export const PAGES = {
 export const LOOKUPS = ['day_list', 'find_job', 'job_status', 'job_money', 'who_owes', 'money_in', 'call_backs', 'not_done', 'games_out', 'open_page', 'today'];
 const JOB_TOOLS = ['find_job', 'job_status', 'job_money'];
 const SERVICES = ['porch', 'party', 'grazing', 'rentals'];
+// The words that name each service. A service the question never said is the model's guess: "Miller takedown" read
+// as "party" would drop her porch job without asking.
+const SAID_AS = { porch: ['porch', 'decor'], party: ['party', 'parties'], grazing: ['grazing', 'graze'], rentals: ['rental', 'rentals', 'game', 'games'] };
 export const LAST_MINUTES = 10;
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -127,7 +130,7 @@ export async function findJob(db, tool, inputs, ctx) {
     return { answer: { say: 'Did you mean…?', buttons: choices(tool, close) } };
   }
   hits.sort((a, b) => Number(a.ended) - Number(b.ended)); // live jobs first, none dropped
-  const service = SERVICES.includes(inputs.service) ? inputs.service : '';
+  const service = SERVICES.includes(inputs.service) && SAID_AS[inputs.service].some((w) => said.some((x) => same(x, w))) ? inputs.service : '';
   if (service && hits.some((j) => j.services.includes(service))) hits = hits.filter((j) => j.services.includes(service));
   const span = range(inputs);
   const within = (d) => Boolean(d) && d >= span.from && d <= span.to;

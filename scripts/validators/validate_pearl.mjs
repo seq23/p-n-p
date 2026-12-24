@@ -291,6 +291,12 @@ must(/Mon(day)?,? (Jan(uary)? 4|4 Jan)|January 4|Jan 4/.test(sentPage.text) && !
 {
   // The hour's question cap is section 9's subject; start these from zero.
   await run('DELETE FROM pearl_usage');
+  // A service the question never said is the model's guess: both jobs stay a choice.
+  const guessed = await typed('did Dana pay?', { tool: 'job_money', who: 'Dana', service: 'rentals' });
+  must(/^I found 2 jobs for Dana/.test(guessed.say), `a guessed service picked which Dana: ${guessed.say}`);
+  // A named customer's note read as the search page opens the job, never an empty search.
+  const noteAsk = await typed("what does Omar's note say", { tool: 'open_page', page: 'search', who: 'omar' });
+  must(noteAsk.say.startsWith('Omar Lane'), `a named customer got the search page: ${noteAsk.say}`);
   // Read as "status", a time or balance question is still answered.
   const bill = (await typed('Lane balance?', { tool: 'job_money', who: 'Lane' })).items.slice(0, 2).map((x) => x.t);
   const st = await typed('what hour does the Lane porch come down?', { tool: 'job_status', who: 'Lane' });
