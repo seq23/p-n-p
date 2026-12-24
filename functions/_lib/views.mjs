@@ -235,7 +235,7 @@ export function loginPage({ error = '', disabled = false } = {}) {
     <label for="pw">Password</label>
     <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
     <div style="margin-top:16px"><button class="btn primary" type="submit"${tip('login.submit')}>Sign in</button></div>
-  </form></div>`, { authed: false, screen: 'signin' });
+  </form></div><script>try{sessionStorage.removeItem('pnp_pearl')}catch(e){}</script>`, { authed: false, screen: 'signin' });
 }
 
 function chip(status) {

@@ -191,6 +191,34 @@ must(cameIn.say === '$25.00 came in in January 2027.', `on: TEST money counted: 
 await mode('test');
 await run('DELETE FROM payments');
 
+// The page a signed-in phone gets carries the thread key for that sign-in, and no other page does.
+const A = await mod('functions/_lib/auth.mjs');
+const keyFor = (cookie) => A.threadKey(env, new Request('https://porchandparty901.com/admin/', { headers: cookie ? { Cookie: cookie } : {} }));
+const KEY = await keyFor(login);
+const OTHERKEY = await keyFor('pnp_admin=1.signed.in-again');
+must(/^[\w-]{43}$/.test(KEY) && OTHERKEY !== KEY && (await keyFor('')) === '', 'the thread key is not tied to the sign-in');
+must((await get('/admin/', { headers: { Cookie: login } })).text.includes(`data-k="${KEY}"`), 'the signed-in page was not given its thread key');
+
+// ---- not understood: three buttons that work at a tap, her words kept --------------------------
+{
+  const labels = (a) => (a.buttons || []).map((b) => b.label).join();
+  const lost = await typed('the jenga thing', { tool: 'not_sure', near: ['games_out', 'draft_text', 'made_up', 7, '__proto__'] });
+  must(lost.say === T.SAY.notSure && lost.again && labels(lost) === 'Games out,Find a customer,Today', `not sure offered: ${labels(lost)}`);
+  must(labels(await typed('hmm', { tool: 'not_sure', near: 'who_owes' })) === 'Today,Who owes me,Call backs', 'with no usable list it did not offer three');
+  const named = await typed('Omar the thing', { tool: 'not_sure', who: 'Omar', near: ['job_money'] });
+  must(named.buttons.length === 3 && named.buttons[0].label === 'Open card' && named.buttons[0].href.startsWith('/admin/#c-'), `a named customer got no card button: ${labels(named)}`);
+  for (const near of ['today', 'who_owes', 'call_backs', 'day_list', 'games_out', 'not_done', 'money_in']) {
+    const b = (await typed('that one', { tool: 'not_sure', near: [near] })).buttons[0];
+    const a = await ask({ tool: b.tool, ...(b.inputs || {}) });
+    must(a.status === 200 && a.say && a.say !== T.SAY.notSure && a.say !== T.SAY.dontHave, `the ${b.label} button answered: ${a.say}`);
+  }
+  must(P.SYSTEM('2027-01-08', 'Friday', false).includes('"near"'), 'the model is never asked for the nearest tools');
+  // What the sheet's privacy line says: the model is sent the typed words, never the job.
+  await typed('what does Omar owe?', { tool: 'job_money', who: 'Omar' });
+  const [system, user, ...more] = sentToModel.at(-1);
+  must(!more.length && user.content === 'what does Omar owe?' && !/Omar|9015553333|omar@/.test(system.content), 'more than the typed words reached the model');
+}
+
 // ---- 4. two of the same name, no match, an invented name ---------------------------------------
 const two = await typed('when is Dana?', { tool: 'find_job', who: 'Dana' });
 must(/^I found 2 jobs for Dana/.test(two.say) && two.buttons.length === 3 && two.buttons[2].label === 'None of these', `two Danas: ${all(two).slice(0, 300)}`);
@@ -402,8 +430,8 @@ must(/purgePearl\(env\.DB, nowMs\)/.test(fs.readFileSync(path.join(ROOT, 'functi
 
 // ---- 11. the screen: a double tap, text never markup -------------------------------------------
 // A small stand-in for the page: enough of the DOM for the very script the phone runs.
-function screen({ width = 390, keyboard = 0, corner = null } = {}) {
-  const log = { focus: [], keys: null, view: {} };
+function screen({ width = 390, keyboard = 0, corner = null, key = '', store = null, slow = false } = {}) {
+  const log = { focus: [], keys: null, view: {}, on: {}, slow: null };
   const node = (attrs = {}, name = '') => ({ name, attrs, children: [], hidden: false, _text: '', className: '', value: '', offsetTop: 0, scrollHeight: 999, scrollTop: 0, css: {}, classes: new Set(),
     get textContent() { return this._text; }, set textContent(v) { this._text = String(v); this.children = []; },
     get style() { return { setProperty: (k, v) => { this.css[k] = v; } }; },
@@ -416,21 +444,21 @@ function screen({ width = 390, keyboard = 0, corner = null } = {}) {
   parts['[data-pearl-more]'].parentNode = node();
   const tools = [node({ 'data-tool': 'who_owes' })];
   tools[0].textContent = 'Who owes me';
-  const root = { querySelector: (q) => parts[q] || null, querySelectorAll: () => tools, contains: (n) => Object.values(parts).includes(n) };
+  const root = { getAttribute: (n) => (n === 'data-k' && key ? key : null), querySelector: (q) => parts[q] || null, querySelectorAll: () => tools, contains: (n) => Object.values(parts).includes(n) };
   const sent = [];
   let answer; let fail;
   const body = node();
-  const doc = { querySelector: () => root, createElement: () => node(), body, addEventListener: (type, fn) => { if (type === 'keydown') log.keys = fn; } };
+  const doc = { querySelector: () => root, createElement: () => node(), body, addEventListener: (type, fn) => { if (type === 'keydown') log.keys = fn; log.on[type] = fn; } };
   const net = (url, init) => { sent.push(init.body); return new Promise((ok, ko) => { answer = (a) => ok({ status: 200, json: async () => a }); fail = () => ko(new TypeError('offline')); }); };
   const vv = { height: 800 - keyboard, offsetTop: 0, scale: 1, addEventListener: (type, fn) => { log.view[type] = fn; } };
-  const win = { innerHeight: 800, visualViewport: vv, matchMedia: () => ({ matches: width < 700 }) };
+  const win = { innerHeight: 800, visualViewport: vv, matchMedia: () => ({ matches: width < 700 }), sessionStorage: store, crypto: globalThis.crypto, addEventListener: (type, fn) => { log.view[`win ${type}`] = fn; } };
+  if (slow) win.setTimeout = (fn) => { log.slow = fn; return 1; };
   if (corner) {
     const rect = (top) => () => ({ left: 316, right: 376, top, bottom: top + 60, width: 60, height: 60 });
     parts['[data-pearl-open]'].getBoundingClientRect = rect(700);
     const topb = { getBoundingClientRect: () => ({ bottom: corner.topBottom }) };
     doc.querySelector = (q) => (q === '[data-pearl-top]' ? topb : root);
     doc.querySelectorAll = () => corner.controls.map((top) => ({ getBoundingClientRect: rect(top) }));
-    win.addEventListener = (type, fn) => { log.view[`win ${type}`] = fn; };
     win.requestAnimationFrame = (fn) => fn();
   }
   new Function('document', 'window', 'fetch', 'navigator', 'URLSearchParams', V.PEARL_JS)(doc, win, net, { onLine: true }, URLSearchParams);
@@ -546,11 +574,104 @@ must(/\.pearlpill\{position:fixed;right:14px;bottom:[^}]*width:60px;height:60px[
 must(!sheet.includes('aria-modal="true"') && /@media \(max-width:699px\)\{body\.pearlon\{overflow:hidden\}/.test(sheet) && sheet.split('overflow:hidden}').length === 2, 'the page behind the window is locked on a computer');
 must(/@media \(min-width:700px\)[^]*?width:380px;height:min\(600px,80vh,calc/.test(sheet) && sheet.includes('height:calc(var(--pearlvh,100dvh) - 56px)'), 'the window or the sheet has the wrong size');
 must(/:focus,textarea:focus,select:focus[^{]*\.undo-slot>\*\) \.pearlpill,body\.pearlon \.pearlpill\{display:none\}/.test(sheet) && /@media print\{\.pearlroot\{display:none\}/.test(sheet), 'the button no longer steps aside for typing, undo or print');
-must(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(V.PEARL_JS), 'the thread is being stored');
+must(!/localStorage|indexedDB|document\.cookie/.test(V.PEARL_JS), 'the thread is kept somewhere that outlives the tab');
+
+// ---- the thread stays with the tab, unreadable once signed out ---------------------------------
+{
+  const tab = () => { const m = new Map(); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+  const rest = () => new Promise((r) => setTimeout(r, 30));
+  const find = (n, label) => (n.textContent === label && n.onclick ? n : n.children.map((c) => find(c, label)).find(Boolean));
+  const type = (s, q) => { s.parts['[data-pearl-q]'].value = q; s.parts['[data-pearl-form]'].onsubmit({ preventDefault() {} }); };
+  const open = async (store, opts = {}) => { const s = screen({ key: KEY, store, ...opts }); await rest(); return s; };
+
+  const box = tab();
+  const one = await open(box);
+  one.click('open');
+  one.answer({ say: 'Good morning.' });
+  await rest();
+  type(one, 'what does Omar Lane owe?');
+  one.answer({ say: 'Omar Lane owes $50.', items: [{ t: 'Omar Lane, porch', href: '/admin/' }] });
+  await rest();
+  const raw = box.m.get('pnp_pearl') || '';
+  must(box.m.size === 1 && raw.length > 100 && !/Omar|owe|morning/.test(raw + Buffer.from(raw.split('.')[1] || '', 'base64').toString('latin1')), `the kept thread is readable: ${raw.slice(0, 80)}`);
+  // Opened at once, before the thread is read back: no second greeting.
+  const two = screen({ key: KEY, store: box });
+  two.click('open');
+  await rest();
+  must(['Good morning.', 'what does Omar Lane owe?', 'Omar Lane owes $50.', 'Omar Lane, porch'].every((t) => flatText(two.out).includes(t)) && two.sent.length === 0, `the thread did not follow her to the next page: ${two.sent.length} ${flatText(two.out).slice(0, 200)}`);
+
+  // A waiting card stays tappable; once tapped it stays tapped, and Undo stays.
+  type(two, 'add a note to Omar: gate');
+  two.answer({ card: { id: 'c1', title: 'Add a note', rows: [['Who', 'Omar Lane']] } });
+  await rest();
+  const three = await open(box);
+  const yes = find(three.out, 'Yes, do it');
+  must(yes, 'the waiting card lost its button on the next page');
+  if (yes) yes.onclick();
+  must(three.sent.join() === 'id=c1', `the restored Yes sent: ${three.sent.join()}`);
+  three.answer({ say: 'Saved.', undo: 'u1' });
+  await rest();
+  const four = await open(box);
+  must(!find(four.out, 'Yes, do it') && find(four.out, 'Undo') && flatText(four.out).includes('You tapped Yes, do it.') && four.sent.length === 0, `a tapped card came back to life: ${flatText(four.out).slice(-200)}`);
+
+  // A question still waiting when she moved on: nothing she typed is lost.
+  const lost = tab();
+  type(await open(lost), 'is Dana in?');
+  await rest();
+  const after = await open(lost);
+  must(flatText(after.out).includes('No answer came back. Ask again.') && after.parts['[data-pearl-q]'].value === 'is Dana in?', `an unanswered question was eaten: ${flatText(after.out)}`);
+
+  // Sign out: the thread goes, an answer that lands late writes nothing, and no other form does this.
+  const mine = tab();
+  const leaving = await open(mine);
+  type(leaving, 'when is Omar?');
+  leaving.answer({ say: 'Omar Lane, Sunday.' });
+  await rest();
+  leaving.log.on.submit({ target: { getAttribute: () => '/admin/requests' } });
+  must(mine.m.size === 1, 'another form wiped the thread');
+  type(leaving, 'and Dana?');
+  leaving.log.on.submit({ target: { getAttribute: () => '/admin/logout' } });
+  leaving.answer({ say: 'Dana Reed, Saturday.' });
+  await rest();
+  must(mine.m.size === 0 && leaving.out.children.length === 0, `sign-out left the thread: ${mine.m.size} ${flatText(leaving.out)}`);
+
+  // Signed in again, or a page with no key: the old thread does not open, and nothing new is written.
+  const stale = screen({ key: OTHERKEY, store: box });
+  await rest();
+  must(box.m.size === 0 && stale.out.children.length === 0, 'a new sign-in opened the old thread');
+  const bare = tab();
+  const nokey = screen({ store: bare });
+  type(nokey, 'who owes me');
+  await rest();
+  must(bare.m.size === 0, 'a thread was stored with no key');
+  // A page brought back by the Back button after sign-out shows nothing.
+  must(four.out.children.length > 0, 'nothing to clear');
+  four.log.view['win pageshow']({ persisted: true });
+  await rest();
+  must(four.out.children.length === 0, 'Back after sign-out still shows the thread');
+  // The sign-in page removes it too (a session that ran out never pressed Sign out).
+  const signIn = (await mod('functions/_lib/views.mjs')).loginPage();
+  const page = typeof signIn === 'string' ? signIn : await signIn.text();
+  const script = page.match(/<script>(try\{sessionStorage[^<]*)<\/script>/);
+  const left = tab();
+  left.setItem('pnp_pearl', 'x.y');
+  if (script) new Function('sessionStorage', script[1])(left);
+  must(script && left.m.size === 0, 'the sign-in page leaves the thread in the tab');
+
+  // A request that never answers: said plainly after the limit, her words back, Pearl free again.
+  const hung = screen({ slow: true });
+  type(hung, 'who owes');
+  hung.log.slow();
+  await rest();
+  must(flatText(hung.out).includes('That took too long. Try again.') && hung.parts['[data-pearl-q]'].value === 'who owes', `a request that never answered: ${flatText(hung.out)}`);
+  hung.tools[0].onclick();
+  must(hung.sent.length === 2, 'a hung request left Pearl stuck');
+}
+must(V.pearlSheet({}).includes('Pearl reads the words you type and the job you ask about to find an answer. Do not type card numbers or passwords.'), 'the privacy line is not on the sheet');
 
 // ---- 12. what Pearl may never touch ------------------------------------------------------------
 // Every import by name. Anything that records, changes or sends must never appear here.
-const MAY_IMPORT = new Set(['calendar#deliveryAddress', 'calendar#addDays', 'calendar#listBookings', 'calendar#loadReturns', 'calendar#daySort', 'calendar#rentalWindows',
+const MAY_IMPORT = new Set(['auth#threadKey', 'calendar#deliveryAddress', 'calendar#addDays', 'calendar#listBookings', 'calendar#loadReturns', 'calendar#daySort', 'calendar#rentalWindows',
   'pearl-model#askModel', 'pearl-model#reserve', 'pearl-model#utcDay', 'ledger#balances', 'ledger#linesByInvoice', 'ledger#dueWords', 'ledger#owes', 'ledger#cancelledInvoiceWords',
   'reminders#chicagoDate', 'reminders#chicagoHour', 'reminders#dayWords', 'reminders#timeWords', 'reminders#smsLink', 'reminders#normalizePhone',
   'holds#currentHolds', 'deposit-paid#depositReceived', 'util#esc', 'util#getSettings', 'util#putSetting', 'util#redirect', 'util#htmlResponse',
