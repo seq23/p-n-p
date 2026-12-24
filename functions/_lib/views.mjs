@@ -134,7 +134,7 @@ details.disclose{margin-top:12px;border-top:1px solid var(--line)}
 details.disclose>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600;color:var(--accent)}
 details.disclose>summary::before{content:"\\25B8";display:inline-block;width:1.2em}
 details.disclose[open]>summary::before{content:"\\25BE"}
-.idlist{list-style:none;margin:8px 0;padding:0}.idlist li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;overflow-wrap:anywhere}.idlist li>a{display:inline-block;padding:8px 0;font-weight:600}.idlist li .act{width:100%}
+.idlist,.gin .idlist{list-style:none;margin:8px 0;padding:0}.idlist li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;overflow-wrap:anywhere}.idlist li>a{display:inline-block;padding:8px 0;font-weight:600}.idlist li .act{width:100%}
 .confirmbox{margin-top:10px;padding:14px;border:2px solid var(--warn);border-radius:12px;background:#fff8ea}
 .confirmbox p{margin:0 0 10px;font-size:1.05rem}
 .confirmbox .actions{margin-top:0}
