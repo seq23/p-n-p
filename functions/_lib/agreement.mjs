@@ -189,7 +189,6 @@ export function snapshotOf(d, { at = Date.now() } = {}) {
     number: d.invoice.number,
     firstName: firstName(d.invoice),
     lines: d.lines.map((l) => ({ description: l.description, qty: Number(l.qty), unit_cents: Number(l.unit_cents), note: l.note || '', refundable: l.refundable ? 1 : 0 })),
-    notes: String(d.invoice.notes || ''),
     facts: f,
     steps: pageSteps(f),
     sections: agreementSections(f, { version: AGREEMENT_VERSION, at }),

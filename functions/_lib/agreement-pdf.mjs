@@ -53,7 +53,6 @@ export async function renderAgreementPdf(snap, { name, when }) {
   y -= 4;
   amountRow('Total', snap.facts.total, bold);
   y -= 8;
-  if (snap.notes) para(snap.notes, { size: 9.5, color: MUTED, gap: 8 });
 
   para('How you pay', { font: bold, size: 11, gap: 3 });
   for (const s of snap.steps) para(`${s.label}: ${dollars(s.cents)}`);
