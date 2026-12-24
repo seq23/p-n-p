@@ -112,13 +112,26 @@ const logged = await one("SELECT COUNT(*) AS n FROM request_events WHERE request
 must(logged && logged.n === 1, `delete one: ${logged && logged.n} history lines, not 1`);
 
 // ---- 4. Two taps, and two phones ---------------------------------------------------------------
+// Each file delete waits for the other request's, so both have read the card before either writes it.
+// Left to the machine's timing, one request can finish before the other reads, and nothing is raced.
+const realDelete = env.IDS.delete;
+const raced = async (a, b) => {
+  let here = 0;
+  let go;
+  const both = new Promise((ok) => { go = ok; });
+  env.IDS.delete = async (k) => { here += 1; if (here >= 2) go(); await Promise.race([both, new Promise((ok) => setTimeout(ok, 5000).unref())]); return realDelete(k); };
+  const out = await Promise.all([a(), b()]);
+  env.IDS.delete = realDelete;
+  must(here === 2, `the race was not raced: ${here} of 2 requests reached the file delete together`);
+  return out;
+};
 const tap = await customer('Tap Example', 3);
-let two = await Promise.all([delOne(tap.key, tap.ids[1]), delOne(tap.key, tap.ids[1])]);
+let two = await raced(() => delOne(tap.key, tap.ids[1]), () => delOne(tap.key, tap.ids[1]));
 now = await row(tap.key);
 must(JSON.stringify(keysOf(now)) === JSON.stringify([tap.ids[0], tap.ids[2]]) && env.idObjects.has(tap.ids[0]) && env.idObjects.has(tap.ids[2]), 'two taps on one ID: the wrong set is left');
 must(two.filter((r) => /deleted for good/.test(said(r))).length === 1 && two.filter((r) => /may already be deleted/.test(said(r))).length === 1, `two taps: ${two.map(said).join(' | ')}`);
 const pair = await customer('Pair Example', 3);
-two = await Promise.all([delOne(pair.key, pair.ids[1]), delOne(pair.key, pair.ids[2])]);
+two = await raced(() => delOne(pair.key, pair.ids[1]), () => delOne(pair.key, pair.ids[2]));
 now = await row(pair.key);
 must(two.every((r) => /deleted for good/.test(said(r))), `two phones, two IDs: ${two.map(said).join(' | ')}`);
 must(JSON.stringify(keysOf(now)) === JSON.stringify([pair.ids[0]]) && env.idObjects.has(pair.ids[0]), `two phones, two IDs: the card still names a deleted one (${keysOf(now).length} left)`);
