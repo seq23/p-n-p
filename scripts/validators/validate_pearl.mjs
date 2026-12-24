@@ -217,6 +217,9 @@ must((await get('/admin/', { headers: { Cookie: login } })).text.includes(`data-
   await typed('what does Omar owe?', { tool: 'job_money', who: 'Omar' });
   const [system, user, ...more] = sentToModel.at(-1);
   must(!more.length && user.content === 'what does Omar owe?' && !/Omar|9015553333|omar@/.test(system.content), 'more than the typed words reached the model');
+  // These questions must not use up the hour's limit, or leave a job open, for the checks below.
+  await run('DELETE FROM pearl_usage');
+  await run('DELETE FROM pearl_last');
 }
 
 // ---- 4. two of the same name, no match, an invented name ---------------------------------------
