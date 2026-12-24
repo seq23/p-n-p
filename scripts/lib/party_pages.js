@@ -41,8 +41,8 @@ const bedroomPhoto = `<div class="first-photo"><img src="/${BEDROOM.file}" alt="
 const PLANNER_URL = '/services/birthday-party-planner-memphis';
 
 /** One price card: name, starting price, what it looks like. */
-const card = (preset, looks) => `<div class="price-card"><h3>${preset.name}</h3><p class="price-card-from">From ${fromMoney(preset.total)}</p><p>${looks}</p></div>`;
-const cards = (a, b, c) => `<div class="price-cards">${card(BASIC, a)}${card(LUXURY, b)}${card(SIGNATURE, c)}</div>`;
+const card = (preset, looks) => `<li class="price-card"><h3>${preset.name}</h3><p class="price-card-from">From ${fromMoney(preset.total)}</p><p>${looks}</p></li>`;
+const cards = (a, b, c) => `<ul class="price-cards">${card(BASIC, a)}${card(LUXURY, b)}${card(SIGNATURE, c)}</ul>`;
 const feeLine = `Takedown is included with ${SIGNATURE.name}; otherwise it is quoted with your setup. ${offers.travel.line}`;
 
 const garlandRow = () => `<div class="garland-row" id="balloon-garland"><h3>Just the balloon garland, <span>from ${fromMoney(GARLAND.fromPrice)}</span></h3>`
@@ -76,7 +76,7 @@ const PLANNER = {
     { id: 'teen-and-sweet-16', h2: 'Teen birthdays and sweet 16s',
       body: `<p>A 13th, a 16th or an 18th needs a spot worth posting: big number balloons, the name on a backdrop and enough room for five friends to stand in the picture. Colors matter more than a theme, so let them choose. A <a href="${GARLAND_HREF}">balloon garland</a> along the photo wall is the piece most people build around.</p>` },
     { id: 'kids-birthdays', h2: 'Kids birthdays',
-      body: '<p>Pick one idea the child will know the second they walk in: a favorite color, dinosaurs, space, a garden, or just a very large 5. We put the effort into one corner with the dessert table and leave the floor open to play.</p>' },
+      body: '<p>Pick one idea the child will know the second they walk in:</p><ul><li>A favorite color</li><li>Dinosaurs</li><li>Space</li><li>A garden</li><li>Just a very large 5</li></ul><p>We put the effort into one corner with the dessert table and leave the floor open to play.</p>' },
     { id: 'adult-birthdays', h2: 'Adult and milestone birthdays',
       body: '<p>A 30th, 40th or 50th leans on mood: two colors, the number, LED candles on the table and a backdrop for the group photo. For a surprise, tell us when the guest of honor leaves and who will let us in.</p>' },
     { id: 'hotel-room-birthdays', h2: 'Hotel-room birthdays',

@@ -386,7 +386,7 @@ main > .page-dates + .page-byline { margin: 0 0 28px; text-align: center; font-s
   .breadcrumb li { flex: 0 0 auto; }
   .breadcrumb li:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
-.price-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.price-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; padding: 0; list-style: none; }
 .price-card { background: var(--haint); border-radius: var(--radius-md); padding: 16px; }
 .price-card h3, .price-card p { margin: 0 0 6px; }
 .price-card-from { font-weight: 800; font-size: 20px; }
