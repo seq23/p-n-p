@@ -521,6 +521,10 @@ another tab/retry queue, the cron hook).
   photo is gone from storage. If storage is not connected or a delete fails, "Delete all IDs" says
   "Couldn't delete those IDs, try again." ("that ID" for one), the card keeps what is left, the hourly
   90-day delete tries it again next hour, and a card being deleted is kept until its IDs go.
+- **A deleted card never names a stored ID** (24 Dec 2026): the card is hidden only when none is left
+  on it, so a photo added while it was being deleted keeps the card there ("an ID photo is still on
+  it"). An upload is written only if the card still reads as it did; one that lands after the card was
+  deleted is not added, and the hourly orphan sweep removes the unnamed photo.
 - **One ID of several**: a card with more than one stored ID shows one row each ("ID 2: PNG photo,
   added ...", from the file's own upload time) with its own "Delete this ID", which asks first and
   names it; "Delete all IDs" still removes every one. `POST /admin/requests/id/delete-one`
