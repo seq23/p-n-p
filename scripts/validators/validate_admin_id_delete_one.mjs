@@ -22,6 +22,8 @@ let checks = 0;
 const must = (ok, msg) => { checks += 1; if (!ok) errors.push(msg); };
 
 const IA = await mod('functions/_lib/id-auto.mjs');
+const R = await mod('functions/_lib/reminders.mjs');
+const { addDays } = await mod('functions/_lib/calendar.mjs');
 const s = await session();
 const { env, db, get, post, one, rk, siteRequest } = s;
 
@@ -37,7 +39,7 @@ const delOne = (key, o, extra = {}, opts) => post('/admin/requests/id/delete-one
 
 // A customer with `n` IDs, through the real public form and the real Add another ID.
 async function customer(name, n) {
-  const made = await siteRequest({ service: 'rentals', name, phone: '901-555-0100', email: `${name.split(' ')[0].toLowerCase()}@example.com`, rentals: 'Giant Uno', event_date: '2026-11-14', location: '1 Example St, Memphis, TN 38104', delivery: 'pickup' });
+  const made = await siteRequest({ service: 'rentals', name, phone: '901-555-0100', email: `${name.split(' ')[0].toLowerCase()}@example.com`, rentals: 'Giant Uno', event_date: addDays(R.chicagoDate(), 30), location: '1 Example St, Memphis, TN 38104', delivery: 'pickup' });
   const key = made.row && made.row.request_key;
   if (!key) throw new Error(`setup: no request for ${name} (${made.status})`);
   for (let i = 1; i < n; i += 1) await addId(key, i === 1 ? PNG : JPG(10 + i), i === 1 ? 'image/png' : 'image/jpeg');
