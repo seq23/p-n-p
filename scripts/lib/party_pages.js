@@ -119,6 +119,9 @@ const PARTY = {
         'A grand balloon installation, a full balloon ceiling, flowers, 40 or more LED candles and takedown.')}`
         + `${garlandRow()}<p>These are starting prices for a home, a hotel room or a venue. ${feeLine}</p>` },
     ...partyEntry.sections(),
+    // The one place the site answers bachelorette searches: no page of its own (23 Dec 2026 search review).
+    { id: 'bachelorette-party-decorations', h2: 'Bachelorette party decorations in Memphis',
+      body: `<p>Planning a bachelorette? We bring the balloons, backdrop and table styling to your home or hotel room and set it up before the group arrives. A whole room starts at ${fromMoney(BASIC.total)}. If you only need one photo spot, <a href="#balloon-garland">book just the balloon garland</a>.</p><p>For a hotel room, you arrange permission with the hotel. <a href="/request?service=party">Send your date and budget on the form</a> and we reply within one business day.</p>` },
     { id: 'more-party-pages', h2: 'Pages for your occasion',
       body: `<ul><li><a href="${PLANNER_URL}">Birthday party planner in Memphis</a></li><li><a href="/services/baby-shower-decor-memphis">Baby shower decor in Memphis</a></li><li><a href="/services/bridal-shower-decor-memphis">Bridal shower decor in Memphis</a></li><li><a href="/services/proposal-hotel-room-setup-memphis">Proposal room setup in Memphis</a></li><li><a href="/services/budget-party-decor-memphis">Party decor on a budget</a></li><li><a href="/services/luxury-party-decor-memphis">Luxury party decor</a></li></ul>` },
   ],
