@@ -30,6 +30,8 @@ export const SAY = {
   dontHave: "I don't have that.",
   noModel: "I can't reach Pearl right now. Nothing was changed. The buttons still work.",
   whichCustomer: 'Which customer?',
+  twoPeople: 'That is two people. I do one at a time and have done neither yet. Tap one.',
+  heldOff: 'You said not to, so I did nothing.',
 };
 export const PAGES = {
   home: ['/admin/', 'Home'], calendar: ['/admin/calendar', 'Calendar & Bookings'], invoices: ['/admin/invoices', 'Invoices'],
@@ -103,6 +105,10 @@ const heading = (j) => `${j.r.name || 'No name'} · ${serviceWords(j.services)}$
 const last4 = (p) => { const d = normalizePhone(p).replace(/\D/g, ''); return d.length >= 4 ? ` · …${d.slice(-4)}` : ''; };
 const choices = (tool, list) => [...list.slice(0, 5).map((j) => ({ label: `${heading(j)}${last4(j.r.phone)}`, tool, inputs: { pick: b64urlText(j.key) } })), { label: 'None of these', tool: 'today', inputs: {} }];
 
+// "her", "them", "that one": she is pointing at somebody she already has in mind.
+const SOMEONE = /(?<![\p{L}\p{N}])(?:her|him|them|she|he|they|his|hers|their|theirs|(?:that|this) one)(?![\p{L}\p{N}])/iu;
+const whoFor = () => ({ answer: { say: SAY.whichCustomer, again: true } });
+
 // One job, or what to say instead. Pearl never picks between two and never takes a near spelling.
 // A finished, put-away or cancelled job with that name is still a choice: money is often owed on it.
 export async function findJob(db, tool, inputs, ctx) {
@@ -114,19 +120,24 @@ export async function findJob(db, tool, inputs, ctx) {
   const who = words(inputs.who).filter((w) => w.length > 1);
   if (who.length > 1 && who[0] === 'the') who.shift(); // "the Millers" is the Miller family
   if (!who.length || who.every((w) => POINTING.has(w))) {
+    // The page she is on is one customer's own: that one.
+    const here = ctx.pageKey && jobs.find((j) => j.key === ctx.pageKey);
+    if (here) return { job: here };
+    // Something that changes a record never lands on whoever was opened last unless she points.
+    if (ctx.changing && !SOMEONE.test(ctx.question)) return whoFor();
     // A phone that has not said who it is has no memory: it would share it with every other such phone.
     const row = ctx.device ? await db.prepare(`SELECT request_key FROM pearl_last WHERE device = ?1 AND at >= datetime(?2, '-${LAST_MINUTES} minutes')`).bind(ctx.device, new Date(ctx.nowMs).toISOString()).first() : null;
     const job = row && jobs.find((j) => j.key === row.request_key);
-    return job ? { job } : { answer: { say: SAY.whichCustomer } };
+    return job ? { job } : whoFor();
   }
   // A name the question never said is the model's invention.
   const said = words(ctx.question);
-  if (!who.every((w) => said.some((s) => same(s, w) || same(w, s)))) return { answer: { say: SAY.whichCustomer } };
+  if (!who.every((w) => said.some((s) => same(s, w) || same(w, s)))) return whoFor();
   const asked = who.join(' ').replace(/\b\w/g, (c) => c.toUpperCase());
   let hits = jobs.filter((j) => { const n = words(j.r.name); return who.every((w) => n.some((x) => same(w, x))); });
   if (!hits.length) {
     const close = jobs.filter((j) => { const n = words(j.r.name); return who.every((w) => n.some((x) => same(w, x) || near(w, x))); });
-    if (!close.length) return { answer: { say: `I can't find anyone called ${asked}.` } };
+    if (!close.length) return { answer: { say: `I can't find anyone called ${asked}.`, again: true } };
     return { answer: { say: 'Did you mean…?', buttons: choices(tool, close) } };
   }
   hits.sort((a, b) => Number(a.ended) - Number(b.ended)); // live jobs first, none dropped
