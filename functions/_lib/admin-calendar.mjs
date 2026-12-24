@@ -750,7 +750,7 @@ export async function calendarToken(db) {
 
 export async function linkPage(env, url) {
   const token = await calendarToken(env.DB);
-  return htmlResponse(VC.linkPage({ feedUrl: `https://${url.host}/api/calendar/${token}.ics` }));
+  return htmlResponse(VC.linkPage({ feedUrl: `https://${url.host}/api/calendar/${token}.ics`, settings: await getSettings(env.DB) }));
 }
 
 export async function regenerateToken(env) {
