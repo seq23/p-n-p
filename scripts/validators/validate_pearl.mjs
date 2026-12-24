@@ -233,6 +233,7 @@ await customer('nia2', 'Nia Frost', ['porch'], '9015557772', { answers: JSON.str
 await run("INSERT INTO request_status (request_key, status) VALUES ('nia1', 'void')");
 const onSixth = await typed('what is left for Nia on the 6th?', { tool: 'job_status', who: 'Nia', from: '2027-02-06' });
 must(onSixth.say.startsWith('Nia Cole'), `a cancelled job was not found by its day: ${all(onSixth).slice(0, 250)}`);
+must(all(onSixth).includes('Nothing on the calendar.') && !all(onSixth).includes('calendar yet'), `a cancelled job's calendar line: ${all(onSixth).slice(0, 250)}`);
 await run("DELETE FROM requests WHERE request_key IN ('nia1', 'nia2')");
 await run("DELETE FROM request_status WHERE request_key = 'nia1'");
 
@@ -285,6 +286,56 @@ const morning = await ask({ tool: 'today' });
 must(/^Good morning\. Today: /.test(morning.say) && morning.blocks[0].title !== 'Money' && morning.blocks.filter((b) => b.more).every((b) => b.title !== "Today's jobs"), `the morning list: ${all(morning).slice(0, 200)}`);
 const sentPage = await get(`/admin/invoices/${await inv('dana1')}`);
 must(/Mon(day)?,? (Jan(uary)? 4|4 Jan)|January 4|Jan 4/.test(sentPage.text) && !/January 5|Jan 5/.test(sentPage.text), 'the invoice page shows the UTC send day, not the Memphis one');
+
+// ---- 8b. the 23 Dec live misses, in other words ------------------------------------------------
+{
+  // The hour's question cap is section 9's subject; start these from zero.
+  await run('DELETE FROM pearl_usage');
+  // Read as "status", a time or balance question is still answered.
+  const bill = (await typed('Lane balance?', { tool: 'job_money', who: 'Lane' })).items.slice(0, 2).map((x) => x.t);
+  const st = await typed('what hour does the Lane porch come down?', { tool: 'job_status', who: 'Lane' });
+  const got = st.items.map((x) => x.t);
+  must(got.includes('porch install · Sun 10 Jan · time not set'), `status gives no visit day and time: ${got.join(' | ')}`);
+  must(bill.length === 2 && bill[0].includes('$') && bill.every((t) => got.includes(t)), `status and money disagree on what is owed: ${got.join(' | ')} / ${bill.join(' | ')}`);
+
+  // Named days are listed, even when the model says "today".
+  const two = await typed('what have we got sat and sunday', { tool: 'today', from: '2027-01-09', to: '2027-01-10' });
+  must(two.say === 'Sat 9 Jan to Sun 10 Jan' && /porch install/.test(lines(two)), `two named days gave: ${two.say} ${lines(two)}`);
+  must((await typed('anyone on the 10th', { tool: 'today', from: '2027-01-10' })).say === 'Sun 10 Jan', 'one other day gave today');
+  must(/^Good morning\./.test((await typed('what is on for today', { tool: 'today', from: '2027-01-08', to: '2027-01-08' })).say), 'today itself lost its list');
+
+  // "his" and "their" point at the open job; with none open they ask which customer.
+  await run('DELETE FROM pearl_last');
+  const none = await typed('has he sent his licence?', { tool: 'job_status', who: 'his' });
+  must(none.say === T.SAY.whichCustomer, `"his" with no job open: ${none.say}`);
+  await typed('Omar Lane', { tool: 'find_job', who: 'Omar Lane' });
+  const theirs = await typed('did their money come in', { tool: 'job_money', who: 'their' });
+  must(theirs.say.startsWith('Omar Lane'), `"their" lost the open job: ${theirs.say}`);
+  await run('DELETE FROM pearl_last');
+
+  // Each rental says when it goes out: picked up, or delivered for a business.
+  await customer('theo', 'Theo Marsh', ['rentals'], '9015558881');
+  await customer('rosa', 'Rosa Finch', ['rentals'], '9015558882', { answers: JSON.stringify([{ label: 'Business delivery', value: 'Yes', group: 'other' }, { label: 'Delivery address', value: '1 Test Way', group: 'other' }]) });
+  for (const [key, name, time] of [['theo', 'Theo Marsh', '09:30'], ['rosa', 'Rosa Finch', '14:00']]) {
+    await booking(key, 'rental_pickup', '2027-01-09', name, 'Cornhole');
+    await run('UPDATE bookings SET time = ?1 WHERE request_key = ?2', time, key);
+  }
+  await run("UPDATE bookings SET time = '11:00' WHERE customer_name = 'Hand Typed' AND kind = 'rental_pickup'");
+  const sat = (await typed('who is coming for games on the 9th', { tool: 'games_out', from: '2027-01-09' })).items;
+  const when = (who) => (sat.find((x) => x.t.includes(who)) || {}).d || '';
+  must(when('Theo').startsWith('Pickup Sat 9 Jan, 9:30 AM · '), `no pickup time: "${when('Theo')}"`);
+  must(when('Rosa').startsWith('Delivery Sat 9 Jan, 2 PM · '), `a delivery reads as: "${when('Rosa')}"`);
+  must(when('Hand').startsWith('Pickup Thu 7 Jan, 11 AM · Back '), `a typed-in rental reads as: "${when('Hand')}"`);
+  for (const t of ['bookings', 'requests']) await run(`DELETE FROM ${t} WHERE request_key IN ('theo', 'rosa')`);
+  await run("UPDATE bookings SET time = NULL WHERE customer_name = 'Hand Typed'");
+
+  // The model is told where these questions go. Only a live run shows that it obeys.
+  const system = sentToModel.at(-1)[0].content;
+  const told = (start) => system.split('\n').find((l) => l.startsWith(start)) || '';
+  for (const [start, topic] of [['find_job:', /takedown/], ['job_status:', /\bID\b.*license/], ['job_money:', /balance/], ['games_out:', /when/], ['today:', /day_list/], ['not_allowed:', /note or message/], ['A question about one customer', /never not_sure/]]) {
+    must(topic.test(told(start)), `the model is no longer told about ${topic} on "${start}"`);
+  }
+}
 
 // ---- 9. the model is down, slow, odd or at its limit -------------------------------------------
 const none = async (label, model, opts) => {
@@ -454,7 +505,7 @@ must(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(V.PEARL_JS),
 
 // ---- 12. what Pearl may never touch ------------------------------------------------------------
 // Every import by name. Anything that records, changes or sends must never appear here.
-const MAY_IMPORT = new Set(['calendar#addDays', 'calendar#listBookings', 'calendar#loadReturns', 'calendar#daySort', 'calendar#rentalWindows',
+const MAY_IMPORT = new Set(['calendar#deliveryAddress', 'calendar#addDays', 'calendar#listBookings', 'calendar#loadReturns', 'calendar#daySort', 'calendar#rentalWindows',
   'pearl-model#askModel', 'pearl-model#reserve', 'pearl-model#utcDay', 'ledger#balances', 'ledger#linesByInvoice', 'ledger#dueWords', 'ledger#owes', 'ledger#cancelledInvoiceWords',
   'reminders#chicagoDate', 'reminders#chicagoHour', 'reminders#dayWords', 'reminders#timeWords', 'reminders#smsLink', 'reminders#normalizePhone',
   'holds#currentHolds', 'deposit-paid#depositReceived', 'util#esc', 'util#getSettings', 'util#putSetting', 'util#redirect', 'util#htmlResponse',
