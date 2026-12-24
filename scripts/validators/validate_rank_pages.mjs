@@ -14,6 +14,7 @@
  *   8. a page about one service opens the form with that service chosen;
  *   9. a hotel answer says permission is the customer's to arrange, takedown is quoted in the
  *      offers file's words, and no page talks to "buyers" about itself.
+ *  10. the party page has one bachelorette section, and the room price in it is the current minimum.
  * --self-test breaks each rule on a copy in memory and needs every one to be caught.
  */
 import fs from 'node:fs';
@@ -71,6 +72,7 @@ function load() {
     retired: JSON.parse(read('data/search_intelligence/hub_consolidation.json')).retired_sections,
     takedown: JSON.parse(read('data/offers/services.json')).addOns.takedown,
     hidden: JSON.parse(read('data/search_intelligence/hidden_pages.json')).pages,
+    roomFrom: JSON.parse(read('data/offers/services.json')).services.celebration.price,
     garland: JSON.parse(read('data/offers/services.json')).services.celebration.garland,
     loop: JSON.parse(read('search-loop.config.json'))
   };
@@ -148,6 +150,12 @@ function check(s) {
   const rows = Object.entries(s.pages).flatMap(([f, h]) => (h.match(row) || []).map((r) => [f, r]));
   if (rows.length !== 1 || rows[0][0] !== 'services/party-decor-memphis.html') bad.push(`garland: ${rows.length} price rows (${rows.map((r) => r[0])}), expected one on the party page`);
   else if (!rows[0][1].includes(`$${g}+`)) bad.push(`garland: the row does not show $${g}+`);
+  const bach = (s.pages['services/party-decor-memphis.html'] || '').match(/<div class="info-panel" id="bachelorette-party-decorations">[\s\S]*?<\/div>/g) || [];
+  if (bach.length !== 1) bad.push(`bachelorette: ${bach.length} sections on the party page, expected one`);
+  else {
+    const prices = bach[0].match(/\$\d[\d,]*\+?/g) || [];
+    if (!prices.length || prices.some((x) => x !== s.roomFrom)) bad.push(`bachelorette: the section says ${prices.join(', ') || 'no price'}, a room starts at ${s.roomFrom}`);
+  }
   if (s.loop.mode !== 'off') bad.push(`search loop: mode is ${s.loop.mode}, expected off`);
   for (const [file, p] of Object.entries(FS1.DATA.pages)) {
     if (!p.service) continue;
@@ -187,6 +195,8 @@ const probes = {
   'picture:': withPage('index.html', (h) => `${h}<img src="/${FS1.DATA.example_picture.file}" alt="Germantown birthday">`),
   'garland: price in data': { ...state, garland: { ...state.garland, fromPrice: 200 } },
   'garland: 2 price rows': withPage('index.html', (h) => `${h}<div class="garland-row">$400+</div>`),
+  'bachelorette: 0 sections': withPage(party, (h) => h.replace('id="bachelorette-party-decorations"', '')),
+  'bachelorette: the section says \\$400\\+': withPage(party, (h) => h.replace(/(id="bachelorette-party-decorations">[\s\S]*?)\$450\+/, '$1$$400+')),
   'search loop:': { ...state, loop: { ...state.loop, mode: 'on' } },
   'redirect:.*\\.html has no rule': without(`${last.from}.html`),
   'redirect:.*/ has no rule': without(`${last.from}/`),
