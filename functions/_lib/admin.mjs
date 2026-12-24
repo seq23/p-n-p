@@ -17,12 +17,13 @@ import { chicagoDate } from './reminders.mjs';
 import { expireHolds, confirmHold, extendHold, keepHolding, releaseHold, currentHolds, endingSoon, holdSettings, getHold, fromSql, HOLD_DEFAULT_HOURS, HOLD_EXTEND_DAYS, HOLD_EXTEND_MAX_DAYS } from './holds.mjs';
 import { messageCtx, autoConfirm, smsFor } from './customer-messages.mjs';
 import { isPhone, rentalDates, PHONE_SOURCE } from './phone-requests.mjs';
-import { cleanImage } from './image-clean.mjs';
+import { attachId, extraIds, cardHasId } from './id-attach.mjs';
 import { sendMessage } from './messages.mjs';
 import * as VM2 from './views-messages.mjs';
 import { hasEmail } from './reminders.mjs';
 import { PRICE_TABLE, TRACK_TABLE, CONTACT } from './prices.mjs';
 import { renderInvoicePdf, textMessage } from './pdf.mjs';
+import { agreementsOn, agreementsReady, linkToSend, markOpened, closeLink, cardStates, cardState, loadAgreement, agreementPdf } from './agreement.mjs';
 import { keepSentCopy, sentCopies, sentCopy, sentFile } from './sent-copies.mjs';
 import { prefillLines, porchPrefill, isRentalInvoice, isRoomSetup } from './pricing.mjs';
 import { pickupNote, businessDelivery, withPermission } from './invoice-note.mjs';
@@ -298,6 +299,13 @@ async function dashboard(env, url) {
   // NEW until opened or acted on (request-new.mjs, migration 0016).
   const opened = await RN.openedSet(env.DB);
   const newKeys = new Set(open.filter((r) => RN.isNewRequest(r, { st: statuses[r.key], opened: opened.has(r.key) })).map((r) => r.key));
+  // The one agreement line on each open card (agreement.mjs); unread = no line, never a wrong one.
+  if (agreementsOn(settings)) {
+    try {
+      const mine = open.map((r) => ({ id: statuses[r.key] && statuses[r.key].invoice_id, request: r })).filter((e) => invoices[e.id]);
+      for (const [id, a] of Object.entries(await cardStates(env, mine))) invoices[id].agreement = a;
+    } catch (e) { console.error('agreement card lines not read', e && e.message); }
+  }
   return htmlResponse(V.dashboardPage({ newKeys, requests: open, statuses, checklists, invoices, schedule, returns, folderUrl: fUrl, sheetError, referrers,
     stored, depositOut, holds: holdsBy, holdHtml, extraTop: triedTop,
     weekBox: V.weekBox(week, newKeys), idsBox: V.idsReadyBox(idsReady, { today: chicagoDate(), folderUrl: fUrl }), cardExtras: extras, cardMsgs: msgs, cardBottom: bottom, tdSaved: tdKey ? { key: tdKey, words: url.searchParams.get('tdm') || 'Saved ✓' } : null, bookings: bookingsBy, takedownInvoices: tdFacts.invoiceIds, today: chicagoDate(),
@@ -376,9 +384,51 @@ async function newInvoice(env, url) {
     issue_date: todayISO(), due_date: dueDate, pay_plan: depositCents !== null ? 'custom' : 'half', notes: '',
     deposit_due_cents: amountDueNow(depositCents !== null ? 'custom' : 'half', invoiceTotal(lines), depositCents || 0),
   };
-  const pay = paymentStatus(await getSettings(env.DB));
+  const settings = await getSettings(env.DB);
+  const pay = paymentStatus(settings);
   const quick = await quickAddsFor(env, key, lines);
-  return htmlResponse(V.invoiceEditorPage({ invoice, lines, request, action: '/admin/invoices', title: request ? `Invoice for ${V.firstName(request.name)}` : 'New invoice', warnings, pay, mode: 'new', quick }));
+  const agree = await agreeEditor(env, settings, { ...invoice, request_key: key }, lines);
+  return htmlResponse(V.invoiceEditorPage({ invoice, lines, request, action: '/admin/invoices', title: request ? `Invoice for ${V.firstName(request.name)}` : 'New invoice', warnings, pay, mode: 'new', quick, agree }));
+}
+
+// The agreement page's own answers. Only an editor that showed them (switch on) changes them.
+async function saveAgreeFields(env, id, form) {
+  if (!form.get('agree_fields')) return;
+  const clock = (name) => { const v = String(form.get(name) || ''); return /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : ''; };
+  // A "Ready by" she only saw, prefilled from the booking, stays the booking's.
+  const readyBy = clock('ready_by') === String(form.get('ready_by_from') || '') ? '' : clock('ready_by');
+  await env.DB.prepare('UPDATE invoices SET balance_when = ?2, setup_start = ?3, ready_by = ?4, own_contract = ?5 WHERE id = ?1')
+    .bind(id, form.get('balance_when') === 'after' ? 'after' : 'before', clock('setup_start'), readyBy, form.get('own_contract') === '1' ? 1 : 0).run();
+  // After setup: the rest is due the day of setup, never a day before it. A draft she has not sent has
+  // no booking yet, so the day comes from the same facts their page shows.
+  if (form.get('balance_when') === 'after') {
+    try {
+      const d = await loadAgreement(env, id);
+      if (d && d.facts.date && !d.facts.rental) await env.DB.prepare('UPDATE invoices SET due_date = ?2 WHERE id = ?1').bind(id, d.facts.date).run();
+    } catch (e) { console.error('after-setup due day not set', id, e && e.message); }
+  }
+  // The photo ID box starts ticked or not from what is on file; only a changed tick is kept.
+  const from = form.get('ask_id_from');
+  const ask = form.get('ask_id') === '1' ? '1' : '0';
+  if (from !== null && ask !== from) await env.DB.prepare('UPDATE invoices SET ask_id = ?2 WHERE id = ?1').bind(id, Number(ask)).run();
+  if (form.get('link_off') === '1') await closeLink(env.DB, id);
+}
+
+// What the editor shows under the agreement page, or null while the switch is off.
+async function agreeEditor(env, settings, invoice, lines) {
+  if (!agreementsOn(settings)) return null;
+  const out = { readyBy: String(invoice.ready_by || ''), readyByFrom: '', askId: null, hasLink: Boolean(invoice.agree_code), rental: isRentalInvoice(lines, PRICE_TABLE) };
+  try {
+    if (invoice.request_key) {
+      const card = await env.DB.prepare('SELECT id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1 AND deleted_at IS NULL').bind(invoice.request_key).first();
+      if (card) out.askId = invoice.ask_id == null ? !cardHasId(card) : invoice.ask_id === 1;
+    }
+    if (invoice.id && !out.readyBy) {
+      const d = await loadAgreement(env, invoice.id);
+      out.readyBy = out.readyByFrom = (d && d.facts.readyBy) || '';
+    }
+  } catch (e) { console.error('agreement editor facts not read', invoice.id, e && e.message); }
+  return out;
 }
 
 async function createInvoice(env, request) {
@@ -399,6 +449,7 @@ async function createInvoice(env, request) {
     }
   }
   await saveLines(env.DB, id, lines);
+  await saveAgreeFields(env, id, form);
   if (key) {
     const existing = await env.DB.prepare('SELECT status FROM request_status WHERE request_key = ?1').bind(key).first();
     await setRequestStatus(env.DB, key, existing && existing.status !== 'void' ? existing.status : 'new', id);
@@ -424,9 +475,10 @@ async function updateInvoice(env, request, id) {
   const current = await env.DB.prepare('SELECT status, deposit_due_date FROM invoices WHERE id = ?1').bind(id).first();
   const { invoice, lines } = parseInvoiceForm(form, current ? current.deposit_due_date : null);
   if (current && current.status === 'void') return redirect(`/admin/invoices/${id}?e=${encodeURIComponent('This invoice is void. Bring it back first (Payment box), then change it.')}`);
-  await env.DB.prepare(`UPDATE invoices SET customer_name=?1, customer_email=?2, customer_phone=?3, issue_date=?4, due_date=?5, deposit_due_cents=?6, notes=?7, pay_plan=?9, name_norm=?10, deposit_due_date=?11, updated_at=datetime('now') WHERE id=?8`)
+  await env.DB.prepare(`UPDATE invoices SET customer_name=?1, customer_email=?2, customer_phone=?3, issue_date=?4, due_date=?5, deposit_due_cents=?6, notes=?7, pay_plan=?9, name_norm=?10, deposit_due_date=?11, updated_at=datetime('now'), edited_at=datetime('now') WHERE id=?8`)
     .bind(invoice.customer_name, invoice.customer_email, invoice.customer_phone, invoice.issue_date, invoice.due_date, invoice.deposit_due_cents, invoice.notes, id, invoice.pay_plan, C.normName(invoice.customer_name), invoice.deposit_due_date ?? null).run();
   await saveLines(env.DB, id, lines);
+  await saveAgreeFields(env, id, form);
   // An extra game added (or removed) here is held for (or freed from) the rental's days at once.
   const rkey = (await env.DB.prepare('SELECT request_key FROM invoices WHERE id = ?1').bind(id).first() || {}).request_key;
   if (rkey) await syncExtraGames(env.DB, rkey);
@@ -472,7 +524,21 @@ const unsentBack = (id) => redirect(`/admin/invoices/${id}?e=${encodeURIComponen
 
 // The words that go with the PDF when it is texted.
 async function invoiceText(env, loaded, settings, pickup) {
-  return textMessage({ invoice: loaded.invoice, lines: loaded.lines, settings, meet: PRICE_TABLE.pickupWhere, jobDate: await jobDateOf(env, loaded.invoice), pickup, ...(await paidFor(env, loaded.invoice)) });
+  return textMessage({ invoice: loaded.invoice, lines: loaded.lines, settings, agree: await linkToSend(env, loaded.invoice.id, settings), meet: PRICE_TABLE.pickupWhere, jobDate: await jobDateOf(env, loaded.invoice), pickup, ...(await paidFor(env, loaded.invoice)) });
+}
+
+// A link really left (email, text or copy): a draft's page opens and the card can say "sent".
+const opened = (env, id) => markOpened(env.DB, id).catch((e) => console.error('agreement opened not saved', id, e && e.message));
+// She says she texted it, or the share menu opened: if that text carried the link, the page is open.
+async function openedByText(env, id) {
+  try {
+    if (!(await linkToSend(env, id, await getSettings(env.DB)))) return false;
+    await markOpened(env.DB, id);
+    return true;
+  } catch (e) {
+    console.error('agreement opened not saved', id, e && e.message);
+    return false;
+  }
 }
 
 // The invoice PDF as it reads now: the /invoice.pdf route and the copy kept when it is emailed.
@@ -482,13 +548,14 @@ async function invoicePdf(env, invoice, lines, settings) {
 
 async function emailParts(env, invoice, lines, settings, forPreview, { copy = false } = {}) {
   const qrSrc = settings.qr_png ? (forPreview ? '/api/admin/qr.png' : 'cid:pnp-payment-qr') : null;
-  const rendered = renderInvoiceEmail({ invoice, lines, settings, contact: CONTACT, qrSrc, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)), copy });
+  const agree = await linkToSend(env, invoice.id, settings);
+  const rendered = renderInvoiceEmail({ invoice, lines, settings, contact: CONTACT, qrSrc, pickup: await noteFor(env, invoice, lines), ...(await paidFor(env, invoice)), copy, agreeLink: agree ? agree.url : '' });
   // A paid-in-full copy says nothing about how to pay, so it carries no QR either.
   const attachments = settings.qr_png && !forPreview && rendered.howToPay ? [{
     contentBase64: settings.qr_png, filename: settings.qr_type === 'image/jpeg' ? 'payment-qr.jpg' : 'payment-qr.png',
     type: settings.qr_type || 'image/png', disposition: 'inline', contentId: 'pnp-payment-qr',
   }] : [];
-  return { ...rendered, attachments };
+  return { ...rendered, attachments, linked: Boolean(agree) };
 }
 
 // Hands one email to pnp-mailer. unsure: no readable answer came back, so it may or may not have gone.
@@ -532,6 +599,7 @@ async function deliver(env, id, test) {
   const status = invoice.status === 'draft' ? 'sent' : invoice.status;
   await env.DB.prepare("UPDATE invoices SET status=?1, notes=COALESCE(?3, notes), sent_at=datetime('now'), updated_at=datetime('now') WHERE id=?2").bind(status, id, written.invoice === invoice ? null : written.invoice.notes).run();
   if (invoice.request_key && invoice.status === 'draft') await setRequestStatus(env.DB, invoice.request_key, 'invoiced', id);
+  if (parts.linked) await opened(env, id);
   await syncInvoiceBookings(env, id);
   if (invoice.request_key) await syncExtraGames(env.DB, invoice.request_key);
   return { ok: true, message: `Sent ✓ to ${invoice.customer_email}` };
@@ -595,12 +663,13 @@ export async function sendInvoiceCopy(env, { invoiceId, to, key }) {
     return prior.state === 'sent' ? { ok: true, message: `Copy sent ✓ to ${address}` } : no(`That copy to ${address} was already started and is not confirmed yet. Check What we sent in a minute before sending another.`, { unsure: true });
   }
   const release = () => env.DB.prepare('DELETE FROM invoice_copy_sends WHERE send_key = ?1').bind(key).run().catch((e) => console.error('copy release', invoice.id, e && e.message));
-  let settings; let payload; let written;
+  let settings; let payload; let written; let linked = false;
   try {
     settings = await getSettings(env.DB);
     written = await asWritten(env, invoice, lines);
     if (written.unread) throw new Error('request not read');
     const parts = await emailParts(env, written.invoice, lines, settings, false, { copy: true });
+    linked = parts.linked;
     payload = { to: address, ...ownerCopy('invoice'), replyTo: FROM_EMAIL, subject: parts.subject, html: parts.html, text: parts.text, attachments: parts.attachments };
   } catch (e) {
     await release();
@@ -614,6 +683,7 @@ export async function sendInvoiceCopy(env, { invoiceId, to, key }) {
     await release();
     return no(`The copy did not send. Nothing was logged or changed; try again in a minute. (${out.error})`);
   }
+  if (linked) await opened(env, invoice.id);
   let pdfBytes = null;
   try { pdfBytes = await invoicePdf(env, written.invoice, lines, settings); } catch (e) { console.error('sent copy pdf', e && e.message); }
   const kept = await keepSentCopy(env, { invoiceId: invoice.id, payload, pdfBytes, tag: key.slice(0, 8) });
@@ -627,7 +697,9 @@ export async function sendInvoiceCopy(env, { invoiceId, to, key }) {
 // all the server can know, so that is all it logs.
 async function logInvoiceText(env, id) {
   const loaded = await loadInvoice(env.DB, id);
-  if (!loaded || copyBlocker(loaded.invoice, loaded.lines)) return false;
+  if (!loaded || loaded.invoice.status === 'void') return false;
+  const linked = await openedByText(env, id);
+  if (copyBlocker(loaded.invoice, loaded.lines)) return linked; // a draft's text opens its page, no copy is logged
   await env.DB.prepare("INSERT INTO invoice_copy_sends (send_key, invoice_id, channel, state, at) VALUES (?1, ?2, 'text', 'opened', ?3)").bind(newSendKey(), id, nowUtc()).run();
   return true;
 }
@@ -712,6 +784,9 @@ async function changeStatus(env, request, id) {
   if (action === 'texted') await env.DB.prepare("UPDATE invoices SET status='sent', notes=COALESCE(?2, notes), sent_at=datetime('now'), updated_at=datetime('now') WHERE id=?1").bind(id, written.invoice === invoice ? null : written.invoice.notes).run();
   else if (!answered) await env.DB.prepare("UPDATE invoices SET status=?1, updated_at=datetime('now') WHERE id=?2").bind(next, id).run();
   if (action === 'void') await C.removeInvoiceBookings(env.DB, id);
+  // Void kills the link; Bring back does not revive it (a card's Cancel may have voided it).
+  if (action === 'void' || action === 'unvoid') await closeLink(env.DB, id).catch((e) => console.error('agreement link not closed', id, e && e.message));
+  if (action === 'texted') await openedByText(env, id);
   if (invoice.request_key) {
     if (next === 'void') await setRequestStatus(env.DB, invoice.request_key, 'void', id);
     else if (next === 'draft') await setRequestStatus(env.DB, invoice.request_key, 'new', id);
@@ -781,7 +856,6 @@ async function changePassword(env, request) {
 
 // The site form's ID photo, from the private R2 bucket (binding IDS). Signed-in only (guard),
 // never cached, never public: the bucket has no public URL and this is its only reader.
-const extraIds = (row) => { try { const l = JSON.parse((row && row.extra_ids) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 async function idPhoto(env, url) {
   const key = decodeKey(url.searchParams.get('r') || '');
   const row = key ? await env.DB.prepare('SELECT id_object, id_type, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first() : null;
@@ -908,32 +982,12 @@ async function addId(env, request) {
   const back = key ? `#c-${b64urlText(key)}` : '';
   const toEdit = idBackTo(form, key);
   const go = (k, m) => (toEdit ? toEdit(k, m) : redirect(`/admin/?${k}=${encodeURIComponent(m)}${back}`));
-  const read = () => env.DB.prepare('SELECT source, id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1 AND deleted_at IS NULL').bind(key).first();
-  let row = key ? await read() : null;
-  if (!row) return redirect(`/admin/?e=${encodeURIComponent('That request was not found.')}`);
-  const file = form.get('id_photo');
-  if (!env.IDS || !file || typeof file !== 'object' || !file.size) return go('e', 'Pick a photo of their ID first.');
-  if (file.size > 10 * 1024 * 1024) return go('e', 'That photo is too big. Take it again with your phone camera.');
-  const image = cleanImage(new Uint8Array(await file.arrayBuffer()), file.type || 'image/jpeg');
-  if (!image) return go('e', 'That file is not a photo we can use. Use a JPG or PNG.');
-  const idObject = `ids/${[...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')}.${image.type === 'image/png' ? 'png' : 'jpg'}`;
-  await env.IDS.put(idObject, image.bytes, { httpMetadata: { contentType: image.type } });
-  // Written only if the card still reads as it did: a delete or another upload in between is read again,
-  // and a card deleted meanwhile takes no photo (nothing would ever delete it). A photo no card took is
-  // named nowhere, so the hourly orphan sweep deletes it (id-auto.mjs).
-  const unchanged = 'request_key = ?1 AND deleted_at IS NULL AND id_object IS ?2 AND extra_ids IS ?3 AND id_deleted_at IS ?4';
-  for (let tries = 0; row && tries < 4; tries += 1, row = await read()) {
-    // An ID already on file: this one is added beside it (owner, 6 Dec 2026), never replaces it.
-    const extra = Boolean(row.id_object || (row.id_file && !row.id_deleted_at));
-    const seen = [key, row.id_object, row.extra_ids, row.id_deleted_at];
-    // A new first photo starts fresh: no clock, no keep, not "deleted automatically" (id-auto.mjs).
-    const write = extra
-      ? env.DB.prepare(`UPDATE requests SET extra_ids = ?5 WHERE ${unchanged}`).bind(...seen, JSON.stringify([...extraIds(row), { o: idObject, t: image.type }]))
-      : env.DB.prepare(`UPDATE requests SET id_object = ?5, id_type = ?6, id_size = ?7, id_deleted_at = NULL, id_deleted_auto = 0, id_ready_since = NULL, id_keep_until = NULL, id_keep_forever = 0 WHERE ${unchanged}`).bind(...seen, idObject, image.type, image.bytes.length);
-    if (!(await write.run()).meta.changes) continue;
-    await logEvent(env.DB, key, `${extra ? 'Another ID' : 'ID'} photo added by Valerie (kept in private storage)`, 'Valerie');
-    return go('m', extra ? 'Another ID photo added ✓' : 'ID photo added ✓');
-  }
+  const out = await attachId(env, key, form.get('id_photo'), { by: 'Valerie', who: 'Valerie' });
+  if (out.ok) return go('m', out.extra ? 'Another ID photo added ✓' : 'ID photo added ✓');
+  if (out.reason === 'card') return redirect(`/admin/?e=${encodeURIComponent('That request was not found.')}`);
+  if (out.reason === 'nofile') return go('e', 'Pick a photo of their ID first.');
+  if (out.reason === 'big') return go('e', 'That photo is too big. Take it again with your phone camera.');
+  if (out.reason === 'type') return go('e', 'That file is not a photo we can use. Use a JPG or PNG.');
   return go('e', 'That photo was not added: the card changed. Look again.');
 }
 
@@ -1356,20 +1410,26 @@ async function routeAdmin(context) {
         const emailHtml = written.unread ? '' : (await emailParts(env, written.invoice, loaded.lines, settings, true)).html;
         const pickup = await noteFor(env, loaded.invoice, loaded.lines, { view: true });
         const smsText = written.unread ? '' : await invoiceText(env, { ...loaded, invoice: written.invoice }, settings, pickup);
+        let agreement = null;
+        if (agreementsOn(settings)) {
+          try { agreement = cardState(await loadAgreement(env, id)); } catch (e) { console.error('agreement line not read', id, e && e.message); }
+        }
         const balance = (await balances(env.DB))[id];
         if (balance) Object.assign(balance, await depositHeld(env.DB, id));
         const payments = (await paymentsByInvoice(env.DB))[id] || [];
         const returned = loaded.invoice.status === 'void' ? await returnedAfterCancel(env.DB, id) : 0;
         const atVoid = loaded.invoice.status === 'void' ? await voidRefunds(env.DB, id) : undefined;
-        return htmlResponse(V.invoiceViewPage({ ...loaded, invoice: written.invoice, unread: written.unread ? UNREAD : '', emailHtml, smsText, pickup, balance, payments, returned, atVoid, twice: await twiceRecorded(env.DB, id), copy: await writtenTwice(env.DB, id), sentCopies: await sentCopies(env.DB, id), pay: paymentStatus(settings), flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
+        return htmlResponse(V.invoiceViewPage({ ...loaded, agreement, invoice: written.invoice, unread: written.unread ? UNREAD : '', emailHtml, smsText, pickup, balance, payments, returned, atVoid, twice: await twiceRecorded(env.DB, id), copy: await writtenTwice(env.DB, id), sentCopies: await sentCopies(env.DB, id), pay: paymentStatus(settings), flash: url.searchParams.get('m') || '', error: url.searchParams.get('e') || '' }));
       }
       if (segs[2] === 'edit' && method === 'GET') {
         const loaded = await loadInvoice(env.DB, id);
         if (!loaded) return htmlResponse(V.layout('Not found', '<p>No such invoice.</p>', { screen: 'notfound', back: { href: '/admin/invoices', label: 'Back to invoices' } }), 404);
-        const pay = paymentStatus(await getSettings(env.DB));
+        const settings = await getSettings(env.DB);
+        const pay = paymentStatus(settings);
+        const agree = await agreeEditor(env, settings, loaded.invoice, loaded.lines);
         const quick = await quickAddsFor(env, loaded.invoice.request_key, loaded.lines);
         return htmlResponse(V.invoiceEditorPage({ invoice: { ...loaded.invoice, pay_plan: payPlanOf(loaded.invoice, invoiceTotal(loaded.lines)) }, lines: loaded.lines, request: null,
-          action: `/admin/invoices/${id}`, title: `Change invoice for ${V.firstName(loaded.invoice.customer_name)}`, pay, mode: 'edit', quick, backHref: loaded.invoice.request_key ? `/admin/#c-${b64urlText(loaded.invoice.request_key)}` : '/admin/' }));
+          action: `/admin/invoices/${id}`, title: `Change invoice for ${V.firstName(loaded.invoice.customer_name)}`, pay, mode: 'edit', quick, agree, backHref: loaded.invoice.request_key ? `/admin/#c-${b64urlText(loaded.invoice.request_key)}` : '/admin/' }));
       }
       if (segs.length === 2 && method === 'POST') return updateInvoice(env, request, id);
       if (segs[2] === 'sent' && /^\d+$/.test(segs[3] || '') && method === 'GET') {
@@ -1393,6 +1453,15 @@ async function routeAdmin(context) {
       if (segs[2] === 'twice-remove' && method === 'POST') return AM.twiceRemove(env, request, id);
       if (segs[2] === 'return-undo' && method === 'POST') return AM.voidReturnUndo(env, id);
       if (segs[2] === 'refund-undo' && method === 'POST') return AM.voidRefundUndo(env, request, id);
+      // The signed copy, only under the invoice it was signed on.
+      const agreeCopy = segs[2] === 'agreement' && method === 'GET' && /^([0-9]+)\.pdf$/.exec(segs[3] || '');
+      if (agreeCopy) {
+        const row = await env.DB.prepare('SELECT * FROM invoice_agreements WHERE id = ?1 AND invoice_id = ?2').bind(Number(agreeCopy[1]), id).first();
+        if (!row) return htmlResponse('Not found', 404);
+        const number = (await env.DB.prepare('SELECT number FROM invoices WHERE id = ?1').bind(id).first() || {}).number;
+        return new Response(await agreementPdf(env, row), { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${String(number || id).replace(/[^A-Za-z0-9-]/g, '')}-agreement.pdf"`, 'Cache-Control': 'no-store' } });
+      }
+
       if (segs[2] === 'invoice.pdf' && method === 'GET') {
         const loaded = await loadInvoice(env.DB, id);
         if (!loaded) return htmlResponse('Not found', 404);
@@ -1440,6 +1509,12 @@ async function routeAdmin(context) {
       const on = form.get('weekly_summary') !== '0';
       await putSetting(env.DB, 'weekly_summary', on ? '1' : '0');
       return redirect(`/admin/settings?m=${encodeURIComponent(on ? 'Your week is back in the Monday email ✓' : 'The Monday email will not have Your week.')}`);
+    }
+    if (segs[1] === 'agree' && method === 'POST') {
+      const on = (await request.formData()).get('agree_page') === 'on';
+      if (on && !(await agreementsReady(env.DB))) return redirect(`/admin/settings?e=${encodeURIComponent('The agreement page is not ready yet, so it stays off. Ask for the database update to be run first.')}`);
+      await putSetting(env.DB, 'agree_page', on ? 'on' : 'off');
+      return redirect(`/admin/settings?m=${encodeURIComponent(on ? 'The agreement page is on ✓ The next invoice you send carries the link.' : 'The agreement page is off. Links already sent are closed.')}`);
     }
     if (segs[1] === 'todo' && method === 'POST') {
       const form = await request.formData();

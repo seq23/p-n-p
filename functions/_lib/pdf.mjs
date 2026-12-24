@@ -21,7 +21,28 @@ export function winAnsi(text) {
   return String(text == null ? '' : text).replace(/[^\x20-\x7e\xa1-\xff]/g, (c) => SWAP[c] || '');
 }
 
-function cashtag(value) {
+// Words broken to fit a column; also used by the agreement copy (agreement-pdf.mjs).
+export function wrapText(s, font, size, maxWidth) {
+  const out = []; let line = '';
+  const words = [];
+  for (const w of winAnsi(s).split(/\s+/).filter(Boolean)) {
+    // A word wider than the column (a long link, a run of letters) is cut into pieces that fit.
+    let rest = w;
+    while (font.widthOfTextAtSize(rest, size) > maxWidth && rest.length > 1) {
+      let n = rest.length - 1; while (n > 1 && font.widthOfTextAtSize(rest.slice(0, n), size) > maxWidth) n -= 1;
+      words.push(rest.slice(0, n)); rest = rest.slice(n);
+    }
+    words.push(rest);
+  }
+  for (const word of words) {
+    const probe = line ? `${line} ${word}` : word;
+    if (font.widthOfTextAtSize(probe, size) <= maxWidth || !line) line = probe; else { out.push(line); line = word; }
+  }
+  if (line) out.push(line);
+  return out;
+}
+
+export function cashtag(value) {
   const v = String(value || '').trim();
   return v ? (v.startsWith('$') ? v : `$${v}`) : '';
 }
@@ -44,7 +65,7 @@ export function payLines({ invoice, lines, pickup = '', paid = 0, payments = [] 
 // how to pay (Cash App link); the pickup line + "Pickup place: <police station, address>";
 // sign-off. meet: PRICE_TABLE.pickupWhere (games.json pickup), only on a pickup (not delivery) note.
 // jobDate: the job's first booked day (YYYY-MM-DD), '' when none is booked yet.
-export function textMessage({ invoice, lines, settings, pickup = '', paid = 0, payments = [], meet = '', jobDate = '' }) {
+export function textMessage({ invoice, lines, settings, pickup = '', paid = 0, payments = [], meet = '', jobDate = '', agree = null }) {
   const business = settings.business_name || 'Porch & Party';
   const p = payLines({ invoice, lines, pickup, paid, payments });
   const first = (invoice.customer_name || '').split(' ')[0] || 'there';
@@ -53,6 +74,20 @@ export function textMessage({ invoice, lines, settings, pickup = '', paid = 0, p
   const day = jobDate ? dayShort(jobDate) : '';
   const what = pickup ? 'game rental' : 'booking';
   const atPolice = pickup && meet && /Mt\. Moriah Station/.test(pickup);
+  // With the agreement page on (agreement.mjs linkToSend) the text is the link: everything it used
+  // to list is on that page, and the PDF still goes with it.
+  if (agree && agree.changed) return `Hi ${first}! I updated your invoice. Please look it over and tap I agree again: ${agree.url}`;
+  if (agree) {
+    const on = dayShort(agree.date || jobDate);
+    const deposit = agree.now > 0 && agree.rest > 0 && paid < agree.now ? `Deposit to hold your date: ${money(agree.now)}` : '';
+    return [
+      [`Hi ${first}! Here is your ${business} invoice ${invoice.number}${on ? ` for ${on}` : ''}.`],
+      [`Total: ${money(p.total)}`, deposit],
+      ['Everything is on one page: what you get, setup time, payment dates and refunds. Please read it, type your name and tap I agree:', agree.url],
+      [p.paidWords ? 'Questions? Just text me back.' : 'How to pay is on the same page after you agree. Questions? Just text me back.'],
+      ['Thank you!', business],
+    ].map((g) => g.filter(Boolean).join('\n')).join('\n\n');
+  }
   // The lines (with their notes) and the invoice's own note come from the one view model
   // (invoice-view.mjs), in the invoice page's order: lines, total, payments, pickup, note.
   const view = invoiceView({ invoice, lines });
@@ -98,25 +133,7 @@ export async function renderInvoicePdf({ invoice, lines, settings, contact, pick
     page.drawText(t, { x: align === 'right' ? x - w : x, y: yy, size, font, color });
     return w;
   };
-  const wrap = (s, font, size, maxWidth) => {
-    const out = []; let line = '';
-    const words = [];
-    for (const w of winAnsi(s).split(/\s+/).filter(Boolean)) {
-      // A word wider than the column (a long link, a run of letters) is cut into pieces that fit.
-      let rest = w;
-      while (font.widthOfTextAtSize(rest, size) > maxWidth && rest.length > 1) {
-        let n = rest.length - 1; while (n > 1 && font.widthOfTextAtSize(rest.slice(0, n), size) > maxWidth) n -= 1;
-        words.push(rest.slice(0, n)); rest = rest.slice(n);
-      }
-      words.push(rest);
-    }
-    for (const word of words) {
-      const probe = line ? `${line} ${word}` : word;
-      if (font.widthOfTextAtSize(probe, size) <= maxWidth || !line) line = probe; else { out.push(line); line = word; }
-    }
-    if (line) out.push(line);
-    return out;
-  };
+  const wrap = wrapText;
   const ensure = (h) => { if (y - h < PAGE.margin + 40) { page = doc.addPage([PAGE.w, PAGE.h]); y = PAGE.h - PAGE.margin; } };
   const rule = (yy, color = LINE) => page.drawLine({ start: { x: left, y: yy }, end: { x: right, y: yy }, thickness: 0.8, color });
 

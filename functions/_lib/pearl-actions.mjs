@@ -348,7 +348,8 @@ const PLAN = {
     const blocked = copy.blocker(d.inv, d.lines);
     if (blocked) return say(blocked, [invoiceLink(d.inv.id)]);
     // 'sending' stays on a row when the mailer's answer never came back (admin.mjs sendInvoiceCopy).
-    const last = await env.DB.prepare("SELECT state, at FROM invoice_copy_sends WHERE invoice_id = ?1 AND channel = 'email' ORDER BY at DESC, rowid DESC LIMIT 1").bind(d.inv.id).first();
+    // The signed copy an agreement emails ('agreement-…') is not a copy of the invoice.
+    const last = await env.DB.prepare("SELECT state, at FROM invoice_copy_sends WHERE invoice_id = ?1 AND channel = 'email' AND send_key NOT LIKE 'agreement-%' ORDER BY at DESC, rowid DESC LIMIT 1").bind(d.inv.id).first();
     return {
       title: 'Email a copy of the invoice',
       more: [['To', to], ['Invoice', d.inv.number], ['Total', money(invoiceTotal(d.lines))]],

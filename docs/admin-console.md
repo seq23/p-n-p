@@ -1228,6 +1228,44 @@ email's last box (`todo-email.mjs`). Proof: `npm run validate:admin-id-auto-dele
   then the /request visit's own tag. Storage blocked or no JavaScript: tagged as before. Stored only; /admin does not show it yet
   (that waits for an approved mock-up). Checked in `validate:request-form`.
 
+## Agreement page, "Approve & agree" (owner's "yes to all 3", 24 Dec 2026, migration 0038)
+
+A private page per invoice, `/agree/<code>`, where the customer reads the invoice, the dates, the
+payment steps and the refund rules, types their name and taps "I agree". It is not a self-serve
+invoice page: it only shows an invoice the operator made.
+
+- **Switch:** Settings > Your payment details > "Agreement page" (`agree_page`). OFF by default. Off: the
+  text, the email, the PDF and the cards are what they were before, and no link opens. It refuses to
+  turn on until migration 0038 is in the database: run `npm run admin:migrate` BEFORE the merge (saving an invoice edit needs the new columns).
+- **Before switching it on, once:** run `npm run cloudflare:html-cache` (with the Cloudflare token from
+  the vault). It tells Cloudflare never to store `/agree/` pages; until it has run, the live cache rule
+  would keep a customer's page for 10 minutes, so a tap would look ignored and a turned-off link would
+  still open. Check: `curl -sI https://porchandparty901.com/agree/x | grep -i cf-cache-status` says
+  `DYNAMIC`, twice in a row. No merge or deploy runs this for you.
+- **The link:** 22 random characters, made when an invoice is texted or emailed. It opens only for an
+  invoice that was sent or texted, has priced lines and is not void. "Turn off this link" and Void kill
+  that address for good; the next send makes a new one. After the job day nothing new is signed; a
+  signed one stays readable for 90 days.
+- **Never the button:** $3,000 or more (refundable deposit not counted), or "Needs its own contract"
+  ticked under More. Those jobs get an attorney-reviewed contract.
+- **What is kept:** one row per "I agree" in `invoice_agreements` (typed name, time, internet address,
+  browser, wording version, rules version, a copy of what was on the page). No route changes or deletes
+  a row. A changed invoice is flagged on its card and asks again; the new row sits beside the old one.
+- **The copy:** a PDF, emailed to the customer when the invoice has an email, with the owner's usual
+  copy. A copy that could not be sent is tried again by the daily sheet-resync run for 7 days.
+- **Photo ID:** asked on the page after agreeing when the invoice came from a request card with no ID
+  on file (or "Ask for a photo ID" is ticked). Two uploads a link; it lands on that card and follows
+  the ID rules above.
+- **Balance after setup:** "After setup, once they look it over" on the invoice makes the due date the
+  setup day, and the date follows the booking when it moves. Saving such an invoice replaces a due
+  date typed by hand. Rentals keep "Before we start setting up". Nothing calls it late before the
+  next morning.
+- **Limits:** 20 "I agree" taps an hour from one address, 10 on one link, 10 ID uploads, 60 wrong links.
+- **Code:** `functions/_lib/agreement.mjs` (rules), `agreement-route.mjs` (the page),
+  `agreement-terms.mjs` (the approved wording: change it only with the owner's yes, and move
+  `AGREEMENT_VERSION` with it), `agreement-view.mjs` / `agreement-pdf.mjs`. Validator:
+  `validate:admin-agreement`.
+
 ## Where things live
 | Piece | Place |
 |---|---|

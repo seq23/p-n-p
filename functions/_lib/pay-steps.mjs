@@ -26,6 +26,9 @@ const CIRCLED = ['', '①', '②', '③'];
 export const circled = (n) => CIRCLED[n] || `${n}.`;
 
 // paid: cents received (non-voided payments); payments: [{ cents, on }] oldest first, for dates.
+// "The rest is paid: after setup" (invoices.balance_when), worded here and nowhere else.
+export const afterSetupWords = (day) => `after setup${day ? ` on ${day}` : ''}, once you look it over`;
+
 export function payStepsOf(invoice, lines, { paid = 0, payments = [] } = {}) {
   const got = Math.max(0, Math.round(paid || (payments || []).reduce((s, p) => s + (p.cents || 0), 0)));
   const bal = balanceOf(invoice || {}, lines || [], got);
@@ -36,6 +39,7 @@ export function payStepsOf(invoice, lines, { paid = 0, payments = [] } = {}) {
   // "Deposit due by" (owner, 25 Oct 2026): with Other deposit, invoices.deposit_due_date is the day
   // the deposit is due; NULL = now, as before. The rest stays due by the due date.
   const depDate = depositDueDate(invoice, plan);
+  const restBy = invoice && invoice.balance_when === 'after' ? afterSetupWords(due ? shortDate(due) : '') : byDate;
   const depWhen = depDate ? `by ${shortDate(depDate)}` : 'now';
   // The amount now is the stored deposit_due_cents (what "Mark deposit received" records, ledger.mjs
   // recordPayment; the editor saves it with util.mjs amountDueNow), the total for All now, nothing
@@ -44,8 +48,8 @@ export function payStepsOf(invoice, lines, { paid = 0, payments = [] } = {}) {
   if (total <= 0) now = 0;
   const steps = [];
   if (now >= total && total > 0) steps.push({ n: 1, what: 'All of it', when: 'now', why: '', cents: total });
-  else if (now <= 0) steps.push({ n: 1, what: 'All of it', when: byDate, why: '', cents: total });
-  else steps.push({ n: 1, what: 'Deposit', when: depWhen, why: 'holds the date', cents: now, dueDate: depDate }, { n: 2, what: 'The rest', when: byDate, why: '', cents: total - now });
+  else if (now <= 0) steps.push({ n: 1, what: 'All of it', when: restBy, why: '', cents: total });
+  else steps.push({ n: 1, what: 'Deposit', when: depWhen, why: 'holds the date', cents: now, dueDate: depDate }, { n: 2, what: 'The rest', when: restBy, why: '', cents: total - now });
   let need = 0;
   for (const s of steps) {
     need += s.cents;

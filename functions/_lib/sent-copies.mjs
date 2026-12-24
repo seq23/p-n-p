@@ -47,9 +47,10 @@ export async function sentCopies(db, invoiceId) {
   const kept = await read('SELECT * FROM invoice_sent_copies WHERE invoice_id = ?1 ORDER BY id DESC');
   const copies = await read('SELECT * FROM invoice_copy_sends WHERE invoice_id = ?1 ORDER BY at DESC, rowid DESC');
   const copied = new Set(copies.map((c) => c.sent_copy_id).filter(Boolean));
+  const signed = (c) => String(c.send_key).startsWith('agreement-'); // the copy an agreement emails
   return [
     ...kept.filter((r) => !copied.has(r.id)),
-    ...copies.map((c) => ({ id: c.sent_copy_id || '', sent_at: c.at, to_email: c.to_email, channel: c.channel, state: c.state, copy: true })),
+    ...copies.map((c) => ({ id: c.sent_copy_id || '', sent_at: c.at, to_email: c.to_email, channel: c.channel, state: c.state, copy: true, signed: signed(c) })),
   ].sort((a, b) => String(b.sent_at).localeCompare(String(a.sent_at))).map((r) => ({ ...r, when: sentWhen(r.sent_at) }));
 }
 

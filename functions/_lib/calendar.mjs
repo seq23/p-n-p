@@ -251,6 +251,7 @@ export async function upsertBookings(db, rows) {
     ON CONFLICT(request_key, kind) DO UPDATE SET invoice_id = excluded.invoice_id, ${['date', 'customer_name', 'phone', 'email', 'place', 'items', 'name_norm', 'phone_digits'].map(keep).join(', ')}, updated_at = datetime('now')`)
     .bind(b.request_key, b.kind, b.date, b.time, b.customer_name, b.phone, b.email || '', b.place, b.items, b.invoice_id, normName(b.customer_name), digitsOf(b.phone)));
   await db.batch(stmts);
+  await followSetupDay(db);
   return rows.length;
 }
 
@@ -279,6 +280,7 @@ export async function saveRequestBooking(db, key, b) {
   // Only a FIRST booking (install, setup, rental pickup, or one typed in as Other) marks the
   // request Scheduled. A takedown or a grazing pickup booked after Job done never moves it back.
   if (!SECOND_KINDS.has(b.kind)) await markScheduled(db, key);
+  await followSetupDay(db);
   return row.id;
 }
 
@@ -295,6 +297,20 @@ export async function createBooking(db, b) {
   return row.id;
 }
 
+// The bookings that are a job's setup day.
+export const SETUP_KINDS = ['porch_install', 'party_setup', 'grazing_setup', 'other'];
+
+// "The rest is paid: after setup" (invoices.balance_when): that invoice's due day IS the setup day,
+// so nothing calls it late before the next morning. Run after any booking gets or changes a day.
+export async function followSetupDay(db) {
+  const kinds = SETUP_KINDS.map((k) => `'${k}'`).join(', ');
+  const day = `(SELECT MIN(b.date) FROM bookings b WHERE b.kind IN (${kinds}) AND b.calendar_note = 0
+    AND (b.invoice_id = invoices.id OR (COALESCE(invoices.request_key, '') <> '' AND b.request_key = invoices.request_key)))`;
+  try {
+    await db.prepare(`UPDATE invoices SET due_date = ${day}, updated_at = datetime('now') WHERE balance_when = 'after' AND status <> 'void' AND ${day} <> due_date`).run();
+  } catch (e) { console.error('after-setup due day not moved to the setup day', e && e.message); }
+}
+
 // A booking that moves to another day gets its day-before reminder again (the text button and
 // the 10 AM email), so the reminder follows the booking; the same day keeps "reminded".
 const REMIND_AGAIN = (p) => `reminded_at = CASE WHEN bookings.date <> ${p} THEN NULL ELSE bookings.reminded_at END, email_reminded_at = CASE WHEN bookings.date <> ${p} THEN NULL ELSE bookings.email_reminded_at END`;
@@ -303,6 +319,7 @@ export async function updateBooking(db, id, b) {
   await db.prepare(`UPDATE bookings SET ${REMIND_AGAIN('?2')}, kind = ?1, date = ?2, time = ?3, customer_name = ?4, phone = ?5, email = ?6, place = ?7, items = ?8,
     name_norm = ?9, phone_digits = ?10, edited_by_hand = 1, updated_at = datetime('now') WHERE id = ?11`)
     .bind(b.kind, b.date, b.time, b.customer_name, b.phone, b.email || '', b.place, b.items, normName(b.customer_name), digitsOf(b.phone), id).run();
+  await followSetupDay(db);
 }
 
 // Delete one booking. Its notes stay with the request (booking_id cleared), so putting the
@@ -402,6 +419,7 @@ export async function unscheduleIfEmpty(db, key) {
 export async function moveBooking(db, id, date) {
   if (!isISODate(date)) return false;
   const r = await db.prepare(`UPDATE bookings SET ${REMIND_AGAIN('?1')}, date = ?1, edited_by_hand = 1, updated_at = datetime('now') WHERE id = ?2`).bind(date, id).run();
+  await followSetupDay(db);
   return Boolean(r && r.meta ? r.meta.changes : true);
 }
 
@@ -410,6 +428,7 @@ export async function moveBooking(db, id, date) {
 export async function editBookingWhen(db, id, { date, time }) {
   if (!isISODate(date)) return false;
   await db.prepare(`UPDATE bookings SET ${REMIND_AGAIN('?1')}, date = ?1, time = ?2, edited_by_hand = 1, updated_at = datetime('now') WHERE id = ?3`).bind(date, time || null, id).run();
+  await followSetupDay(db);
   return true;
 }
 

@@ -572,6 +572,11 @@ must(a.buttons?.[0]?.href === `/admin/invoices/${omarInv}` && a.buttons[0].label
 m = await typed('email Omar his invoice again', { tool: 'send_invoice_copy', who: 'Omar' });
 must(lastLine(m).includes(A.NOT_SURE_SENT) && !/No extra copy emailed yet|Last copy emailed/.test(lastLine(m)), `after an unknown send the card forgets it: ${all(m)}`);
 await run("DELETE FROM invoice_copy_sends WHERE state != 'sent'");
+// The signed copy an agreement emailed is not a copy of the invoice: the card does not count it.
+await run("INSERT INTO invoice_copy_sends (send_key, invoice_id, channel, to_email, state, at) VALUES ('agreement-00000001', ?1, 'email', 'omar@example.com', 'sending', '2099-01-01T00:00:00Z')", omarInv);
+m = await typed('email Omar his invoice again', { tool: 'send_invoice_copy', who: 'Omar' });
+must(/Last copy emailed /.test(lastLine(m)) && !lastLine(m).includes(A.NOT_SURE_SENT), `an agreement copy reads as an invoice copy: ${all(m)}`);
+await run("DELETE FROM invoice_copy_sends WHERE send_key = 'agreement-00000001'");
 
 // ---- 7. money steps, and setup ------------------------------------------------------------------
 base = await world();
