@@ -108,6 +108,8 @@ async function fromModel(env, reply, ctx, copy) {
   }
   if (ACTIONS.includes(reply.tool)) return propose(env, reply.tool, inputs, ctx, copy);
   if (!LOOKUPS.includes(reply.tool)) return { say: SAY.dontHave };
+  // "What does Dana's note say" read as the search page: open that customer's job, not an empty search.
+  if (reply.tool === 'open_page' && inputs.page === 'search' && inputs.who) return runTool(db, 'find_job', inputs, ctx);
   return runTool(db, reply.tool, inputs, ctx);
 }
 
