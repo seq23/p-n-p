@@ -16,7 +16,8 @@
  */
 
 // In reading order: the answer block first, then the FAQ.
-const CANDIDATES = ['#recommendation-summary', '.service-answer', '.porch-faq', '.faq-list'];
+// .direct-answer and .faq are what the shared search engine renders on /questions/ pages.
+const CANDIDATES = ['#recommendation-summary', '.service-answer', '.direct-answer', '.porch-faq', '.faq-list', '.faq'];
 // What templates/page-shell.js always renders (recommendation summary + FAQ list).
 const SHELL_DEFAULT = ['#recommendation-summary', '.porch-faq'];
 // What the focus / hotel pages always render.
@@ -33,7 +34,8 @@ const typesOf = (n) => [].concat((n && n['@type']) || []);
 function resolves(html, selector) {
   const m = String(selector).match(/^([.#])([\w-]+)$/);
   if (!m) return false;
-  return (m[1] === '#' ? new RegExp(`id=["']${m[2]}["']`) : new RegExp(`class=["'][^"']*\\b${m[2]}\\b`)).test(html);
+  // A whole class token, as CSS reads it: .faq is not .porch-faq or .faq-list.
+  return (m[1] === '#' ? new RegExp(`id=["']${m[2]}["']`) : new RegExp(`class=["'](?:[^"']*\\s)?${m[2]}(?=[\\s"'])`)).test(html);
 }
 
 const selectorsFor = (html) => CANDIDATES.filter((s) => resolves(html, s));
