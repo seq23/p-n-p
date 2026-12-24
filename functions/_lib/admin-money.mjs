@@ -11,7 +11,7 @@ import * as M from './money.mjs';
 import * as X from './expenses.mjs';
 import * as S from './sheets-sync.mjs';
 import { accessToken, WRITE_SCOPES } from './sheet.mjs';
-import { balances, recordDepositOutcome, recordVoidReturn, voidTagged, RETURN_TAG, dollars, undoVoidRefund } from './ledger.mjs';
+import { balances, recordDepositOutcome, recordVoidReturn, voidTagged, RETURN_TAG, dollars, undoVoidRefund, removeWrittenTwice } from './ledger.mjs';
 import { contextFor, statusMap } from './admin-calendar.mjs';
 import { listBookings, loadReturns } from './calendar.mjs';
 import { unconfirmedKeys, loadStored } from './steps.mjs';
@@ -339,6 +339,18 @@ export async function voidReturnUndo(env, id) {
   await voidTagged(env.DB, id, RETURN_TAG);
   if (inv.request_key) await logEvent(env.DB, inv.request_key, `Returns recorded after cancelling invoice ${inv.number} were undone.`, 'Valerie');
   return redirect(`/admin/invoices/${id}?m=${encodeURIComponent('The recorded return is undone. It stays in the history.')}`);
+}
+
+// The same money written down on two invoices: the voided one's record comes off. No money moves.
+export async function twiceRemove(env, request, id) {
+  const form = await request.formData();
+  const go = (k, m) => redirect(`/admin/invoices/${id}?${k}=${encodeURIComponent(m)}`);
+  const inv = await env.DB.prepare('SELECT * FROM invoices WHERE id = ?1').bind(id).first();
+  if (!inv || inv.status !== 'void') return redirect(`/admin/invoices/${id}`);
+  const cents = await removeWrittenTwice(env.DB, id, Number(form.get('payment')));
+  if (!cents) return go('e', 'Nothing changed. Check the money on this page: it may already be off.');
+  if (inv.request_key) await logEvent(env.DB, inv.request_key, `${dollars(cents)} on cancelled invoice ${inv.number} was written down twice: that record is off. No money moved.`, 'Valerie');
+  return go('m', `Done: that record is off this invoice ✓ No money moved.`);
 }
 
 // A refund recorded by mistake at Void or Cancel. It changes the record only; no money moves.

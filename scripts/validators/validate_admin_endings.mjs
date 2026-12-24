@@ -579,23 +579,31 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
     must(newId > 0 && newId !== G.id && said(res).includes(BUTTON) && !said(res).includes('tap Edit'), `an older invoice is sent to an Edit page that shows another (${said(res).slice(0, 200)})`);
   }
 
-  // The money answer saves and the void after it fails: plain words, one record, a second press finishes.
+  // R2: the money answer and the void save together or not at all, whichever write fails.
   const real = s.db.prepare.bind(s.db);
-  const failVoid = async (sql, run) => {
-    s.db.prepare = (q) => { if (sql.test(q)) throw new Error('D1_ERROR: network'); return real(q); };
+  const failAt = async (sql, run) => {
+    const boom = () => { throw new Error('D1_ERROR: network'); };
+    const broken = (st) => { st._sync = boom; st.run = async () => boom(); return st; };
+    s.db.prepare = (q) => { const st = real(q); if (!sql.test(q)) return st; const bind = st.bind.bind(st); st.bind = (...a) => broken(bind(...a)); return broken(st); };
     try { return await run(); } catch (e) { return { location: String(e && e.message) }; } finally { s.db.prepare = real; }
   };
-  for (const [label, how, sql, press, words] of [
-    ['Void', 'refund', /^UPDATE invoices SET status=\?1/, (f, m) => voidIt(f.id, m), 'The refund is saved. The invoice is not voided yet. Press Void again.'],
-    ['Cancel', 'refund', /^UPDATE invoices SET status = 'void'/, (f, m) => s.post('/admin/requests/cancel', { r: f.rk, ...m }), 'The refund is saved. The invoice is not voided yet. Press Cancel this job again.'],
-    ['Void, money kept', 'keep', /^UPDATE invoices SET status=\?1/, (f, m) => voidIt(f.id, m), 'The money you kept is saved. The invoice is not voided yet. Press Void again.'],
-  ]) {
-    day += 1;
-    const F = await fixture(`Half ${day}`, `half.${day}@example.com`, { jobDone: false, booking: addDays(today, day) });
-    const res = await failVoid(sql, () => press(F, { how, held: '16000' }));
-    must(said(res).includes(words) && await stat(F.id) !== 'void', `${label}: a failed void after the money saved says "${said(res).slice(0, 140)}"`);
-    await press(F, {});
-    must(await stat(F.id) === 'void' && (await extra(F.id)).length === 1, `${label}: the second press did not finish with one money record (${(await extra(F.id)).length})`);
+  const PRESS = {
+    Void: (f, m) => voidIt(f.id, m),
+    Cancel: (f, m) => s.post('/admin/requests/cancel', { r: f.rk, ...m }),
+  };
+  for (const [how, more, records] of [['refund', {}, 1], ['keep', {}, 1], ['part', { amount: '40' }, 2]]) {
+    for (const [label, press] of Object.entries(PRESS)) {
+      for (const [which, sql] of [['the void', /^UPDATE invoices SET status ?= ?('void'|\?1)/], ['the money record', /^INSERT INTO payments/]]) {
+        day += 1;
+        const F = await fixture(`Half ${day}`, `half.${day}@example.com`, { jobDone: false, booking: addDays(today, day) });
+        const m = { how, held: '16000', ...more };
+        const res = await failAt(sql, () => press(F, m));
+        const left = (await extra(F.id)).length;
+        must(await stat(F.id) !== 'void' && left === 0 && /did not go through/.test(said(res)), `${label}, ${how}: ${which} failed and the money record is half done (${await stat(F.id)}, ${left} money rows, "${said(res).slice(0, 120)}")`);
+        await press(F, m);
+        must(await stat(F.id) === 'void' && (await extra(F.id)).length === records, `${label}, ${how}: pressing again did not finish with ${records} money record(s) (${(await extra(F.id)).length})`);
+      }
+    }
   }
 
   // The double-record notice names something a voided invoice can do.
@@ -604,7 +612,72 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
   const T2 = await fixture('Tia Again', 'tia.again@example.com', { jobDone: false, booking: addDays(today, 51) });
   await s.db.prepare("UPDATE invoices SET customer_email = 'tia.two@example.com' WHERE id IN (?1, ?2)").bind(T1.id, T2.id).run();
   const note = ((await view(T1.id)).match(/data-twice>([^<]*)</) || ['', ''])[1];
-  must(/Remove this payment/.test(note) && !/not paid/.test(note), `the double-record notice still suggests what a voided invoice cannot do (${note})`);
+  must(/only written down twice/.test(note) && !/not paid/.test(note), `the double-record notice on the voided invoice does not name the button (${note})`);
+
+  // R1: money written down twice comes off without counting as a refund on the tax year.
+  const totals = async () => M.periodTotals(await M.loadMoneyData(s.db), '');
+  const t1Pay = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment'", T1.id);
+  const t2Pay = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment'", T2.id);
+  const voidedPage = await view(T1.id);
+  must(voidedPage.includes(`action="/admin/invoices/${T1.id}/twice-remove"`) && voidedPage.includes(`name="payment" value="${t1Pay.id}"`), 'the voided invoice offers no way to take the second record off');
+  must(/shows as a refund on your tax year/.test(voidedPage), 'the return question does not say a return shows as a refund');
+  const t2Page = await view(T2.id);
+  must(!t2Page.includes('twice-remove') && t2Page.includes(`Open invoice ${await num(T1.id)}`), 'the live invoice should point at the voided one and offer nothing itself');
+  const was = await totals();
+  const rowsNow = async () => JSON.stringify(await s.all('SELECT id, amount_cents, kind, note, voided_at FROM payments ORDER BY id'));
+  const untouched = await rowsNow();
+  const take = (inv, pay) => s.post(`/admin/invoices/${inv}/twice-remove`, { payment: String(pay) });
+  await take(T2.id, t2Pay.id);
+  await take(T1.id, t2Pay.id);
+  await take(T1.id, 999999);
+  const Lone = await fixture('Lou Lone', 'lou.lone@example.com', { jobDone: false, booking: addDays(today, 52) });
+  await voidIt(Lone.id, { how: 'keep', held: '16000' });
+  const lonePay = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment'", Lone.id);
+  const lonePage = await view(Lone.id);
+  await take(Lone.id, lonePay.id);
+  must(!lonePage.includes('twice-remove') && (await s.one('SELECT voided_at FROM payments WHERE id = ?1', lonePay.id)).voided_at === null, 'money recorded once only was offered or taken off');
+  must(untouched === await s.all('SELECT id, amount_cents, kind, note, voided_at FROM payments WHERE invoice_id <> ?1 ORDER BY id', Lone.id).then(JSON.stringify), 'a live invoice, another invoice\'s row or a made-up id changed a payment');
+  const beforeTake = await totals();
+  res = await take(T1.id, t1Pay.id);
+  const gone = await s.one('SELECT voided_at, note FROM payments WHERE id = ?1', t1Pay.id);
+  const after = await totals();
+  must(Boolean(gone.voided_at) && gone.note.endsWith('(written down twice)') && /record is off/.test(said(res)), `the second record did not come off (${said(res).slice(0, 120)})`);
+  must(after.refunds === was.refunds && after.received === beforeTake.received - 16000, `taking it off counted a refund or the wrong income (refunds ${was.refunds} -> ${after.refunds}, received ${beforeTake.received} -> ${after.received})`);
+  const afterRows = await rowsNow();
+  await take(T1.id, t1Pay.id);
+  must(afterRows === await rowsNow(), 'a second press changed something');
+  must(!(await view(T1.id)).includes('data-twice') && !(await view(T2.id)).includes('data-twice'), 'the warning stays after the second record came off');
+  const gonePage = cardOf((await s.get('/admin/?f=cancelled')).text, T1.key) || '';
+  must(gonePage && !/\$160(\.00)? kept/.test(gonePage), 'the cancelled card still says $160 was kept after that record came off');
+  must((await s.all('SELECT kind FROM payments WHERE invoice_id = ?1 AND voided_at IS NULL', T1.id)).length === 0, 'the "money kept" row still counts money that was never received');
+  must(Boolean(await s.one("SELECT 1 AS x FROM request_events WHERE request_key = ?1 AND event LIKE '%twice%'", T1.key).catch(() => null)) || (await s.all('SELECT * FROM request_events WHERE request_key = ?1', T1.key).catch(() => [])).some((e) => JSON.stringify(e).includes('written down twice')), 'nothing in the history says the record was taken off');
+  // Two equal payments on the voided invoice and one on the live one: only one is extra.
+  const U1 = await fixture('Uma Twice', 'uma.twice@example.com', { jobDone: false, booking: addDays(today, 53), paid: 5000 });
+  await s.db.prepare("INSERT INTO payments (invoice_id, amount_cents, received_on, method, note, kind) VALUES (?1, 5000, '2026-10-03', 'cash', 'paid', 'payment')").bind(U1.id).run();
+  await voidIt(U1.id, { how: 'keep', held: '10000' });
+  const U2 = await fixture('Uma Again', 'uma.again@example.com', { jobDone: false, booking: addDays(today, 54), paid: 5000 });
+  await s.db.prepare("UPDATE invoices SET customer_email = 'uma.twice@example.com' WHERE id IN (?1, ?2)").bind(U1.id, U2.id).run();
+  const uRows = await s.all("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment' ORDER BY id", U1.id);
+  await take(U1.id, uRows[0].id);
+  await take(U1.id, uRows[1].id);
+  must((await s.all("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment' AND voided_at IS NULL", U1.id)).length === 1, 'both equal payments came off though only one was recorded twice');
+  const V1 = await fixture('Val Differs', 'val.differs@example.com', { jobDone: false, booking: addDays(today, 57), paid: 5000 });
+  await voidIt(V1.id, { how: 'keep', held: '5000' });
+  const V2 = await fixture('Val Other', 'val.other@example.com', { jobDone: false, booking: addDays(today, 58), paid: 7000 });
+  await s.db.prepare("UPDATE invoices SET customer_email = 'val.differs@example.com' WHERE id IN (?1, ?2)").bind(V1.id, V2.id).run();
+  const vPay = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment'", V1.id);
+  const vPage = await view(V1.id);
+  await take(V1.id, vPay.id);
+  must(!vPage.includes('twice-remove') && (await s.one('SELECT voided_at FROM payments WHERE id = ?1', vPay.id)).voided_at === null, 'a different amount was treated as the same money');
+  // A return already recorded on the voided invoice: that money is not offered as a second record.
+  const W1 = await fixture('Wes Back', 'wes.back@example.com', { jobDone: false, booking: addDays(today, 55) });
+  await voidIt(W1.id, { how: 'part', amount: '40', held: '16000' });
+  const W2 = await fixture('Wes Again', 'wes.again@example.com', { jobDone: false, booking: addDays(today, 56) });
+  await s.db.prepare("UPDATE invoices SET customer_email = 'wes.back@example.com' WHERE id IN (?1, ?2)").bind(W1.id, W2.id).run();
+  const wPay = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment'", W1.id);
+  const wPage = await view(W1.id);
+  await take(W1.id, wPay.id);
+  must(!wPage.includes('twice-remove') && /A return is recorded here/.test(wPage) && (await s.one('SELECT voided_at FROM payments WHERE id = ?1', wPay.id)).voided_at === null, 'money with a return recorded against it was taken off');
 }
 
 // ---- 5. Done and Cancelled stay quiet -----------------------------------------------------------
