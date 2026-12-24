@@ -3,36 +3,48 @@
   "id": "A15a",
   "q": "Tell Dana we're running late",
   "raw": "\"```json\\n{\\n  \\\"tool\\\": \\\"draft_text\\\",\\n  \\\"who\\\": \\\"Dana\\\",\\n  \\\"quick\\\": \\\"late\\\"\\n}\\n```\"",
-  "pre": false
+  "pre": false,
+  "tool": "draft_text",
+  "got": "CARD Get this text ready: Dana R."
  },
  {
   "id": "N9",
   "q": "text Dana Reed thanks",
   "raw": "\"```json\\n{\\n  \\\"tool\\\": \\\"draft_text\\\",\\n  \\\"who\\\": \\\"Dana Reed\\\",\\n  \\\"quick\\\": \\\"thanks\\\"\\n}\\n```\"",
-  "pre": true
+  "pre": false,
+  "tool": "draft_text",
+  "got": "CARD Get this text ready: Dana R."
  },
  {
   "id": "N10",
   "q": "text Corey we are outside",
   "raw": "\"```json\\n{\\n  \\\"tool\\\": \\\"draft_text\\\",\\n  \\\"who\\\": \\\"Corey\\\",\\n  \\\"words\\\": \\\"we are outside\\\"\\n}\\n```\"",
-  "pre": true
+  "pre": false,
+  "tool": "draft_text",
+  "got": "CARD Get this text ready: Corey V."
  },
  {
   "id": "N12",
   "q": "let Dana Reed know see you at 10",
   "raw": "\"```json\\n{\\n  \\\"tool\\\": \\\"draft_text\\\",\\n  \\\"who\\\": \\\"Dana Reed\\\",\\n  \\\"words\\\": \\\"see you at 10\\\"\\n}\\n```\"",
-  "pre": true
+  "pre": false,
+  "tool": "draft_text",
+  "got": "CARD Get this text ready: Dana R."
  },
  {
   "id": "N16",
   "q": "let Dana Reed know about the deposit",
   "raw": "\"```json\\n{\\n  \\\"tool\\\": \\\"draft_text\\\",\\n  \\\"who\\\": \\\"Dana Reed\\\",\\n  \\\"quick\\\": \\\"depback\\\"\\n}\\n```\"",
-  "pre": true
+  "pre": false,
+  "tool": "draft_text",
+  "got": "The card doesn't show everything back in good shape, so I didn't pick \"Deposit coming back\". Which text?"
  },
  {
   "id": "N17",
   "q": "send Dana Reed a thank you",
   "raw": "\"```json\\n{\\n  \\\"tool\\\": \\\"draft_text\\\",\\n  \\\"who\\\": \\\"Dana Reed\\\",\\n  \\\"quick\\\": \\\"thanks\\\"\\n}\\n```\"",
-  "pre": true
+  "pre": false,
+  "tool": "draft_text",
+  "got": "CARD Get this text ready: Dana R."
  }
 ]

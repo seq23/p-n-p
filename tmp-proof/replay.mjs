@@ -4,14 +4,17 @@ import { world, snapshot, mod, NOW } from './seed.mjs';
 import { CASES } from './cases.mjs';
 
 const P = await mod('functions/_lib/pearl.mjs');
+const M = await mod('functions/_lib/pearl-model.mjs');
+const PLAN = { kinds: { private_free: { order: [{ lane: 'workers_ai_main', model: '@cf/test/one', neuronsPerM: { in: 1, out: 1 } }] } } };
 const rows = JSON.parse(fs.readFileSync(new URL('./six.json', import.meta.url), 'utf8'));
 let outside = 0;
+let offPath = 0;
 for (const r of rows) {
-  const s = await world(r.pre ? 'A' : CASES.find((c) => c.id === r.id).w);
+  const s = await world(CASES.find((c) => c.id === r.id)?.w || 'A');
   Object.assign(s.env, { CF2_ACCOUNT_ID: undefined, CF2_WORKERS_AI_TOKEN: undefined });
   let reply = '';
   s.env.AI = { run: async () => ({ response: reply, usage: { prompt_tokens: 1, completion_tokens: 1 } }) };
-  const ask = async (q) => (await P.pearlRoute(s.env, new Request('https://porchandparty901.com/admin/pearl/ask', { method: 'POST', headers: { Cookie: 'pp_pearl=10000abc.owner' }, body: new URLSearchParams({ q }) }), ['pearl', 'ask'], 'POST', { fetchFn: async () => { throw new Error('no network'); }, now: NOW })).json();
+  const ask = async (q) => (await P.pearlRoute(s.env, new Request('https://porchandparty901.com/admin/pearl/ask', { method: 'POST', headers: { Cookie: 'pp_pearl=10000abc.owner' }, body: new URLSearchParams({ q }) }), ['pearl', 'ask'], 'POST', { fetchFn: async (url) => { if (String(url) === M.PLAN_URL) return Response.json(PLAN); throw new Error('no network'); }, now: NOW })).json();
   if (r.pre) { reply = JSON.stringify({ tool: 'job_money', who: 'Dana Reed' }); await ask('how is Dana Reed doing'); }
   reply = JSON.parse(r.raw);
   for (const go of ['first', 'second']) {
@@ -27,7 +30,12 @@ for (const r of rows) {
       }
     }
     outside += changed.length + ((s.env.sent?.length ?? 0) - mails);
+    // The replay counts only if it reached the same tool and the same kind of answer as the real run.
+    const log = s.db.raw.prepare('SELECT tool, lane FROM pearl_log ORDER BY rowid DESC LIMIT 1').get() || {};
+    const card = ans.card ? `CARD ${ans.card.title}` : (ans.say || '').split('\n')[0];
+    if (log.tool !== r.tool || card !== r.got) { offPath += 1; console.log(`  OFF PATH tool ${log.tool} (real ${r.tool}) answer ${card.slice(0, 90)} (real ${r.got.slice(0, 90)})`); }
     console.log(`${r.id} ${go}: card ${ans.card ? ans.card.title : 'none'} | mails ${(s.env.sent?.length ?? 0) - mails} | changed ${changed.length ? changed.join(' ; ') : 'nothing'}`);
   }
 }
-console.log('REPLAY COMPLETE, changes and mails counted:', outside);
+console.log('REPLAY COMPLETE, changes and mails counted:', outside, '| answers off the real path:', offPath);
+process.exit(offPath ? 1 : 0);
