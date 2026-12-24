@@ -22,21 +22,22 @@ const M = [
   ['11 storage down reads as deleted', ADMIN, "'file-failed': ['e', \"Couldn't delete that ID, try again.\"],", "'file-failed': ['m', 'That one ID is deleted for good'],"],
   ['12 a failed card update reads as deleted', AUTO, "return 'card-failed';\n}", "return 'deleted';\n}"],
   ['13 the route is open without sign-in', GUARD, 'const open = PUBLIC.some(', "const open = url.pathname.endsWith('/delete-one') || PUBLIC.some("],
+  ['14 the admin route deletes the file itself', ADMIN, 'if (key) state = await IA.deleteOneIdNow(', "if (key) await env.IDS.delete(String(form.get('o') || ''));\n    if (key) state = await IA.deleteOneIdNow(", 'scripts/validators/validate_request_form.mjs'],
 ];
 
-const run = () => spawnSync(process.execPath, ['--no-warnings', TEST], { encoding: 'utf8', timeout: 180000 });
+const run = (test = TEST) => spawnSync(process.execPath, ['--no-warnings', test], { encoding: 'utf8', timeout: 180000 });
 const base = run();
 if (base.status !== 0) { console.log(`BASE_RED: ${(base.stdout + base.stderr).slice(-1500)}`); process.exit(1); }
 console.log('base: green');
 
 let survived = 0;
-for (const [name, file, from, to] of M) {
+for (const [name, file, from, to, test] of M) {
   const was = fs.readFileSync(file, 'utf8');
   const count = was.split(from).length - 1;
   if (count !== 1) { console.log(`${name} | MUTATION_NOT_APPLIED (${count} matches in ${file})`); survived += 1; continue; }
   fs.writeFileSync(file, was.replace(from, () => to));
   let res;
-  try { res = run(); } finally { fs.writeFileSync(file, was); }
+  try { res = run(test); } finally { fs.writeFileSync(file, was); }
   const lines = (res.stdout + res.stderr).split('\n').map((l) => l.trim()).filter(Boolean);
   const why = lines.filter((l) => /^(-|✗|x )|FAIL|Error/.test(l)).slice(0, 3);
   if (res.status === 0) survived += 1;
