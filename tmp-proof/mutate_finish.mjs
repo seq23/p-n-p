@@ -9,7 +9,7 @@ const WATCH = 'validate_request_form_watch.mjs';
 const JOBS = 'validate_admin_missed_jobs.mjs';
 const MUT = [
   ['banner: the sentence shares the line with the buttons again', 'functions/_lib/views.mjs', '.mstrip .mrow .st,.ystrip .yrow .st{flex:1 0 100%}', '', JOBS],
-  ['item 7: the thread stored as plain text', P, "store.setItem(STORE,base(iv)+'.'+base(new Uint8Array(c)))", 'store.setItem(STORE,JSON.stringify(kept))', PEARL],
+  ['item 7: the thread is also kept as plain text', P, "store.setItem(STORE,base(iv)+'.'+base(new Uint8Array(c)))", "(store.setItem(STORE,base(iv)+'.'+base(new Uint8Array(c))),store.setItem(STORE+'_plain',JSON.stringify(kept)))", PEARL],
   ['item 7: sign-out does not wipe', P, "f.getAttribute('action')==='/admin/logout')wipe();", "f.getAttribute('action')==='/admin/nowhere')wipe();", PEARL],
   ['item 7: the sign-in page does not remove the thread', 'functions/_lib/views.mjs', "<script>try{sessionStorage.removeItem('pnp_pearl')}catch(e){}</script>", '', PEARL],
   ['item 7: the key does not depend on the sign-in cookie', 'functions/_lib/auth.mjs', '`pearl-thread:${value}`', "'pearl-thread:'", PEARL],
