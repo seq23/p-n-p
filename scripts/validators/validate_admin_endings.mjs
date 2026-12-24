@@ -643,6 +643,13 @@ must(JSON.stringify(await s.all("SELECT id, invoice_id, amount_cents, received_o
   const after = await totals();
   must(Boolean(gone.voided_at) && gone.note.endsWith('(written down twice)') && /record is off/.test(said(res)), `the second record did not come off (${said(res).slice(0, 120)})`);
   must(after.refunds === was.refunds && after.received === beforeTake.received - 16000, `taking it off counted a refund or the wrong income (refunds ${was.refunds} -> ${after.refunds}, received ${beforeTake.received} -> ${after.received})`);
+  // Two live invoices of one customer with the same deposit are two real payments: neither comes off.
+  const U1 = await fixture('Uma Two', 'uma.two@example.com', { jobDone: false, booking: addDays(today, 53) });
+  const U2 = await fixture('Uma Again', 'uma.again@example.com', { jobDone: false, booking: addDays(today, 54) });
+  await s.db.prepare("UPDATE invoices SET customer_email = 'uma.two@example.com' WHERE id IN (?1, ?2)").bind(U1.id, U2.id).run();
+  const u1Pay = await s.one("SELECT id FROM payments WHERE invoice_id = ?1 AND kind = 'payment'", U1.id);
+  await take(U1.id, u1Pay.id);
+  must((await s.one('SELECT voided_at FROM payments WHERE id = ?1', u1Pay.id)).voided_at === null, 'a payment on a live invoice was taken off: two real deposits');
   const afterRows = await rowsNow();
   await take(T1.id, t1Pay.id);
   must(afterRows === await rowsNow(), 'a second press changed something');
