@@ -4,7 +4,7 @@ import { paidHref, PAID_LABEL, PAID_HINT } from './deposit-paid.mjs';
 // check-in ("Mark returned"), tomorrow's reminders, "Find a customer" and the Google
 // Calendar link page. Same rules as views.mjs: words + colour, 48 px targets, every button
 // and link carries a title from helptext.mjs.
-import { esc, money, shortDate, prettyDate, b64urlText, STATUS_LABELS } from './util.mjs';
+import { esc, money, shortDate, prettyDate, b64urlText, STATUS_LABELS, googleSignInWords } from './util.mjs';
 import { tip, hint, STEPS, PANELS } from './helptext.mjs';
 import { layout, act, chip, confirmStep, hiddenInputs, BACK_REQUESTS, CARD_CSS, bookYesForm, invoiceDates } from './views.mjs';
 import { KINDS, KIND_LABELS, prettyTime, addDays, returnKeyOf, firstLine, usageOn, namesText, outBetween } from './calendar.mjs';
@@ -714,14 +714,14 @@ export function movePage({ booking }) {
 
 // ---- Link my Google Calendar ----------------------------------------------------------------
 
-export function linkPage({ feedUrl }) {
+export function linkPage({ feedUrl, settings = {} }) {
   return layout('Link my Google Calendar', `<h1>Link my Google Calendar</h1>
     <div class="card"><label for="feed" style="margin-top:0">Your private calendar link (keep it to yourself)</label>
       <input id="feed" value="${esc(feedUrl)}" readonly onclick="this.select()">
       <div style="margin-top:10px">${act(`<button type="button" class="btn primary" data-copy-feed${tip('gl.copy')}>Copy link</button>`, 'gl.copy')}</div></div>
     <div class="card"><ol class="steps">
       <li><strong>Tap Copy link</strong> above. (Or email the link to yourself so you have it on the computer.)</li>
-      <li><strong>On a computer, open calendar.google.com</strong> and sign in as valeriektaylor13@gmail.com.</li>
+      <li><strong>On a computer, open calendar.google.com</strong> and sign in with ${esc(googleSignInWords(settings))}.</li>
       <li>On the left, find <strong>Other calendars</strong> and click the <strong>+</strong> next to it.</li>
       <li>Click <strong>From URL</strong>.</li>
       <li><strong>Paste the link</strong> into the box.</li>

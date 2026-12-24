@@ -168,6 +168,13 @@ export async function getSettings(db) {
   return out;
 }
 
+// Which Google account the "Link my Google Calendar" steps name: the day-list address from Settings.
+// hello@ only forwards mail (docs/email-setup.md), so it is not a Google sign-in: say it in words.
+export function googleSignInWords(settings = {}) {
+  const to = String(settings.day_list_email || '').trim();
+  return !to || to.toLowerCase() === FROM_EMAIL ? 'the Google account you use on your phone' : to;
+}
+
 export async function putSetting(db, key, value) {
   await db.prepare("INSERT INTO settings (key, value, updated_at) VALUES (?1, ?2, datetime('now')) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at")
     .bind(key, value).run();

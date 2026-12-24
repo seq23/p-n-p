@@ -3,7 +3,7 @@
 // controls, no framework, no analytics. Every button and link carries data-help + a title from
 // the one map in helptext.mjs, primary actions carry a visible helper line under them, every
 // screen opens with a numbered 1-2-3 and (except Requests itself) a Back link.
-import { esc, money, lineTotal, invoiceTotal, prettyDate, shortDate, STATUS_LABELS, SHEET_URL, SA_EMAIL, b64urlText, needsPrice, payPlanOf, singlePayment, autoTag } from './util.mjs';
+import { esc, money, lineTotal, invoiceTotal, prettyDate, shortDate, STATUS_LABELS, SHEET_URL, SA_EMAIL, b64urlText, needsPrice, payPlanOf, singlePayment, autoTag, googleSignInWords } from './util.mjs';
 import { payStepsOf, payStepsHtml, payStepsLine, PAY_STEPS_CSS, dollars, depositDueDate } from './pay-steps.mjs';
 import { tip, hint, stepsBar, stepsPanel, helpGlossary, STEPS } from './helptext.mjs';
 import { servicesOf, cardStage, cardButtons, cardPayment, cardDates, grazingFacts, notPaidYet, matchesFilter, serviceBadge, FILTERS, GROUP_FILTERS, inlineRowKind, SCHEDULE_FIRST, groupOf, endedMoneyWords } from './cards.mjs';
@@ -2473,7 +2473,7 @@ function returnBox(invoice, bal, returned = 0, atVoid = { open: [], undone: [] }
 }
 
 // ---- How to use this (/admin/help): printable, every button from the one map --------------
-export function helpPage() {
+export function helpPage({ settings = {} } = {}) {
   const tab = (name, screen, extra = '') => `<section class="card"><h2>${esc(name)}</h2><ol class="steps">${STEPS[screen].map((s) => `<li>${esc(s)}</li>`).join('')}</ol>${extra}</section>`;
   return layout('How to use this', `<h1>How to use this</h1>
   <p class="noprint">${act(`<button type="button" class="btn ghost inline" onclick="window.print()"${tip('help.print')}>Print this page</button>`, 'help.print')}</p>
@@ -2501,7 +2501,7 @@ export function helpPage() {
   ${tab('Settings', 'settings')}
   <section class="card"><h2>Put the bookings in your Google Calendar (one time, on a computer)</h2><ol class="steps">
     <li>In this console, open <strong>Calendar</strong>, then <strong>Link my Google Calendar</strong>, and tap <strong>Copy link</strong>.</li>
-    <li>On a computer, go to <strong>calendar.google.com</strong> and sign in as valeriektaylor13@gmail.com.</li>
+    <li>On a computer, go to <strong>calendar.google.com</strong> and sign in with ${esc(googleSignInWords(settings))}.</li>
     <li>On the left, next to <strong>Other calendars</strong>, click the <strong>+</strong>, then <strong>From URL</strong>.</li>
     <li>Paste the link into the box and click <strong>Add calendar</strong>. It now shows on your phone too.</li>
   </ol><p>Google refreshes linked calendars on its own schedule, which can take several hours. A brand-new booking is always on the admin <strong>Calendar</strong> tab straight away.</p></section>

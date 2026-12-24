@@ -1375,7 +1375,7 @@ async function routeAdmin(context) {
       }
     }
   }
-  if (segs[0] === 'help' && method === 'GET') return htmlResponse(V.helpPage());
+  if (segs[0] === 'help' && method === 'GET') return htmlResponse(V.helpPage({ settings: await getSettings(env.DB) }));
   // Design Library (owner-approved 22 Oct 2026): its own pages, data and pictures (admin-library.mjs).
   // Moved to /designs 8 Nov 2026 (owner); old links forward.
   if (segs[0] === 'library' && (method === 'GET' || method === 'HEAD')) return oldLibraryRedirect(url);

@@ -309,17 +309,26 @@ let invA;
 
 // Day sheet, games out, collect at pickup, day total, email to the configured address.
 {
-  await s.post('/admin/settings', { day_list_email: 'valeriektaylor13@gmail.com', day_list_phone: '901-355-1518', business_name: 'Porch & Party', zelle: '', cashapp: '', business_address: '', id_folder_url: '' });
+  // The Google Calendar steps name the address in Settings, never one written into the code.
+  const signInLines = async () => Promise.all(['/admin/calendar/link', '/admin/help'].map(async (p) => ((await s.get(p)).text.match(/calendar\.google\.com<\/strong> and sign in with [^<]*/) || [''])[0]));
+  const setEmail = (v) => s.db.prepare("INSERT INTO settings (key, value) VALUES ('day_list_email', ?1) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(v).run();
+  for (const unset of ['', 'hello@porchandparty901.com']) {
+    await setEmail(unset);
+    must((await signInLines()).every((l) => l.includes('the Google account you use on your phone')), `with day_list_email "${unset}" the Google Calendar steps do not say it in words`);
+  }
+  await s.post('/admin/settings', { day_list_email: 'day.list@example.com', day_list_phone: '901-555-0142', business_name: 'Porch & Party', zelle: '', cashapp: '', business_address: '', id_folder_url: '' });
   const day = (await s.get('/admin/day/2026-10-24')).text;
   // Day sheet (owner, 18 Oct 2026): one block per job; "Load these items" only with 2+ pickups.
   const pickups = (day.match(/· Game pickup ·/g) || []).length;
   must(day.includes('data-day-sheet') && day.includes('data-strip') && pickups >= 1 && (pickups >= 2) === day.includes('Load these items'), 'day sheet, games grid, or the load list rule (only with 2+ pickups) wrong');
   must(!/Still to collect today/.test(day) && !/\$0\.00/.test(day), 'a "Still to collect today: $0.00" line shows after paid in full');
   must(/(\d+) games out/.test(day) || /data-day-count><strong>\d+ games? out/.test(day), 'games-out count missing on the day');
-  must(day.includes(`sms:9013551518?&amp;body=`), 'Text it to me is not an sms: link to her number');
+  must(day.includes(`sms:9015550142?&amp;body=`), 'Text it to me is not an sms: link to the number in Settings');
+  must((await signInLines()).every((l) => l.includes('day.list@example.com')), 'the Google Calendar steps do not name the address in Settings');
+  for (const f of ['functions/_lib/views.mjs', 'functions/_lib/views-calendar.mjs']) must(!/@gmail\.com/i.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), `${f} prints a personal Gmail address`);
   const r = await s.post('/admin/day/2026-10-24/email', {});
-  must(/Sent%20to%20valeriektaylor13%40gmail\.com/.test(r.location), `Email it to me did not confirm the configured address: ${r.location}`);
-  must(s.env.sent.some((m) => m.to === 'valeriektaylor13@gmail.com' && /Day list/.test(m.subject)), 'day list email not sent to the configured address');
+  must(/Sent%20to%20day\.list%40example\.com/.test(r.location), `Email it to me did not confirm the configured address: ${r.location}`);
+  must(s.env.sent.some((m) => m.to === 'day.list@example.com' && /Day list/.test(m.subject)), 'day list email not sent to the configured address');
 }
 
 // Schedule from a request -> Scheduled; invoice send keeps her date; unschedule restores.
@@ -366,7 +375,7 @@ let invA;
   const sms = pdf.textMessage({ invoice: loaded.invoice, lines: loaded.lines, settings: {} });
   const pdfBytes = await pdf.renderInvoicePdf({ invoice: loaded.invoice, lines: loaded.lines, settings: {}, contact: {} });
   const rem = R.reminderEmail({ ...(await s.one('SELECT * FROM bookings WHERE id = ?1', pick.id)), kind: 'rental_pickup' });
-  must(![mail.html, mail.text, sms, rem.html, rem.text, Buffer.from(pdfBytes).toString('latin1')].some((t) => t.includes('SECRETNOTE')) && !s.env.sent.some((m) => JSON.stringify(m).includes('SECRETNOTE') && m.to !== 'valeriektaylor13@gmail.com'), 'an internal note reached a customer-facing output');
+  must(![mail.html, mail.text, sms, rem.html, rem.text, Buffer.from(pdfBytes).toString('latin1')].some((t) => t.includes('SECRETNOTE')) && !s.env.sent.some((m) => JSON.stringify(m).includes('SECRETNOTE') && m.to !== 'day.list@example.com'), 'an internal note reached a customer-facing output');
   // Unschedule: delete every booking -> back to its previous status; notes stay with the request.
   for (const b of await s.all('SELECT id FROM bookings WHERE request_key = ?1', reqB.key)) await s.post(`/admin/calendar/bookings/${b.id}/delete`, {});
   st = await s.one('SELECT status FROM request_status WHERE request_key = ?1', reqB.key);

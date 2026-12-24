@@ -23,7 +23,7 @@
  *  7. a real send does not keep its exact copy (HTML, text, PDF, from/to/time) in the private
  *     bucket, "What we sent ✉ <date time>" is not on the invoice, the copy page does not show
  *     that exact email, a TEST send keeps a copy, or the Bcc is not exactly ownerCopy's hello@;
- *  8. migration 0024 is not additive only, or anything new names valeriektaylor13.
+ *  8. migration 0024 is not additive only, or anything new names a personal Gmail address.
  * Rule 0: fewer than 80 checks is a failure.
  */
 import fs from 'node:fs';
@@ -199,7 +199,7 @@ must(/data-paste-replace checked/.test(viewsSrc), 'a paste does not replace the 
 const sent = await s.post(`/admin/invoices/${invId}/send`, { confirm: 'yes' });
 const payload = s.env.sent[s.env.sent.length - 1];
 must(sent.status === 303 && /Sent/.test(decodeURIComponent(sent.location)) && payload.to === 'robin.example@example.com', `the real send did not go out: ${sent.location}`);
-must(payload.bcc === 'hello@porchandparty901.com' && !JSON.stringify(payload).includes('valeriektaylor13'), `the invoice Bcc is not exactly hello@: ${payload.bcc}`);
+must(payload.bcc === 'hello@porchandparty901.com' && !/@gmail\.com/i.test(JSON.stringify(payload)), `the invoice Bcc is not exactly hello@: ${payload.bcc}`);
 const copies = await s.all('SELECT * FROM invoice_sent_copies WHERE invoice_id = ?1', invId);
 must(copies.length === 1 && copies[0].from_email === 'Porch & Party <hello@porchandparty901.com>' && copies[0].to_email === payload.to && copies[0].bcc === payload.bcc && copies[0].subject === payload.subject && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(copies[0].sent_at), `the sent copy row is wrong: ${JSON.stringify(copies)}`);
 const pre = copies[0] ? copies[0].r2_prefix : '';
@@ -223,7 +223,7 @@ must((await s.get(`/admin/invoices/${invId}/sent/99999`)).status === 404 && (awa
 const mig = read('migrations/0024_invoice_sent_copies.sql').replace(/--.*$/gm, '');
 const stmts = mig.split(';').map((x) => x.trim()).filter(Boolean);
 must(stmts.length === 2 && /^CREATE TABLE IF NOT EXISTS invoice_sent_copies \(/.test(stmts[0]) && /^CREATE INDEX IF NOT EXISTS invoice_sent_copies_invoice ON invoice_sent_copies/.test(stmts[1]), `migration 0024 is not additive only: ${stmts.join(' / ')}`);
-for (const f of ['functions/_lib/invoice-view.mjs', 'functions/_lib/sent-copies.mjs', 'migrations/0024_invoice_sent_copies.sql']) must(!read(f).includes('valeriektaylor13'), `${f} names valeriektaylor13`);
+for (const f of ['functions/_lib/invoice-view.mjs', 'functions/_lib/sent-copies.mjs', 'migrations/0024_invoice_sent_copies.sql']) must(!/@gmail\.com/i.test(read(f)), `${f} names a personal Gmail address`);
 
 if (checks < 80) errors.push(`Rule 0: only ${checks} checks ran`);
 if (errors.length) { console.error(`VALIDATION FAIL: itemized invoices (${errors.length} of ${checks})\n - ${errors.join('\n - ')}`); process.exit(1); }
