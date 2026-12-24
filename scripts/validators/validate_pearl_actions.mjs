@@ -877,6 +877,7 @@ must(!tapsOf(two_cards, 'Yes, do it').length && /You tapped Not now\./.test(thre
   x = await typed('Omar did not answer, mark him called', { tool: 'mark_called', who: 'Omar' });
   must(x.say !== SAY.heldOff && Boolean(x.card || x.buttons), `finish 2: a "not" elsewhere stopped a tick: ${all(x)}`);
   must(P.SYSTEM('2026-12-24', 'Thursday', false).includes('\nhold_off:'), 'finish 2: the model is never told how to say hold off');
+  must(P.SYSTEM('2026-12-24', 'Thursday', false).includes('Sat 2026-12-26, Sun 2026-12-27'), 'finish 2: the model is left to count the date of a named day itself');
   // 3. Nothing was done, so her sentence goes back in the box.
   for (const [name, model] of [['not sure', { tool: 'not_sure' }], ['not allowed', { tool: 'not_allowed' }], ['unknown tool', { tool: 'made_up' }], ['model down', new Error('down')]]) {
     x = await typed('refund Omar his deposit', model);
