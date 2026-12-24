@@ -85,8 +85,9 @@ export async function markUndone(env, request) {
 }
 
 // What happens to money already received, asked by the card's Cancel and by Void on the invoice
-// page (views.mjs cancelMoneyChoices): read the answer and record it. -> { words } or { error }
-// (nothing recorded, so the caller must not void). button: the one that asks the question.
+// page (views.mjs cancelMoneyChoices): read the answer, record it and void the invoice in one
+// write. -> { words } ('' = no money, the caller voids) or { error } (nothing saved, so the caller
+// must not void). button: the one that asks the question.
 export async function answerCancelMoney(db, form, invoiceId, held, button) {
   if (!(held > 0)) return { words: '' };
   const how = String(form.get('how') || '');
@@ -96,13 +97,12 @@ export async function answerCancelMoney(db, form, invoiceId, held, button) {
   if (form.get('held') !== null && Number(form.get('held')) !== held) return { error: moved };
   const part = how === 'part' ? toCents(form.get('amount')) : 0;
   if (how === 'part' && !(part > 0 && part <= held)) return { error: `Type how much you refunded (up to ${dollars(held)}).` };
-  const rec = await recordCancelMoney(db, invoiceId, how, part);
+  let rec;
+  try { rec = await recordCancelMoney(db, invoiceId, how, part); }
+  catch (err) { console.error('cancel money not saved', err && err.message); return { error: `That did not go through. If this invoice does not show as voided, tap ${button} again.` }; }
   if (rec.stale) return { error: moved };
   return { words: [rec.refunded ? `${dollars(rec.refunded)} refunded` : '', rec.kept ? `${dollars(rec.kept)} kept` : ''].filter(Boolean).join(', ') };
 }
-
-// The money answer saved and the void after it did not: say what is saved and what to press.
-export const notVoidedYet = (words, again) => `${/refunded/.test(words) ? 'The refund is saved' : 'The money you kept is saved'}. The invoice is not voided yet. Press ${again} again.`;
 
 export async function cancelJob(env, request) {
   const form = await request.formData();
@@ -116,8 +116,7 @@ export async function cancelJob(env, request) {
   const moneyWords = money.words;
   // The existing Void, step for step (admin.mjs changeStatus / the request Payment box).
   if (inv) {
-    try { await env.DB.prepare("UPDATE invoices SET status = 'void', updated_at = datetime('now') WHERE id = ?1").bind(inv.id).run(); }
-    catch (err) { if (!moneyWords) throw err; return cardPage(st, rk, { e: notVoidedYet(moneyWords, 'Cancel this job') }); }
+    if (!moneyWords) await env.DB.prepare("UPDATE invoices SET status = 'void', updated_at = datetime('now') WHERE id = ?1").bind(inv.id).run();
     await removeInvoiceBookings(env.DB, inv.id);
   }
   // The status it had goes to prev_status, so "↩ Not cancelled after all" puts it back there.

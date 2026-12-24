@@ -318,7 +318,7 @@ function confirmStep({ key, yesKey, label, question, action, hidden, danger = fa
 }
 const LABEL = { 'dep.refundYes': 'Yes, record the refund', 'dep.keepYes': 'Yes, keep it for damage', 'exp.deleteYes': 'Yes, delete the expense', 'pay.depositYes': 'Yes, mark deposit received', 'pay.paidYes': 'Yes, mark paid in full', 'pay.unpaidYes': 'Yes, mark as not paid', 'pay.voidYes': 'Yes, void it',
   'day.deleteYes': 'Yes, delete it', 'card.idDeleteYes': 'Yes, delete the ID for good', 'hold.releaseYes': 'Yes, release the games', 'hold.depositYes': 'Yes, mark deposit received', 'set.newTokenYes': 'Yes, make a new link', 'td.jobDoneYes': 'Yes, mark job done', 'note.deleteYes': 'Yes, delete the note', 'ret.undoYes': 'Yes, undo returned',
-  'edit.removeBookingYes': 'Yes, remove the booking', 'edit.removePaymentYes': 'Yes, remove this payment', 'tip.deleteYes': 'Yes, remove the tip', 'card.cancelYes': 'Yes, cancel the job', 'void.returnYes': 'Yes, record the return', 'void.undoReturnYes': 'Yes, undo the return', 'void.undoRefundYes': 'Yes, undo the refund' };
+  'edit.removeBookingYes': 'Yes, remove the booking', 'edit.removePaymentYes': 'Yes, remove this payment', 'tip.deleteYes': 'Yes, remove the tip', 'card.cancelYes': 'Yes, cancel the job', 'void.returnYes': 'Yes, record the return', 'void.twiceYes': 'Yes, take it off', 'void.undoReturnYes': 'Yes, undo the return', 'void.undoRefundYes': 'Yes, undo the refund' };
 
 const hiddenInputs = (obj) => Object.entries(obj).map(([k, v]) => `<input type="hidden" name="${esc(k)}" value="${esc(v)}">`).join('');
 
@@ -2375,7 +2375,7 @@ export function copyConfirmPage({ eventDate = '', invoice, balance, to, sendKey 
   <script>document.addEventListener('submit',function(e){var b=e.target.querySelector('[data-once]');if(b)setTimeout(function(){b.disabled=true;b.textContent='Sending...';},0);});</script>`, { screen: 'invoiceCopy', back: { href: `/admin/invoices/${id}/copy`, label: 'Back' } });
 }
 
-export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], returned = 0, atVoid = { open: [], undone: [] }, twice = [], sentCopies = [], unread = '' }) {
+export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml = '', smsText = '', pickup = '', balance = null, payments = [], returned = 0, atVoid = { open: [], undone: [] }, twice = [], copy = null, sentCopies = [], unread = '' }) {
   const total = invoiceTotal(lines);
   const view = invoiceView({ invoice, lines });
   const plan = payPlanOf(invoice, total);
@@ -2400,7 +2400,11 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   const payment = paymentBox({ who: invoice.customer_name || 'this customer', status: invoice.status, plan, rest: balance && !balance.draft ? balance.remaining : ps.rest, number: invoice.number,
     balanceLine: balance && balance.void ? esc(cancelledInvoiceWords(balance)) : balance ? esc([balanceWords(balance), balance.paid ? `${money(balance.paid)} received` : '', balance.refundable ? `Damage deposit ${money(balance.refundable)}, refundable` : ''].filter(Boolean).join(' · ')) : '',
     target: { action: `/admin/invoices/${id}/status`, field: 'action', extra: {} }, cancelHeld: balance && !voided ? cancelHeldCents(balance, balance) : 0 });
-  const twiceHtml = (twice || []).map((t) => `<div class="notice warn" data-twice>${esc(`${money(t.cents)} is recorded on this invoice and also on invoice ${t.number}${t.voided ? ' (voided)' : ''}. If it is the same money, the Money page counts it twice: on the invoice that has it by mistake, open Edit and tap Remove this payment.`)}</div>`).join('');
+  // What to do depends on which side this page is: only the voided side can take its copy off.
+  const twiceFix = (t) => (t.voided ? `Open invoice ${t.number} to sort it out. If this invoice is the one with the mistake, open Edit and tap Remove this payment.`
+    : copy ? 'If they paid it only once, tap “It was only written down twice” below. If they paid twice, send one back, then tap “I sent money back”.'
+      : 'A return is recorded here. If they paid twice, send the rest back, then tap I sent money back. If that return was a mistake, undo it first.');
+  const twiceHtml = (twice || []).map((t) => `<div class="notice warn" data-twice>${esc(`${money(t.cents)} is recorded on this invoice and also on invoice ${t.number}${t.voided ? ' (voided)' : ''}. If it is the same money, the Money page counts it twice. ${twiceFix(t)}`)}</div>`).join('');
   const preview = emailHtml && !voided ? `<div class="card" style="padding:0;overflow:hidden"><div class="muted" style="padding:10px 14px;border-bottom:1px solid var(--line)">The email the customer gets</div>
     <iframe class="emailframe" title="Invoice email" srcdoc="${esc(emailHtml)}" onload="try{this.style.height=(this.contentDocument.documentElement.scrollHeight+24)+'px'}catch(e){}"></iframe></div>` : '';
   return layout(invoice.customer_name || invoice.number, `<div class="spread"><h1 style="margin:0">${esc(invoice.customer_name || 'Invoice')}</h1>${chip(invoice.status)}</div>
@@ -2424,7 +2428,7 @@ export function invoiceViewPage({ invoice, lines, pay, flash, error, emailHtml =
   ${main}
   ${twiceHtml}
   ${payment}
-  ${returnBox(invoice, balance, returned, atVoid)}
+  ${returnBox(invoice, balance, returned, atVoid, copy)}
   ${depositBox(invoice, balance)}
   ${invoice.status !== 'draft' ? preview : ''}
   <details class="disclose"><summary${tip('iv.more')}>More options</summary>
@@ -2459,14 +2463,15 @@ function depositBox(invoice, bal) {
 }
 
 // A voided invoice with money still with us: record it going back, without bringing the invoice back.
-function returnBox(invoice, bal, returned = 0, atVoid = { open: [], undone: [] }) {
+function returnBox(invoice, bal, returned = 0, atVoid = { open: [], undone: [] }, copy = null) {
   if (invoice.status !== 'void' || !bal) return '';
   const still = Math.max(0, (bal.paid || 0) - (bal.refunded || 0));
   if (!still && !returned && !atVoid.open.length && !atVoid.undone.length) return '';
   const who = invoice.customer_name || 'the customer';
   return `<section class="paybox" data-return-box><h3>Money sent back later</h3>
     <p class="words">${esc(still ? `${money(still)} has not been returned.` : 'All of it has been returned.')}${returned ? esc(` Recorded after the void: ${money(returned)}.`) : ''}${atVoid.open.map((r) => esc(` Recorded as sent back when you voided: ${money(r.amount_cents)}.`)).join('')}${atVoid.undone.map((r) => esc(` A ${money(r.amount_cents)} refund recorded by mistake was undone.`)).join('')}</p><div class="actions">
-    ${still ? confirmStep({ key: 'void.return', yesKey: 'void.returnYes', label: 'I sent money back', question: `Record money returned to ${who}? Send it yourself first; this only records it.`, action: `/admin/invoices/${invoice.id}/return`, hidden: hiddenInputs({ held: still }), extra: `<label for="ret-amt">Amount ($)</label><input id="ret-amt" name="amount" inputmode="decimal" value="${esc((still / 100).toFixed(2))}">` }) : ''}
+    ${still ? confirmStep({ key: 'void.return', yesKey: 'void.returnYes', label: 'I sent money back', question: `Record money returned to ${who}? Send it yourself first; this only records it. It shows as a refund on your tax year.`, action: `/admin/invoices/${invoice.id}/return`, hidden: hiddenInputs({ held: still }), extra: `<label for="ret-amt">Amount ($)</label><input id="ret-amt" name="amount" inputmode="decimal" value="${esc((still / 100).toFixed(2))}">` }) : ''}
+    ${copy ? confirmStep({ key: 'void.twice', yesKey: 'void.twiceYes', label: 'It was only written down twice', question: `Take ${money(copy.cents)} off this voided invoice? Only do this if ${who} paid it once and it is also on invoice ${copy.number}. This changes the record only. It moves no money and is not a refund.`, action: `/admin/invoices/${invoice.id}/twice-remove`, hidden: hiddenInputs({ payment: copy.id }) }) : ''}
     ${returned ? confirmStep({ key: 'void.undoReturn', yesKey: 'void.undoReturnYes', label: 'That return was a mistake: undo it', question: `Undo the ${money(returned)} recorded as returned after the void?`, action: `/admin/invoices/${invoice.id}/return-undo`, hidden: '' }) : ''}
     ${atVoid.open.map((r) => confirmStep({ key: 'void.undoRefund', yesKey: 'void.undoRefundYes', label: UNDO_REFUND_LABEL, question: `Undo the ${money(r.amount_cents)} recorded as sent back when this was voided? Only do this if you did not send it. This changes the record only. It moves no money.`, action: `/admin/invoices/${invoice.id}/refund-undo`, hidden: hiddenInputs({ payment: r.id }) })).join('')}
     </div></section>`;

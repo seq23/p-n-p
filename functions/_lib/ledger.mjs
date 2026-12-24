@@ -193,9 +193,10 @@ export const CANCEL_TAG = ' (on Cancel)';
 // Everything still held on an invoice, as SQL (?1 = invoice id): payments less refunds and kept money.
 const HELD_SQL = "(SELECT COALESCE(SUM(CASE WHEN kind = 'payment' THEN amount_cents ELSE -amount_cents END), 0) FROM payments WHERE invoice_id = ?1 AND voided_at IS NULL)";
 // Cancel with money in: record what happened to it. how: 'refund' (all back), 'keep' (all kept),
-// 'part' (refunded partCents, the rest kept). -> { refunded, kept } in cents. One statement that
-// writes only while the money held is still what was just read, so a double tap records it once;
-// stale: true when it moved in between (nothing written).
+// 'part' (refunded partCents, the rest kept). -> { refunded, kept } in cents. It voids the invoice
+// in the same batch (D1 runs a batch as one transaction), so the money record and the void save
+// together or not at all. Both write only while the money held is still what was just read, so a
+// double tap records it once; stale: true when it moved in between (nothing written).
 export async function recordCancelMoney(db, invoiceId, how, partCents = 0) {
   const paid = (await paidByInvoice(db, [invoiceId]))[invoiceId] || 0;
   const { refunded, kept } = await depositHeld(db, invoiceId);
@@ -203,10 +204,13 @@ export async function recordCancelMoney(db, invoiceId, how, partCents = 0) {
   const back = how === 'refund' ? held : (how === 'part' ? Math.max(0, Math.min(held, Math.round(partCents) || 0)) : 0);
   const keep = how === 'keep' ? held : (how === 'part' ? held - back : 0);
   if (!(back + keep)) return { refunded: 0, kept: 0, stale: false };
-  const r = await db.prepare(`INSERT INTO payments (invoice_id, amount_cents, received_on, method, note, kind)
-    SELECT ?1, x.cents, ?2, '', x.note, x.kind FROM (SELECT ?3 AS cents, ?4 AS note, 'refund' AS kind UNION ALL SELECT ?5, ?6, 'deposit_kept') x
-    WHERE x.cents > 0 AND ?7 = ${HELD_SQL}`)
-    .bind(invoiceId, chicagoDate(), back, `job cancelled: money refunded${CANCEL_TAG}`, keep, `job cancelled: money kept${CANCEL_TAG}`, held).run();
+  const [, r] = await db.batch([
+    db.prepare(`UPDATE invoices SET status='void', updated_at=datetime('now') WHERE id=?1 AND status<>'void' AND ?2 = ${HELD_SQL}`).bind(invoiceId, held),
+    db.prepare(`INSERT INTO payments (invoice_id, amount_cents, received_on, method, note, kind)
+      SELECT ?1, x.cents, ?2, '', x.note, x.kind FROM (SELECT ?3 AS cents, ?4 AS note, 'refund' AS kind UNION ALL SELECT ?5, ?6, 'deposit_kept') x
+      WHERE x.cents > 0 AND ?7 = ${HELD_SQL}`)
+      .bind(invoiceId, chicagoDate(), back, `job cancelled: money refunded${CANCEL_TAG}`, keep, `job cancelled: money kept${CANCEL_TAG}`, held),
+  ]);
   return r.meta.changes ? { refunded: back, kept: keep, stale: false } : { refunded: 0, kept: 0, stale: true };
 }
 // Money sent back AFTER an invoice was voided (kept at first, or voided before the question was
@@ -275,6 +279,37 @@ export async function twiceRecorded(db, invoiceId) {
     WHERE me.id = ?1 AND (SELECT COALESCE(SUM(CASE kind WHEN 'payment' THEN amount_cents WHEN 'refund' THEN -amount_cents ELSE 0 END), 0)
       FROM payments WHERE invoice_id = CASE WHEN o.status = 'void' THEN o.id ELSE me.id END AND voided_at IS NULL) > 0`).bind(invoiceId).all();
   return results || [];
+}
+// One record on a voided invoice that is the same money as a payment on a live invoice of the same
+// customer. Taking it off is not a refund: no money moved, so "Refunds issued" stays as it was.
+// Never once a return is recorded here (then money did move), and never more records than the
+// live invoices hold. ?1 = this invoice, ?2 = the payment.
+const TWICE_TAG = ' (written down twice)';
+const SAME_MONEY = `FROM invoices o JOIN payments q ON q.invoice_id = o.id AND q.voided_at IS NULL AND q.kind = 'payment' AND q.amount_cents = p.amount_cents
+  WHERE o.id <> me.id AND o.status <> 'void'
+    AND ((o.request_key = me.request_key AND me.request_key <> '') OR (TRIM(me.customer_email) <> '' AND LOWER(TRIM(o.customer_email)) = LOWER(TRIM(me.customer_email))))`;
+const TWICE_FROM = `FROM payments p JOIN invoices me ON me.id = p.invoice_id
+  WHERE me.id = ?1 AND me.status = 'void' AND p.kind = 'payment' AND p.voided_at IS NULL
+    AND NOT EXISTS (SELECT 1 FROM payments r WHERE r.invoice_id = me.id AND r.kind = 'refund' AND r.voided_at IS NULL)
+    AND (SELECT COUNT(*) ${SAME_MONEY}) > (SELECT COUNT(*) FROM payments d WHERE d.invoice_id = me.id AND d.kind = 'payment'
+      AND d.voided_at IS NOT NULL AND d.amount_cents = p.amount_cents AND d.note LIKE '%${TWICE_TAG}')`;
+// -> { id, cents, number } (number: the live invoice that also has it) or null.
+export async function writtenTwice(db, invoiceId) {
+  return (await db.prepare(`SELECT p.id AS id, p.amount_cents AS cents, (SELECT o.number ${SAME_MONEY} LIMIT 1) AS number ${TWICE_FROM} ORDER BY p.id LIMIT 1`)
+    .bind(invoiceId).first()) || null;
+}
+// Takes that one record off (kept, marked undone), with the "money kept" note made at Cancel that
+// counted it. Every condition is inside the writes, so a double tap or a made-up id changes
+// nothing. -> cents taken off (0: nothing changed).
+export async function removeWrittenTwice(db, invoiceId, paymentId) {
+  const row = await db.prepare('SELECT amount_cents AS cents FROM payments WHERE id = ?1 AND invoice_id = ?2').bind(paymentId, invoiceId).first();
+  if (!row) return 0;
+  const eligible = `SELECT p.id ${TWICE_FROM} AND p.id = ?2`;
+  const [, r] = await db.batch([
+    db.prepare(`UPDATE payments SET voided_at = datetime('now') WHERE invoice_id = ?1 AND voided_at IS NULL AND kind = 'deposit_kept' AND note LIKE '%${CANCEL_TAG}' AND EXISTS (${eligible})`).bind(invoiceId, paymentId),
+    db.prepare(`UPDATE payments SET voided_at = datetime('now'), note = note || '${TWICE_TAG}' WHERE id IN (${eligible})`).bind(invoiceId, paymentId),
+  ]);
+  return r.meta.changes ? row.cents : 0;
 }
 export async function voidTagged(db, invoiceId, tag) {
   await db.prepare("UPDATE payments SET voided_at = datetime('now') WHERE invoice_id = ?1 AND voided_at IS NULL AND kind IN ('refund','deposit_kept') AND note LIKE ?2")
