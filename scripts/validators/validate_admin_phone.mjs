@@ -160,7 +160,7 @@ const xs = JSON.parse(two.extra_ids || '[]');
 must(up2.status === 303 && two.id_object === withId.id_object && xs.length === 1 && env.idObjects.has(xs[0].o), 'Add another ID: the second photo was not stored beside the first');
 card = cardOf((await get('/admin/')).text, pr.request_key);
 must(/Open ID 2/.test(card) && /Open ID photo/.test(card), 'Add another ID: the card does not show both IDs');
-const xr = await get(`/admin/requests/id?r=${rk(pr.request_key)}&x=0`);
+const xr = await get(`/admin/requests/id?r=${rk(pr.request_key)}&o=${encodeURIComponent(xs[0].o)}`);
 must(xr.status === 200, `Add another ID: opening ID 2 gave ${xr.status}`);
 await post('/admin/requests/id/delete', { r: rk(pr.request_key) });
 const gone = await one('SELECT id_object, extra_ids FROM requests WHERE request_key = ?1', pr.request_key);

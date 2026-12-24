@@ -98,10 +98,65 @@ export async function syncClock(db, { all, ready }, { now = Date.now(), clear = 
 }
 
 // Every photo of one card's ID: the first plus any extra IDs (owner, 6 Dec 2026), read here so no caller can miss them.
+// The first is read again here too: deleting one ID alone moves the next into first place, so a caller's copy can be old.
 async function idObjects(env, key, row) {
-  const ex = await env.DB.prepare('SELECT extra_ids FROM requests WHERE request_key = ?1').bind(key).first();
-  let extras = []; try { extras = JSON.parse((ex && ex.extra_ids) || '[]'); } catch { extras = []; }
-  return [row.id_object, ...(Array.isArray(extras) ? extras : []).map((x) => x && x.o)].filter(Boolean);
+  const ex = await env.DB.prepare('SELECT id_object, extra_ids FROM requests WHERE request_key = ?1').bind(key).first();
+  return [...new Set([row.id_object, ex && ex.id_object, ...asList(ex && ex.extra_ids).map((x) => x && x.o)].filter(Boolean))];
+}
+
+// ---- One ID at a time (owner, 23 Dec 2026: "finish everythign") -------------------------------
+// A card's IDs: photos in our private storage, plus (old Google Form requests) a Drive link the site cannot delete.
+export const storedIds = (r) => [r.idObject, ...(r.extraIds || []).map((x) => x && x.o)].filter(Boolean);
+export const manyIds = (r) => !r.idDeletedAt && storedIds(r).length + (!r.idObject && r.idFile ? 1 : 0) > 1;
+
+// When each stored ID was added is the file's own upload time (there is no date column per ID), read only
+// for cards with more than one. A time, null when the file is not there, '' when storage could not be read.
+export async function withIdDates(env, requests) {
+  for (const r of requests.filter(manyIds)) {
+    r.idAdded = {};
+    for (const o of storedIds(r)) {
+      try {
+        const head = await env.IDS.head(o);
+        r.idAdded[o] = head ? new Date(head.uploaded).toISOString().slice(0, 19).replace('T', ' ') : null;
+      } catch (e) { console.error(`ID_DATE_UNREAD: ${String((e && e.message) || e).slice(0, 160)}`); r.idAdded[o] = ''; }
+    }
+  }
+  return requests;
+}
+
+// Delete ONE stored ID by its own storage key, never its place in the list. The file goes first: if that
+// fails nothing changed; if the card then fails to update, the key is still on it and a second tap finishes.
+// The card is written only if it still reads as it did (two taps, two phones), else read again.
+// -> 'deleted' | 'not-on-card' | 'file-failed' | 'card-failed'
+export async function deleteOneIdNow(env, key, object, { who = '', now = Date.now() } = {}) {
+  const read = () => env.DB.prepare('SELECT id_object, id_file, id_deleted_at, extra_ids FROM requests WHERE request_key = ?1').bind(key).first();
+  const onCard = (row) => Boolean(row && !row.id_deleted_at && object && (row.id_object === object || asList(row.extra_ids).some((x) => x && x.o === object)));
+  let row = await read();
+  if (!onCard(row)) return 'not-on-card';
+  if (!env.IDS) return 'file-failed';
+  try { await env.IDS.delete(object); } catch (e) { console.error(`ID_DELETE_FAILED: ${String((e && e.message) || e).slice(0, 160)}`); return 'file-failed'; }
+  try {
+    for (let tries = 0; tries < 4; tries += 1) {
+      const extras = asList(row.extra_ids).filter((x) => x && x.o && x.o !== object);
+      let first = row.id_object;
+      let type = null;
+      // The first one went: the next moves up, so the card, the 90-day clock and the orphan sweep still see it.
+      const promoted = first === object;
+      if (promoted) { const next = extras.shift(); first = next ? next.o : null; type = next ? next.t : null; }
+      // Nothing stored is left and no Drive copy is showing: the same end state as deleting all.
+      const last = !first && !extras.length && !(!row.id_object && row.id_file);
+      const done = await env.DB.prepare(`UPDATE requests SET id_object = ?1, extra_ids = ?2, id_type = CASE WHEN ?3 = 1 THEN ?4 ELSE id_type END, id_size = CASE WHEN ?3 = 1 THEN NULL ELSE id_size END,
+        id_deleted_at = ?5, id_deleted_auto = 0 WHERE request_key = ?6 AND id_object IS ?7 AND extra_ids IS ?8 AND id_deleted_at IS NULL`)
+        .bind(first, extras.length ? JSON.stringify(extras) : null, promoted ? 1 : 0, type, last ? sqlNow(now) : null, key, row.id_object, row.extra_ids).run();
+      if (done.meta.changes) {
+        try { await logEvent(env.DB, key, 'One ID photo deleted for good from private storage', who); } catch (e) { console.error(`ID_DELETE_UNLOGGED: ${String((e && e.message) || e).slice(0, 160)}`); }
+        return 'deleted';
+      }
+      row = await read();
+      if (!onCard(row)) return 'not-on-card';
+    }
+  } catch (e) { console.error(`ID_DELETE_CARD_FAILED: ${String((e && e.message) || e).slice(0, 160)}`); }
+  return 'card-failed';
 }
 
 // Delete one ID for good: the ONE code path for "Delete now" / "Delete this ID" and the cron.

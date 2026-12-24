@@ -32,6 +32,7 @@ import { servicesOf, TAKEDOWN_PLANS, CARD_SERVICES } from './cards.mjs';
 import { rebuildAutoDraft } from './auto-draft.mjs';
 import { serviceOfKind } from './kinds.mjs';
 import { isPhone } from './phone-requests.mjs';
+import { withIdDates } from './id-auto.mjs';
 import { deriveProgress, STEP_KEYS } from './progress.mjs';
 import { deriveSteps, loadStored, depositOutcomes } from './steps.mjs';
 import { takedownState, loadTakedownFacts, TAKEDOWN_KINDS } from './takedown.mjs';
@@ -79,6 +80,7 @@ export async function loadEdit(env, key) {
   const all = await loadRequests(env);
   const r = all.find((x) => x.key === key);
   if (!r) return null;
+  await withIdDates(env, [r]);
   const st = (await db.prepare('SELECT * FROM request_status WHERE request_key = ?1').bind(key).first()) || { status: 'new' };
   const inv = st.invoice_id ? await db.prepare('SELECT * FROM invoices WHERE id = ?1').bind(st.invoice_id).first()
     : await db.prepare('SELECT * FROM invoices WHERE request_key = ?1 ORDER BY id DESC LIMIT 1').bind(key).first();
@@ -288,7 +290,8 @@ function idSection(d, rk) {
   const opts = { from: 'edit' };
   let body;
   if (r.idDeletedAt) body = `<p data-id-deleted>${esc(V.idDeletedWords(r))}</p>`;
-  else if (r.idObject) body = `<div class="idacts">${V.act(V.idOpenLink(r, rk).replace('<a href=', '<a class="btn ghost" href=').replace('>Open ID photo</a>', '>🪪 Open ID photo</a>'), 'card.idPhoto')}${V.idExtraLinks(r, rk)}${V.deleteIdStep(r, rk, opts)}</div>${V.idMoreForm(rk, opts)}`;
+  else if (V.manyIds(r)) body = `<div data-id-cell>${V.idCell(r, rk, opts)}</div><div class="idacts">${V.deleteIdStep(r, rk, opts)}</div>`;
+  else if (r.idObject) body = `<div class="idacts">${V.act(V.idOpenLink(r, rk).replace('<a href=', '<a class="btn ghost" href=').replace('>Open ID photo</a>', '>🪪 Open ID photo</a>'), 'card.idPhoto')}${V.deleteIdStep(r, rk, opts)}</div>${V.idMoreForm(rk, opts)}`;
   else if (r.idFile) body = `<div data-id-cell>${V.idCell(r, rk, opts)}</div><div class="idacts">${V.deleteIdStep(r, rk, opts)}</div>`;
   else body = `<p class="muted" data-id-none><strong>${isPhone(r) ? 'Phone booking, no ID yet' : 'No ID photo on file'}</strong></p>${V.idUploadForm(rk, opts)}`;
   return `<section class="card" id="id" data-edit-section="id"><h2>3. ID and rules</h2>${V.rulesLine(r) || '<p class="muted" data-rules>Rules: no agreement on file</p>'}${body}</section>`;

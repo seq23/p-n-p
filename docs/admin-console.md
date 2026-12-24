@@ -514,8 +514,16 @@ another tab/retry queue, the cron hook).
   top with links); with JavaScript the other sections hide and the phone shrinks the ID photo.
 - **ID photos**: private R2 bucket `pnp-ids` (binding `IDS`), JPEG/PNG only, 10 MB max, EXIF and
   other metadata stripped (`functions/_lib/image-clean.mjs`), random object names. Read only by
-  the signed-in `/admin/requests/id` route; deleted by "Delete this ID" / "Delete now", or by the
-  pnp-mailer hourly cron 90 days after the ID is ready (`functions/_lib/id-auto.mjs`).
+  the signed-in `/admin/requests/id` route; deleted by "Delete this ID" / "Delete all IDs" /
+  "Delete now", or by the pnp-mailer hourly cron 90 days after the ID is ready
+  (`functions/_lib/id-auto.mjs`).
+- **One ID of several**: a card with more than one stored ID shows one row each ("ID 2: PNG photo,
+  added ...", from the file's own upload time) with its own "Delete this ID", which asks first and
+  names it; "Delete all IDs" still removes every one. `POST /admin/requests/id/delete-one`
+  (signed in; the file's key must be on that card) deletes that file first, then takes it off the
+  row (`deleteOneIdNow`). A failed file delete changes nothing; a failed card update says so and
+  the same button finishes it. Deleting the last one marks the ID deleted; an old Google Form
+  photo in Drive has no per-ID button, and the 90-day clock and Keep stay on the card.
 - **Spam ($0; owner, 23 Nov 2026: strangers must not send branded email or hold games, real
   customers are never turned away)**: honeypot, a server-signed render time (under 3 s is refused),
   Cloudflare Turnstile verified at the server once `TURNSTILE_SITEKEY` / `TURNSTILE_SECRET` are set
