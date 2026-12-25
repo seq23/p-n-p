@@ -49,6 +49,12 @@ fix_job() { # a failure that is not hers: one repair job for the team, once a da
     && echo "$today" > "$PNP_GROUPS_STATE/fixjob-opened"
 }
 
+# The daily work check reads these from stdout (mac-window sends the run's record): what this run owed, and how many
+# posts it confirmed. A run that ends before the week is planned does not know what it owed.
+owed="OWED unknown posts in groups"; posted=""
+account() { printf '%s\n' "$owed"; [ -z "$posted" ] || echo "OUTPUT $posted posts in groups"; }
+trap account EXIT
+
 ACCOUNT="${PNP_GROUPS_ACCOUNT:-$(cat "$PNP_GROUPS_STATE/account" 2>/dev/null)}"
 if [ -z "$ACCOUNT" ]; then
   say "NAMED STOP [NO_ACCOUNT_SET] the Google account her Chrome must show is not set (write it to $PNP_GROUPS_STATE/account); nothing read or posted"
@@ -128,9 +134,12 @@ fi
 # 2. plan
 planned=$(G plan); rc=$?; echo "$planned" >> "$LOG"
 if [ $rc -ne 0 ]; then
-  echo "$planned"; [ $rc -eq 4 ] && { say "groups: OUTPUT 0 group posts ($mode run; nothing due this week)"; exit 0; }
+  echo "$planned"; [ $rc -eq 4 ] && { owed="NOTHING OWED because no group is due a post this week"; say "groups: OUTPUT 0 group posts ($mode run; nothing due this week)"; exit 0; }
   failed PLAN_FAILED "$planned"
 fi
+slots=$(printf '%s\n' "$planned" | sed -nE 's/^plan: ([0-9]+) slots.*/\1/p')
+if [ "$mode" != live ]; then owed="NOTHING OWED because this is a dry run and posts nothing"
+elif [ -n "$slots" ]; then owed="OWED $slots posts in groups"; posted=0; fi
 # the live playbook, read today: the writer works from it and the expert read judges by it. Unreadable = no post.
 rm -f "$WORK/brain.md"
 if [ -n "${PNP_GROUPS_BRAIN_CMD:-}" ]; then "$PNP_GROUPS_BRAIN_CMD" > "$WORK/brain.md" 2>> "$LOG"
@@ -152,7 +161,7 @@ if [ "$mode" != live ]; then
   exit 0
 fi
 # 6. post, one model run per post, minutes apart
-posted=0
+posted=${posted:-0}
 for slot in $(node -e 'for (const d of require(process.argv[1]).ok) console.log(d.slot)' "$PNP_GROUPS_STATE/drafts/$today.json"); do
   if [ "${acted:-0}" = 1 ]; then
     pause=${PNP_GROUPS_PACE_SECONDS:-$(( (PACE_MIN + RANDOM % (PACE_MAX - PACE_MIN + 1)) * 60 ))}
