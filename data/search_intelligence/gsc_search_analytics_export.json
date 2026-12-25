@@ -8,9 +8,9 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-24",
-  "end_date": "2026-12-21",
-  "collected_at": "2026-12-24T21:00:48.828053+00:00",
+  "start_date": "2026-11-25",
+  "end_date": "2026-12-22",
+  "collected_at": "2026-12-25T21:03:56.032357+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
@@ -97,6 +97,15 @@
     },
     {
       "keys": [
+        "christmas party decorations near me"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 13
+    },
+    {
+      "keys": [
         "christmas party events"
       ],
       "clicks": 0,
@@ -148,15 +157,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 100
-    },
-    {
-      "keys": [
-        "fun parties for women"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 5
     },
     {
       "keys": [
@@ -277,6 +277,15 @@
     },
     {
       "keys": [
+        "porch parties"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 82
+    },
+    {
+      "keys": [
         "rent christmas decorations"
       ],
       "clicks": 0,
@@ -311,7 +320,7 @@
       "clicks": 9,
       "impressions": 110,
       "ctr": 0.08181818181818182,
-      "position": 10.172727272727272
+      "position": 10.909090909090908
     },
     {
       "keys": [
@@ -416,6 +425,16 @@
     },
     {
       "keys": [
+        "christmas party decorations near me",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 13
+    },
+    {
+      "keys": [
         "christmas party events",
         "https://porchandparty901.com/"
       ],
@@ -473,16 +492,6 @@
       "impressions": 1,
       "ctr": 0,
       "position": 100
-    },
-    {
-      "keys": [
-        "fun parties for women",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 1,
-      "ctr": 0,
-      "position": 5
     },
     {
       "keys": [
@@ -636,6 +645,16 @@
     },
     {
       "keys": [
+        "porch parties",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 82
+    },
+    {
+      "keys": [
         "rent christmas decorations",
         "https://porchandparty901.com/"
       ],
@@ -666,9 +685,9 @@
     }
   ],
   "counts": {
-    "by_query": 32,
+    "by_query": 33,
     "by_page": 2,
-    "by_query_page": 34
+    "by_query_page": 35
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
