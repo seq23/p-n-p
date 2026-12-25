@@ -843,8 +843,15 @@
       },
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-24",
-      "indexed": false
+      "inspected_at": "2026-12-25",
+      "indexed": false,
+      "refreshed": {
+        "at": "2026-12-25",
+        "changes": [],
+        "left": [
+          "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"while you handle the game pickup our team can assist with other aspect...\", the page does not)"
+        ]
+      }
     },
     {
       "slug": "giant-yard-game-rentals",
@@ -916,7 +923,7 @@
       ],
       "indexnow_at": "2026-11-17",
       "modified_at": "2026-11-20",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false,
       "refreshed": {
         "at": "2026-12-23",
@@ -1104,7 +1111,7 @@
         "christmas decor rentals virginia"
       ],
       "indexnow_at": "2026-12-06",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false
     },
     {
@@ -1182,7 +1189,7 @@
         "b1 title does not put the search first"
       ],
       "indexnow_at": "2026-12-07",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false
     },
     {
@@ -1406,7 +1413,7 @@
         "christmas decorations for rent"
       ],
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false
     },
     {
@@ -1613,7 +1620,7 @@
         "potted christmas tree rental near me"
       ],
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false
     },
     {
@@ -1675,7 +1682,7 @@
         }
       },
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false
     },
     {
@@ -2010,7 +2017,7 @@
         "party connection memphis tn"
       ],
       "indexnow_at": "2026-12-11",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false
     },
     {
@@ -2172,7 +2179,7 @@
         }
       },
       "indexnow_at": "2026-12-11",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false
     },
     {
@@ -2281,7 +2288,7 @@
         }
       },
       "indexnow_at": "2026-12-11",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false
     },
     {
@@ -2457,7 +2464,7 @@
         "birthday party setup ideas"
       ],
       "indexnow_at": "2026-12-11",
-      "inspected_at": "2026-12-24",
+      "inspected_at": "2026-12-25",
       "indexed": false
     },
     {
@@ -2576,8 +2583,23 @@
           "after_hash": "f5f209174688c3f9de271ecbccb778be98022259c3b2717c19e80ba6ef7faad7"
         }
       ],
-      "checks": {},
-      "indexnow_at": "2026-12-12"
+      "checks": {
+        "w2": {
+          "at": "2026-12-25",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "striking",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-12",
+      "inspected_at": "2026-12-25",
+      "indexed": false
     },
     {
       "slug": "birthday-party-required-things",
@@ -2623,8 +2645,23 @@
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
-      "checks": {},
-      "indexnow_at": "2026-12-12"
+      "checks": {
+        "w2": {
+          "at": "2026-12-25",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-12",
+      "inspected_at": "2026-12-25",
+      "indexed": false
     },
     {
       "slug": "party-store-memphis-tn",
@@ -2671,11 +2708,26 @@
         "https://porchandparty901.com/rentals/"
       ],
       "linked_from": [],
-      "checks": {},
+      "checks": {
+        "w2": {
+          "at": "2026-12-25",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "can_be_one",
+          "top3": false
+        }
+      },
       "extra_queries": [
         "party supplies memphis tn"
       ],
-      "indexnow_at": "2026-12-12"
+      "indexnow_at": "2026-12-12",
+      "inspected_at": "2026-12-25",
+      "indexed": false
     },
     {
       "slug": "fall-decoration-ideas-for-front-porch",
@@ -2722,8 +2774,23 @@
           "after_hash": "1ada1c68184ff91f7d8f93aa22543a8308e014e4f43c08ef72d0eba472bcf9bb"
         }
       ],
-      "checks": {},
-      "indexnow_at": "2026-12-12"
+      "checks": {
+        "w2": {
+          "at": "2026-12-25",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w2",
+          "lane": "striking",
+          "top3": false
+        }
+      },
+      "indexnow_at": "2026-12-12",
+      "inspected_at": "2026-12-25",
+      "indexed": false
     },
     {
       "slug": "free-christmas-vacation-rentals",
