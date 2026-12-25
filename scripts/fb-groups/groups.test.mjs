@@ -224,10 +224,14 @@ function runJob({ brain = BRAIN, note = "ok", gates, script = {}, mode = "dry", 
   return { code: r.status, out: r.stdout + r.stderr, emails: read("emails").trim().split("\n").filter(Boolean), fixjobs: read("fixjobs"), gated: read("gated").trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)), postPrompts: read("postprompts").split("\u0000").filter(Boolean), phases: read("phases").trim().split("\n").filter(Boolean), posts, state };
 }
 
+// The lines the daily work check reads from a run's stdout.
+const account = (out) => out.split("\n").filter((l) => /^(OWED|OUTPUT|NOTHING OWED) /.test(l));
+
 test("runner, dry: surveys, writes two different posts, posts nothing", () => {
   const r = runJob();
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /groups: OUTPUT 0 group posts, 2 drafts written \(DRY RUN/);
+  assert.deepEqual(account(r.out), ["NOTHING OWED because this is a dry run and posts nothing"]);
   assert.deepEqual(r.phases, ["survey", "write"], "no post step in a dry run");
   assert.equal(r.posts.length, 0);
   const md = fs.readFileSync(path.join(r.state, "drafts", `${TODAY}.md`), "utf8");
@@ -249,6 +253,7 @@ test("runner: a closed browser emails her and tries again by itself, at most 3 m
 test("runner: a model that says nothing ends in a named stop and a repair job, never an OUTPUT", () => {
   const r = runJob({ script: { survey: ["silent", "silent"] } });
   assert.equal(r.code, 3); assert.doesNotMatch(r.out, /OUTPUT/); assert.match(r.out, /NAMED STOP \[SURVEY_NOT_DONE\]/);
+  assert.deepEqual(account(r.out), ["OWED unknown posts in groups"]);
   assert.match(r.fixjobs, /SURVEY_NOT_DONE/); assert.equal(r.emails.length, 0);
 });
 
@@ -260,9 +265,11 @@ test("runner: no account set means nothing runs", () => {
 test("runner, live: posts each checked draft once, logs it, and the same week does not post again", () => {
   const r = runJob({ mode: "live" });
   assert.equal(r.code, 0, r.out); assert.match(r.out, /groups: OUTPUT 2 group posts \(live\)/);
+  assert.deepEqual(account(r.out), ["OWED 2 posts in groups", "OUTPUT 2 posts in groups"]);
   assert.equal(r.posts.length, 2); assert.ok(JSON.parse(r.posts[0]).link.startsWith("https://www.facebook.com/groups/"));
   const again = runJob({ mode: "live", state: r.state });
   assert.equal(again.code, 0); assert.match(again.out, /NAMED STOP \[NO_GROUP_DUE\]/); assert.match(again.out, /OUTPUT 0 group posts/);
+  assert.deepEqual(account(again.out), ["NOTHING OWED because no group is due a post this week"]);
   assert.ok(!again.phases.includes("post"));
 });
 
@@ -301,6 +308,7 @@ for (const gates of [["hold", "hold"], ["unknown", "unknown"], ["crash", "crash"
   test(`gates: ${JSON.stringify(gates)} means nothing is posted, a named stop and one repair job`, () => {
     const r = runJob({ mode: "live", gates });
     assert.equal(r.code, 3, r.out); assert.match(r.out, /NAMED STOP \[NO_POST_PASSED_THE_GATES\]/); assert.doesNotMatch(r.out, /OUTPUT \d+ group posts/);
+    assert.deepEqual(account(r.out), ["OWED 2 posts in groups", "OUTPUT 0 posts in groups"]);
     assert.equal(postsTried(r), 0); assert.equal(r.posts.length, 0);
     assert.match(r.fixjobs, /NO_POST_PASSED_THE_GATES/); assert.equal(drafts(r).held.length, 2);
   });
