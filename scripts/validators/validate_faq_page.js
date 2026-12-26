@@ -6,6 +6,7 @@
  *     prices, takedown, food per head, delivery quick-add), porch_packages.json or games.json
  *     (rates, deposit, extras, bundles): a typed-in price fails;
  *   - the travel answer names every city in areas.json and the $75 (extendedFee) travel fee.
+ *   - on every sitemap page, each FAQPage question is visible and no unrented game is named;
  * Hard-fails on a missing page or a page quoting no prices. Self-test: a typed-in price fails.
  */
 const fs = require('fs');
@@ -56,6 +57,31 @@ checkFaqPage(html);
   checkFaqPage(html.replace('faq-section" id="party"', 'faq-section" id="party"><p>$999</p'));
   const caught = errors.length > before; errors.length = before;
   if (!caught) fail('self-test: a page with a typed-in $999 price passed');
+}
+// Every published page: an FAQPage question is one the visitor can read, and no game that is not
+// rented (availableNow false in games.json) is advertised.
+const unrented = games.games.filter((g) => !g.availableNow).map((g) => g.name.toLowerCase());
+const flat = (s) => text(s).replace(/&#39;/g, "'").replace(/&quot;/g, '"').toLowerCase();
+function pageFaults(html, rel) {
+  const out = [];
+  const seen = flat(html);
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    const data = JSON.parse(m[1]);
+    for (const node of [].concat(data).flatMap((d) => d['@graph'] || [d])) {
+      if (node['@type'] !== 'FAQPage') continue;
+      for (const q of node.mainEntity) if (!seen.includes(flat(q.name).trim())) out.push(`${rel}: FAQ question in the schema is not on the page: ${q.name}`);
+    }
+  }
+  for (const name of unrented) if (seen.includes(name)) out.push(`${rel}: names "${name}", which is not rented (data/rentals/games.json)`);
+  return out;
+}
+const published = [...read('sitemap.xml').matchAll(/<loc>https:\/\/porchandparty901\.com\/([^<]*)<\/loc>/g)]
+  .map((m) => (m[1] === '' || m[1].endsWith('/') ? `${m[1]}index.html` : `${m[1]}.html`));
+if (published.length < 20) fail(`sitemap.xml lists only ${published.length} pages`);
+for (const rel of published) pageFaults(read(rel), rel).forEach(fail);
+{
+  const probe = `<p>${unrented[0]}</p><script type="application/ld+json">{"@type":"FAQPage","mainEntity":[{"name":"A question nobody can see?"}]}</script>`;
+  if (!unrented.length || pageFaults(probe, 'probe').length !== 2) fail('self-test: a hidden FAQ question or an unrented game passed');
 }
 if (errors.length) { console.error(`validate_faq_page: FAIL\n - ${errors.join('\n - ')}`); process.exit(1); }
 console.log(`validate_faq_page: OK - every $ amount on /faq/ is a data price; the travel answer names ${areas.areas.length} cities and the $${offers.travel.extendedFee} fee`);
