@@ -3,18 +3,18 @@
   "week": "2026-W52",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-25T19:23:52.858Z",
+  "generated_at": "2026-12-26T13:31:46.081Z",
   "state": "off",
   "published": 0,
   "indexed": 0,
   "pace": 0,
   "ai_visitors": 0,
-  "ai_bot_hits": 299,
+  "ai_bot_hits": 305,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 13,
-  "held_by_cap": 40,
+  "held_by_cap": 30,
   "redirected": [],
   "cap": {
     "max_live_pages": 38,
@@ -26,8 +26,7 @@
     "Search loop is switched off (mode=off)",
     "site config lowers the mode to off",
     "BUILD skipped: mode=off",
-    "REFRESH: /questions/party-rental-games-near-me the page was edited after its draft was saved, so a re-render would undo that edit; left as it is",
-    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 2 page(s) due, 1 checked, 0 changed"
+    "NAMED NOTE [REFRESH_NOTHING_CHANGED] 1 page(s) due, 1 checked, 0 changed"
   ],
   "lanes": {
     "ratio": {
@@ -117,5 +116,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/51835947558"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/51954782405"
 }
