@@ -925,6 +925,23 @@
           "Amazonbot": 7
         }
       }
+    },
+    "2026-12-27": {
+      "ai_visitors": {
+        "total": 0,
+        "by_engine": {},
+        "by_path": {},
+        "source": "web-analytics"
+      },
+      "ai_bot_hits": {
+        "total": 39,
+        "by_bot": {
+          "OAI-SearchBot (ChatGPT search)": 12,
+          "ChatGPT-User (ChatGPT fetch)": 17,
+          "GPTBot (OpenAI training)": 1,
+          "Amazonbot": 9
+        }
+      }
     }
   }
 }
