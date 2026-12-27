@@ -57,7 +57,6 @@
     "queries:score-discovery-gap": "node scripts/queries/score_discovery_gap.mjs",
     "retrofit:answer-cards": "node scripts/retrofit_answer_cards.js",
     "retrofit:root-pages": "node scripts/retrofit_root_pages.js",
-    "retrofit:thin-pages": "node scripts/retrofit_thin_pages.js",
     "search:competitors": "node scripts/search_intelligence/compare_competitors.mjs",
     "search:cycle": "npm run search:targets && npm run search:observe && npm run search:competitors && npm run search:truth && npm run search:diagnose && npm run search:repair:prepare",
     "search:diagnose": "node scripts/search_intelligence/diagnose_search_position.mjs",
