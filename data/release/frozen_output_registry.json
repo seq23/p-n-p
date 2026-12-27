@@ -61,9 +61,9 @@
       "route": "/services/baby-shower-decor-memphis",
       "rendered_file": "services/baby-shower-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "673e12ed362971b408ca740240cfc136b020a2cde6f5596a308f689625c4df9c",
-      "cache_file": "data/release/frozen_accepted_outputs/673e12ed362971b408ca740240cfc136b020a2cde6f5596a308f689625c4df9c.html.gz",
-      "cache_sha256": "1d66149d15b32960c74997500aab145a14620401bf6086cd8038aaf3595febbe",
+      "accepted_sha256": "b99d1427c298cc8a8ce86681372eb9cebc18dc36100ab659bdf2a34d7024061a",
+      "cache_file": "data/release/frozen_accepted_outputs/b99d1427c298cc8a8ce86681372eb9cebc18dc36100ab659bdf2a34d7024061a.html.gz",
+      "cache_sha256": "f1ef3646455d7de3c9338a4577d8b2d56c197b249fa1a276b26a34a197a5ff3a",
       "accepted_at": "2026-07-24"
     },
     {
@@ -97,18 +97,18 @@
       "route": "/services/bridal-shower-decor-memphis",
       "rendered_file": "services/bridal-shower-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "95dfd64ec41410fd2d62f68e1f56da747886d57afc15757f26dfd8c78ae1370f",
-      "cache_file": "data/release/frozen_accepted_outputs/95dfd64ec41410fd2d62f68e1f56da747886d57afc15757f26dfd8c78ae1370f.html.gz",
-      "cache_sha256": "71d257cd7189a6359d66bdc7674e26fb0f0680c2ba5c6273049aeca642bad732",
+      "accepted_sha256": "b3f12851928a21ac901bcdeb4ce5ad697ca263108ab5936df035c05973fcfab7",
+      "cache_file": "data/release/frozen_accepted_outputs/b3f12851928a21ac901bcdeb4ce5ad697ca263108ab5936df035c05973fcfab7.html.gz",
+      "cache_sha256": "fed76c4e9ab89d801c9f15ede542674dda52a67dd9e37c0cc430fdeb814cb166",
       "accepted_at": "2026-07-24"
     },
     {
       "route": "/services/budget-party-decor-memphis",
       "rendered_file": "services/budget-party-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "398ade10c02f5ba5a6faaea525bab88cc975a23efdea9de7cc7f4d73aefe83c4",
-      "cache_file": "data/release/frozen_accepted_outputs/398ade10c02f5ba5a6faaea525bab88cc975a23efdea9de7cc7f4d73aefe83c4.html.gz",
-      "cache_sha256": "81b99c8dbb24bc80bbbf7216fdcad6eff3180fe8f32ac59cd80ee526f4f11f4d",
+      "accepted_sha256": "c96401585d4a502725cf1e5bec4e4b014877781f1912ce64148e3903b0b54a05",
+      "cache_file": "data/release/frozen_accepted_outputs/c96401585d4a502725cf1e5bec4e4b014877781f1912ce64148e3903b0b54a05.html.gz",
+      "cache_sha256": "1918e86036390363dbf653d14704d6f66f251967f2736da7217f0b2c1baf0cb0",
       "accepted_at": "2026-07-24"
     },
     {
@@ -160,9 +160,9 @@
       "route": "/services/luxury-party-decor-memphis",
       "rendered_file": "services/luxury-party-decor-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "59a54469e0f81d2cbd1fc293578f5c4ff67a5d4a1773f580481a299b64b0b1e5",
-      "cache_file": "data/release/frozen_accepted_outputs/59a54469e0f81d2cbd1fc293578f5c4ff67a5d4a1773f580481a299b64b0b1e5.html.gz",
-      "cache_sha256": "08158f83590ca215292e3c01d997c88368241e63bb13ab91dda8e1709e813a38",
+      "accepted_sha256": "c79bc323b06e1fbb6dcdba74fb322372b1b427f935f2225f4b5c60a1f3ad8706",
+      "cache_file": "data/release/frozen_accepted_outputs/c79bc323b06e1fbb6dcdba74fb322372b1b427f935f2225f4b5c60a1f3ad8706.html.gz",
+      "cache_sha256": "0f7a66102be8878371ad786af17de530eec4f5d2c4cff934a26bcb0698f1a81f",
       "accepted_at": "2026-07-24"
     },
     {
