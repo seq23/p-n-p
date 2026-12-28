@@ -55,8 +55,9 @@ function stampLinks(html, rel, links, anchor) {
  * With `publishedRels` it also stamps the porch article links after the block.
  */
 function applyPorchPackages(html, rel, pk, domain, publishedRels) {
-  const block = PP.pageBlockHtml(pk);
-  const ld = `<script type="application/ld+json" data-porch-packages>${JSON.stringify(PP.schemaNode(pk, { domain, url: canonicalOf(html, domain, rel) }))}</script>`;
+  const season = PP.pageSeason(pk, rel);
+  const block = PP.pageBlockHtml(pk, { season });
+  const ld = `<script type="application/ld+json" data-porch-packages>${JSON.stringify(PP.schemaNode(pk, { domain, url: canonicalOf(html, domain, rel), season }))}</script>`;
   let out = html;
   if (BLOCK_RE.test(out)) out = out.replace(BLOCK_RE, () => block);
   else if (out.includes(CTA)) out = out.replace(CTA, () => `${block}\n${CTA}`);

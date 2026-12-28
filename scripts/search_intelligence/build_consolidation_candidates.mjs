@@ -38,9 +38,7 @@ const FOLD_RULES = [
   [/charcuterie|corporate/, '/services/party-decor-memphis'],
   [/christmas|holiday/, '/services/christmas-porch-decorating'],
   [/fall|halloween|autumn|thanksgiving|pumpkin/, '/services/fall-porch-decorating'],
-  [/small-porch|apartment|townhome/, '/services/small-porch-decorating'],
-  [/front-door|wreath/, '/services/front-door-styling'],
-  [/porch/, '/services/porch-decorating'],
+  [/porch|apartment|townhome|front-door|wreath/, '/services/porch-decorating'],
   [/luxury/, '/services/luxury-party-decor-memphis'],
   [/budget|under-|cheap|diy/, '/services/budget-party-decor-memphis'],
   [/./, '/services/party-decor-memphis']

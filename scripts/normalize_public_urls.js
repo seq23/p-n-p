@@ -42,7 +42,9 @@ const { normalizeHtmlUrls, normalizeTextUrls } = require('./lib/site_url');
 const TEXT_FILES = ['llms.txt', 'llms-full.txt', 'llms-entities.txt', 'llms-answers.txt', 'llms-services.txt', 'robots.txt'];
 
 const ROOT = path.resolve(__dirname, '..');
-const SKIP = new Set(['node_modules', '.git', '.pages-output', '.build', 'dist', '.clarity']);
+// data/ holds kept records, never published pages: retired copies (so a fold can be undone) and
+// search-loop snapshots named by their hash. Rewriting their links would change the record.
+const SKIP = new Set(['node_modules', '.git', '.pages-output', '.build', 'dist', '.clarity', 'data']);
 const CHECK_ONLY = process.argv.includes('--check');
 
 function walk(dir, out = []) {

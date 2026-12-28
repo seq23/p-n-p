@@ -24,13 +24,11 @@
     "/services/budget-party-decor-memphis",
     "/services/christmas-porch-decorating",
     "/services/fall-porch-decorating",
-    "/services/front-door-styling",
     "/services/hotel-room-decor-memphis",
     "/services/",
     "/services/luxury-party-decor-memphis",
     "/services/party-decor-memphis",
     "/services/porch-decorating",
-    "/services/small-porch-decorating",
     "/sitemap",
     "/terms-and-conditions",
     "/questions/birthday-party-games",
@@ -50,20 +48,13 @@
     "/questions/giant-yard-game-rentals",
     "/questions/party-rental-games-near-me",
     "/questions/christmas-decor-rentals-near-me",
-    "/questions/princess-rental-for-birthday-party-near-me",
     "/questions/artificial-christmas-tree-rental-near-me",
     "/questions/rent-christmas-decorations-outdoor",
     "/questions/where-can-i-find-christmas-decor-rentals",
     "/questions/birthday-party-cake-setup",
-    "/questions/party-city-in-memphis-tn",
-    "/questions/party-stores-in-memphis-tn",
-    "/questions/party-works-memphis-tn",
     "/questions/birthday-party-required-things",
     "/questions/fall-decoration-ideas-for-front-porch",
-    "/questions/fall-porch-decor-ideas",
-    "/questions/party-store-memphis-tn",
-    "/questions/party-room-rentals-near-me",
-    "/questions/spa-party-near-me"
+    "/questions/fall-porch-decor-ideas"
   ],
   "new_redirects": [
     {
@@ -336,10 +327,8 @@
       "/areas/index.html",
       "/services/christmas-porch-decorating.html",
       "/services/fall-porch-decorating.html",
-      "/services/front-door-styling.html",
       "/services/index.html",
-      "/services/porch-decorating.html",
-      "/services/small-porch-decorating.html"
+      "/services/porch-decorating.html"
     ],
     "party_decor": [
       "/areas/index.html",

@@ -160,7 +160,6 @@ const faqTd = require(path.join(ROOT, 'data/faqs/faqs.json')).find((q) => /take-
 if (!faqTd || !faqTd.answer.includes(TD.line)) fail('data/faqs/faqs.json takedown answer does not quote the takedown line');
 const TD_PAGES = ['pricing.html', 'how-it-works.html', 'contact.html', 'index.html', 'terms-and-conditions.html', 'services/index.html',
   'services/porch-decorating.html', 'services/fall-porch-decorating.html',
-  'services/small-porch-decorating.html', 'services/front-door-styling.html',
   'llms.txt', 'llms-full.txt', 'llms-services.txt', 'llms-answers.txt'];
 const TD_QUOTE = new RegExp(`(Takedown is|takedown,|takedown for seasonal porch installs and event decor is) \\$${TD_PRICE}\\b(?!\\+)`);
 for (const rel of TD_PAGES) {

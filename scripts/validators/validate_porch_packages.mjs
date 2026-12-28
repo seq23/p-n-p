@@ -159,17 +159,36 @@ for (const rel of pk.pages) {
   if (!fs.existsSync(abs)) { fail(`${rel}: listed in porch_packages.json pages but missing`); continue; }
   const html = fs.readFileSync(abs, 'utf8');
   pagesChecked += 1;
-  if (!html.includes(PP.pageBlockHtml(pk))) fail(`${rel}: the porch package grid is missing or stale (run node scripts/install_porch_packages.js)`);
+  const season = (pk.pageSeasons || {})[rel] || null;
+  const pageOffers = season ? offers.filter((o) => o.s.key === season) : offers;
+  if (!html.includes(PP.pageBlockHtml(pk, { season }))) fail(`${rel}: the porch package grid is missing or stale (run node scripts/install_porch_packages.js)`);
   if (applyPorchPackages(html, rel, pk, services.domain) !== html) fail(`${rel}: the porch packages block or schema is stale`);
   const ld = (html.match(/<script type="application\/ld\+json" data-porch-packages>([\s\S]*?)<\/script>/) || [])[1];
   if (!ld) { fail(`${rel}: no porch packages Offer schema`); continue; }
   const node = JSON.parse(ld);
   const prices = node.hasOfferCatalog.itemListElement.flatMap((c) => c.itemListElement.map((o) => o.priceSpecification.minPrice));
-  if (JSON.stringify(prices) !== JSON.stringify(offers.map((o) => o.from))) fail(`${rel}: schema minPrices ${prices} differ from the data`);
+  if (JSON.stringify(prices) !== JSON.stringify(pageOffers.map((o) => o.from))) fail(`${rel}: schema minPrices ${prices} differ from the data`);
   if (node.provider['@id'] !== `${services.domain}/#business`) fail(`${rel}: schema provider is not the business node`);
   if (!text(html).includes(pk.bundle.line)) fail(`${rel}: lacks the bundle line`);
 }
-if (pagesChecked < 5) fail(`Rule 0: only ${pagesChecked} porch package pages checked`);
+if (pagesChecked < 4) fail(`Rule 0: only ${pagesChecked} porch package pages checked`);
+// A season page shows its own season only: in what a visitor reads and in every JSON-LD node.
+const seasonPages = Object.entries(pk.pageSeasons || {});
+for (const s of pk.seasons) if (!seasonPages.some(([, key]) => key === s.key)) fail(`porch_packages.json pageSeasons names no page for "${s.key}"`);
+const dollars = (s) => new Set(String(s).match(/\$\d{1,3}(?:,\d{3})*/g) || []);
+for (const [rel, key] of seasonPages) {
+  const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const ld = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join(' ');
+  const own = pk.seasons.find((s) => s.key === key);
+  const ownPrices = dollars([...Object.values(own.tiers).map((t) => money(t.from)), own.customLine].join(' '));
+  const shown = dollars(`${text(html)} ${ld}`);
+  const ldMins = [...ld.matchAll(/"(?:minPrice|price)":"?(\d+)/g)].map((m) => money(Number(m[1])));
+  for (const other of pk.seasons.filter((s) => s.key !== key)) {
+    if (html.includes(`data-season="${other.key}"`)) fail(`${rel}: shows the ${other.key} package grid`);
+    const theirs = [...dollars([...Object.values(other.tiers).map((t) => money(t.from)), other.customLine].join(' '))].filter((p) => !ownPrices.has(p));
+    for (const p of theirs) if (shown.has(p) || ldMins.includes(p)) fail(`${rel}: shows ${p}, a ${other.key} price, on the ${key} page`);
+  }
+}
 const faqHtml = fs.readFileSync(path.join(ROOT, 'faq/index.html'), 'utf8');
 if (!faqHtml.includes(PP.calculatorHtml(pk))) fail('faq/index.html: the calculator is not rendered from the data');
 if (!faqHtml.includes('"@id":"https://porchandparty901.com/#porch-packages"')) fail('faq/index.html: no porch packages Offer schema');

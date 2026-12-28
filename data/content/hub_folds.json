@@ -86,6 +86,11 @@
         "q": "Is Porch & Party a party planner?",
         "a": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, and porch installations.",
         "from": "/answers/party-planner-memphis"
+      },
+      {
+        "q": "Can you decorate for a princess birthday?",
+        "a": "Yes. We set up princess-themed balloons, a backdrop and table styling in your colors, at home or in a hotel room. A costumed performer is booked separately.",
+        "from": "/questions/princess-rental-for-birthday-party-near-me"
       }
     ],
     "/services/bridal-shower-decor-memphis": [
@@ -140,7 +145,7 @@
       },
       {
         "q": "Do you offer take-down for seasonal porch decorating?",
-        "a": "Yes. For Christmas, January takedown is included in every package and the decor goes back with us. For fall, if you want it cleared away, takedown is $75, quoted with your setup.",
+        "a": "Yes. For Christmas, January takedown is included in every package and the decor goes back with us.",
         "from": "/answers/christmas-porch-decorating-memphis"
       },
       {
@@ -328,6 +333,16 @@
         "q": "Do I need to rent a venue?",
         "a": "No. Most celebration setups happen in private homes or hotel rooms. If it is not your home, you arrange permission with the hotel or host.",
         "from": "/services/celebration-setups-memphis"
+      },
+      {
+        "q": "Is Porch & Party a party store?",
+        "a": "We are a party decor service: you pick the date and the address, and we bring the balloons, backdrop and table styling to your home, office or hotel room and set it all up.",
+        "from": "/questions/party-store-memphis-tn"
+      },
+      {
+        "q": "Can you decorate for a spa party at home?",
+        "a": "Yes. We style your living room or bedroom for a spa-themed birthday or girls’ night. You bring the robes and face masks; we bring the decor and set it up.",
+        "from": "/questions/spa-party-near-me"
       }
     ],
     "/services/porch-decorating": [
@@ -345,6 +360,16 @@
         "q": "Can you get porch decorating for a small porch in Memphis?",
         "a": "Yes. The Stoop package is made for a smaller entry: one seasonal theme and a simple touch, from $600+ for fall and $700+ for Christmas. The final quote depends on the size of the entry and the materials.",
         "from": "/answers/porch-decorating-under-500-memphis"
+      },
+      {
+        "q": "How should you decorate a small porch or stoop?",
+        "a": "Keep it edited: one wreath or door moment, two planters, a compact seasonal cluster and a clean color palette, with details that do not overwhelm the entry. A small stoop is usually our Stoop package, from {{from:fall.stoop}} for fall and {{from:christmas.stoop}} for Christmas.",
+        "from": "/services/small-porch-decorating"
+      },
+      {
+        "q": "Can you do just the wreath and the front step?",
+        "a": "Yes. We bring and hang a wreath or door accent and style the step in front of it, with no full porch display. It comes from the Stoop package, from {{from:fall.stoop}} for fall and {{from:christmas.stoop}} for Christmas.",
+        "from": "/services/front-door-styling"
       },
       {
         "q": "Porch decorating service in Memphis: the four packages and what each costs",
@@ -410,13 +435,6 @@
         "from": "/guides/holiday-porch-decorating-service-memphis",
         "q": "Do I need to be home?",
         "a": "No. We can work from the street side with your okay. Christmas lights that need an outlet need the outlet switched on."
-      }
-    ],
-    "/services/small-porch-decorating": [
-      {
-        "q": "How should you decorate a small porch in Memphis?",
-        "a": "Small porch styling works best when the setup is focused: one wreath or door moment, two planters, a compact seasonal cluster, and a clean color palette.",
-        "from": "/answers/small-porch-styling-ideas-memphis"
       }
     ]
   }

@@ -236,7 +236,7 @@
     {
       "from": "/answers/small-porch-styling-ideas-memphis",
       "file": "answers/small-porch-styling-ideas-memphis.html",
-      "to": "/services/small-porch-decorating",
+      "to": "/services/porch-decorating",
       "coverage_state_25_oct": "Crawled - currently not indexed",
       "impressions_28d": 0
     },
@@ -443,6 +443,69 @@
       "to": "/services/porch-decorating",
       "reason": "Same seasonal package selection intent as the porch hub; latest GSC page export has no row for this URL.",
       "evidence": "data/search_intelligence/gsc_search_analytics_export.json (2026-10-03 through 2026-10-30)"
+    },
+    {
+      "from": "/services/small-porch-decorating",
+      "file": "services/small-porch-decorating.html",
+      "to": "/services/porch-decorating",
+      "kept_at": "data/retired_pages/services/small-porch-decorating.html",
+      "reason": "28 Dec 2026: repeated the porch pages (same two-season price block, 85-89% shared wording); one porch page owns the search"
+    },
+    {
+      "from": "/services/front-door-styling",
+      "file": "services/front-door-styling.html",
+      "to": "/services/porch-decorating",
+      "kept_at": "data/retired_pages/services/front-door-styling.html",
+      "reason": "28 Dec 2026: repeated the porch pages (same two-season price block, 85-89% shared wording); one porch page owns the search"
+    },
+    {
+      "from": "/questions/party-city-in-memphis-tn",
+      "file": "questions/party-city-in-memphis-tn.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/party-city-in-memphis-tn.html",
+      "reason": "28 Dec 2026: chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+    },
+    {
+      "from": "/questions/party-store-memphis-tn",
+      "file": "questions/party-store-memphis-tn.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/party-store-memphis-tn.html",
+      "reason": "28 Dec 2026: chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+    },
+    {
+      "from": "/questions/party-stores-in-memphis-tn",
+      "file": "questions/party-stores-in-memphis-tn.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/party-stores-in-memphis-tn.html",
+      "reason": "28 Dec 2026: chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+    },
+    {
+      "from": "/questions/party-works-memphis-tn",
+      "file": "questions/party-works-memphis-tn.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/party-works-memphis-tn.html",
+      "reason": "28 Dec 2026: chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+    },
+    {
+      "from": "/questions/party-room-rentals-near-me",
+      "file": "questions/party-room-rentals-near-me.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/party-room-rentals-near-me.html",
+      "reason": "28 Dec 2026: chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+    },
+    {
+      "from": "/questions/spa-party-near-me",
+      "file": "questions/spa-party-near-me.html",
+      "to": "/services/party-decor-memphis",
+      "kept_at": "data/retired_pages/questions/spa-party-near-me.html",
+      "reason": "28 Dec 2026: chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+    },
+    {
+      "from": "/questions/princess-rental-for-birthday-party-near-me",
+      "file": "questions/princess-rental-for-birthday-party-near-me.html",
+      "to": "/services/birthday-party-planner-memphis",
+      "kept_at": "data/retired_pages/questions/princess-rental-for-birthday-party-near-me.html",
+      "reason": "28 Dec 2026: chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
     }
   ],
   "retired_sections": [

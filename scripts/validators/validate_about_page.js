@@ -59,6 +59,10 @@ ok(sitemap.includes(`<loc>${DOMAIN}/about</loc>`), `sitemap.xml does not publish
 ok(!/content="[^"]*noindex/i.test(html), `${REL} is noindex; an About page a crawler may not read is not an About page`);
 ok(html.includes(`<link rel="canonical" href="${DOMAIN}/about" />`), `${REL} has no canonical for ${DOMAIN}/about`);
 
+// The service-area line must not promise a page for each city: most city pages are folded.
+ok(/<a href="\/areas\/">/.test(html), `${REL} does not link the service areas`);
+ok(!/each city has its own page/i.test(plain), `${REL} promises a page for each city`);
+
 // the link, on the homepage and on every published page
 const linkRe = /<a\b[^>]*href="\/about(?:\.html|\/)?"[^>]*>/;
 ok(linkRe.test(read('index.html')), 'the homepage does not link to /about');

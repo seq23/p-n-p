@@ -150,9 +150,23 @@ function gridHtml(pk, { links = false, heading = 'h3' } = {}) {
   return `<div class="pkg-grid" data-porch-grid>${pk.seasons.map((s) => seasonHtml(pk, s.key, { links, heading })).join('')}${footLines(pk)}</div>`;
 }
 
-/** The block the installer stamps into porch pages, /pricing and porch articles. */
-function pageBlockHtml(pk) {
-  return `<!--porch-packages--><section class="section" id="porch-packages" data-porch-packages><div class="container"><style>${GRID_CSS}</style><div class="answer-block"><span class="eyebrow">Porch packages</span><h2>Porch decorating packages and prices</h2><p>Four packages for each season: ${tierKeys(pk).map((t) => pk.tiers[t].name).join(', ')}. Pick the look closest to what you want; every package is customized to your porch. <a href="${pk.form.examplesHref}">Price my porch</a>.</p></div>${gridHtml(pk, { links: true })}<p class="btn-row"><a class="btn-primary" href="/request?service=porch#request-form" data-quote-cta="porch-packages">Request a porch quote</a></p></div></section><!--/porch-packages-->`;
+/** The season a page sells (data/offers/porch_packages.json `pageSeasons`), or null for the full grid. */
+const pageSeason = (pk, rel) => (pk.pageSeasons || {})[rel] || null;
+
+/**
+ * The block the installer stamps into porch pages, /pricing and porch articles.
+ * A season page passes its season and shows only that season, with a link to /pricing for the rest.
+ */
+function pageBlockHtml(pk, { season = null } = {}) {
+  const s = season ? seasonOf(pk, season) : null;
+  if (season && !s) throw new Error(`porch-packages: no "${season}" season in data/offers/porch_packages.json`);
+  const names = tierKeys(pk).map((t) => pk.tiers[t].name).join(', ');
+  const title = s ? `${s.short} porch decorating packages and prices` : 'Porch decorating packages and prices';
+  const lead = s ? `Four ${s.short} packages: ${names}.` : `Four packages for each season: ${names}.`;
+  const rest = s ? ' <a href="/pricing#porch-packages">See every porch package and price</a>.' : '';
+  const grid = s ? `<div class="pkg-grid" data-porch-grid>${seasonHtml(pk, s.key, { links: true })}${footLines(pk)}</div>` : gridHtml(pk, { links: true });
+  const ask = s ? `/request?service=porch&season=${s.key}#request-form` : '/request?service=porch#request-form';
+  return `<!--porch-packages--><section class="section" id="porch-packages" data-porch-packages><div class="container"><style>${GRID_CSS}</style><div class="answer-block"><span class="eyebrow">Porch packages</span><h2>${title}</h2><p>${lead} Pick the look closest to what you want; every package is customized to your porch. <a href="${pk.form.examplesHref}">Price my porch</a>.${rest}</p></div>${grid}<p class="btn-row"><a class="btn-primary" href="${ask}" data-quote-cta="porch-packages">Request a porch quote</a></p></div></section><!--/porch-packages-->`;
 }
 
 /** The FAQ "Price my porch" calculator (first block of /faq/#porch). */
@@ -162,21 +176,22 @@ function calculatorHtml(pk) {
   return `<div class="faq-tool" id="porch-picker"><style>${GRID_CSS}</style><h3>Price my porch</h3>${toggle}<p class="pkg-size">${esc(pk.sizeHint)}</p>${gridHtml(pk, { links: true, heading: 'h3' })}${js}</div>`;
 }
 
-/** Service + OfferCatalog JSON-LD: one Offer per season and tier, minPrice from the data. */
-function schemaNode(pk, { domain, url }) {
+/** Service + OfferCatalog JSON-LD: one Offer per season and tier, minPrice from the data. A season page carries its season only. */
+function schemaNode(pk, { domain, url, season = null }) {
+  const seasons = season ? pk.seasons.filter((s) => s.key === season) : pk.seasons;
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    '@id': `${domain}/#porch-packages`,
-    name: 'Porch decorating packages',
+    '@id': `${domain}/#porch-packages${season ? `-${season}` : ''}`,
+    name: season ? `${seasonOf(pk, season).short} porch decorating packages` : 'Porch decorating packages',
     serviceType: 'Seasonal porch decorating',
     provider: { '@id': `${domain}/#business` },
     url,
-    description: `${pk.seasons.map((s) => `${s.name}: ${rangeLine(pk, s.key)}`).join('. ')}. ${pk.bundle.line}`,
+    description: `${seasons.map((s) => `${s.name}: ${rangeLine(pk, s.key)}`).join('. ')}. ${pk.bundle.line}`,
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Porch decorating packages',
-      itemListElement: pk.seasons.map((s) => ({
+      itemListElement: seasons.map((s) => ({
         '@type': 'OfferCatalog',
         name: `${s.name} porch packages`,
         itemListElement: tierKeys(pk).map((t) => ({
@@ -269,6 +284,6 @@ function articleLinksHtml(pk, publishedRels, selfRel, { wrap = true } = {}) {
 
 module.exports = {
   esc, money, fromMoney, fromRange, tierKeys, seasonOf, priceOf, rangeLine, formRangeLines, decorChoices, tierFromAnswer, seasonFromAnswer,
-  cardLine, invoiceLines, seasonHtml, gridHtml, pageBlockHtml, calculatorHtml, schemaNode, requestHref, tierPriceStrings, GRID_CSS,
+  cardLine, invoiceLines, seasonHtml, gridHtml, pageSeason, pageBlockHtml, calculatorHtml, schemaNode, requestHref, tierPriceStrings, GRID_CSS,
   fillTokens, fillEntry, comparisonTable, articleLinksHtml,
 };
