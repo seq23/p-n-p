@@ -9,17 +9,17 @@
   "max_targets": 500,
   "measurement_rule": "Every target carries a source (gsc_export | measured_demand) and a positive measured number. Anything unmeasured is dropped, not kept with a null.",
   "gsc_window": {
-    "start_date": "2026-11-27",
-    "end_date": "2026-12-24",
-    "collected_at": "2026-12-27T16:04:54.680022+00:00"
+    "start_date": "2026-11-28",
+    "end_date": "2026-12-25",
+    "collected_at": "2026-12-28T16:07:04.853467+00:00"
   },
-  "target_count": 35,
+  "target_count": 37,
   "targets_by_source": {
     "measured_demand": 2,
-    "gsc_export": 33
+    "gsc_export": 35
   },
-  "party_planner_family_count": 10,
-  "anchored_to_admitted_route_count": 35,
+  "party_planner_family_count": 11,
+  "anchored_to_admitted_route_count": 37,
   "truth_boundary": "A target query is something this loop intends to observe. Its number is the measurement that admitted it, not evidence of ranking, indexing, surfacing, or citation.",
   "dropped_count": 12,
   "dropped": [
@@ -132,8 +132,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 3,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -152,33 +152,13 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 3,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
       "expected_owned_route": "/services/birthday-party-planner-memphis",
       "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_4598a7e5f584",
-      "query": "engagement party",
-      "source": "gsc_export",
-      "family": "other_measured",
-      "impressions": 3,
-      "clicks": 0,
-      "average_position": 4.333333333333334,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 3,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/",
-      "expected_owned_url": "https://porchandparty901.com/",
       "owned_route_is_admitted": true
     },
     {
@@ -192,13 +172,93 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 2,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
       "expected_owned_route": "/services/party-decor-memphis",
       "expected_owned_url": "https://porchandparty901.com/services/party-decor-memphis",
+      "owned_route_is_admitted": true
+    },
+    {
+      "target_id": "pnp_sq_4598a7e5f584",
+      "query": "engagement party",
+      "source": "gsc_export",
+      "family": "other_measured",
+      "impressions": 2,
+      "clicks": 0,
+      "average_position": 4.5,
+      "measurement": {
+        "metric": "impressions_28d",
+        "value": 2,
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
+      },
+      "intent_class": "commercial",
+      "query_kind": "measured_gsc_query",
+      "expected_owned_route": "/",
+      "expected_owned_url": "https://porchandparty901.com/",
+      "owned_route_is_admitted": true
+    },
+    {
+      "target_id": "pnp_sq_1145d41460e0",
+      "query": "event planners memphis",
+      "source": "gsc_export",
+      "family": "party_planner",
+      "impressions": 2,
+      "clicks": 0,
+      "average_position": 97,
+      "measurement": {
+        "metric": "impressions_28d",
+        "value": 2,
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
+      },
+      "intent_class": "commercial",
+      "query_kind": "measured_gsc_query",
+      "expected_owned_route": "/services/birthday-party-planner-memphis",
+      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "owned_route_is_admitted": true
+    },
+    {
+      "target_id": "pnp_sq_dbcd8e827e2c",
+      "query": "party event planning",
+      "source": "gsc_export",
+      "family": "party_planner",
+      "impressions": 2,
+      "clicks": 0,
+      "average_position": 34.5,
+      "measurement": {
+        "metric": "impressions_28d",
+        "value": 2,
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
+      },
+      "intent_class": "commercial",
+      "query_kind": "measured_gsc_query",
+      "expected_owned_route": "/services/birthday-party-planner-memphis",
+      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
+      "owned_route_is_admitted": true
+    },
+    {
+      "target_id": "pnp_sq_8340e0ac4fc9",
+      "query": "party planner memphis",
+      "source": "gsc_export",
+      "family": "party_planner",
+      "impressions": 2,
+      "clicks": 1,
+      "average_position": 1.5,
+      "measurement": {
+        "metric": "impressions_28d",
+        "value": 2,
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
+      },
+      "intent_class": "commercial",
+      "query_kind": "measured_gsc_query",
+      "expected_owned_route": "/services/birthday-party-planner-memphis",
+      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
       "owned_route_is_admitted": true
     },
     {
@@ -212,8 +272,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -232,8 +292,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -252,8 +312,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -272,8 +332,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -292,8 +352,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -312,8 +372,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -332,8 +392,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -352,8 +412,28 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
+      },
+      "intent_class": "commercial",
+      "query_kind": "measured_gsc_query",
+      "expected_owned_route": "/",
+      "expected_owned_url": "https://porchandparty901.com/",
+      "owned_route_is_admitted": true
+    },
+    {
+      "target_id": "pnp_sq_3e355a210d48",
+      "query": "engagement party rentals",
+      "source": "gsc_export",
+      "family": "other_measured",
+      "impressions": 1,
+      "clicks": 0,
+      "average_position": 1,
+      "measurement": {
+        "metric": "impressions_28d",
+        "value": 1,
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -372,28 +452,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_1145d41460e0",
-      "query": "event planners memphis",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 1,
-      "clicks": 0,
-      "average_position": 98,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -412,8 +472,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -432,33 +492,13 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
       "expected_owned_route": "/",
       "expected_owned_url": "https://porchandparty901.com/",
-      "owned_route_is_admitted": true
-    },
-    {
-      "target_id": "pnp_sq_dbcd8e827e2c",
-      "query": "party event planning",
-      "source": "gsc_export",
-      "family": "party_planner",
-      "impressions": 1,
-      "clicks": 0,
-      "average_position": 32,
-      "measurement": {
-        "metric": "impressions_28d",
-        "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
-      },
-      "intent_class": "commercial",
-      "query_kind": "measured_gsc_query",
-      "expected_owned_route": "/services/birthday-party-planner-memphis",
-      "expected_owned_url": "https://porchandparty901.com/services/birthday-party-planner-memphis",
       "owned_route_is_admitted": true
     },
     {
@@ -472,8 +512,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -492,8 +532,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -512,8 +552,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -532,8 +572,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -552,8 +592,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -572,8 +612,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -592,8 +632,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -612,8 +652,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -632,8 +672,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -652,8 +692,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -672,8 +712,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -692,8 +732,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -712,8 +752,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -732,8 +772,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -752,8 +792,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",
@@ -772,8 +812,8 @@
       "measurement": {
         "metric": "impressions_28d",
         "value": 1,
-        "window": "2026-11-27..2026-12-24",
-        "collected_at": "2026-12-27T16:04:54.680022+00:00"
+        "window": "2026-11-28..2026-12-25",
+        "collected_at": "2026-12-28T16:07:04.853467+00:00"
       },
       "intent_class": "commercial",
       "query_kind": "measured_gsc_query",

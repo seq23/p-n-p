@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "collected_at": "2026-12-27T16:05:46.939178+00:00",
+  "collected_at": "2026-12-28T16:07:56.686846+00:00",
   "site": "sc-domain:porchandparty901.com",
   "sitemap_url": "https://porchandparty901.com/sitemap.xml",
   "state": "REGISTERED",
@@ -11,11 +11,11 @@
     "sitemap": [
       {
         "path": "https://porchandparty901.com/sitemap.xml",
-        "lastSubmitted": "2026-12-27T14:44:43.966Z",
+        "lastSubmitted": "2026-12-28T14:35:00.039Z",
         "isPending": false,
         "isSitemapsIndex": false,
         "type": "sitemap",
-        "lastDownloaded": "2026-12-27T14:45:03.334Z",
+        "lastDownloaded": "2026-12-28T14:35:01.482Z",
         "warnings": "0",
         "errors": "0",
         "contents": [
@@ -32,11 +32,11 @@
     "sitemap": [
       {
         "path": "https://porchandparty901.com/sitemap.xml",
-        "lastSubmitted": "2026-12-27T14:44:43.966Z",
+        "lastSubmitted": "2026-12-28T14:35:00.039Z",
         "isPending": false,
         "isSitemapsIndex": false,
         "type": "sitemap",
-        "lastDownloaded": "2026-12-27T14:45:03.334Z",
+        "lastDownloaded": "2026-12-28T14:35:01.482Z",
         "warnings": "0",
         "errors": "0",
         "contents": [

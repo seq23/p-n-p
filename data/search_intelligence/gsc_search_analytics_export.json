@@ -8,12 +8,21 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-27",
-  "end_date": "2026-12-24",
-  "collected_at": "2026-12-27T16:04:54.680022+00:00",
+  "start_date": "2026-11-28",
+  "end_date": "2026-12-25",
+  "collected_at": "2026-12-28T16:07:04.853467+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
+    {
+      "keys": [
+        "party planner memphis"
+      ],
+      "clicks": 1,
+      "impressions": 2,
+      "ctr": 0.5,
+      "position": 1.5
+    },
     {
       "keys": [
         "party planners near me"
@@ -127,9 +136,18 @@
         "engagement party"
       ],
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 2,
       "ctr": 0,
-      "position": 4.333333333333334
+      "position": 4.5
+    },
+    {
+      "keys": [
+        "engagement party rentals"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 1
     },
     {
       "keys": [
@@ -145,9 +163,9 @@
         "event planners memphis"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 98
+      "position": 97
     },
     {
       "keys": [
@@ -172,9 +190,9 @@
         "party event planning"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 32
+      "position": 34.5
     },
     {
       "keys": [
@@ -317,22 +335,32 @@
       "keys": [
         "https://porchandparty901.com/"
       ],
-      "clicks": 7,
-      "impressions": 110,
-      "ctr": 0.06363636363636363,
-      "position": 11.409090909090908
+      "clicks": 8,
+      "impressions": 113,
+      "ctr": 0.07079646017699115,
+      "position": 12.185840707964601
     },
     {
       "keys": [
         "https://porchandparty901.com/request"
       ],
       "clicks": 0,
-      "impressions": 6,
+      "impressions": 8,
       "ctr": 0,
-      "position": 3.5
+      "position": 2.875
     }
   ],
   "by_query_page": [
+    {
+      "keys": [
+        "party planner memphis",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 1,
+      "impressions": 2,
+      "ctr": 0.5,
+      "position": 1.5
+    },
     {
       "keys": [
         "party planners near me",
@@ -459,9 +487,29 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 3,
+      "impressions": 2,
       "ctr": 0,
-      "position": 4.333333333333334
+      "position": 4.5
+    },
+    {
+      "keys": [
+        "engagement party rentals",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 1
+    },
+    {
+      "keys": [
+        "engagement party rentals",
+        "https://porchandparty901.com/request"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 1
     },
     {
       "keys": [
@@ -479,9 +527,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 98
+      "position": 97
     },
     {
       "keys": [
@@ -509,9 +557,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 1,
+      "impressions": 2,
       "ctr": 0,
-      "position": 32
+      "position": 34.5
     },
     {
       "keys": [
@@ -547,6 +595,16 @@
       "keys": [
         "party planner",
         "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 1
+    },
+    {
+      "keys": [
+        "party planner memphis",
+        "https://porchandparty901.com/request"
       ],
       "clicks": 0,
       "impressions": 1,
@@ -685,9 +743,9 @@
     }
   ],
   "counts": {
-    "by_query": 33,
+    "by_query": 35,
     "by_page": 2,
-    "by_query_page": 35
+    "by_query_page": 39
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
