@@ -942,6 +942,20 @@
           "Amazonbot": 9
         }
       }
+    },
+    "2026-12-28": {
+      "ai_visitors_not_read": "this zone's plan has no referrer field, and the Cloudflare Web Analytics beacon is not on the site (not in the home page, no page loads in 7 days): turn on Web Analytics for porchandparty901.com",
+      "ai_bot_hits": {
+        "total": 83,
+        "by_bot": {
+          "Meta-ExternalAgent": 22,
+          "OAI-SearchBot (ChatGPT search)": 19,
+          "ChatGPT-User (ChatGPT fetch)": 34,
+          "Claude-User": 3,
+          "GPTBot (OpenAI training)": 1,
+          "Amazonbot": 4
+        }
+      }
     }
   }
 }

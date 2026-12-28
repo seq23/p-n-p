@@ -1,20 +1,20 @@
 {
   "schema": "search-loop-week-v1",
-  "week": "2026-W52",
+  "week": "2026-W53",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-27T13:31:52.767Z",
+  "generated_at": "2026-12-28T13:32:44.711Z",
   "state": "off",
   "published": 0,
   "indexed": 0,
   "pace": 0,
   "ai_visitors": 0,
-  "ai_bot_hits": 307,
+  "ai_bot_hits": 359,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
   "merged": 13,
-  "held_by_cap": 20,
+  "held_by_cap": 10,
   "redirected": [],
   "cap": {
     "max_live_pages": 38,
@@ -25,7 +25,9 @@
   "notes": [
     "Search loop is switched off (mode=off)",
     "site config lowers the mode to off",
-    "BUILD skipped: mode=off"
+    "BUILD skipped: mode=off",
+    "CHECK learning: can-be-#1 weight \"neighbour\" 31.5 -> 28.4 (0% of 21 can-be-#1 pages picked on it reached the top 3)",
+    "CHECK learning: can-be-#1 weight \"unanswered\" 27 -> 24.3 (0% of 21 can-be-#1 pages picked on it reached the top 3)"
   ],
   "lanes": {
     "ratio": {
@@ -45,8 +47,8 @@
       "hit_rate": 0
     },
     "weights": {
-      "neighbour": 31.5,
-      "unanswered": 27,
+      "neighbour": 28.4,
+      "unanswered": 24.3,
       "weak_top10": 40,
       "demand": 10
     },
@@ -64,6 +66,20 @@
         "from": 30,
         "to": 27,
         "why": "0% of 5 can-be-#1 pages picked on it reached the top 3"
+      },
+      {
+        "week": "2026-W53",
+        "signal": "neighbour",
+        "from": 31.5,
+        "to": 28.4,
+        "why": "0% of 21 can-be-#1 pages picked on it reached the top 3"
+      },
+      {
+        "week": "2026-W53",
+        "signal": "unanswered",
+        "from": 27,
+        "to": 24.3,
+        "why": "0% of 21 can-be-#1 pages picked on it reached the top 3"
       }
     ],
     "competition": "ok: 15 top-10 read(s) via brave"
@@ -115,5 +131,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/52116011213"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/52305521413"
 }

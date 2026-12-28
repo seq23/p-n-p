@@ -1,9 +1,9 @@
 {
   "schema": "search-loop-lane-weights-v1",
-  "week": "2026-W52",
+  "week": "2026-W53",
   "weights": {
-    "neighbour": 31.5,
-    "unanswered": 27,
+    "neighbour": 28.4,
+    "unanswered": 24.3,
     "weak_top10": 40,
     "demand": 10
   },
@@ -21,6 +21,20 @@
       "from": 30,
       "to": 27,
       "why": "0% of 5 can-be-#1 pages picked on it reached the top 3"
+    },
+    {
+      "week": "2026-W53",
+      "signal": "neighbour",
+      "from": 31.5,
+      "to": 28.4,
+      "why": "0% of 21 can-be-#1 pages picked on it reached the top 3"
+    },
+    {
+      "week": "2026-W53",
+      "signal": "unanswered",
+      "from": 27,
+      "to": 24.3,
+      "why": "0% of 21 can-be-#1 pages picked on it reached the top 3"
     }
   ]
 }
