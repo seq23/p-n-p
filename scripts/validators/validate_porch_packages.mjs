@@ -160,6 +160,8 @@ for (const rel of pk.pages) {
   const html = fs.readFileSync(abs, 'utf8');
   pagesChecked += 1;
   const season = (pk.pageSeasons || {})[rel] || null;
+  // January takedown is included in every Christmas package (porch_packages.json keepDecorWhy): the page may not sell it as an extra.
+  if (season === 'christmas' && /take-?down (is )?optional|optional take-?down/i.test(html)) fail(`${rel}: calls takedown optional; January takedown is included in every Christmas package`);
   const pageOffers = season ? offers.filter((o) => o.s.key === season) : offers;
   if (!html.includes(PP.pageBlockHtml(pk, { season }))) fail(`${rel}: the porch package grid is missing or stale (run node scripts/install_porch_packages.js)`);
   if (applyPorchPackages(html, rel, pk, services.domain) !== html) fail(`${rel}: the porch packages block or schema is stale`);

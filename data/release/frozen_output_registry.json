@@ -115,9 +115,9 @@
       "route": "/services/christmas-porch-decorating",
       "rendered_file": "services/christmas-porch-decorating.html",
       "state": "FROZEN",
-      "accepted_sha256": "ba6c47e3c0ac537cdc51e799e94370bf73dc172f050f94bccbed13a47e6d74e0",
-      "cache_file": "data/release/frozen_accepted_outputs/ba6c47e3c0ac537cdc51e799e94370bf73dc172f050f94bccbed13a47e6d74e0.html.gz",
-      "cache_sha256": "8e1786700f184f8e65f4484d7b0cc5f73e1bd37c0b935bf0d5b3115599bf61b3",
+      "accepted_sha256": "3c523efd4c960d35550d0d121da2e4becc1e69b49310aa5a007ff657cd056401",
+      "cache_file": "data/release/frozen_accepted_outputs/3c523efd4c960d35550d0d121da2e4becc1e69b49310aa5a007ff657cd056401.html.gz",
+      "cache_sha256": "8db6229600ef497375337b5d01fa043e2e27a4a527e3cae97275c563aa50e8ed",
       "accepted_at": "2026-07-24"
     },
     {
