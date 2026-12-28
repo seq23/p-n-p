@@ -40,7 +40,7 @@ const lowHigh = (season, pk) => {
 function rangeLine(pk, seasonKey) {
   const s = seasonOf(pk, seasonKey);
   const [lo, hi] = lowHigh(s, pk);
-  return `from ${fromMoney(lo)} (most ${s.rangeNoun} ${fromRange(lo, hi)})`;
+  return `from ${fromMoney(lo)} (most ${s.rangeNoun} ${fromRange(lo, hi)})${s.priceNote ? `, ${s.priceNote}` : ''}`;
 }
 /** ["Fall / Halloween: from $LOW (most fall porches $LOW–$HIGH)", ...] */
 const formRangeLines = (pk) => pk.seasons.map((s) => `${s.name}: ${rangeLine(pk, s.key)}`);
@@ -80,7 +80,8 @@ function cardLine(pk, { season: seasonAnswer, decor: decorAnswer, both } = {}) {
   if (!label) return '';
   let out = label;
   if (tk) {
-    const from = sk ? `, from ${fromMoney(priceOf(pk, sk, tk))}` : '';
+    const note = sk ? seasonOf(pk, sk).priceNote : '';
+    const from = sk ? `, from ${fromMoney(priceOf(pk, sk, tk))}${note ? `, ${note}` : ''}` : '';
     out += ` · picturing ${pk.tiers[tk].picturing} (${pk.tiers[tk].name}${from})`;
   } else if (decorAnswer) out += ' · not sure yet how much decor';
   if (both) out += ` · ${pk.bundle.checkbox.toLowerCase()}: ${pk.bundle.percentOff}% off the ${seasonOf(pk, pk.bundle.appliesTo).short} package`;
@@ -121,12 +122,31 @@ function invoiceLines(pk, { season: seasonAnswer, decor: decorAnswer, both } = {
   return { lines, warnings };
 }
 
+/** True when a season in this request has our decor to take back (porch_packages.json `takedownRequired`). */
+function takedownRequired(pk, { season: seasonAnswer, both } = {}) {
+  const sk = seasonFromAnswer(pk, seasonAnswer);
+  if (!sk) return false;
+  return (both ? [sk, otherSeason(pk, sk)] : [sk]).some((k) => Boolean(k && seasonOf(pk, k).takedownRequired));
+}
+
+/** The keep-the-decor add-on lines, one per tier of every season that offers it. */
+const keepDecorLines = (pk) => pk.seasons.filter((s) => s.keepDecorLine).flatMap((s) => tierKeys(pk).filter((t) => s.tiers[t].keepDecor).map((t) => ({
+  description: `${s.keepDecorLine}: ${pk.tiers[t].name} package`,
+  qty: 1,
+  unit_cents: Math.round(s.tiers[t].keepDecor * 100),
+  note: 'The decor stays with you, so there is no takedown fee.',
+  refundable: 0,
+})));
+
+/** Is this invoice line a keep-the-decor add-on? (Our own label from the data, not the customer's words.) */
+const isKeepDecorLine = (pk, line) => pk.seasons.some((s) => s.keepDecorLine && String((line && line.description) || '').trim().toLowerCase().startsWith(s.keepDecorLine.toLowerCase()));
+
 // ---- Markup -------------------------------------------------------------------------
 
 const GRID_CSS = `.pkg-grid{margin:18px 0}.pkg-season{margin:0 0 22px}.pkg-season h3{margin:0 0 4px}.pkg-covers{margin:0 0 12px;color:#6b5c52}
 .pkg-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}@media(max-width:900px){.pkg-tiers{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.pkg-tiers{grid-template-columns:1fr}}
 .pkg-tier{background:#fff;border:1px solid #e8dfd4;border-top:4px solid #c2410c;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}.pkg-tier h4{margin:0;font-size:1.2rem}
-.pkg-price{margin:0;font-size:1.5rem;font-weight:700;color:#9a3412}.pkg-incl{margin:0;flex:1}.pkg-request{display:inline-block;margin-top:6px;font-weight:600;color:#9a3412}
+.pkg-price{margin:0;font-size:1.5rem;font-weight:700;color:#9a3412}.pkg-note{display:block;font-size:.95rem;line-height:1.35;color:#5b4a3f}.pkg-incl{margin:0;flex:1}.pkg-request{display:inline-block;margin-top:6px;font-weight:600;color:#9a3412}
 .pkg-custom,.pkg-addons,.pkg-bundle,.pkg-estimate,.pkg-size{margin:8px 0}.pkg-bundle{font-weight:700}.pkg-estimate{color:#6b5c52}
 .pkg-toggle{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0 0 12px}.pkg-toggle legend{font-weight:600;margin-bottom:6px}.pkg-toggle label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid #c9b8a8;border-radius:999px;cursor:pointer;background:#fff}
 .pkg-toggle input{accent-color:#c2410c;width:20px;height:20px}`;
@@ -138,12 +158,12 @@ const requestHref = (pk, seasonKey, tierKey) => `/request?service=porch&season=$
 function seasonHtml(pk, seasonKey, { links = false, heading = 'h3' } = {}) {
   const s = seasonOf(pk, seasonKey);
   const H = heading; const T = heading === 'h2' ? 'h3' : 'h4';
-  const tiers = tierKeys(pk).map((t) => `<article class="pkg-tier" data-tier="${t}"><${T}>${esc(pk.tiers[t].name)}</${T}><p class="pkg-price">${esc(fromMoney(s.tiers[t].from))}</p><p class="pkg-incl">${esc(s.tiers[t].includes)}</p>${links ? `<a class="pkg-request" href="${requestHref(pk, s.key, t)}" data-quote-cta="porch-package">Request this package</a>` : ''}</article>`).join('');
+  const tiers = tierKeys(pk).map((t) => `<article class="pkg-tier" data-tier="${t}"><${T}>${esc(pk.tiers[t].name)}</${T}><p class="pkg-price">${esc(fromMoney(s.tiers[t].from))}${s.priceNote ? `<span class="pkg-note">${esc(s.priceNote)}</span>` : ''}</p><p class="pkg-incl">${esc(s.tiers[t].includes)}</p>${links ? `<a class="pkg-request" href="${requestHref(pk, s.key, t)}" data-quote-cta="porch-package">Request this package</a>` : ''}</article>`).join('');
   return `<div class="pkg-season" data-season="${s.key}"><${H}>${esc(s.name)} porch packages</${H}><p class="pkg-covers">${esc(s.covers)}. Prices are from-prices.</p><div class="pkg-tiers">${tiers}</div><p class="pkg-custom">${esc(s.customLine)}</p></div>`;
 }
 
 /** The lines under the seasons, the same everywhere. */
-const footLines = (pk) => `<p class="pkg-addons">${esc(pk.addOns.line)}</p><p class="pkg-bundle">${esc(pk.bundle.line)}</p><p class="pkg-estimate">${esc(pk.estimateLine)} ${esc(pk.finalQuoteLine)}</p>`;
+const footLines = (pk, season = null) => `<p class="pkg-addons">${esc((season && season.addOnsLine) || pk.addOns.line)}</p><p class="pkg-bundle">${esc(pk.bundle.line)}</p><p class="pkg-estimate">${esc(pk.estimateLine)} ${esc(pk.finalQuoteLine)}</p>`;
 
 /** The full grid: both seasons + the shared lines. */
 function gridHtml(pk, { links = false, heading = 'h3' } = {}) {
@@ -164,7 +184,7 @@ function pageBlockHtml(pk, { season = null } = {}) {
   const title = s ? `${s.short} porch decorating packages and prices` : 'Porch decorating packages and prices';
   const lead = s ? `Four ${s.short} packages: ${names}.` : `Four packages for each season: ${names}.`;
   const rest = s ? ' <a href="/pricing#porch-packages">See every porch package and price</a>.' : '';
-  const grid = s ? `<div class="pkg-grid" data-porch-grid>${seasonHtml(pk, s.key, { links: true })}${footLines(pk)}</div>` : gridHtml(pk, { links: true });
+  const grid = s ? `<div class="pkg-grid" data-porch-grid>${seasonHtml(pk, s.key, { links: true })}${footLines(pk, s)}</div>` : gridHtml(pk, { links: true });
   const ask = s ? `/request?service=porch&season=${s.key}#request-form` : '/request?service=porch#request-form';
   return `<!--porch-packages--><section class="section" id="porch-packages" data-porch-packages><div class="container"><style>${GRID_CSS}</style><div class="answer-block"><span class="eyebrow">Porch packages</span><h2>${title}</h2><p>${lead} Pick the look closest to what you want; every package is customized to your porch. <a href="${pk.form.examplesHref}">Price my porch</a>.${rest}</p></div>${grid}<p class="btn-row"><a class="btn-primary" href="${ask}" data-quote-cta="porch-packages">Request a porch quote</a></p></div></section><!--/porch-packages-->`;
 }
@@ -197,7 +217,7 @@ function schemaNode(pk, { domain, url, season = null }) {
         itemListElement: tierKeys(pk).map((t) => ({
           '@type': 'Offer',
           name: `${s.short} ${pk.tiers[t].name} porch package`,
-          description: s.tiers[t].includes,
+          description: `${s.tiers[t].includes}${s.priceNote ? ` ${s.priceNote.charAt(0).toUpperCase()}${s.priceNote.slice(1)}.` : ''}`,
           url: `${domain}${requestHref(pk, s.key, t).replace(/#.*$/, '')}`,
           priceCurrency: pk.currency,
           priceSpecification: { '@type': 'PriceSpecification', minPrice: s.tiers[t].from, priceCurrency: pk.currency },
@@ -284,6 +304,6 @@ function articleLinksHtml(pk, publishedRels, selfRel, { wrap = true } = {}) {
 
 module.exports = {
   esc, money, fromMoney, fromRange, tierKeys, seasonOf, priceOf, rangeLine, formRangeLines, decorChoices, tierFromAnswer, seasonFromAnswer,
-  cardLine, invoiceLines, seasonHtml, gridHtml, pageSeason, pageBlockHtml, calculatorHtml, schemaNode, requestHref, tierPriceStrings, GRID_CSS,
+  cardLine, invoiceLines, takedownRequired, keepDecorLines, isKeepDecorLine, seasonHtml, gridHtml, pageSeason, pageBlockHtml, calculatorHtml, schemaNode, requestHref, tierPriceStrings, GRID_CSS,
   fillTokens, fillEntry, comparisonTable, articleLinksHtml,
 };

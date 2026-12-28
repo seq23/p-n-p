@@ -2044,7 +2044,12 @@ const EDITOR_JS = `
   var cl=document.getElementById('add-close');if(cl)cl.addEventListener('click',function(){closeMenu();if(opener)opener.focus();});
   document.getElementById('add-line').addEventListener('click',function(){addLine('',null);});
   form.addEventListener('click',function(e){var q=e.target.closest('[data-quick]');if(!q)return;
-    if(q.hasAttribute('data-q-porch')){var ps=form.querySelector('[data-porch-pick]'),po=ps&&ps.options[ps.selectedIndex];if(!po||!po.value)return;addLine(po.value,po.getAttribute('data-price'),{note:po.getAttribute('data-note')||''});q.closest('details').open=false;return;}
+    if(q.hasAttribute('data-q-porch')){var ps=form.querySelector('[data-porch-pick]'),po=ps&&ps.options[ps.selectedIndex];if(!po||!po.value)return;var lineEls=function(test){return [].slice.call(list.querySelectorAll('[data-line]')).filter(function(el){return test(el.querySelector('[name=line_desc]').value.trim());});};
+      var isTd=function(v){return v.toLowerCase().indexOf('takedown')===0;},keepNames=[].slice.call(ps.options).filter(function(o){return o.hasAttribute('data-keeps');}).map(function(o){return o.value;});
+      addLine(po.value,po.getAttribute('data-price'),{note:po.getAttribute('data-note')||''});
+      if(po.hasAttribute('data-drops-takedown')){lineEls(isTd).forEach(function(el){el.remove();});recalc();}
+      else if(po.hasAttribute('data-takedown')&&!lineEls(isTd).length&&!lineEls(function(v){return keepNames.indexOf(v)>=0;}).length){addLine('Takedown',po.getAttribute('data-takedown'),{note:po.getAttribute('data-takedown-note'),quiet:true});}
+      q.closest('details').open=false;return;}
     if(q.hasAttribute('data-q-game')){var sel=form.querySelector('[data-quick-game-pick]'),opt=sel&&sel.options[sel.selectedIndex];if(!opt||opt.disabled)return;var name=opt.value,comp=form.querySelector('[data-quick-comp]').checked;
       var n=Number(q.getAttribute('data-base'))+[].slice.call(list.querySelectorAll('[name=line_desc]')).filter(function(i){return /^Extra game: /.test(i.value);}).length+1;
       addLine('Extra game: '+name,comp?'0.00':q.getAttribute('data-price'),{note:comp?'free':''});
@@ -2252,7 +2257,7 @@ function addMenu(q) {
       <div style="margin-top:8px"><button type="button" class="btn" data-quick data-q-game data-price="${d(q.extraGameCents)}" data-base="${Number(q.baseCount) || 0}"${tip('ed.qAddGame')}>Add this game</button></div>`
     : '<p class="muted" style="margin:0">Book the pickup and return days first: then the free games show here.</p>'}</div></details>` : '';
   const porch = q && q.porch && q.porch.length ? `<details class="qporch" data-quick-porch><summary class="addopt"${tip('ed.qPorch')}><span class="ai" aria-hidden="true">🎃</span><span><b>A porch package</b><small>Pick from your price list</small></span></summary><div class="qgamebox">
-      <label for="qp">Which package</label><select id="qp" data-porch-pick${tip('ed.qPorchPick')}>${q.porch.map((p) => `<option value="${esc(p.description)}" data-price="${d(p.unit_cents)}" data-note="${esc(p.note || '')}">${esc(p.description)} · ${esc(money(p.unit_cents))}</option>`).join('')}</select>
+      <label for="qp">Which package</label><select id="qp" data-porch-pick${tip('ed.qPorchPick')}>${q.porch.map((p) => `<option value="${esc(p.description)}" data-price="${d(p.unit_cents)}" data-note="${esc(p.note || '')}"${p.takedown && q.porchTakedown ? ` data-takedown="${d(q.porchTakedown.cents)}" data-takedown-note="${esc(q.porchTakedown.note)}"` : ''}${p.keeps ? ` data-keeps${q.porchTakedown && q.porchTakedown.keepDrops ? ' data-drops-takedown' : ''}` : ''}>${esc(p.description)} · ${esc(money(p.unit_cents))}</option>`).join('')}</select>
       <div style="margin-top:8px"><button type="button" class="btn" data-quick data-q-porch${tip('ed.qAddPorch')}>Add this package</button></div></div></details>` : '';
   return `<div class="addwrap" data-quick-adds>${act(`<button type="button" class="btn primary addbig" id="add-open" aria-expanded="false" aria-controls="add-menu"${tip('ed.addSomething')}>＋ Add something to this invoice</button>`, 'ed.addSomething')}
     <div class="addmenu" id="add-menu" data-add-menu hidden><p class="addq">What do you want to add?</p>

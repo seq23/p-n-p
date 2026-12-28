@@ -25,7 +25,8 @@ import { PRICE_TABLE, TRACK_TABLE, CONTACT } from './prices.mjs';
 import { renderInvoicePdf, textMessage } from './pdf.mjs';
 import { agreementsOn, agreementsReady, linkToSend, markOpened, closeLink, cardStates, cardState, loadAgreement, agreementPdf } from './agreement.mjs';
 import { keepSentCopy, sentCopies, sentCopy, sentFile } from './sent-copies.mjs';
-import { prefillLines, porchPrefill, isRentalInvoice, isRoomSetup } from './pricing.mjs';
+import PP from '../../scripts/lib/porch_packages.js';
+import { prefillLines, porchPrefill, porchTakedownLine, isRentalInvoice, isRoomSetup } from './pricing.mjs';
 import { pickupNote, businessDelivery, withPermission } from './invoice-note.mjs';
 import { renderInvoiceEmail, paymentStatus } from './email.mjs';
 import * as V from './views.mjs';
@@ -320,14 +321,22 @@ async function dashboard(env, url) {
 // The invoice editor's quick-add buttons (owner-approved 19 Oct 2026): the prices come from
 // data/offers/services.json invoiceQuickAdds; on a rental, the games free for its whole pickup ->
 // return span (extra-games.mjs), booked ones shown as not free.
-async function quickAddsFor(env, key, lines) {
+async function quickAddsFor(env, key, lines, { sent = false } = {}) {
   const q = SERVICES_DATA.invoiceQuickAdds || {};
   // "A porch package" in ＋ Add something: every season x tier at its package minimum, the same
   // line the porch prefill writes (porch_packages.js invoiceLines).
   const pkg = PRICE_TABLE.porchPackages;
-  const porch = pkg ? pkg.seasons.flatMap((x) => pkg.tierOrder.map((t) => porchPrefill({ porchSeason: x.key, porchDecor: t }, PRICE_TABLE).lines[0]).filter(Boolean)) : [];
+  // Adding a Christmas package adds its takedown line; adding "keep the decor" takes it off.
+  const porch = pkg ? pkg.seasons.flatMap((x) => pkg.tierOrder.map((t) => {
+    const line = porchPrefill({ porchSeason: x.key, porchDecor: t }, PRICE_TABLE).lines[0];
+    return line && { ...line, takedown: Boolean(x.takedownRequired) };
+  }).filter(Boolean)).concat(PP.keepDecorLines(pkg).map((l) => ({ ...l, keeps: true }))) : [];
   const out = { deliveryCents: Math.round(Number(q.deliveryFee || 0) * 100), extraGameCents: Math.round(Number(q.extraGame || 0) * 100), rental: false, games: [], span: '', baseCount: 0, porch };
   const request = key ? await findRequest(env, key) : null;
+  // Never on a sent invoice, nor for a request from before the fee: she types the line herself there.
+  const early = request && request.submittedAt && String(request.submittedAt).slice(0, 10) < PRICE_TABLE.porchTakedownFrom;
+  const fee = porchTakedownLine(PRICE_TABLE);
+  if (!sent && !early) out.porchTakedown = { cents: fee.unit_cents, note: fee.note, keepDrops: !(request && (request.services || []).includes('party')) };
   // "Room setup presets" (owner, 25 Oct 2026): offered when the request is a room setup or the
   // invoice already carries a room setup preset line (services.json roomSetupPresets).
   const presets = PRICE_TABLE.roomSetupPresets || [];
@@ -1427,7 +1436,7 @@ async function routeAdmin(context) {
         const settings = await getSettings(env.DB);
         const pay = paymentStatus(settings);
         const agree = await agreeEditor(env, settings, loaded.invoice, loaded.lines);
-        const quick = await quickAddsFor(env, loaded.invoice.request_key, loaded.lines);
+        const quick = await quickAddsFor(env, loaded.invoice.request_key, loaded.lines, { sent: Boolean(loaded.invoice.sent_at) });
         return htmlResponse(V.invoiceEditorPage({ invoice: { ...loaded.invoice, pay_plan: payPlanOf(loaded.invoice, invoiceTotal(loaded.lines)) }, lines: loaded.lines, request: null,
           action: `/admin/invoices/${id}`, title: `Change invoice for ${V.firstName(loaded.invoice.customer_name)}`, pay, mode: 'edit', quick, agree, backHref: loaded.invoice.request_key ? `/admin/#c-${b64urlText(loaded.invoice.request_key)}` : '/admin/' }));
       }

@@ -55,6 +55,9 @@ export function buildPriceTable(source, services, porchPackages = null) {
     })),
     damageDepositCents: cents(games.damageDeposit),
     takedownCents: cents(takedown.fromPrice),
+    // Requests sent from this day draft the takedown fee on a porch whose decor goes back with us
+    // (owner, 28 Dec 2026). Earlier requests were told it was part of the price and keep that.
+    porchTakedownFrom: String(takedown.christmasFeeFrom || ''),
     // The rental invoice note's phone (invoice-note.mjs rentalNote words it per invoice).
     pickupPhone: String(pickup.phone || ''),
     pickupPlace: String(pickup.place || '').split(',')[0],
@@ -265,7 +268,26 @@ export function prefillLines(request, table) {
       lines.push({ description: 'Takedown', qty: 1, unit_cents: table.takedownCents, note: '', refundable: 0, auto: 'takedown' });
     }
   }
+  // Christmas porch decor is ours and goes back with us, so its takedown is not a choice: the draft
+  // carries the one takedown fee (owner, 28 Dec 2026). Fall decor is the customer's: asked only.
+  if (porch.lines.length && porchFeeDue(request, table) && !lines.some(isTakedownLine)) lines.push(porchTakedownLine(table));
   return lines;
+}
+
+const porchDecorGoesBack = (request, table) => Boolean(table.porchPackages && request && request.porchSeason
+  && PP.takedownRequired(table.porchPackages, { season: request.porchSeason, both: request.porchBoth }));
+const askedBeforeFee = (request, table) => Boolean(request.submittedAt) && String(request.submittedAt).slice(0, 10) < table.porchTakedownFrom;
+const porchFeeDue = (request, table) => porchDecorGoesBack(request, table) && !askedBeforeFee(request, table);
+
+export const isTakedownLine = (l) => String((l && l.description) || '').trim().toLowerCase().startsWith('takedown');
+export const porchTakedownLine = (table) => ({ description: 'Takedown', qty: 1, unit_cents: table.takedownCents, note: 'January takedown: the Christmas decor goes back with us.', refundable: 0, auto: 'takedown' });
+
+// A rebuilt draft never charges takedown twice: a takedown line she kept by hand stands, and a
+// keep-the-decor line means there is nothing to take down (a party's takedown stays).
+export function reconcilePorchTakedown(fresh, kept, request, table) {
+  const keeps = table.porchPackages && (kept || []).some((l) => PP.isKeepDecorLine(table.porchPackages, l));
+  const drop = (kept || []).some(isTakedownLine) || (keeps && !(request.services || []).includes('party'));
+  return drop ? fresh.filter((l) => !isTakedownLine(l)) : fresh;
 }
 
 function roomPresetsOf(services, cents) {
@@ -369,7 +391,9 @@ export function orderDepositCents(lines, table) {
 // The porch package lines (and any warnings) for a request; empty without a package season.
 export function porchPrefill(request, table) {
   if (!table.porchPackages || !request || !request.porchSeason) return { lines: [], warnings: [] };
-  return PP.invoiceLines(table.porchPackages, { season: request.porchSeason, decor: request.porchDecor, both: request.porchBoth });
+  const out = PP.invoiceLines(table.porchPackages, { season: request.porchSeason, decor: request.porchDecor, both: request.porchBoth });
+  if (out.lines.length && porchDecorGoesBack(request, table) && askedBeforeFee(request, table)) out.warnings.push('They asked before the January takedown had its own price, when it was part of the package, so no takedown line was added. Add one only if you told them about the fee.');
+  return out;
 }
 
 // A rental invoice is one with any line from the rentals price table: an item,
