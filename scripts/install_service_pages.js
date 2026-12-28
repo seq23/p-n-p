@@ -33,6 +33,9 @@ const HERO_DIV_RE = /<div><span class="eyebrow">[^<]*<\/span><h1>[\s\S]*?<\/h1>[
 const FAQ_LD_RE = /<script type="application\/ld\+json">\{"@context":"https:\/\/schema.org","@type":"FAQPage"[\s\S]*?<\/script>/;
 const CTA = '<section class="section cta-band">';
 const DATES_RE = /<p class="page-dates" data-page-dates>[\s\S]*?<\/p>/;
+// The link to a folded answer at the top of a hub (scripts/install_hub_folds.js). It sits inside
+// what HERO_RE replaces, so it is carried across like the date line.
+const JUMP_RE = /<!--hub-jump-->[\s\S]*?<!--\/hub-jump-->/;
 
 function must(cond, msg) { if (!cond) throw new Error(msg); }
 
@@ -58,6 +61,7 @@ function servicePage(p, html) {
   // otherwise re-installing a committed page drops it and
   // validate:service-pages reads the page as drifted from a fresh install.
   const dates = html.match(DATES_RE);
+  const jump = html.match(JUMP_RE);
   if (HERO_RE.test(html)) html = html.replace(HERO_RE, () => SP.heroBlock(p));
   else {
     const m = html.match(HERO_DIV_RE);
@@ -87,6 +91,10 @@ function servicePage(p, html) {
   // 4. FAQPage JSON-LD = the visible FAQ.
   must(FAQ_LD_RE.test(html), `${rel}: no FAQPage JSON-LD to replace`);
   html = html.replace(FAQ_LD_RE, () => `<script type="application/ld+json">${JSON.stringify(SP.faqJsonLd(p))}</script>`);
+  if (jump && !JUMP_RE.test(html)) {
+    must(html.includes('<!--first-photo-->'), `${rel}: the jump link could not be put back before the first photo`);
+    html = html.replace('<!--first-photo-->', () => `${jump[0]}<!--first-photo-->`);
+  }
   // 5. The price-tool line under the hero buttons (scripts/lib/site_chrome.js), which the hero
   // re-render above drops; the chrome pass puts it in the same place.
   return require('./lib/site_chrome').withPriceTools(html, rel);
