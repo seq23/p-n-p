@@ -122,6 +122,11 @@ function invoiceLines(pk, { season: seasonAnswer, decor: decorAnswer, both } = {
   return { lines, warnings };
 }
 
+// The answer the request form stamps on a porch request it priced with the takedown fee. A site
+// request without it was sent when the site still said January takedown was included, so it keeps
+// that, whatever day the new form went live.
+const TAKEDOWN_TOLD_LABEL = 'January takedown fee';
+
 /** True when a season in this request has our decor to take back (porch_packages.json `takedownRequired`). */
 function takedownRequired(pk, { season: seasonAnswer, both } = {}) {
   const sk = seasonFromAnswer(pk, seasonAnswer);
@@ -304,6 +309,6 @@ function articleLinksHtml(pk, publishedRels, selfRel, { wrap = true } = {}) {
 
 module.exports = {
   esc, money, fromMoney, fromRange, tierKeys, seasonOf, priceOf, rangeLine, formRangeLines, decorChoices, tierFromAnswer, seasonFromAnswer,
-  cardLine, invoiceLines, takedownRequired, keepDecorLines, isKeepDecorLine, seasonHtml, gridHtml, pageSeason, pageBlockHtml, calculatorHtml, schemaNode, requestHref, tierPriceStrings, GRID_CSS,
+  cardLine, invoiceLines, TAKEDOWN_TOLD_LABEL, takedownRequired, keepDecorLines, isKeepDecorLine, seasonHtml, gridHtml, pageSeason, pageBlockHtml, calculatorHtml, schemaNode, requestHref, tierPriceStrings, GRID_CSS,
   fillTokens, fillEntry, comparisonTable, articleLinksHtml,
 };

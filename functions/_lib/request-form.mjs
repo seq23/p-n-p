@@ -286,7 +286,10 @@ export function validateSubmission(fields, { offers, table, today, file = null }
   if (String(fields.agree || '') !== 'yes') errors.agree = 'Please tick the box to agree to our Rules & Responsibilities and Terms & Conditions.';
   for (const k of ['porch_takedown', 'party_takedown']) if (fields[k]) clean.takedown_plan = TAKEDOWN_PLAN[String(fields[k])] || clean.takedown_plan;
   // A Christmas porch's takedown is ours to do whatever the radio said: the decor goes back with us.
-  if (clean.porch_season && PP.takedownRequired(table.porchPackages, { season: clean.porch_season, both: Boolean(clean.porch_both) })) clean.takedown_plan = 'scheduled';
+  if (clean.porch_season && PP.takedownRequired(table.porchPackages, { season: clean.porch_season, both: Boolean(clean.porch_both) })) {
+    clean.takedown_plan = 'scheduled';
+    answers.push({ group: 'decor', label: PP.TAKEDOWN_TOLD_LABEL, value: 'Shown on the request form' });
+  }
   return { errors, answers, clean };
 }
 

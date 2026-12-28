@@ -160,8 +160,8 @@ for (const rel of pk.pages) {
   const html = fs.readFileSync(abs, 'utf8');
   pagesChecked += 1;
   const season = (pk.pageSeasons || {})[rel] || null;
-  // January takedown is included in every Christmas package (porch_packages.json keepDecorWhy): the page may not sell it as an extra.
-  if (season === 'christmas' && /take-?down (is )?optional|optional take-?down/i.test(html)) fail(`${rel}: calls takedown optional; January takedown is included in every Christmas package`);
+  // Every Christmas porch pays the January takedown unless the decor is kept (owner, 28 Dec 2026): never "optional", never "included".
+  if (season === 'christmas' && /take-?down (is )?optional|optional take-?down|january take-?down,? (is )?(included|free)/i.test(html)) fail(`${rel}: calls the Christmas takedown optional or included; it is a fee on every Christmas porch unless the decor is kept`);
   const pageOffers = season ? offers.filter((o) => o.s.key === season) : offers;
   if (!html.includes(PP.pageBlockHtml(pk, { season }))) fail(`${rel}: the porch package grid is missing or stale (run node scripts/install_porch_packages.js)`);
   if (applyPorchPackages(html, rel, pk, services.domain) !== html) fail(`${rel}: the porch packages block or schema is stale`);
@@ -249,6 +249,106 @@ const pre = await s.RS.handleRequestPage({ request: new Request('https://porchan
 const preHtml = await pre.text();
 if (!/name="porch_season" value="Christmas &amp; holidays" checked/.test(preHtml) || !/name="porch_decor" value="grand" checked/.test(preHtml) || !/name="service" value="porch" checked/.test(preHtml)) fail('"Request this package" (/request?season=christmas&decor=grand) does not preselect porch, the season and the answer');
 
+// ---- 5b. the Christmas takedown on drafts and invoices (owner, 28 Dec 2026) --------
+// "make it so that all porches are a $75 takedown fee even christmas". Christmas decor is ours
+// and goes back with us, so its draft carries the $75 line once. Fall decor is the customer's
+// (asked only). Keep-the-decor leaves nothing to take down. Earlier requests and sent invoices keep
+// what they were told.
+{
+  const { rebuildAutoDraft } = await mod('functions/_lib/auto-draft.mjs');
+  const xmas = 'Christmas & holidays';
+  let n = 0;
+  const ask = async (fields) => {
+    n += 1;
+    const r = await s.siteRequest({ service: 'porch', porch_season: xmas, porch_decor: 'classic', name: `Takedown Test ${n}`, email: `takedown${n}@example.test`, phone: `901-555-02${String(n).padStart(2, '0')}`, location: 'Germantown', event_date: plus(20), ...fields });
+    if (r.status !== 303 || !r.row) { fail(`takedown test ${n}: the request did not go through (${r.status}) ${text(r.text).slice(0, 200)}`); return null; }
+    return r.row.request_key;
+  };
+  const draft = async (key) => {
+    const inv = await s.one('SELECT * FROM invoices WHERE request_key = ?1 ORDER BY id DESC LIMIT 1', key);
+    const lines = inv ? await s.all('SELECT * FROM invoice_lines WHERE invoice_id = ?1 ORDER BY position, id', inv.id) : [];
+    const takedown = lines.filter((l) => /^takedown/i.test(l.description));
+    const total = lines.reduce((t, l) => t + (l.refundable ? 0 : Math.round(l.unit_cents * l.qty)), 0);
+    return { inv: inv || {}, lines, takedown, total, hold: inv ? inv.deposit_due_cents : 0 };
+  };
+  const is = (what, d, { fees, total, hold }) => {
+    if (d.takedown.length !== fees || (fees && d.takedown.some((l) => l.unit_cents !== 7500))) fail(`${what}: ${d.takedown.length} takedown line(s) (${d.lines.map((l) => `${l.description} ${l.unit_cents}`).join('; ')}), wanted ${fees} at $75`);
+    if (total !== undefined && d.total !== total) fail(`${what}: the total is ${d.total / 100}, wanted ${total / 100}`);
+    if (hold !== undefined && d.hold !== hold) fail(`${what}: the 50% hold is ${d.hold / 100}, wanted ${hold / 100}`);
+  };
+  // The editor's own fields for a list of lines.
+  const formOf = (d, lines) => ({
+    customer_name: d.inv.customer_name, customer_email: d.inv.customer_email, customer_phone: d.inv.customer_phone, issue_date: d.inv.issue_date, due_date: d.inv.due_date, pay_plan: 'half', deposit: '', notes: '', go: 'save',
+    line_desc: lines.map((l) => l.description), line_qty: lines.map((l) => String(l.qty)), line_price: lines.map((l) => (l.unit_cents / 100).toFixed(2)), line_note: lines.map((l) => l.note || ''), line_refundable: lines.map((l) => (l.refundable ? '1' : '0')),
+  });
+
+  const k1 = await ask({});
+  if (k1) {
+    is('a Christmas Classic draft', await draft(k1), { fees: 1, total: 107500, hold: 53750 });
+    await rebuildAutoDraft(s.env, k1);
+    is('a Christmas draft rebuilt', await draft(k1), { fees: 1, total: 107500, hold: 53750 });
+    // Her own takedown line, kept by hand, is never doubled by a rebuild.
+    const d = await draft(k1);
+    await s.db.prepare("UPDATE invoice_lines SET auto = NULL, unit_cents = 5000 WHERE invoice_id = ?1 AND description = 'Takedown'").bind(d.inv.id).run();
+    await rebuildAutoDraft(s.env, k1);
+    const after = await draft(k1);
+    if (after.takedown.length !== 1 || after.takedown[0].unit_cents !== 5000) fail(`her hand-set takedown line was doubled or overwritten (${after.takedown.map((l) => l.unit_cents)})`);
+  }
+  const k2 = await ask({ porch_season: 'Fall / Halloween' });
+  if (k2) is('a fall draft nobody asked takedown for', await draft(k2), { fees: 0, total: 80000, hold: 40000 });
+  const k3 = await ask({ porch_both: 'yes' });
+  if (k3) is('both seasons', await draft(k3), { fees: 1 });
+  const k4 = await ask({ service: 'multi', multi: ['porch', 'party'], party_event: 'Birthday', party_where: 'Home', party_takedown: 'yes' });
+  if (k4) is('a Christmas porch with a party that asked for takedown', await draft(k4), { fees: 1 });
+  // She adds "keep the decor" and takes the takedown off: a rebuild does not put it back.
+  const k5 = await ask({});
+  if (k5) {
+    const d = await draft(k5);
+    const keep = PP.keepDecorLines(pk).find((l) => l.unit_cents === 30000);
+    if (!keep) fail('no $300 keep-the-decor line for Christmas Classic');
+    else {
+      await s.post(`/admin/invoices/${d.inv.id}`, formOf(d, [...d.lines.filter((l) => !/^takedown/i.test(l.description)), { ...keep, qty: 1 }]));
+      await rebuildAutoDraft(s.env, k5);
+      is('a kept-decor draft rebuilt', await draft(k5), { fees: 0, total: 130000, hold: 65000 });
+    }
+  }
+  // Asked on the old form (no stamp), whatever day the new one went live: no line, and the draft
+  // screen says why. A request she enters herself goes by its date.
+  const k6 = await ask({});
+  if (k6) {
+    const row = await s.one('SELECT answers FROM requests WHERE request_key = ?1', k6);
+    const old = JSON.stringify(JSON.parse(row.answers).filter((a) => a.label !== PP.TAKEDOWN_TOLD_LABEL));
+    if (old === row.answers) fail('a Christmas request from the form is not stamped as told about the fee');
+    await s.db.prepare("UPDATE requests SET answers = ?2, submitted_at = '2027-01-02 10:00:00' WHERE request_key = ?1").bind(k6, old).run();
+    await rebuildAutoDraft(s.env, k6);
+    is('a request from the old form, rebuilt', await draft(k6), { fees: 0, total: 100000, hold: 50000 });
+    if (!text((await s.get(`/admin/invoices/new?r=${s.rk(k6)}`)).text).includes('before the January takedown had its own price')) fail('the draft screen does not say why no takedown line was added for an earlier request');
+    for (const [day, fees] of [['2026-12-20', 0], ['2027-01-02', 1]]) {
+      await s.db.prepare("UPDATE requests SET source = 'phone', submitted_at = ?2 WHERE request_key = ?1").bind(k6, `${day} 10:00:00`).run();
+      await rebuildAutoDraft(s.env, k6);
+      is(`a request she entered herself on ${day}`, await draft(k6), { fees });
+    }
+  }
+  // Already sent with takedown included: opening it, saving it again and a rebuild add nothing.
+  const k7 = await ask({});
+  if (k7) {
+    const d = await draft(k7);
+    const old = d.lines.filter((l) => !/^takedown/i.test(l.description));
+    await s.post(`/admin/invoices/${d.inv.id}`, formOf(d, old));
+    const adds = /<option[^>]*data-takedown="75\.00"/;
+    if (!adds.test((await s.get(`/admin/invoices/${d.inv.id}/edit`)).text)) fail('an unsent draft does not add the takedown line with a Christmas package');
+    await s.post(`/admin/invoices/${d.inv.id}/send`, { confirm: 'yes' });
+    if (!(await s.one('SELECT sent_at FROM invoices WHERE id = ?1', d.inv.id)).sent_at) fail('the takedown test invoice was not sent');
+    const page = await s.get(`/admin/invoices/${d.inv.id}/edit`);
+    if (page.status !== 200 || !/data-porch-pick/.test(page.text)) fail(`the sent invoice did not open with its package picker (${page.status})`);
+    if (/<option[^>]*data-takedown="/.test(page.text)) fail('a sent invoice offers to add the takedown line by itself');
+    is('a sent invoice opened', await draft(k7), { fees: 0, total: 100000 });
+    await s.post(`/admin/invoices/${d.inv.id}`, formOf(await draft(k7), old));
+    await rebuildAutoDraft(s.env, k7);
+    is('a sent invoice saved again and rebuilt', await draft(k7), { fees: 0, total: 100000 });
+  }
+}
+
 // ---- 6. retired wording ------------------------------------------------------------
 const RETIRED = [/Small stoop/, /Standard porch/, /Large or wraparound porch/, /porch-size (pictures|prices)/i, /\$350 \/ \$600 \/ \$800/, /\$500–\$800/];
 const SKIP = new Set(['node_modules', '.git', '.pages-output', '.wrangler', '.claude', 'reports', 'data', 'scripts', 'docs', 'functions', 'templates']);
@@ -297,6 +397,119 @@ for (const abs of pub) {
   for (const b of christmasPriceErrors(h, pk, { christmasPage: /christmas/i.test(path.basename(abs)) })) fail(`${path.relative(ROOT, abs)}: a Christmas price that is not in data/offers/porch_packages.json: "${b.slice(0, 140)}" (Christmas from-prices are ${Object.values(xmas.tiers).map((t) => money(t.from)).join(' / ')}; re-render the page from the data)`);
 }
 if (xmasPages < 5) fail(`Rule 0: only ${xmasPages} published files mention Christmas; the Christmas price check saw nothing`);
+
+// ---- 6b2. the Christmas takedown fee is said, and never called included or free ----
+// Owner, 28 Dec 2026: "make it so that all porches are a $75 takedown fee even christmas". It
+// replaces her 16 Nov ruling that January takedown was included. Read: every published page
+// (visible text, meta descriptions, JSON-LD), llms*.txt, the FAQ and fold data, the search-loop
+// drafts and its facts (they are published or republished from), and the request form.
+const TD_FEE = money(services.addOns.takedown.fromPrice);
+const TD_NOTE = new RegExp(`\\${TD_FEE} January takedown|January takedown is \\${TD_FEE}`);
+const TD_CLAIM = new RegExp([
+  'january take-?down,? (is )?(included|free)',
+  'includ(e|es|ed|ing) (the |a )?january take-?down',
+  'includ(e|es|ed|ing) [^.<"]{0,30}take-?down[^.<"]{0,40}(january|winter|christmas)',
+  '(christmas|winter|holiday)[^.<"]{0,80}take-?down (is )?(included|free)',
+  'take-?down (is )?included[^.<"]{0,60}(christmas|january|winter)',
+  'free january take-?down',
+].join('|'), 'i');
+const fallPrices = new Set(Object.values(pk.seasons.find((x) => x.key === 'fall').tiers).map((t) => t.from));
+/** The Christmas package prices no fall package shares, plus any price said right after "Christmas". */
+const XMAS_ONLY = Object.values(xmas.tiers).map((t) => t.from).filter((p) => !fallPrices.has(p));
+const XMAS_PRICE = new RegExp(`(${XMAS_ONLY.map((p) => `\\${money(p)}`).join('|')})(?![\\d,])|(?<![-/\\w])christmas\\b[^.$]{0,80}(${Object.values(xmas.tiers).map((t) => `\\${money(t.from)}`).join('|')})(?![\\d,])`, 'gi');
+const bare = (s) => { const out = []; for (const m of String(s).matchAll(XMAS_PRICE)) if (!TD_NOTE.test(String(s).slice(Math.max(0, m.index - 600), m.index + 600))) out.push(String(s).slice(Math.max(0, m.index - 60), m.index + 60)); return out; };
+/** What one published source says wrong about the Christmas takedown. */
+function christmasTakedownFeeErrors(src, { html = true } = {}) {
+  const bad = [];
+  const claim = String(src).replace(/<[^>]*?(content="[^"]*")?[^>]*>/g, ' $1 ').match(TD_CLAIM) || String(src).match(TD_CLAIM);
+  if (claim) bad.push(`says it is included or free: "${claim[0]}"`);
+  if (!html) return bad.concat(bare(src).map((x) => `shows a Christmas price with no takedown fee near it: "${x}"`));
+  bad.push(...bare(text(src)).map((x) => `shows a Christmas price with no takedown fee near it: "${x}"`));
+  // A meta description, and each string and offer in the structured data, travel alone: each says it itself.
+  for (const m of String(src).matchAll(/<meta\b[^>]*\bcontent="([^"]*)"/g)) bad.push(...bare(m[1]).map((x) => `a meta tag shows a Christmas price with no takedown fee: "${x}"`));
+  const walk = (node, season) => {
+    if (typeof node === 'string') { bad.push(...bare(node).map((x) => `structured data shows a Christmas price with no takedown fee: "${x}"`)); return; }
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach((n) => walk(n, season)); return; }
+    const mine = /christmas/i.test(node.name || '') ? true : /fall/i.test(node.name || '') ? false : season;
+    if (node['@type'] === 'Offer' && mine && !TD_NOTE.test(node.description || '')) bad.push(`a Christmas offer in structured data has no takedown fee: "${node.name}"`);
+    Object.values(node).forEach((n) => walk(n, mine));
+  };
+  for (const m of String(src).matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)) { try { walk(JSON.parse(m[1]), false); } catch { bad.push('unreadable structured data'); } }
+  return bad;
+}
+{
+  const p = money(xmas.tiers.stoop.from);
+  const red = [`<p>Christmas porches start at ${p}+.</p>`, '<p>January takedown is included.</p>', '<li>January takedown, included</li>', '<p>Winter packages include January takedown</p>',
+    `<meta content="Christmas porches from ${p}+" name="description"/>`, `<p>plus ${TD_FEE} January takedown</p><script type="application/ld+json">{"@type":"Offer","name":"Stoop Christmas porch package","price":${xmas.tiers.stoop.from}}</script>`];
+  const green = [`<p>Christmas porches start at ${p}+, plus ${TD_FEE} January takedown.</p>`, '<p>Signature includes takedown.</p>', `<p>Fall porches start at ${money(pk.seasons[0].tiers.stoop.from)}+.</p>`];
+  for (const x of red) if (!christmasTakedownFeeErrors(x).length) fail(`self-test: the takedown fee check passed ${x}`);
+  for (const x of green) if (christmasTakedownFeeErrors(x).length) fail(`self-test: the takedown fee check failed ${x}: ${christmasTakedownFeeErrors(x)[0]}`);
+}
+const loopDrafts = fs.readdirSync(path.join(ROOT, 'data/search-loop/drafts')).filter((f) => f.endsWith('.json')).map((f) => `data/search-loop/drafts/${f}`);
+const tdSources = [
+  ...pub.map((abs) => [path.relative(ROOT, abs), fs.readFileSync(abs, 'utf8'), abs.endsWith('.html')]),
+  ...['llms.txt', 'llms-full.txt', 'llms-services.txt', 'llms-answers.txt', 'data/faqs/faqs.json', 'data/content/hub_folds.json', 'search-loop.config.json', 'scripts/lib/faq_content.js', ...loopDrafts]
+    .map((rel) => [rel, fs.readFileSync(path.join(ROOT, rel), 'utf8'), false]),
+  ['the request form', formHtml, true],
+];
+// Raw sources carry {{tokens}}, not prices; only the claim can be read there.
+for (const [rel, src, html] of tdSources) for (const b of christmasTakedownFeeErrors(src, { html }).slice(0, 4)) fail(`${rel}: ${b}`);
+if (loopDrafts.length < 10 || tdSources.length < 60) fail(`Rule 0: only ${tdSources.length} sources (${loopDrafts.length} drafts) read for the Christmas takedown fee`);
+
+// ---- 6b3. wording a review failed stays fixed (PR 339, 28 Dec 2026) -------------------
+// A parent who searched "princess rental" must not read that we supply a performer; a small-stoop
+// visitor gets a link and a photo at the top; each season page lists and offers its own things.
+const NO_PERFORMER = 'We do not provide a costumed performer';
+const SEASON_PAGE = (k) => `services/${k}-porch-decorating.html`;
+const ledes = (h) => [...h.matchAll(/class="recommendation-summary__answer"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]).trim());
+const setupList = (h) => (h.match(/What is included in the setup\?<\/h2>\s*<ul>([\s\S]*?)<\/ul>/) || [])[1] || '';
+function porchWordingErrors(pages) {
+  const bad = [];
+  let performerPages = 0;
+  for (const [page, h] of pages) {
+    if (/costumed performer/i.test(h)) {
+      performerPages += 1;
+      if (!h.includes(NO_PERFORMER)) bad.push(`${page}: names a costumed performer without saying we do not provide one`);
+    }
+    if (/reused from what you already own/i.test(h)) bad.push(`${page}: says the decor may be reused from the customer's own; we bring it all`);
+  }
+  if (!performerPages) bad.push('Rule 0: no published page answers the costumed performer question');
+  let jumps = 0;
+  for (const hub of HC.hubs()) {
+    const item = hub.items.find((i) => i.jumpFromTop);
+    if (!item) continue;
+    jumps += 1;
+    const h = pages.get(hub.file) || '';
+    const id = path.basename(item.from);
+    const link = h.indexOf(`<a href="#${id}"`);
+    const target = h.indexOf(` id="${id}"`);
+    const answer = target < 0 ? '' : h.slice(target, h.indexOf('</div>', target));
+    if (link < 0 || link > h.indexOf('class="pkg-grid"')) bad.push(`${hub.file}: no "${item.jumpFromTop}" link above the packages`);
+    if (!/scroll-margin-top:\d/.test(answer)) bad.push(`${hub.file}: the answer the top link lands on would sit under the header`);
+    if (!/<img[^>]*src="\/assets\/img\/porch\/ai-[^"]*"[^>]*width="\d+" height="\d+"/.test(answer) || !/class="photo-note"/.test(answer)) bad.push(`${hub.file}: the small porch answer has no sized, labelled photo`);
+  }
+  if (!jumps) bad.push('Rule 0: no hub has the small porch link');
+  const [fall, xm] = ['fall', 'christmas'].map((k) => pages.get(SEASON_PAGE(k)) || '');
+  for (const [page, h] of [[SEASON_PAGE('fall'), fall], [SEASON_PAGE('christmas'), xm]]) {
+    const all = ledes(h);
+    if (!all.length || !setupList(h)) bad.push(`${page}: the intro or the setup list could not be read`);
+    const paras = [...h.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]).trim());
+    for (const l of all) if (paras.filter((p) => p === l).length > 1) bad.push(`${page}: the intro sentence is printed twice: "${l.slice(0, 60)}"`);
+  }
+  if (setupList(fall) && setupList(fall) === setupList(xm)) bad.push('both season pages print the same list of what the setup includes');
+  if (/extra pumpkins|thanksgiving refresh/i.test(xm)) bad.push(`${SEASON_PAGE('christmas')}: offers a fall add-on (extra pumpkins or a Thanksgiving refresh)`);
+  const included = (h) => (h.match(/What does Seasonal Porch Decorating include\?<\/h3><p>([\s\S]*?)<\/p>/) || [])[1];
+  if (!included(xm)) bad.push(`${SEASON_PAGE('christmas')}: the "what does it include" answer could not be read`);
+  else if (included(xm) === included(fall)) bad.push('both season pages give the same "what does it include" answer');
+  for (const page of ['index.html', 'services/porch-decorating.html']) {
+    const h = pages.get(page) || '';
+    if (!h) bad.push(`${page}: not published`);
+    if (/optional take-?down|take-?down (is )?optional/i.test(h)) bad.push(`${page}: calls takedown optional on a page that also sells Christmas porches`);
+  }
+  return bad;
+}
+for (const b of porchWordingErrors(new Map(pub.filter((a) => a.endsWith('.html')).map((a) => [path.relative(ROOT, a), fs.readFileSync(a, 'utf8')])))) fail(b);
 
 // ---- 6c. the admin Design Library (/designs) quotes the data (21 Nov 2026) ----------
 // Valerie quotes from it. Its research copy carried the retired 17 Oct tiers and a $350 Christmas

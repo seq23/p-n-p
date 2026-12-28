@@ -140,6 +140,7 @@ export function fromRow(row) {
     porchDecor: services.includes('porch') ? get(/^how much decor/i) : '',
     porchBoth: services.includes('porch') && /^yes/i.test(get(/^book both seasons/i)),
     porchAddOns: services.includes('porch') ? get(/^add-ons/i) : '',
+    porchTakedownTold: Boolean(get(new RegExp(`^${PP.TAKEDOWN_TOLD_LABEL}$`, 'i'))),
     rentals: group('rentals'), decor: group('decor'), other: group('other'),
   };
   // "Fall · picturing a full porch (Classic, from $N)" for the card.

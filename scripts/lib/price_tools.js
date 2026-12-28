@@ -26,7 +26,7 @@ function porchConfig() {
   const pk = faq.porchPackages;
   const tiers = PP.tierKeys(pk);
   return {
-    seasons: pk.seasons.map((s) => ({ key: s.key, name: s.name, short: s.short, tiers: Object.fromEntries(tiers.map((t) => [t, { from: s.tiers[t].from, includes: s.tiers[t].includes }])) })),
+    seasons: pk.seasons.map((s) => ({ key: s.key, name: s.name, short: s.short, note: s.priceNote || '', tiers: Object.fromEntries(tiers.map((t) => [t, { from: s.tiers[t].from, includes: s.tiers[t].includes }])) })),
     tiers: tiers.map((t) => ({ key: t, name: pk.tiers[t].name, hint: pk.tiers[t].picturing || '' })),
     deposit: DEPOSIT_SHARE,
     depositLine: DEPOSIT_LINE,
@@ -38,7 +38,7 @@ function porchToolHtml() {
   const lead = cfg.seasons.find((s) => s.key === 'christmas') || cfg.seasons[0];
   const seasonChoices = cfg.seasons.map((s) => `<label class="pt-choice"><input type="radio" name="pt-season" value="${s.key}"${s.key === lead.key ? ' checked' : ''}> <span>${esc(s.name)}</span></label>`).join('');
   const sizeChoices = cfg.tiers.map((t, i) => `<label class="pt-choice"><input type="radio" name="pt-tier" value="${t.key}"${i === 1 ? ' checked' : ''}> <span><b>${esc(t.name)}</b>${t.hint ? ` <small>${esc(t.hint)}</small>` : ''}</span></label>`).join('');
-  const noscript = cfg.seasons.map((s) => `${esc(s.name)}: ${cfg.tiers.map((t) => `${esc(t.name)} from ${fromMoney(s.tiers[t.key].from)}`).join(', ')}.`).join(' ');
+  const noscript = cfg.seasons.map((s) => `${esc(s.name)}: ${cfg.tiers.map((t) => `${esc(t.name)} from ${fromMoney(s.tiers[t.key].from)}`).join(', ')}${s.note ? `, each ${esc(s.note)}` : ''}.`).join(' ');
   const json = JSON.stringify(cfg).replace(/'/g, '&#39;');
   return `<article class="price-tool" id="price-my-porch" data-price-tool="porch" data-config='${json}'>`
     + `<h3>Price my porch</h3><p class="price-tool-lead">Two taps: the season and how much decor you want.</p>`
@@ -70,7 +70,7 @@ function partyToolHtml() {
 const SCRIPT = `<script>(function(){var m=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
 var p=document.querySelector('[data-price-tool="porch"]');if(p){var c=JSON.parse(p.getAttribute('data-config'));var f=p.querySelector('form');var o=function(k){return p.querySelector('[data-out="'+k+'"]')};
 var run=function(){var s=f.querySelector('input[name=pt-season]:checked').value,t=f.querySelector('input[name=pt-tier]:checked').value;var se=c.seasons.filter(function(x){return x.key===s})[0];var ti=c.tiers.filter(function(x){return x.key===t})[0];var from=se.tiers[t].from;
-o('name').textContent=se.short+' '+ti.name+':';o('price').textContent='from '+m(from)+'+';o('includes').textContent=se.tiers[t].includes;o('deposit').textContent=c.depositLine;o('href').setAttribute('href','/request?service=porch&season='+s+'&decor='+t+'#request-form');};
+o('name').textContent=se.short+' '+ti.name+':';o('price').textContent='from '+m(from)+'+'+(se.note?', '+se.note:'');o('includes').textContent=se.tiers[t].includes;o('deposit').textContent=c.depositLine;o('href').setAttribute('href','/request?service=porch&season='+s+'&decor='+t+'#request-form');};
 f.addEventListener('change',run);run();}
 })();</script>`;
 

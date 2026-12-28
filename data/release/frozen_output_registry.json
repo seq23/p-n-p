@@ -16,9 +16,9 @@
       "route": "/faq/index",
       "rendered_file": "faq/index.html",
       "state": "FROZEN",
-      "accepted_sha256": "557802753cb2e3f923a343433e89ecc40adffb96a1b8e8d0f0aaad1f9517fe21",
-      "cache_file": "data/release/frozen_accepted_outputs/557802753cb2e3f923a343433e89ecc40adffb96a1b8e8d0f0aaad1f9517fe21.html.gz",
-      "cache_sha256": "543b7bd0f6b9aa6ff2057d4c57d64da9490d132ffd5bd85465f02fee263ad0f7",
+      "accepted_sha256": "dc806fe91ccebf709b85a3f4820d9433b35ddf6c183a281f6eb2222ed10836a2",
+      "cache_file": "data/release/frozen_accepted_outputs/dc806fe91ccebf709b85a3f4820d9433b35ddf6c183a281f6eb2222ed10836a2.html.gz",
+      "cache_sha256": "1ff4c45dc5f257abfd1802cba48e9fd36aea300cafc26db0a95f81050973bf12",
       "accepted_at": "2026-07-24"
     },
     {
@@ -88,9 +88,9 @@
       "route": "/services/birthday-party-planner-memphis",
       "rendered_file": "services/birthday-party-planner-memphis.html",
       "state": "FROZEN",
-      "accepted_sha256": "cf0558077550da0eecac5422bfa8154edbc3d98f167a308299f5855bcda5a720",
-      "cache_file": "data/release/frozen_accepted_outputs/cf0558077550da0eecac5422bfa8154edbc3d98f167a308299f5855bcda5a720.html.gz",
-      "cache_sha256": "4154ff19ef940a59a53ce874d130d1d9269a53b8460f27980f53fc894aaa4af6",
+      "accepted_sha256": "64a4d0887c5b148473a205d1e06fd3123131be5e915097a7d93d5d9172f3dd27",
+      "cache_file": "data/release/frozen_accepted_outputs/64a4d0887c5b148473a205d1e06fd3123131be5e915097a7d93d5d9172f3dd27.html.gz",
+      "cache_sha256": "f2e6804a7c1b1ea0c62c4e0b8e0cb4abb1034bc3d3fd4b602c0d3d65a909e6e1",
       "accepted_at": "2026-07-24"
     },
     {
@@ -115,18 +115,18 @@
       "route": "/services/christmas-porch-decorating",
       "rendered_file": "services/christmas-porch-decorating.html",
       "state": "FROZEN",
-      "accepted_sha256": "3c523efd4c960d35550d0d121da2e4becc1e69b49310aa5a007ff657cd056401",
-      "cache_file": "data/release/frozen_accepted_outputs/3c523efd4c960d35550d0d121da2e4becc1e69b49310aa5a007ff657cd056401.html.gz",
-      "cache_sha256": "8db6229600ef497375337b5d01fa043e2e27a4a527e3cae97275c563aa50e8ed",
+      "accepted_sha256": "099651522948c3b449d7e2ce8a28c6151c9b2a9ed9679e8d780a6eedeb636b90",
+      "cache_file": "data/release/frozen_accepted_outputs/099651522948c3b449d7e2ce8a28c6151c9b2a9ed9679e8d780a6eedeb636b90.html.gz",
+      "cache_sha256": "7811ac257cca60ee5276c4365622a70b69404352884140a03701b2ea9986cace",
       "accepted_at": "2026-07-24"
     },
     {
       "route": "/services/fall-porch-decorating",
       "rendered_file": "services/fall-porch-decorating.html",
       "state": "FROZEN",
-      "accepted_sha256": "11ebb02fe39b269d99e4f7b1f224a8e4bab7a1ec0324e2ce64376967a1e89876",
-      "cache_file": "data/release/frozen_accepted_outputs/11ebb02fe39b269d99e4f7b1f224a8e4bab7a1ec0324e2ce64376967a1e89876.html.gz",
-      "cache_sha256": "e33fb0c681250c14a7596999d76082993c53fb1189406e7c4199dd62d0bb1798",
+      "accepted_sha256": "9dd3c11aadb491f1c31a66e880cfdb8a057bdc5e945d96a82df636b9fb6ff43f",
+      "cache_file": "data/release/frozen_accepted_outputs/9dd3c11aadb491f1c31a66e880cfdb8a057bdc5e945d96a82df636b9fb6ff43f.html.gz",
+      "cache_sha256": "27e4a1ed1a9866d4c22f896748ce518e1967093ca81ac455fc7af8b8688cfd23",
       "accepted_at": "2026-07-24"
     },
     {
@@ -142,9 +142,9 @@
       "route": "/services/index",
       "rendered_file": "services/index.html",
       "state": "FROZEN",
-      "accepted_sha256": "d8f76e5fadf7ae277ec021a707b283078b5f9d7d03ecc44e1fbefce695f1a1c2",
-      "cache_file": "data/release/frozen_accepted_outputs/d8f76e5fadf7ae277ec021a707b283078b5f9d7d03ecc44e1fbefce695f1a1c2.html.gz",
-      "cache_sha256": "3d4979248cd2bc419df5ddf820a85650fd3b1d1a4219084e95cef9de0250476c",
+      "accepted_sha256": "a9e5840e0c1e0792d9402bdb89ac7a98234640165d8e3400b32692920bc10a70",
+      "cache_file": "data/release/frozen_accepted_outputs/a9e5840e0c1e0792d9402bdb89ac7a98234640165d8e3400b32692920bc10a70.html.gz",
+      "cache_sha256": "8f48cf7f51ece6acafb984529ac6c2245cc7df6a42c70eefe3204e2ae82775db",
       "accepted_at": "2026-07-24"
     },
     {
@@ -169,9 +169,9 @@
       "route": "/services/porch-decorating",
       "rendered_file": "services/porch-decorating.html",
       "state": "FROZEN",
-      "accepted_sha256": "be0a0ef129aa9d64c30f6797104e65ab8e821a43c4cefb3b9fb7d1ede7fee51a",
-      "cache_file": "data/release/frozen_accepted_outputs/be0a0ef129aa9d64c30f6797104e65ab8e821a43c4cefb3b9fb7d1ede7fee51a.html.gz",
-      "cache_sha256": "4661cee7b952253f4a733c40b86081e670de1a6b659d884e4ca034e257648915",
+      "accepted_sha256": "830fa083bccb6a8615c2e617c9bc9b4119e36c7baf2cebc88abc3253af86e6d9",
+      "cache_file": "data/release/frozen_accepted_outputs/830fa083bccb6a8615c2e617c9bc9b4119e36c7baf2cebc88abc3253af86e6d9.html.gz",
+      "cache_sha256": "2ed960e481da4ba7c9dbb250d23c49a2d6df4603c0b2e6edcd3669e08450960d",
       "accepted_at": "2026-07-24"
     },
     {

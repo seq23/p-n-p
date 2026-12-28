@@ -276,7 +276,13 @@ export function prefillLines(request, table) {
 
 const porchDecorGoesBack = (request, table) => Boolean(table.porchPackages && request && request.porchSeason
   && PP.takedownRequired(table.porchPackages, { season: request.porchSeason, both: request.porchBoth }));
-const askedBeforeFee = (request, table) => Boolean(request.submittedAt) && String(request.submittedAt).slice(0, 10) < table.porchTakedownFrom;
+// Told "included": a site request with our decor to take back and no fee stamp (the old form), or,
+// for one she entered herself, a date before the fee.
+export const askedBeforeFee = (request, table) => {
+  if (!request || request.porchTakedownTold) return false;
+  if (request.source === 'site' && porchDecorGoesBack(request, table)) return true;
+  return Boolean(request.submittedAt) && String(request.submittedAt).slice(0, 10) < table.porchTakedownFrom;
+};
 const porchFeeDue = (request, table) => porchDecorGoesBack(request, table) && !askedBeforeFee(request, table);
 
 export const isTakedownLine = (l) => String((l && l.description) || '').trim().toLowerCase().startsWith('takedown');

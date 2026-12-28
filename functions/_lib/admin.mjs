@@ -26,7 +26,7 @@ import { renderInvoicePdf, textMessage } from './pdf.mjs';
 import { agreementsOn, agreementsReady, linkToSend, markOpened, closeLink, cardStates, cardState, loadAgreement, agreementPdf } from './agreement.mjs';
 import { keepSentCopy, sentCopies, sentCopy, sentFile } from './sent-copies.mjs';
 import PP from '../../scripts/lib/porch_packages.js';
-import { prefillLines, porchPrefill, porchTakedownLine, isRentalInvoice, isRoomSetup } from './pricing.mjs';
+import { prefillLines, porchPrefill, porchTakedownLine, isRentalInvoice, isRoomSetup, askedBeforeFee } from './pricing.mjs';
 import { pickupNote, businessDelivery, withPermission } from './invoice-note.mjs';
 import { renderInvoiceEmail, paymentStatus } from './email.mjs';
 import * as V from './views.mjs';
@@ -334,7 +334,7 @@ async function quickAddsFor(env, key, lines, { sent = false } = {}) {
   const out = { deliveryCents: Math.round(Number(q.deliveryFee || 0) * 100), extraGameCents: Math.round(Number(q.extraGame || 0) * 100), rental: false, games: [], span: '', baseCount: 0, porch };
   const request = key ? await findRequest(env, key) : null;
   // Never on a sent invoice, nor for a request from before the fee: she types the line herself there.
-  const early = request && request.submittedAt && String(request.submittedAt).slice(0, 10) < PRICE_TABLE.porchTakedownFrom;
+  const early = askedBeforeFee(request, PRICE_TABLE);
   const fee = porchTakedownLine(PRICE_TABLE);
   if (!sent && !early) out.porchTakedown = { cents: fee.unit_cents, note: fee.note, keepDrops: !(request && (request.services || []).includes('party')) };
   // "Room setup presets" (owner, 25 Oct 2026): offered when the request is a room setup or the

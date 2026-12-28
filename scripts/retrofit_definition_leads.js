@@ -77,6 +77,7 @@ function prices() {
     // Not a price: the Christmas takedown sentence (owner, 16 Nov 2026), said beside every
     // porch-context $75 takedown line.
     takedownChristmas: offers.addOns.takedown.christmasLine,
+    takedownFee: money(offers.addOns.takedown.fromPrice),
   };
 }
 
