@@ -106,6 +106,10 @@ export function readPhotos(text) {
   return out;
 }
 
+// The most photos the writer is offered per slot. It takes the first that passes its checks, all in the one write
+// call, so this bounds how many pictures that call opens; it adds no model call.
+export const PHOTOS_PER_SLOT = 12;
+
 // ── The week's plan ──────────────────────────────────────────────────────────────────────────────────
 export function readPosts(text) {
   return String(text || "").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
@@ -142,7 +146,7 @@ export function plan({ list, posts, photos, today, config }) {
   const chosen = due.slice(0, room);
 
   const recentPhotos = new Set(posts.slice(-6).map((p) => p.photo));
-  const usedAngles = new Set(); const usedPhotos = new Set(); const slots = [];
+  const usedAngles = new Set(); const slots = []; const seenInGroup = [];
   for (const [i, { g }] of chosen.entries()) {
     const mine = posts.filter((p) => groupKey(p.group_url) === groupKey(g.url));
     const lastAngle = mine.length ? mine[mine.length - 1].angle : null;
@@ -151,15 +155,22 @@ export function plan({ list, posts, photos, today, config }) {
     const suggested = [...angles].sort((a, b) => byUse(a) - byUse(b) || Number(usedAngles.has(a)) - Number(usedAngles.has(b)))[0];
     usedAngles.add(suggested);
     const inGroup = new Set(mine.map((p) => p.photo));
-    const candidates = photos.filter((p) => !inGroup.has(p.file) && !recentPhotos.has(p.file) && !usedPhotos.has(p.file)).slice(0, 3);
-    if (candidates.length === 0) return { stop: "NO_REAL_PHOTO", counts: { ...counts, photos: photos.length } };
-    candidates.forEach((p) => usedPhotos.add(p.file));
+    seenInGroup.push(inGroup);
     slots.push({
       slot: i + 1, group_url: g.url, group_name: g.name, audience: g.audience, rules: g.rules,
-      suggested_angle: suggested, allowed_angles: angles, photos: candidates,
+      suggested_angle: suggested, allowed_angles: angles, photos: [],
       earlier_texts: mine.slice(-3).map((p) => p.text),
     });
   }
+  // Newest first, dealt one at a time so that no slot takes all the photos and leaves another with none.
+  const usedPhotos = new Set();
+  for (let round = 0; round < PHOTOS_PER_SLOT; round++) {
+    for (const [i, s] of slots.entries()) {
+      const next = photos.find((p) => !seenInGroup[i].has(p.file) && !recentPhotos.has(p.file) && !usedPhotos.has(p.file));
+      if (next) { s.photos.push(next); usedPhotos.add(next.file); }
+    }
+  }
+  if (slots.some((s) => s.photos.length === 0)) return { stop: "NO_REAL_PHOTO", counts: { ...counts, photos: photos.length } };
   return { today, mode: config.mode, slots, recent_texts: posts.slice(-10).map((p) => p.text), counts };
 }
 
