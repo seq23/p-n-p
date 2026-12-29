@@ -349,6 +349,24 @@
         "https://porchandparty901.com/services/proposal-hotel-room-setup-memphis",
         "https://porchandparty901.com/services/valentines-day-hotel-room-setup-memphis"
       ]
+    },
+    {
+      "accepted_at": "2026-12-29",
+      "reason": "Daily governed authority cycle for 2026-12-29, run 52559452282. The cadence gate cleared before this step, so these pages are inside the weekly publication cap.",
+      "urls_total_after": 34,
+      "accepted_count": 1,
+      "accepted_publications": 1,
+      "accepted_section_indexes": 0,
+      "weekly_cap": 1,
+      "publication_allowance": 7,
+      "ledger_baseline_date": "2026-11-08",
+      "accrual_weeks": 7,
+      "over_cap_by": 0,
+      "maintainable_ceiling": 104,
+      "library_over_ceiling_by": 0,
+      "accepted_urls": [
+        "https://porchandparty901.com/services/birthday-hotel-room-decorations-memphis"
+      ]
     }
   ]
 }

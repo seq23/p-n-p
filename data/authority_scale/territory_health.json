@@ -14,7 +14,7 @@
       "status": "STRONG_BASELINE"
     },
     "party_decor": {
-      "public_surface_count": 14,
+      "public_surface_count": 13,
       "sample_routes": [
         "/areas/index.html",
         "/guides/graduation-party-decorations-at-home-memphis.html",
@@ -33,7 +33,7 @@
       "status": "STRONG_BASELINE"
     },
     "hotel_room_decor": {
-      "public_surface_count": 8,
+      "public_surface_count": 7,
       "sample_routes": [
         "/services/anniversary-hotel-room-setup-memphis.html",
         "/services/birthday-hotel-room-decorations-memphis.html",
