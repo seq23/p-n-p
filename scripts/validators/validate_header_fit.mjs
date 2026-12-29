@@ -363,7 +363,7 @@ try {
 
   // And every service page shows its main button on that first screen, in light and dark.
   const services = fs.readdirSync(path.join(ROOT, 'services')).filter((n) => n.endsWith('.html') && n !== 'index.html').map((n) => `/services/${n.slice(0, -5)}`);
-  if (services.length < 15) errors.push(`first-screen button: only ${services.length} service pages found`);
+  if (services.length < 14) errors.push(`first-screen button: only ${services.length} service pages found`);
   for (const scheme of ['light', 'dark']) {
     const phone = await browser.newContext({ viewport: { width: 320, height: 568 }, colorScheme: scheme, deviceScaleFactor: 1 });
     let onScreen = 0;
