@@ -506,6 +506,20 @@
       "to": "/services/birthday-party-planner-memphis",
       "kept_at": "data/retired_pages/questions/princess-rental-for-birthday-party-near-me.html",
       "reason": "28 Dec 2026: chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+    },
+    {
+      "from": "/services/birthday-hotel-room-decorations-for-him-memphis",
+      "file": "services/birthday-hotel-room-decorations-for-him-memphis.html",
+      "to": "/services/birthday-hotel-room-decorations-memphis",
+      "kept_at": "data/retired_pages/services/birthday-hotel-room-decorations-for-him-memphis.html",
+      "reason": "28 Dec 2026: the for him and for her pages were about half the same and neither was in Google; one birthday hotel room page covers both"
+    },
+    {
+      "from": "/services/birthday-hotel-room-decorations-for-her-memphis",
+      "file": "services/birthday-hotel-room-decorations-for-her-memphis.html",
+      "to": "/services/birthday-hotel-room-decorations-memphis",
+      "kept_at": "data/retired_pages/services/birthday-hotel-room-decorations-for-her-memphis.html",
+      "reason": "28 Dec 2026: the for him and for her pages were about half the same and neither was in Google; one birthday hotel room page covers both"
     }
   ],
   "retired_sections": [

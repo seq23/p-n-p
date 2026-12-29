@@ -80,7 +80,7 @@ const PLANNER = {
     { id: 'adult-birthdays', h2: 'Adult and milestone birthdays',
       body: '<p>A 30th, 40th or 50th leans on mood: two colors, the number, LED candles on the table and a backdrop for the group photo. For a surprise, tell us when the guest of honor leaves and who will let us in.</p>' },
     { id: 'hotel-room-birthdays', h2: 'Hotel-room birthdays',
-      body: `<p>We set the bed, the entry and one photo spot while you are out. You arrange permission with the hotel; most setups happen between 3 and 6 PM. See <a href="${SP.FOCUS.hotel}">hotel room setups</a>, or the rooms we do <a href="/services/birthday-hotel-room-decorations-for-him-memphis">for him</a> and <a href="/services/birthday-hotel-room-decorations-for-her-memphis">for her</a>.</p>${bedroomPhoto}` },
+      body: `<p>We set the bed, the entry and one photo spot while you are out. You arrange permission with the hotel; most setups happen between 3 and 6 PM. See <a href="${SP.FOCUS.hotel}">hotel room setups</a>, or the <a href="/services/birthday-hotel-room-decorations-memphis">birthday hotel rooms</a> we do for him and for her.</p>${bedroomPhoto}` },
     { id: 'add-a-garland', h2: 'Can I add or choose only a balloon garland?',
       body: `<p>Yes. Add one to any birthday, or book the garland alone. <a href="${GARLAND_HREF}">See the balloon garland, its size and its price</a>.</p>` },
     { id: 'how-it-works', h2: 'How does it work?',

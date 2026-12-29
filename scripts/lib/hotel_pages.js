@@ -1,6 +1,6 @@
 'use strict';
 /**
- * The hotel room setups search blitz (owner approval 8 Nov 2026): seven pages under the hotel
+ * The hotel room setups search blitz (owner approval 8 Nov 2026; six since 28 Dec 2026): six pages under the hotel
  * room setups hub (/services/hotel-room-decor-memphis), rendered with the focused-page template
  * by scripts/generators/build_focus_pages.js. The three question pages that go with them
  * (/questions/how-many-rose-petals-for-a-hotel-room, /questions/can-you-use-rose-petals-and-
@@ -107,61 +107,38 @@ const PAGES = [
     ],
   },
   {
+    // 28 Dec 2026: the "for him" and "for her" pages were about half the same and neither was in
+    // Google, so they are one page. Both old addresses 301 here (hub_consolidation.json folds).
     ...base,
-    key: 'hotel-birthday-him', file: 'services/birthday-hotel-room-decorations-for-him-memphis.html', url: '/services/birthday-hotel-room-decorations-for-him-memphis',
-    title: 'Birthday Hotel Room Decorations for Him, Memphis | Porch &amp; Party',
-    description: `Birthday hotel room decorations for him or your boyfriend in Memphis: black and gold balloons, his number, LED candles, set up before he walks in. From ${fromMoney(BASIC.total)}.`,
-    eyebrow: 'Birthday Room for Him', h1: 'Birthday hotel room decorations for him in Memphis', crumb: 'Birthday Room for Him',
-    targets: ['birthday hotel room decorations for him', 'birthday hotel room decorations for boyfriend', 'hotel room birthday surprise for him memphis'],
-    answer: `Birthday hotel room decorations for him are a hotel room Porch &amp; Party sets up for your boyfriend's or husband's birthday before he walks in: balloons in his colors, his age in big numbers, a banner, LED candles and a styled bed. In Memphis, setups start at ${fromMoney(BASIC.total)}.`,
-    serviceName: 'Birthday hotel room decorations for him in Memphis',
-    images: [PHOTO.birthday, PHOTO.hallway, PHOTO.anniversary],
-    faqH2: 'What do people ask about a birthday hotel room for him?',
+    key: 'hotel-birthday', file: 'services/birthday-hotel-room-decorations-memphis.html', url: '/services/birthday-hotel-room-decorations-memphis',
+    title: 'Birthday Hotel Room Decorations in Memphis | Porch &amp; Party',
+    description: `Birthday hotel room decorations in Memphis for him or for her: balloons, their number, LED candles and rose petals, set up before they walk in. From ${fromMoney(BASIC.total)}.`,
+    eyebrow: 'Birthday Hotel Room', h1: 'Birthday hotel room decorations in Memphis', crumb: 'Birthday Hotel Room',
+    targets: ['birthday hotel room decorations', 'birthday hotel room decorations for him', 'birthday hotel room decorations for her', 'birthday hotel room decorations for boyfriend', 'birthday hotel room decorations for girlfriend', 'hotel room birthday surprise memphis'],
+    answer: `Birthday hotel room decorations are a hotel room Porch &amp; Party sets up for your partner's birthday before they walk in: balloons in their colors, their age in big numbers, a banner, LED candles and a styled bed. In Memphis, setups start at ${fromMoney(BASIC.total)}.`,
+    serviceName: 'Birthday hotel room decorations in Memphis',
+    images: [PHOTO.birthday, PHOTO.hallway, PHOTO.romantic],
+    faqH2: 'What do people ask about a birthday hotel room?',
     sections: () => [
-      { id: 'looks-he-likes', h2: 'What does a birthday hotel room for him look like?',
-        body: '<p>Bold and simple works best. Pick two colors he would actually wear and we build the room around them.</p><ul><li><strong>Black and gold:</strong> the most asked-for look, with gold number balloons over the headboard.</li><li><strong>Red and black:</strong> his team colors, or a classic romantic room with a birthday banner.</li><li><strong>Navy, silver and white:</strong> clean and grown-up.</li><li><strong>His thing:</strong> a sports, gaming or music theme in his colors.</li></ul>' },
-      { id: 'what-is-included', h2: 'What is included?',
-        body: `<p>Our ${BASIC.name} setup includes ${esc(basicIncludes())}. ${LUXURY.name} adds a styled balloon display, more candles and personal touches like lettering; ${SIGNATURE.name} fills the room, with a balloon installation, a balloon ceiling and florals.</p>${packagesTable()}` },
+      { id: 'looks-for-him', h2: 'What does a birthday hotel room for him look like?',
+        body: '<p>Bold and simple works best. Pick two colors he would actually wear and we build the room around them.</p><ul><li><strong>Black and gold:</strong> gold number balloons over the headboard.</li><li><strong>Red and black:</strong> his team colors, or a classic romantic room with a birthday banner.</li><li><strong>Navy, silver and white:</strong> clean and grown-up.</li><li><strong>His thing:</strong> a sports, gaming or music theme in his colors.</li></ul>' },
+      { id: 'looks-for-her', h2: 'What does a birthday hotel room for her look like?',
+        body: '<p>Start with her favorite color, then choose how soft or how dramatic you want it.</p><ul><li><strong>Pink, white and gold:</strong> soft, bright and great in photos.</li><li><strong>Red and black:</strong> rose petals on the bed, a banner and her number in gold.</li><li><strong>All white with florals:</strong> clean and elegant.</li><li><strong>Her favorite:</strong> send a Pinterest link and we use it as the guide.</li></ul>' },
+      { id: 'what-is-included', h2: 'What is included, and what does it cost?',
+        body: `<p>Our ${BASIC.name} setup includes ${esc(basicIncludes())}. ${LUXURY.name} adds a styled balloon display, more candles and personal touches like lettering; ${SIGNATURE.name} fills the room, with a balloon installation to stand in front of for photos, a balloon ceiling and florals.</p>${packagesTable()}` },
       { id: 'surprise-plan', h2: 'How do you keep it a surprise?',
-        body: `<ol><li>You book the room and send us the date, the colors and his age.</li><li>${windowLine()}</li><li>You take him out (dinner, a game, Beale Street) while we finish.</li><li>We text you a photo when it is ready, and you bring him back.</li></ol><p>${blankHotel()}</p>` },
+        body: `<ol><li>You book the room and send us the date, the colors and their age.</li><li>${windowLine()}</li><li>You check in, arrange access with the front desk or meet us at the room, then take them out while we finish.</li><li>We text you a photo when it is ready, and you bring them back.</li></ol><p>${blankHotel()}</p>` },
+      { id: 'photo-moment', h2: 'How do I make it photo-ready?',
+        body: '<p>Give them one wall for pictures. A balloon arch or garland over the headboard with their number and a banner makes the shot; candles and petals on the bed fill the frame. Tell us where the window and the bed are once you have the room and we plan the photo spot.</p>' },
       { id: 'add-ons', h2: 'Can I add gifts, a cake or drinks?',
-        body: `<p>Yes: leave his gifts, a cake or a bottle with us at setup and we style them into the room. ${ledLine()} ${takedownLine()}</p>` },
+        body: `<p>Yes: leave the gifts, a cake or a bottle with us at setup and we style them into the room. ${ledLine()} ${takedownLine()}</p>` },
     ],
     faq: () => [
-      ['How much are birthday hotel room decorations for him?', `${packagesLine()}. These are starting prices; we quote your exact room once we know the look and the hotel.`],
-      ['Can you put his age in balloons?', 'Yes. Big gold, silver or black number balloons are part of most of our birthday rooms. Tell us his age and colors on the request form.'],
-      ['When do you set up?', 'Usually between 3 and 6 PM, around check-in. One to three hours for most rooms, and we are gone before he walks in.'],
+      ['How much are birthday hotel room decorations?', `${packagesLine()}. These are starting prices; we quote your exact room once we know the look and the hotel.`],
+      ['Can you put their age in balloons?', 'Yes. Big gold, silver or black number balloons are part of most of our birthday rooms. Tell us the age and colors on the request form.'],
+      ['Can you add flowers?', `Yes. Florals come with ${SIGNATURE.name}, and we can add a bouquet to any setup. Tell us the flowers and colors on the request form.`],
       ['Do I need to have the hotel booked first?', 'No. You can leave the hotel blank on the request form and text it to us once you have booked. We decorate at many local hotels, from mid-range to luxury.'],
       ['Do you take it down?', `You keep it, or we come back for takedown: optional, ${money(TAKEDOWN)} for a hotel room, quoted with your setup, and included with ${SIGNATURE.name}.`],
-    ],
-  },
-  {
-    ...base,
-    key: 'hotel-birthday-her', file: 'services/birthday-hotel-room-decorations-for-her-memphis.html', url: '/services/birthday-hotel-room-decorations-for-her-memphis',
-    title: 'Birthday Hotel Room Decorations for Her, Memphis | Porch &amp; Party',
-    description: `Birthday hotel room decorations for her or your girlfriend in Memphis: balloons, rose petals, LED candles and her number, ready before she walks in. From ${fromMoney(BASIC.total)}.`,
-    eyebrow: 'Birthday Room for Her', h1: 'Birthday hotel room decorations for her in Memphis', crumb: 'Birthday Room for Her',
-    targets: ['birthday hotel room decorations for her', 'birthday hotel room decorations for girlfriend', 'hotel room birthday surprise for her memphis'],
-    answer: `Birthday hotel room decorations for her are a hotel room Porch &amp; Party sets up for your girlfriend's or wife's birthday before she sees it: balloons in her colors, rose petals on the bed, LED candles, her number and a banner. In Memphis, setups start at ${fromMoney(BASIC.total)}.`,
-    serviceName: 'Birthday hotel room decorations for her in Memphis',
-    images: [PHOTO.birthday, PHOTO.romantic, PHOTO.hallway],
-    faqH2: 'What do people ask about a birthday hotel room for her?',
-    sections: () => [
-      { id: 'looks-she-likes', h2: 'What does a birthday hotel room for her look like?',
-        body: '<p>Pick her colors and we build around them. The looks we are asked for most:</p><ul><li><strong>Pink, white and gold:</strong> soft, bright and great in photos.</li><li><strong>Red and black:</strong> a romantic room with a birthday banner and her number in gold.</li><li><strong>All white with florals:</strong> clean and elegant.</li><li><strong>Her favorite:</strong> send a Pinterest link and we match it.</li></ul>' },
-      { id: 'what-is-included', h2: 'What is included?',
-        body: `<p>Our ${BASIC.name} setup includes ${esc(basicIncludes())}. ${LUXURY.name} adds a styled balloon display, more candles and personal touches; ${SIGNATURE.name} is the full room, with a balloon installation she can stand in front of for photos, a balloon ceiling and florals.</p>${packagesTable()}` },
-      { id: 'photo-moment', h2: 'How do I make it photo-ready?',
-        body: '<p>Give her one wall for pictures. A balloon arch or garland over the headboard with her number and a banner makes the shot; candles and petals on the bed fill the frame. Tell us where the window and the bed are once you have the room and we plan the photo spot.</p>' },
-      { id: 'timing', h2: 'When do you set up, and how does she not find out?',
-        body: `<p>${windowLine()} You check in, give the front desk our name or meet us at the room, and take her out while we work. We text you when it is ready. ${blankHotel()}</p><p>${ledLine()} ${takedownLine()}</p>` },
-    ],
-    faq: () => [
-      ['How much are birthday hotel room decorations for her?', `${packagesLine()}. These are starting prices; the exact quote depends on the room and how full you want it.`],
-      ['Can you add flowers?', `Yes. Florals come with ${SIGNATURE.name}, and we can add a bouquet to any setup. Tell us her favorite flowers and colors on the request form.`],
-      ['Do you use rose petals and candles?', 'Yes: rose petals on the bed and a walkway, and LED candles only. We never use an open flame in a hotel room.'],
-      ['When do you set up?', 'Usually between 3 and 6 PM, around check-in. Most rooms take one to three hours, and we are gone before she walks in.'],
-      ['Do I need to book the hotel first?', 'No. Leave the hotel blank on the request form and text it to us once you have it. We decorate at many local hotels, from mid-range to luxury.'],
     ],
   },
   {
