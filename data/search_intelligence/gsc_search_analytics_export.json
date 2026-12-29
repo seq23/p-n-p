@@ -8,12 +8,21 @@
     "average_position"
   ],
   "site_url": "sc-domain:porchandparty901.com",
-  "start_date": "2026-11-28",
-  "end_date": "2026-12-25",
-  "collected_at": "2026-12-28T16:07:04.853467+00:00",
+  "start_date": "2026-11-29",
+  "end_date": "2026-12-26",
+  "collected_at": "2026-12-29T16:05:23.134956+00:00",
   "row_limit": 5000,
   "provider_state": "OK",
   "by_query": [
+    {
+      "keys": [
+        "engagement party"
+      ],
+      "clicks": 1,
+      "impressions": 5,
+      "ctr": 0.2,
+      "position": 2.4
+    },
     {
       "keys": [
         "party planner memphis"
@@ -46,9 +55,9 @@
         "bachelorette party"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 4.5
+      "position": 5
     },
     {
       "keys": [
@@ -133,15 +142,6 @@
     },
     {
       "keys": [
-        "engagement party"
-      ],
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 4.5
-    },
-    {
-      "keys": [
         "engagement party rentals"
       ],
       "clicks": 0,
@@ -175,6 +175,15 @@
       "impressions": 1,
       "ctr": 0,
       "position": 100
+    },
+    {
+      "keys": [
+        "number rentals for parties"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 8
     },
     {
       "keys": [
@@ -335,10 +344,10 @@
       "keys": [
         "https://porchandparty901.com/"
       ],
-      "clicks": 8,
-      "impressions": 113,
-      "ctr": 0.07079646017699115,
-      "position": 12.185840707964601
+      "clicks": 9,
+      "impressions": 117,
+      "ctr": 0.07692307692307693,
+      "position": 11.88034188034188
     },
     {
       "keys": [
@@ -351,6 +360,16 @@
     }
   ],
   "by_query_page": [
+    {
+      "keys": [
+        "engagement party",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 1,
+      "impressions": 5,
+      "ctr": 0.2,
+      "position": 2.4
+    },
     {
       "keys": [
         "party planner memphis",
@@ -387,9 +406,9 @@
         "https://porchandparty901.com/"
       ],
       "clicks": 0,
-      "impressions": 2,
+      "impressions": 1,
       "ctr": 0,
-      "position": 4.5
+      "position": 5
     },
     {
       "keys": [
@@ -483,16 +502,6 @@
     },
     {
       "keys": [
-        "engagement party",
-        "https://porchandparty901.com/"
-      ],
-      "clicks": 0,
-      "impressions": 2,
-      "ctr": 0,
-      "position": 4.5
-    },
-    {
-      "keys": [
         "engagement party rentals",
         "https://porchandparty901.com/"
       ],
@@ -540,6 +549,16 @@
       "impressions": 1,
       "ctr": 0,
       "position": 100
+    },
+    {
+      "keys": [
+        "number rentals for parties",
+        "https://porchandparty901.com/"
+      ],
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 8
     },
     {
       "keys": [
@@ -743,9 +762,9 @@
     }
   ],
   "counts": {
-    "by_query": 35,
+    "by_query": 36,
     "by_page": 2,
-    "by_query_page": 39
+    "by_query_page": 40
   },
   "truth_boundary": "These are real Google Search Console rows for the verified property. average_position is Google's own averaged metric, not a single literal SERP rank observation."
 }
