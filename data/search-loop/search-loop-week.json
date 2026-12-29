@@ -3,31 +3,29 @@
   "week": "2026-W53",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-28T13:32:44.711Z",
+  "generated_at": "2026-12-29T13:31:54.548Z",
   "state": "off",
   "published": 0,
   "indexed": 0,
   "pace": 0,
   "ai_visitors": 0,
-  "ai_bot_hits": 359,
+  "ai_bot_hits": 313,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
-  "merged": 13,
-  "held_by_cap": 10,
+  "merged": 20,
+  "held_by_cap": 0,
   "redirected": [],
   "cap": {
     "max_live_pages": 38,
-    "live": 20,
-    "room": 18,
+    "live": 13,
+    "room": 25,
     "why": "down from 43 to 38: Google impressions fell to 125 in the last 28 days from 191 in the 28 before"
   },
   "notes": [
     "Search loop is switched off (mode=off)",
     "site config lowers the mode to off",
-    "BUILD skipped: mode=off",
-    "CHECK learning: can-be-#1 weight \"neighbour\" 31.5 -> 28.4 (0% of 21 can-be-#1 pages picked on it reached the top 3)",
-    "CHECK learning: can-be-#1 weight \"unanswered\" 27 -> 24.3 (0% of 21 can-be-#1 pages picked on it reached the top 3)"
+    "BUILD skipped: mode=off"
   ],
   "lanes": {
     "ratio": {
@@ -90,20 +88,7 @@
     "misses": 3,
     "strengthened": [],
     "new_candidates": [],
-    "skipped": [
-      {
-        "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
-        "reason": "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"food is often the centerpiece of any get together they invite guests t...\", the page does not)"
-      },
-      {
-        "id": "a3c1c78c71b07cf3eab0f5b80280115d732a6ee0",
-        "reason": "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"porch party brings every item and does the setup for memphis area fami...\", the page does not)"
-      },
-      {
-        "id": "af22753796548c4ce92b6b7ae6b59b01c5c62974",
-        "reason": "the page was edited after its draft was saved, so a re-render would undo that edit; left as it is (the draft says \"a party decor service is a team that brings the decorations to your pa...\", the page does not)"
-      }
-    ],
+    "skipped": [],
     "rejected": [],
     "could_not_tell": 0
   },
@@ -131,5 +116,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/52305521413"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/52531350164"
 }
