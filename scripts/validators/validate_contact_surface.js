@@ -160,7 +160,6 @@ const faqTd = require(path.join(ROOT, 'data/faqs/faqs.json')).find((q) => /take-
 if (!faqTd || !faqTd.answer.includes(TD.line)) fail('data/faqs/faqs.json takedown answer does not quote the takedown line');
 const TD_PAGES = ['pricing.html', 'how-it-works.html', 'contact.html', 'index.html', 'terms-and-conditions.html', 'services/index.html',
   'services/porch-decorating.html', 'services/fall-porch-decorating.html',
-  'services/small-porch-decorating.html', 'services/front-door-styling.html',
   'llms.txt', 'llms-full.txt', 'llms-services.txt', 'llms-answers.txt'];
 const TD_QUOTE = new RegExp(`(Takedown is|takedown,|takedown for seasonal porch installs and event decor is) \\$${TD_PRICE}\\b(?!\\+)`);
 for (const rel of TD_PAGES) {
@@ -168,18 +167,17 @@ for (const rel of TD_PAGES) {
   if (!t) { fail(`${rel} is missing`); continue; }
   if (!TD_QUOTE.test(t)) fail(`${rel} does not quote takedown at $${TD_PRICE}`);
 }
-// The Christmas page says January takedown is included instead (owner, 16 Nov 2026: Christmas decor
-// is ours and reused; data/offers/porch_packages.json christmas customLine).
+// The Christmas page says the January takedown fee (owner, 28 Dec 2026: "make it so that all porches
+// are a $75 takedown fee even christmas"; it replaced "January takedown is included", 16 Nov 2026).
 for (const rel of ['services/christmas-porch-decorating.html']) {
   const t = read(rel) || '';
-  if (!/January takedown is included/.test(t)) fail(`${rel} does not say January takedown is included`);
-  if (TD_QUOTE.test(t)) fail(`${rel} still quotes Christmas takedown from $${TD_PRICE}`);
+  if (!t.includes(`plus $${TD_PRICE} January takedown`)) fail(`${rel} does not say "plus $${TD_PRICE} January takedown" beside its prices`);
+  if (/January takedown,? (is )?(included|free)/i.test(t)) fail(`${rel} still says January takedown is included`);
 }
 // No $75 takedown line in a Christmas block without the Christmas line beside it, and the Christmas
-// line said once per block (owner, 16 Nov 2026: January takedown is included in every Christmas
-// package). A block is the smallest panel, card, FAQ item, list item group or <details> around the
+// line said once per block. A block is the smallest panel, card, FAQ item, list item group or <details> around the
 // line (else its <section>), a FAQPage Question node, or one line of an llms*.txt file.
-if (!/January takedown is included/.test(TD.christmasLine || '')) fail('services.json addOns.takedown.christmasLine does not say January takedown is included');
+if (!String(TD.christmasLine || '').includes(`a $${TD_PRICE} January takedown`)) fail(`services.json addOns.takedown.christmasLine does not say Christmas porches add a $${TD_PRICE} January takedown`);
 const TD_ANY = new RegExp(`(Takedown is|takedown,|Optional takedown,) \\$${TD_PRICE}\\b`, 'g');
 const BLOCK_RES = [/<details\b[\s\S]*?<\/details>/g, /<article\b[\s\S]*?<\/article>/g, /<div class="(?:info-panel|pricing-card|faq-item|card-body)[^"]*">[\s\S]*?<\/div>/g, /<section\b[\s\S]*?<\/section>/g, /\{"@type":"Question"[\s\S]*?\}\}/g];
 function blockAt(src, at) {

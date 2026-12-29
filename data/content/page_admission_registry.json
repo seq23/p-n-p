@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-07-24T00:00:00.000Z",
-  "count": 23,
+  "count": 21,
   "admissions": [
     {
       "route": "/areas/index",
@@ -130,15 +130,6 @@
       "content_sha256": "d59f9ebd7dbe6364b59040f03b6f6847f6fb30b882f2852de8233a9fcace0cf3"
     },
     {
-      "route": "/services/front-door-styling",
-      "rendered_file": "services/front-door-styling.html",
-      "status": "admitted",
-      "family": "services",
-      "source": "legacy_public_authority_baseline",
-      "admitted_at": "2026-07-24",
-      "content_sha256": "a8f61f1a38598798df2abb6b405e3b5b64deb6350a0db748130ca62caa58df56"
-    },
-    {
       "route": "/services/hotel-room-decor-memphis",
       "rendered_file": "services/hotel-room-decor-memphis.html",
       "status": "admitted",
@@ -191,15 +182,6 @@
       "source": "legacy_public_authority_baseline",
       "admitted_at": "2026-07-24",
       "content_sha256": "eec7be30ff6998f96edbbda1d92ceb7d90007b5cf56b38167a2db18ae33dff2d"
-    },
-    {
-      "route": "/services/small-porch-decorating",
-      "rendered_file": "services/small-porch-decorating.html",
-      "status": "admitted",
-      "family": "services",
-      "source": "legacy_public_authority_baseline",
-      "admitted_at": "2026-07-24",
-      "content_sha256": "970e5c5cb7674e52da9e04b259c813e622b73d57092966f3b188465727af7240"
     },
     {
       "route": "/services/valentines-day-hotel-room-setup-memphis",

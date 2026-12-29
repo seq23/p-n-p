@@ -25,8 +25,11 @@ const HC = require('./lib/hub_consolidation');
 const PP = require('./lib/porch_packages');
 const PK = require('../data/offers/porch_packages.json');
 const TAKEDOWN = require('../data/offers/services.json').addOns.takedown;
+const PICTURES = require('../data/offers/service_ai_images.json').images;
 // {{takedownChristmas}} is the Christmas takedown sentence (services.json addOns.takedown.christmasLine).
-const fill = (str, pk) => PP.fillTokens(String(str).split('{{takedownChristmas}}').join(TAKEDOWN.christmasLine), pk);
+// {{takedownNote}} is the short form beside a Christmas price (porch_packages.json christmas priceNote).
+const fill = (str, pk) => PP.fillTokens(String(str).split('{{takedownChristmas}}').join(TAKEDOWN.christmasLine)
+  .split('{{takedownNote}}').join(pk.seasons.find((s) => s.key === 'christmas').priceNote), pk);
 
 const ROOT = path.resolve(__dirname, '..');
 const CHECK = process.argv.includes('--check');
@@ -38,19 +41,41 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // A porch package price in a folded answer is a {{token}} (scripts/lib/porch_packages.js fillTokens),
 // never a typed number: a typed Christmas Stoop price survived two price changes on 16 Nov 2026.
+// A folded answer may carry one registered picture, with the note the porch pages already use for
+// their AI pictures (never "our work"). Width and height are set so nothing moves while it loads.
+function picture(file) {
+  const p = PICTURES.find((x) => x.file === file);
+  if (!p) throw new Error(`hub folds: ${file} is not in data/offers/service_ai_images.json`);
+  return `<img src="/${p.file}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async" style="display:block;width:100%;max-width:320px;height:auto;border-radius:14px;margin:12px 0 0"/><p class="photo-note">What we can set up for you.</p>`;
+}
+
+// The one answer a hub links to from the top of its page ("jumpFromTop" in hub_folds.json).
+const JUMP_RE = /<!--hub-jump-->[\s\S]*?<!--\/hub-jump-->/;
+const JUMP_AT = '<!--first-photo-->';
+function withJump(html, items, rel) {
+  const item = items.find((i) => i.jumpFromTop);
+  const clean = html.replace(JUMP_RE, '');
+  if (!item) return clean;
+  if (!clean.includes(JUMP_AT)) throw new Error(`${rel}: no "${JUMP_AT}" to put the jump link before`);
+  return clean.replace(JUMP_AT, () => `<!--hub-jump--><p class="hub-jump"><a href="#${path.basename(item.from)}" style="display:inline-block;padding:12px 0;font-weight:600">${esc(item.jumpFromTop)}</a></p><!--/hub-jump-->${JUMP_AT}`);
+}
+
 function block(items, pk = PK) {
   const ids = new Set();
   const faq = items.map((item) => {
     const id = path.basename(item.from);
     const idAttr = ids.has(id) ? '' : ` id="${id}"`;
     ids.add(id);
-    return `<div class="faq-item"${idAttr}><h3>${esc(fill(item.q, pk))}</h3><p>${esc(fill(item.a, pk))}</p></div>`;
+    // The sticky site header must not cover the question a link lands on.
+    const top = idAttr ? ' style="scroll-margin-top:96px"' : '';
+    return `<div class="faq-item"${idAttr}${item.jumpFromTop ? top : ''}><h3>${esc(fill(item.q, pk))}</h3><p>${esc(fill(item.a, pk))}</p>${item.photo ? picture(item.photo) : ''}</div>`;
   }).join('');
   return `<!--hub-folds--><section class="section" id="${HC.SECTION_ID}" data-hub-folds="${items.length}"><div class="container"><div class="answer-block"><span class="eyebrow">More answers</span><h2>More questions, answered</h2></div><div class="faq-list hub-folds">${faq}</div></div></section><!--/hub-folds-->`;
 }
 
-function render(html, items, rel) {
+function render(page, items, rel) {
   const b = block(items);
+  const html = withJump(page, items, rel);
   if (BLOCK_RE.test(html)) return html.replace(BLOCK_RE, b);
   if (html.includes(CTA)) return html.replace(CTA, () => `${b}${CTA}`);
   // A focused page (scripts/generators/build_focus_pages.js) has no cta-band; its body ends at

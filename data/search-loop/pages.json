@@ -1153,7 +1153,7 @@
       "route": "/questions/princess-rental-for-birthday-party-near-me",
       "url": "https://porchandparty901.com/questions/princess-rental-for-birthday-party-near-me",
       "published_at": "2026-12-06",
-      "status": "live",
+      "status": "merged",
       "hash": "f46d4d6bc249c764ee1b43539e7bd627499c4b60f0a36718647d7efcc9886746",
       "model": "free-route",
       "facts": [
@@ -1194,7 +1194,12 @@
       ],
       "indexnow_at": "2026-12-07",
       "inspected_at": "2026-12-28",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-28",
+        "into": "/services/birthday-party-planner-memphis",
+        "reason": "chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+      }
     },
     {
       "slug": "party-planning-business-near-me",
@@ -1995,7 +2000,7 @@
       "route": "/questions/party-stores-in-memphis-tn",
       "url": "https://porchandparty901.com/questions/party-stores-in-memphis-tn",
       "published_at": "2026-12-09",
-      "status": "live",
+      "status": "merged",
       "hash": "1df6f3f14e39259cd6cee7d34567f6a41bdcc675a2719286ac89dc18db6bc736",
       "model": "free-route",
       "facts": [
@@ -2022,7 +2027,12 @@
       ],
       "indexnow_at": "2026-12-11",
       "inspected_at": "2026-12-28",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-28",
+        "into": "/services/party-decor-memphis",
+        "reason": "chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+      }
     },
     {
       "slug": "wedding-planner-memphis-tn",
@@ -2159,7 +2169,7 @@
       "route": "/questions/party-city-in-memphis-tn",
       "url": "https://porchandparty901.com/questions/party-city-in-memphis-tn",
       "published_at": "2026-12-09",
-      "status": "live",
+      "status": "merged",
       "hash": "de408a56f4e72f5c5306151c66307b22557e330fd1e4c3a4c1e6394f15a50888",
       "model": "free-route",
       "facts": [
@@ -2184,7 +2194,12 @@
       },
       "indexnow_at": "2026-12-11",
       "inspected_at": "2026-12-28",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-28",
+        "into": "/services/party-decor-memphis",
+        "reason": "chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+      }
     },
     {
       "slug": "kids-party-planner-near-me",
@@ -2268,7 +2283,7 @@
       "route": "/questions/party-works-memphis-tn",
       "url": "https://porchandparty901.com/questions/party-works-memphis-tn",
       "published_at": "2026-12-09",
-      "status": "live",
+      "status": "merged",
       "hash": "972afb42cd226331a55293520c8ffc3920b79c1c5c8c8a6974edd56150f5e6d1",
       "model": "free-route",
       "facts": [
@@ -2293,7 +2308,12 @@
       },
       "indexnow_at": "2026-12-11",
       "inspected_at": "2026-12-28",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-28",
+        "into": "/services/party-decor-memphis",
+        "reason": "chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+      }
     },
     {
       "slug": "party-planners-san-francisco",
@@ -2703,7 +2723,7 @@
       "route": "/questions/party-store-memphis-tn",
       "url": "https://porchandparty901.com/questions/party-store-memphis-tn",
       "published_at": "2026-12-11",
-      "status": "live",
+      "status": "merged",
       "hash": "d7b3270f53eae62288968a7d96f30a960dde16fbe4876fbfa9907788a30dde75",
       "model": "free-route",
       "facts": [
@@ -2731,7 +2751,12 @@
       ],
       "indexnow_at": "2026-12-12",
       "inspected_at": "2026-12-28",
-      "indexed": false
+      "indexed": false,
+      "merged": {
+        "at": "2026-12-28",
+        "into": "/services/party-decor-memphis",
+        "reason": "chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+      }
     },
     {
       "slug": "fall-decoration-ideas-for-front-porch",
@@ -2884,7 +2909,7 @@
       "route": "/questions/party-room-rentals-near-me",
       "url": "https://porchandparty901.com/questions/party-room-rentals-near-me",
       "published_at": "2026-12-15",
-      "status": "live",
+      "status": "merged",
       "hash": "6476de89ac6f1deef954b6887f7fa0cd33356535d78043f12a7971f368d21a55",
       "model": "free-route",
       "facts": [
@@ -2901,7 +2926,12 @@
         }
       ],
       "checks": {},
-      "indexnow_at": "2026-12-16"
+      "indexnow_at": "2026-12-16",
+      "merged": {
+        "at": "2026-12-28",
+        "into": "/services/party-decor-memphis",
+        "reason": "chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+      }
     },
     {
       "slug": "spa-party-near-me",
@@ -2933,7 +2963,7 @@
       "route": "/questions/spa-party-near-me",
       "url": "https://porchandparty901.com/questions/spa-party-near-me",
       "published_at": "2026-12-15",
-      "status": "live",
+      "status": "merged",
       "hash": "cd1b36817388c283277f8438503934ebb8e60e27a94833c354cfc02e4538569f",
       "model": "free-route",
       "facts": [
@@ -2943,7 +2973,12 @@
       ],
       "linked_from": [],
       "checks": {},
-      "indexnow_at": "2026-12-16"
+      "indexnow_at": "2026-12-16",
+      "merged": {
+        "at": "2026-12-28",
+        "into": "/services/party-decor-memphis",
+        "reason": "chased a search for something not sold (a supply store, a venue, a spa, a performer); its useful answer sits on the service page"
+      }
     },
     {
       "slug": "event-planning-for-parties-olive-branch",

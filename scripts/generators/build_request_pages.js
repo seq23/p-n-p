@@ -134,7 +134,7 @@ function renderRules(F, table) {
       'We check the photo ID on your request against the name on the invoice at hand-off. Party game rentals have no takedown: you return them yourself.',
     ]],
     ['porch', 'What are the rules for porch decorating?', [
-      `Takedown is optional: ${d(td.fromPrice)}, quoted with your setup.`,
+      `Takedown is ${d(td.fromPrice)}, quoted with your setup. ${td.christmasLine}`,
       'The decor, props and stands we bring stay Porch & Party\'s until takedown, unless your quote says a piece is yours to keep. Please leave them in place until we take them down or collect them.',
     ]],
     ['party', 'What are the rules for party planning & decor?', [

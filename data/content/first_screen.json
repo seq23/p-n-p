@@ -129,20 +129,6 @@
       "height": 768,
       "alt": "Front porch styled for fall with white, orange and green pumpkins on brick steps, rust mums, black lanterns, urns of autumn stems and a leaf wreath on a wooden front door",
       "real": false
-    },
-    "services/small-porch-decorating.html": {
-      "file": "assets/img/porch/ai-bartlett-small-christmas-porch.webp",
-      "width": 1024,
-      "height": 1536,
-      "alt": "Small front stoop with a lit garland around a black door, a wreath with a red bow, two small lit trees and a lantern",
-      "real": false
-    },
-    "services/front-door-styling.html": {
-      "file": "assets/img/porch/collierville-christmas-porch-decorating-front-door.jpg",
-      "width": 1400,
-      "height": 1050,
-      "alt": "Front door styled for Christmas with a wreath, garland and holiday porch decor",
-      "real": false
     }
   }
 }

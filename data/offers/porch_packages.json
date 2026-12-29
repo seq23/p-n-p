@@ -70,6 +70,10 @@
       "covers": "Christmas and the winter holidays",
       "formChoice": "Christmas & holidays",
       "rangeNoun": "Christmas porches",
+      "takedownRequired": true,
+      "priceNote": "plus $75 January takedown",
+      "keepDecorLine": "Keep the Christmas decor",
+      "addOnsLine": "Want more? Ask about add-ons: lanterns or lit accents, matching windows or a lamp post. We don't put up Christmas lights.",
       "tiers": {
         "stoop": {
           "from": 700,
@@ -92,7 +96,7 @@
           "keepDecor": 850
         }
       },
-      "customLine": "Every package includes a design made for your porch, all the decor brought to you, and setup by us; we clear away the packaging when we leave, and in January we take it all down; the decor goes back with us. Want to keep it? Add $150 (Stoop), $300 (Classic), $500 (Grand) or $850 (Showstopper). Every porch is a custom design. We add accents like garland, wreaths, lit trees, lanterns, ribbon and poinsettias to fit your porch and your style. We don't put up Christmas lights.",
+      "customLine": "Every package includes a design made for your porch, all the decor brought to you, and setup by us; we clear away the packaging when we leave, and in January we take it all down; the decor goes back with us, so every Christmas porch adds a $75 January takedown. Want to keep the decor? Add $150 (Stoop), $300 (Classic), $500 (Grand) or $850 (Showstopper) instead, and there is no takedown fee. Every porch is a custom design. We add accents like garland, wreaths, lit trees, lanterns, ribbon and poinsettias to fit your porch and your style. We don't put up Christmas lights.",
       "image": "/assets/img/porch/collierville-christmas-porch-decorating-front-door.jpg",
       "imageAlt": "A Collierville front door decorated for Christmas with a wreath and garland"
     }
@@ -129,8 +133,6 @@
     "services/porch-decorating.html",
     "services/fall-porch-decorating.html",
     "services/christmas-porch-decorating.html",
-    "services/small-porch-decorating.html",
-    "services/front-door-styling.html",
     "pricing.html"
   ],
   "pagesWhy": "Every page that carries the full porch package grid + Offer schema (scripts/install_porch_packages.js stamps it; validate:porch-packages checks each one). New porch articles add their path here.",
@@ -156,5 +158,10 @@
   ],
   "foldedArticlesWhy": "Porch price articles folded into a porch hub on 26 Oct 2026 (data/search_intelligence/hub_consolidation.json). Each still counts as a checked article: validate:porch-packages holds that the file is gone, its URL resolves to the hub, and the hub carries the full grid (it is in pages).",
   "articlesWhy": "The porch price articles (owner-approved 18 Oct 2026). Each published one carries the full grid + Offer schema and is linked from every page in `pages`, every other published article and the FAQ porch section (scripts/install_porch_packages.js). An article not yet published waits in data/publish_queue/publish_queue.json and publishes one a week through scripts/authority_scale/publish_governed_queue.mjs, only while data/search_intelligence/target_query_set.json names its route with a measured number (cadence policy: measured_target_only). The Christmas cost article is the Christmas porch cost page; no second one is drafted.",
-  "keepDecorWhy": "Christmas decor is ours and reused; January takedown is included. tiers.<tier>.keepDecor is the flat add-on when the customer keeps the Christmas decor (owner, 16 Nov 2026). Fall has none: fall decor is the customer's, and fall takedown is a flat $75."
+  "keepDecorWhy": "Christmas decor is ours and reused, and goes back with us: a $75 January takedown applies (owner, 28 Dec 2026). tiers.<tier>.keepDecor is the flat add-on when the customer keeps the Christmas decor (owner, 16 Nov 2026); then nothing is taken down and no takedown fee applies. Fall has none: fall decor is the customer's, and fall takedown is a flat $75.",
+  "pageSeasonsWhy": "28 Dec 2026: a season page shows only its own season, in the price block and in its structured data, and links /pricing for the rest. porch-decorating and /pricing keep the full grid.",
+  "pageSeasons": {
+    "services/fall-porch-decorating.html": "fall",
+    "services/christmas-porch-decorating.html": "christmas"
+  }
 }

@@ -8,19 +8,39 @@
     "services/budget-party-decor-memphis.html": "Budget-aware party decor in Memphis is one strong focal setup instead of a fully styled room. Porch &amp; Party puts the balloons, the backdrop or the table where they will actually be photographed, with clear colour direction. Setups start at {celebFrom} and are quoted before anything is booked.",
     "services/christmas-porch-decorating.html": {
       "service": true,
-      "lead": "Christmas porch decorating in Memphis is a seasonal front-entry install Porch &amp; Party designs, brings and sets up for you: a wreath, door garland, lit accents, planters and styled steps. Christmas packages start at {christmasFrom}, and January takedown is included.",
+      "lead": "Christmas porch decorating in Memphis is a seasonal front-entry install Porch &amp; Party designs, brings and sets up for you: a wreath, door garland, lit accents, planters and styled steps. Christmas packages start at {christmasFrom}, plus {takedownFee} January takedown.",
       "replace": [
         [
+          "Christmas porch decorating starts at $700+; final quote depends on scope.\"",
+          "Christmas porch decorating starts at {christmasFrom}, plus {takedownFee} January takedown; final quote depends on scope.\""
+        ],
+        [
+          "\"text\":\"Christmas porch decorating starts at $700+.\"",
+          "\"text\":\"Christmas porch decorating starts at {christmasFrom}, plus {takedownFee} January takedown.\""
+        ],
+        [
+          "<p>Christmas porch decorating starts at $700+.</p></div>",
+          "<p>Christmas porch decorating starts at {christmasFrom}, plus {takedownFee} January takedown.</p></div>"
+        ],
+        [
           "\"price\":\"350\",\"description\":\"Seasonal porch decorating starts at $350+; final quote depends on scope.\"",
-          "\"price\":\"{christmasFromNumber}\",\"description\":\"Christmas porch decorating starts at {christmasFrom}; final quote depends on scope.\""
+          "\"price\":\"{christmasFromNumber}\",\"description\":\"Christmas porch decorating starts at {christmasFrom}, plus {takedownFee} January takedown; final quote depends on scope.\""
         ],
         [
-          "<p>Seasonal porch decorating starts at $350+. Final quotes depend on materials, porch size, season, setup complexity, and location. Takedown is $75, quoted with your setup.</p>",
-          "<p>Christmas porch decorating starts at {christmasFrom}. Final quotes depend on materials, porch size, setup complexity, and location. January takedown is included in every Christmas package.</p>"
+          "<p>Christmas porch decorating starts at $700+. Final quotes depend on materials, porch size, setup complexity, and location. January takedown is included in every Christmas package.</p>",
+          "<p>Christmas porch decorating starts at {christmasFrom}. Final quotes depend on materials, porch size, setup complexity, and location. {takedownChristmas}</p>"
         ],
         [
-          "<li>Optional takedown, $75, quoted with your setup</li>",
-          "<li>January takedown, included</li>"
+          "Yes. January takedown is included in every Christmas package, and the decor goes back with us.",
+          "No, it has its own price. {takedownChristmas}"
+        ],
+        [
+          "setup complexity and travel distance. January takedown is included.</p>",
+          "setup complexity and travel distance. {takedownChristmas}</p>"
+        ],
+        [
+          "<li>January takedown, included</li>",
+          "<li>Plus {takedownFee} January takedown, unless you keep the decor</li>"
         ],
         [
           "<h3>Pricing starts at $350+</h3>",
@@ -28,7 +48,15 @@
         ],
         [
           "Seasonal porch decorating starts at $350+.",
-          "Christmas porch decorating starts at {christmasFrom}."
+          "Christmas porch decorating starts at {christmasFrom}, plus {takedownFee} January takedown."
+        ],
+        [
+          "<p class=\"recommendation-summary__answer\">Porch &amp; Party offers Christmas porch decorating in Memphis for homeowners who want a polished holiday entry without managing the styling, setup, and visual details themselves.</p>",
+          "<p class=\"recommendation-summary__answer\">Pick a Christmas package, send your porch details, and we confirm the final price after a quick look. Book two to three weeks ahead.</p>"
+        ],
+        [
+          "<ul><li>Seasonal design direction</li><li>Front-entry visual styling</li><li>On-site setup for approved scope</li>",
+          "<ul><li>A design made for your porch</li><li>All the decor, brought to you</li><li>Setup by us, and the packaging cleared away</li><li>Accents such as garland, wreaths, lit trees, lanterns, ribbon and poinsettias</li>"
         ]
       ]
     },
@@ -47,38 +75,18 @@
         [
           "<li>Optional takedown, $75, quoted with your setup</li>",
           "<li>Optional takedown, $75, quoted with your setup. {takedownChristmas}</li>"
-        ]
-      ]
-    },
-    "services/front-door-styling.html": {
-      "service": true,
-      "lead": "Front door styling in Memphis is the smallest of the seasonal porch setups. Porch &amp; Party brings and hangs a wreath or door accent and styles the step in front of it, with no full porch display. The Stoop package it comes from starts at {fallFrom}.",
-      "replace": [
-        [
-          "location. Takedown is $75, quoted with your setup.</p>",
-          "location. Takedown is $75, quoted with your setup. {takedownChristmas}</p>"
         ],
         [
-          "<li>Optional takedown, $75, quoted with your setup</li>",
-          "<li>Optional takedown, $75, quoted with your setup. {takedownChristmas}</li>"
+          "<p class=\"recommendation-summary__answer\">Porch &amp; Party offers fall porch decorating in Memphis for homeowners who want the front entry to feel warm, layered, and seasonal without sourcing and installing everything themselves.</p>",
+          "<p class=\"recommendation-summary__answer\">Pick a fall package, send your porch details, and we confirm the final price after a quick look. Book two to three weeks ahead; Halloween and the week before Thanksgiving fill first.</p>"
+        ],
+        [
+          "<ul><li>Seasonal design direction</li><li>Front-entry visual styling</li><li>On-site setup for approved scope</li>",
+          "<ul><li>A design made for your porch</li><li>All the decor, brought to you; the pumpkins and mums are yours to keep</li><li>Setup by us, and the packaging cleared away</li><li>Accents such as mums, hay, cornstalks, lanterns and wreaths</li>"
         ]
       ]
     },
     "services/luxury-party-decor-memphis.html": "Luxury party decor in Memphis is a fuller version of the same service: Porch &amp; Party styles more of the room, with a stronger focal setup, a richer balloon direction and more layered tables. Elevated setups are quoted on their scope and start at {celebFrom}.",
-    "services/small-porch-decorating.html": {
-      "service": true,
-      "lead": "Small porch decorating in Memphis is a seasonal setup sized to a stoop or a narrow entry. Porch &amp; Party styles the door, the step and a planter or two rather than a full porch and walkway. Fall packages start at {fallFrom} and Christmas at {christmasFrom}.",
-      "replace": [
-        [
-          "location. Takedown is $75, quoted with your setup.</p>",
-          "location. Takedown is $75, quoted with your setup. {takedownChristmas}</p>"
-        ],
-        [
-          "<li>Optional takedown, $75, quoted with your setup</li>",
-          "<li>Optional takedown, $75, quoted with your setup. {takedownChristmas}</li>"
-        ]
-      ]
-    },
     "pricing.html": {
       "service": true,
       "lead": "Porch &amp; Party's starting prices are the lowest each service begins at: porch decorating from {porchFrom}, celebration setups from {celebFrom} and party games at {rentalDay} a day. Every final quote depends on the date, the city and how much is being styled.",
@@ -98,6 +106,10 @@
         [
           "Takedown is $75, quoted with your setup.</p></",
           "Takedown is $75, quoted with your setup. {takedownChristmas}</p></"
+        ],
+        [
+          "January takedown is included with Christmas porches.",
+          "{takedownChristmas}"
         ]
       ]
     },
@@ -169,6 +181,10 @@
         [
           "Takedown is $75, quoted with your setup.</p></article><article class=\"",
           "Takedown is $75, quoted with your setup. {takedownChristmas}</p></article><article class=\""
+        ],
+        [
+          "most Christmas porches land between $700 and $1,850+. Takedown is quoted with your setup.",
+          "most Christmas porches land between $700 and $1,850+. {takedownChristmas}"
         ]
       ]
     },

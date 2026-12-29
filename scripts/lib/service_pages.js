@@ -71,7 +71,7 @@ const PAGES = [
     name: 'Porch decorating', from: porchFrom, fromText: `from ${fromMoney(porchFrom)}`,
     targets: ['porch decorating memphis', 'seasonal porch decor memphis', 'fall porch decor memphis', 'christmas porch decor memphis'],
     answer: SHAPE.assertLead(
-      `Porch decorating in Memphis is a seasonal front-entry install Porch &amp; Party designs, brings and sets up for you: a wreath, planters, pumpkins or greenery, lanterns and lights, arranged across the porch, the steps and the walkway. Fall packages start at ${fromMoney(fallFrom)} and Christmas at ${fromMoney(christmasFrom)}.`,
+      `Porch decorating in Memphis is a seasonal front-entry install Porch &amp; Party designs, brings and sets up for you: a wreath, planters, pumpkins or greenery, lanterns and lights, arranged across the porch, the steps and the walkway. Fall packages start at ${fromMoney(fallFrom)} and Christmas at ${fromMoney(christmasFrom)}, ${PK.seasons.find((s) => s.key === 'christmas').priceNote}.`,
       'services/porch-decorating answer'),
     sections: () => [
       { id: 'seasonal-porch-decor', h2: 'Fall, Halloween and Christmas porch decor in Memphis',

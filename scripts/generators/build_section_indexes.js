@@ -106,8 +106,7 @@ const pagesIn = (dir) => (fs.existsSync(path.join(ROOT, dir)) ? fs.readdirSync(p
  */
 const SERVICE_FAMILIES = [
   { key: 'porch', slugs: [
-    'porch-decorating', 'fall-porch-decorating', 'christmas-porch-decorating',
-    'small-porch-decorating', 'front-door-styling'] },
+    'porch-decorating', 'fall-porch-decorating', 'christmas-porch-decorating'] },
   { key: 'celebration', slugs: [
     'party-decor-memphis',
     'birthday-party-planner-memphis', 'hotel-room-decor-memphis',

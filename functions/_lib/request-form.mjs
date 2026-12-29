@@ -102,7 +102,7 @@ export function porchQuestions(pk, td) {
     { name: 'porch_features', label: 'What else is there? (tick all that apply)', type: 'checks', group: 'decor', choices: ['Columns or railings', 'A double front door', 'A walkway we can decorate', 'A yard or lawn we can decorate'] },
     { name: 'porch_both', label: pk.bundle.checkbox, type: 'check', group: 'decor', help: pk.form.bothSeasonsHelp },
     { name: 'porch_addons', label: 'Add-ons', type: 'checks', group: 'decor', help: 'Want more? Tick anything you would like us to add. We price add-ons with your quote.', choices: pk.addOns.formItems },
-    { name: 'porch_takedown', label: 'Want us to take it down afterwards?', type: 'radio', group: 'decor', choices: TAKEDOWN(td) },
+    { name: 'porch_takedown', label: 'Want us to take it down afterwards?', type: 'radio', group: 'decor', help: `Christmas porches: our decor goes back with us, so a $${td} January takedown applies unless you buy the decor to keep. Other seasons: only if you want it.`, choices: TAKEDOWN(td) },
     { name: 'porch_notes', label: 'Notes about your porch or the look you want', type: 'textarea', group: 'decor', help: 'Colors, the look you want, anything we should know. A photo of your porch helps us most: add one under Inspiration photos below. We don\'t put up Christmas lights.' },
   ];
 }
@@ -285,6 +285,11 @@ export function validateSubmission(fields, { offers, table, today, file = null }
   else if (file.size > MAX_ID_BYTES) errors.id_photo = 'That photo is too large (over 10 MB). Please take it again.';
   if (String(fields.agree || '') !== 'yes') errors.agree = 'Please tick the box to agree to our Rules & Responsibilities and Terms & Conditions.';
   for (const k of ['porch_takedown', 'party_takedown']) if (fields[k]) clean.takedown_plan = TAKEDOWN_PLAN[String(fields[k])] || clean.takedown_plan;
+  // A Christmas porch's takedown is ours to do whatever the radio said: the decor goes back with us.
+  if (clean.porch_season && PP.takedownRequired(table.porchPackages, { season: clean.porch_season, both: Boolean(clean.porch_both) })) {
+    clean.takedown_plan = 'scheduled';
+    answers.push({ group: 'decor', label: PP.TAKEDOWN_TOLD_LABEL, value: 'Shown on the request form' });
+  }
   return { errors, answers, clean };
 }
 

@@ -18,6 +18,7 @@
  * --self-test breaks each rule on a copy in memory and needs every one to be caught.
  */
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
@@ -41,7 +42,17 @@ const MOVED = {
   '/guides/baby-shower-planning-checklist-memphis': '/services/baby-shower-decor-memphis',
   '/guides/bridal-shower-planning-checklist-memphis': '/services/bridal-shower-decor-memphis',
   '/questions/party-decor-services': '/services/party-decor-memphis',
-  '/questions/balloon-party-decorations-near-me': '/services/party-decor-memphis'
+  '/questions/balloon-party-decorations-near-me': '/services/party-decor-memphis',
+  '/services/small-porch-decorating': '/services/porch-decorating',
+  '/services/front-door-styling': '/services/porch-decorating',
+  '/answers/small-porch-styling-ideas-memphis': '/services/porch-decorating',
+  '/questions/party-city-in-memphis-tn': '/services/party-decor-memphis',
+  '/questions/party-store-memphis-tn': '/services/party-decor-memphis',
+  '/questions/party-stores-in-memphis-tn': '/services/party-decor-memphis',
+  '/questions/party-works-memphis-tn': '/services/party-decor-memphis',
+  '/questions/party-room-rentals-near-me': '/services/party-decor-memphis',
+  '/questions/spa-party-near-me': '/services/party-decor-memphis',
+  '/questions/princess-rental-for-birthday-party-near-me': '/services/birthday-party-planner-memphis'
 };
 /** The spellings a person or crawler may hold. Cloudflare matches the path, so a query string rides along. */
 const spellings = (from) => {
@@ -69,6 +80,11 @@ function load() {
     redirects: read('_redirects'),
     sitemap: read('sitemap.xml'),
     folds: JSON.parse(read('data/search_intelligence/hub_consolidation.json')).folds,
+    onDisk: (rel) => fs.existsSync(path.join(ROOT, rel)),
+    linkPass: (() => {
+      const r = spawnSync(process.execPath, ['scripts/normalize_public_urls.js', '--check'], { cwd: ROOT, encoding: 'utf8' });
+      return `${r.stdout || ''}${r.stderr || ''}`;
+    })(),
     retired: JSON.parse(read('data/search_intelligence/hub_consolidation.json')).retired_sections,
     takedown: JSON.parse(read('data/offers/services.json')).addOns.takedown,
     hidden: JSON.parse(read('data/search_intelligence/hidden_pages.json')).pages,
@@ -102,6 +118,17 @@ function check(s) {
   }
   for (const from of Object.keys(MOVED)) if (!moved.some((f) => f.from === from)) bad.push(`redirect: ${from} is not folded or retired`);
   const gone = new Set([...moved.map((f) => strip(f.from)), ...s.hidden.map((h) => strip(h.url))]);
+  // An older rule that still points at a folded page would bounce a visitor twice.
+  for (const [from, r] of rules) if (gone.has(strip(r.to))) bad.push(`redirect: rule ${from} points at the folded page ${r.to}`);
+  // Each fold can be undone: the old page is kept under data/ and no longer served.
+  for (const f of s.folds) {
+    if (!f.kept_at) continue;
+    if (!s.onDisk(f.kept_at)) bad.push(`fold: no kept copy at ${f.kept_at}`);
+    if (s.onDisk(f.file)) bad.push(`fold: ${f.file} is folded but still on disk`);
+  }
+  // The build's link pass must leave the kept copies under data/ exactly as they were retired.
+  if (!/PUBLIC LINK FORM/.test(s.linkPass)) bad.push('kept copy: the link pass could not be read');
+  if (/^- data\//m.test(s.linkPass)) bad.push('kept copy: the link pass would rewrite files under data/');
   const mapped = [...s.sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => strip(m[1]));
   if (mapped.length < 20) bad.push(`sitemap: only ${mapped.length} addresses read`);
   for (const u of mapped) if (gone.has(u)) bad.push(`sitemap: lists ${u}`);
@@ -186,6 +213,11 @@ const last = state.retired.at(-1);
 const withPage = (f, fn) => ({ ...state, pages: { ...state.pages, [f]: fn(state.pages[f]) } });
 const probes = {
   'redirect:.*more than one step': { ...state, redirects: `${state.redirects}\n${fold.to} /contact 301` },
+  'redirect: rule /old-thing points at the folded page': { ...state, redirects: `${state.redirects}\n/old-thing ${fold.from} 301` },
+  'fold: no kept copy': { ...state, onDisk: (rel) => !rel.startsWith('data/retired_pages/') && state.onDisk(rel) },
+  'fold:.*still on disk': { ...state, onDisk: () => true },
+  'kept copy:.*would rewrite': { ...state, linkPass: 'PUBLIC LINK FORM: 1\n- data/retired_pages/x.html' },
+  'kept copy:.*could not be read': { ...state, linkPass: '' },
   'redirect:.*not a published': { ...state, redirects: `${fold.from} /nowhere 301\n${state.redirects}` },
   'sitemap: lists': { ...state, sitemap: state.sitemap.replace('</urlset>', `<url><loc>https://porchandparty901.com${hid.url}</loc></url></urlset>`) },
   'link: index': withPage('index.html', (h) => `${h}<a href="${fold.from}">x</a>`),

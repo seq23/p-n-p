@@ -24,12 +24,6 @@
     "folded_into": "/services/birthday-party-decor-memphis"
   },
   {
-    "slug": "grazing-tables-memphis",
-    "folder": "local",
-    "status": "folded",
-    "folded_into": "/services/celebration-setups"
-  },
-  {
     "slug": "romantic-room-decorations-memphis",
     "folder": "local",
     "status": "folded",
@@ -48,22 +42,10 @@
     "folded_into": "/services/birthday-party-decor-memphis"
   },
   {
-    "slug": "how-much-does-grazing-tables-cost",
-    "folder": "faq",
-    "status": "folded",
-    "folded_into": "/services/celebration-setups"
-  },
-  {
     "slug": "do-party-decorators-come-to-your-house",
     "folder": "faq",
     "status": "folded",
     "folded_into": "/services/celebration-setups-memphis"
-  },
-  {
-    "slug": "do-grazing-tables-include-food",
-    "folder": "faq",
-    "status": "folded",
-    "folded_into": "/services/celebration-setups"
   },
   {
     "slug": "how-far-in-advance-should-i-book-party-decor",
@@ -144,12 +126,6 @@
     "folded_into": "/services/celebration-setups"
   },
   {
-    "slug": "corporate-grazing-tables-memphis",
-    "folder": "corporate",
-    "status": "folded",
-    "folded_into": "/services/celebration-setups"
-  },
-  {
     "slug": "memphis-celebration-setups",
     "folder": "hubs",
     "status": "folded",
@@ -178,12 +154,6 @@
     "folder": "guides",
     "status": "folded",
     "folded_into": "/services/birthday-party-planner-memphis"
-  },
-  {
-    "slug": "grazing-table-vs-charcuterie-board",
-    "folder": "comparisons",
-    "status": "folded",
-    "folded_into": "/services/celebration-setups"
   },
   {
     "slug": "how-much-does-gender-reveal-decor-cost-in-memphis",

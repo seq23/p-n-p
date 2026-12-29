@@ -3,15 +3,13 @@
   "generated_at": "2026-07-24T00:00:00.000Z",
   "territories": {
     "seasonal_porch_decorating": {
-      "public_surface_count": 7,
+      "public_surface_count": 5,
       "sample_routes": [
         "/areas/index.html",
         "/services/christmas-porch-decorating.html",
         "/services/fall-porch-decorating.html",
-        "/services/front-door-styling.html",
         "/services/index.html",
-        "/services/porch-decorating.html",
-        "/services/small-porch-decorating.html"
+        "/services/porch-decorating.html"
       ],
       "status": "STRONG_BASELINE"
     },

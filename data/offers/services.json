@@ -247,8 +247,9 @@
       "name": "Takedown",
       "fromPrice": 75,
       "line": "Takedown is $75, quoted with your setup.",
-      "christmasLine": "January takedown is included with Christmas porches.",
-      "christmasWhy": "Owner, 16 Nov 2026: Christmas decor is ours and reused, so January takedown is included in every Christmas package (data/offers/porch_packages.json). Said beside the $75 line wherever it covers porches; party decor and fall keep the $75 line alone.",
+      "christmasLine": "Christmas porches add a $75 January takedown: the decor is ours and goes back with us, unless you buy it to keep.",
+      "christmasWhy": "Owner, 28 Dec 2026: \"make it so that all porches are a $75 takedown fee even christmas\". Replaces the 16 Nov 2026 ruling that January takedown was part of the Christmas price. Christmas decor is ours and goes back with us, so every Christmas porch carries the fee unless the customer buys keep-the-decor (data/offers/porch_packages.json). Fall decor is the customer's: fall takedown is $75 only when wanted. Anyone already quoted, invoiced or booked keeps what they were told.",
+      "christmasFeeFrom": "2026-12-29",
       "appliesTo": [
         "porch",
         "celebration"

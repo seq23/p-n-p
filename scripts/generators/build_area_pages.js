@@ -78,6 +78,8 @@ const CELEB = offers.services.celebration;
 const TRAVEL = offers.travel;
 const SAFETY = offers.renterSafety.line;
 const TAKEDOWN = offers.addOns.takedown.line;
+// A porch page also says what Christmas costs to take down (owner, 28 Dec 2026).
+const PORCH_TAKEDOWN = `${TAKEDOWN} ${offers.addOns.takedown.christmasLine}`;
 const porchFrom = Math.min(...PK.seasons.flatMap((s) => Object.values(s.tiers).map((t) => t.from)));
 const bundleFrom = Math.min(...bundles.map((b) => b.dayPrice));
 
@@ -238,7 +240,7 @@ function porchContent(city, i) {
   const panels = [
     panel(`Porch packages for ${esc(city.name)} homes`, grid, ' data-area-prices="porch-decorating"'),
     panel('What can be styled?', list(PORCH.includes.map(esc))),
-    panel(`Travel and takedown in ${esc(city.name)}`, `<p>${travelSentence(city)}</p><p>${esc(TAKEDOWN)}</p>`),
+    panel(`Travel and takedown in ${esc(city.name)}`, `<p>${travelSentence(city)}</p><p>${esc(PORCH_TAKEDOWN)}</p>`),
   ];
   return {
     eyebrow: 'Porch Decorating',
@@ -258,11 +260,11 @@ function porchContent(city, i) {
     faqs: [
       [`Does Porch & Party decorate porches in ${city.name}?`, travelAnswer(city)],
       ['How much does porch decorating cost?', `Fall and Christmas packages start at ${fromMoney(porchFrom)} for the Stoop package. ${PK.finalQuoteLine}`],
-      ['Is takedown included?', TAKEDOWN],
+      ['Is takedown included?', PORCH_TAKEDOWN],
       ['Is there a discount for booking fall and Christmas?', PK.bundle.line],
     ],
     serviceName: `Porch decorating in ${city.area}`,
-    offers: PK.seasons.flatMap((s) => Object.entries(s.tiers).map(([k, t]) => ({ '@type': 'Offer', name: `${PK.tiers[k].name} ${s.short} porch package`, price: t.from, priceCurrency: 'USD' }))),
+    offers: PK.seasons.flatMap((s) => Object.entries(s.tiers).map(([k, t]) => ({ '@type': 'Offer', name: `${PK.tiers[k].name} ${s.short} porch package`, ...(s.priceNote ? { description: `${s.priceNote.charAt(0).toUpperCase()}${s.priceNote.slice(1)}.` } : {}), price: t.from, priceCurrency: 'USD' }))),
     ctaH: `Ready to plan a ${city.name} porch?`,
     ctaP: 'Share the season, your porch size and a photo if you have one, so we can recommend the right package.',
   };

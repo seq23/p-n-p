@@ -86,6 +86,11 @@
         "q": "Is Porch & Party a party planner?",
         "a": "Porch & Party is not a full-service event-planning agency handling vendors and logistics from start to finish. It is a Memphis-area styling and setup business focused on celebration decor, hotel-room setups, and porch installations.",
         "from": "/answers/party-planner-memphis"
+      },
+      {
+        "q": "Can you decorate for a princess birthday?",
+        "a": "Yes. We set up princess-themed balloons, a backdrop and table styling in your colors, at home or in a hotel room. We do not provide a costumed performer. If you want a princess to visit, you book one from someone else, and we do the decor.",
+        "from": "/questions/princess-rental-for-birthday-party-near-me"
       }
     ],
     "/services/bridal-shower-decor-memphis": [
@@ -130,27 +135,27 @@
       },
       {
         "q": "What does Seasonal Porch Decorating include?",
-        "a": "Memphis seasonal porch decorating, front porch styling, holiday porch decorating, and seasonal porch installations for homes that need a polished front-entry look.",
+        "a": "Every Christmas package includes a design made for your porch, all the decor brought to you and setup by us, with accents such as garland, wreaths, lit trees, lanterns, ribbon and poinsettias. {{takedownChristmas}}",
         "from": "/answers/christmas-porch-decorating-memphis"
       },
       {
         "q": "What can change the final quote for Seasonal Porch Decorating?",
-        "a": "Christmas porch decorating starts at {{low:christmas}}, and January takedown is included in every Christmas package. Final pricing depends on scale, material choice, and setup complexity.",
+        "a": "Christmas porch decorating starts at {{low:christmas}}. {{takedownChristmas}} Final pricing depends on scale, material choice, and setup complexity.",
         "from": "/answers/christmas-porch-decorating-memphis"
       },
       {
         "q": "Do you offer take-down for seasonal porch decorating?",
-        "a": "Yes. For Christmas, January takedown is included in every package and the decor goes back with us. For fall, if you want it cleared away, takedown is $75, quoted with your setup.",
+        "a": "Yes. {{takedownChristmas}} For fall, takedown is $75, quoted with your setup, if you want the pumpkins and mums cleared away.",
         "from": "/answers/christmas-porch-decorating-memphis"
       },
       {
         "q": "How much does professional Christmas decorating cost in Memphis?",
-        "a": "Porch & Party Christmas porch decorating in the Memphis metro area starts at {{low:christmas}}. That is a starting price rather than a package price: the final quote depends on how much frontage is being styled, whether materials are supplied or reused from what you already own, and how complex the install is. January takedown is included.",
+        "a": "Porch & Party Christmas porch decorating in the Memphis metro area starts at {{low:christmas}}, the Stoop package. {{takedownChristmas}} We bring the decor. The final quote depends on porch size, how much frontage is styled and how complex the install is.",
         "from": "/faq/how-much-does-professional-christmas-decorating-cost-in-memphis"
       },
       {
         "q": "Is Christmas porch decorating priced per hour or per job?",
-        "a": "Per job. Porch & Party quotes a Christmas porch install on scope — the size of the entry, the materials involved, and the install complexity — starting at {{low:christmas}}, rather than billing an hourly rate.",
+        "a": "Per job. Porch & Party quotes a Christmas porch install on scope — the size of the entry, the materials involved, and the install complexity — starting at {{low:christmas}}, {{takedownNote}}, rather than billing an hourly rate.",
         "from": "/faq/how-much-does-professional-christmas-decorating-cost-in-memphis"
       }
     ],
@@ -167,7 +172,7 @@
       },
       {
         "q": "What does Seasonal Porch Decorating include?",
-        "a": "Memphis seasonal porch decorating, front porch styling, holiday porch decorating, and seasonal porch installations for homes that need a polished front-entry look.",
+        "a": "Every fall package includes a design made for your porch, all the decor brought to you and setup by us, with accents such as mums, hay, cornstalks, lanterns and wreaths. The pumpkins and mums are yours to keep.",
         "from": "/answers/halloween-porch-decorating-memphis"
       },
       {
@@ -328,6 +333,16 @@
         "q": "Do I need to rent a venue?",
         "a": "No. Most celebration setups happen in private homes or hotel rooms. If it is not your home, you arrange permission with the hotel or host.",
         "from": "/services/celebration-setups-memphis"
+      },
+      {
+        "q": "Is Porch & Party a party store?",
+        "a": "We are a party decor service: you pick the date and the address, and we bring the balloons, backdrop and table styling to your home, office or hotel room and set it all up.",
+        "from": "/questions/party-store-memphis-tn"
+      },
+      {
+        "q": "Can you decorate for a spa party at home?",
+        "a": "Yes. We style your living room or bedroom for a spa-themed birthday or girls’ night. You bring the robes and face masks; we bring the decor and set it up.",
+        "from": "/questions/spa-party-near-me"
       }
     ],
     "/services/porch-decorating": [
@@ -343,8 +358,20 @@
       },
       {
         "q": "Can you get porch decorating for a small porch in Memphis?",
-        "a": "Yes. The Stoop package is made for a smaller entry: one seasonal theme and a simple touch, from $600+ for fall and $700+ for Christmas. The final quote depends on the size of the entry and the materials.",
+        "a": "Yes. The Stoop package is made for a smaller entry: one seasonal theme and a simple touch, from {{from:fall.stoop}} for fall and {{from:christmas.stoop}}, {{takedownNote}}, for Christmas. The final quote depends on the size of the entry and the materials.",
         "from": "/answers/porch-decorating-under-500-memphis"
+      },
+      {
+        "q": "How should you decorate a small porch or stoop?",
+        "photo": "assets/img/porch/ai-bartlett-small-christmas-porch.webp",
+        "jumpFromTop": "Small porch or just the door?",
+        "a": "Keep it edited: one wreath or door moment, two planters, a compact seasonal cluster and a clean color palette, with details that do not overwhelm the entry. A small stoop is usually our Stoop package, from {{from:fall.stoop}} for fall and {{from:christmas.stoop}} for Christmas, {{takedownNote}}.",
+        "from": "/services/small-porch-decorating"
+      },
+      {
+        "q": "Can you do just the wreath and the front step?",
+        "a": "Yes. We bring and hang a wreath or door accent and style the step in front of it, with no full porch display. It comes from the Stoop package, from {{from:fall.stoop}} for fall and {{from:christmas.stoop}} for Christmas, {{takedownNote}}.",
+        "from": "/services/front-door-styling"
       },
       {
         "q": "Porch decorating service in Memphis: the four packages and what each costs",
@@ -353,22 +380,22 @@
       },
       {
         "q": "What does the Stoop porch package include?",
-        "a": "Your entry. Fall: {{includes:fall.stoop}} From {{from:fall.stoop}}. Christmas: {{includes:christmas.stoop}} From {{from:christmas.stoop}}.",
+        "a": "Your entry. Fall: {{includes:fall.stoop}} From {{from:fall.stoop}}. Christmas: {{includes:christmas.stoop}} From {{from:christmas.stoop}}, {{takedownNote}}.",
         "from": "/guides/porch-decorating-packages-memphis"
       },
       {
         "q": "What does the Classic porch package include?",
-        "a": "The whole porch. Fall: {{includes:fall.classic}} From {{from:fall.classic}}. Christmas: {{includes:christmas.classic}} From {{from:christmas.classic}}.",
+        "a": "The whole porch. Fall: {{includes:fall.classic}} From {{from:fall.classic}}. Christmas: {{includes:christmas.classic}} From {{from:christmas.classic}}, {{takedownNote}}.",
         "from": "/guides/porch-decorating-packages-memphis"
       },
       {
         "q": "What does the Grand porch package include?",
-        "a": "The porch and the steps. Fall: {{includes:fall.grand}} From {{from:fall.grand}}. Christmas: {{includes:christmas.grand}} From {{from:christmas.grand}}.",
+        "a": "The porch and the steps. Fall: {{includes:fall.grand}} From {{from:fall.grand}}. Christmas: {{includes:christmas.grand}} From {{from:christmas.grand}}, {{takedownNote}}.",
         "from": "/guides/porch-decorating-packages-memphis"
       },
       {
         "q": "What does the Showstopper porch package include?",
-        "a": "The whole front: porch, steps and walkway. Fall: {{includes:fall.showstopper}} From {{from:fall.showstopper}}. Christmas: {{includes:christmas.showstopper}} From {{from:christmas.showstopper}}.",
+        "a": "The whole front: porch, steps and walkway. Fall: {{includes:fall.showstopper}} From {{from:fall.showstopper}}. Christmas: {{includes:christmas.showstopper}} From {{from:christmas.showstopper}}, {{takedownNote}}.",
         "from": "/guides/porch-decorating-packages-memphis"
       },
       {
@@ -383,12 +410,12 @@
       },
       {
         "q": "Are add-ons included in the package price?",
-        "a": "No. Want more? Ask about add-ons: takedown, extra pumpkins or accents, a Thanksgiving refresh, lighting, matching windows or a lamp post. Add-ons are priced with your quote.",
+        "a": "No. Add-ons are priced with your quote: lanterns or lit accents, matching windows or a lamp post, and for fall also extra pumpkins or accents, a Thanksgiving refresh or takedown. {{takedownChristmas}} We don't put up Christmas lights.",
         "from": "/guides/porch-decorating-packages-memphis"
       },
       {
         "q": "How much does a porch decorating service cost in Memphis?",
-        "a": "With Porch & Party, fall porches start at {{low:fall}} and most land between {{low:fall}} and {{high:fall}}; Christmas porches start at {{low:christmas}} and most land between {{low:christmas}} and {{high:christmas}}. {{estimate}}",
+        "a": "With Porch & Party, fall porches start at {{low:fall}} and most land between {{low:fall}} and {{high:fall}}; Christmas porches start at {{low:christmas}} and most land between {{low:christmas}} and {{high:christmas}}, {{takedownNote}}. {{estimate}}",
         "from": "/guides/porch-decorating-packages-memphis"
       },
       {
@@ -404,19 +431,12 @@
       {
         "from": "/guides/holiday-porch-decorating-service-memphis",
         "q": "Do I keep the decor?",
-        "a": "Fall: yes, the pumpkins and mums are yours, and if you want it cleared away, takedown is $75, quoted with your setup. Christmas: January takedown is included and the decor goes back with us. To keep your Christmas decor, add $150 (Stoop), $300 (Classic), $500 (Grand) or $850 (Showstopper)."
+        "a": "Fall: yes, the pumpkins and mums are yours, and if you want it cleared away, takedown is $75, quoted with your setup. Christmas: the decor is ours, so January takedown is $75 and the decor goes back with us. To keep your Christmas decor and pay no takedown fee, add $150 (Stoop), $300 (Classic), $500 (Grand) or $850 (Showstopper)."
       },
       {
         "from": "/guides/holiday-porch-decorating-service-memphis",
         "q": "Do I need to be home?",
         "a": "No. We can work from the street side with your okay. Christmas lights that need an outlet need the outlet switched on."
-      }
-    ],
-    "/services/small-porch-decorating": [
-      {
-        "q": "How should you decorate a small porch in Memphis?",
-        "a": "Small porch styling works best when the setup is focused: one wreath or door moment, two planters, a compact seasonal cluster, and a clean color palette.",
-        "from": "/answers/small-porch-styling-ideas-memphis"
       }
     ]
   }
