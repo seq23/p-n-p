@@ -402,7 +402,7 @@ function checkHotelBlitz(rel, url, html, isHub) {
     checks += 10;
   }
   errors.push(...checkHotelBlitz('services/hotel-room-decor-memphis.html', HP.HUB, hub, true));
-  ok(blitz === 10, `Rule 0: ${blitz} hotel blitz pages checked, want 10`);
+  ok(blitz === 9, `Rule 0: ${blitz} hotel blitz pages checked, want 9`);
   ok(HP.JACUZZI.length > 0 && HP.JACUZZI.every((h) => /^https:\/\//.test(h.source) && /^\d{4}-\d{2}-\d{2}$/.test(h.checked) && h.how), 'jacuzzi list: every hotel needs its own-website source, check date and how it was checked');
   // Probes: a page with one done-for-you block, or a wrong price, must fail.
   const q = HP.QUESTIONS[0];

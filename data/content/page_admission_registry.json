@@ -67,22 +67,13 @@
       "content_sha256": "b99d1427c298cc8a8ce86681372eb9cebc18dc36100ab659bdf2a34d7024061a"
     },
     {
-      "route": "/services/birthday-hotel-room-decorations-for-her-memphis",
-      "rendered_file": "services/birthday-hotel-room-decorations-for-her-memphis.html",
+      "route": "/services/birthday-hotel-room-decorations-memphis",
+      "rendered_file": "services/birthday-hotel-room-decorations-memphis.html",
       "status": "admitted",
       "family": "services",
-      "source": "legacy_public_authority_baseline",
-      "admitted_at": "2026-07-24",
-      "content_sha256": "28259f48a16a7cd6000426bd07147488fce70226771e3a0f19b1aef4a0b98882"
-    },
-    {
-      "route": "/services/birthday-hotel-room-decorations-for-him-memphis",
-      "rendered_file": "services/birthday-hotel-room-decorations-for-him-memphis.html",
-      "status": "admitted",
-      "family": "services",
-      "source": "legacy_public_authority_baseline",
-      "admitted_at": "2026-07-24",
-      "content_sha256": "e8d80b2a5e280a6e384db3aea028bccdeb25dc07b40190f3432ee4310daf00be"
+      "source": "merged_from_him_and_her_2026-12-28",
+      "admitted_at": "2026-12-28",
+      "content_sha256": "df8dfeebe1258f93d39aa890ae90d6b49c1f8d63a5382dde76df5fedde930953"
     },
     {
       "route": "/services/birthday-party-planner-memphis",

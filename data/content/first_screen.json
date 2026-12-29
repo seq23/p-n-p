@@ -77,15 +77,7 @@
       "real": true,
       "note": "an anniversary, with LED candles"
     },
-    "services/birthday-hotel-room-decorations-for-him-memphis.html": {
-      "file": "assets/img/celebrations/owner-birthday-bedroom.webp",
-      "width": 720,
-      "height": 900,
-      "alt": "Hotel bedroom decorated for a 32nd birthday with red and black balloons, gold Happy Birthday letters, rose petals and a candlelit heart on the bed",
-      "real": true,
-      "note": "a 32nd birthday room with LED candles"
-    },
-    "services/birthday-hotel-room-decorations-for-her-memphis.html": {
+    "services/birthday-hotel-room-decorations-memphis.html": {
       "file": "assets/img/celebrations/owner-birthday-bedroom.webp",
       "width": 720,
       "height": 900,
