@@ -237,6 +237,14 @@ must(await hidden('https://porchandparty901.com/request?src=hotel&utm_source=fac
 must(await hidden('https://porchandparty901.com/request?utm_source=ig') === 'instagram' && await hidden('https://porchandparty901.com/request?utm_source=FB') === 'facebook', 'utm_source=ig / FB is not counted as instagram / facebook');
 must(await hidden('https://porchandparty901.com/request', { Referer: 'https://l.facebook.com/l.php?u=x' }) === 'facebook', 'a visit sent by facebook.com is not tagged facebook');
 must(await hidden('https://porchandparty901.com/request', { Referer: 'https://www.google.com/' }) === 'google', 'a visit sent by Google search is not tagged google');
+// ChatGPT citations may carry the domain as a UTM, which takes precedence over Referer.
+for (const source of ['chatgpt', 'chatgpt.com', 'Chat.OpenAI.com', 'chatgpt-com']) {
+  must(await hidden(`https://porchandparty901.com/request?utm_source=${source}`) === 'chatgpt', `ChatGPT UTM ${source} is split into another reporting bucket`);
+  must(ST.firstTouchOf(JSON.stringify({ u: source, r: 'chatgpt.com' })) === 'chatgpt', `landing on another page with ChatGPT UTM ${source} loses attribution`);
+}
+must(await hidden('https://porchandparty901.com/request', { Referer: 'https://chatgpt.com/' }) === 'chatgpt', 'a visit sent by ChatGPT is not tagged chatgpt');
+must(await hidden('https://porchandparty901.com/request?utm_source=chatgpt.com&src=hotel') === 'hotel', 'ChatGPT UTM overrides an explicit src tag');
+must(ST.sourceOf(new URL('https://porchandparty901.com/request?utm_source=constructor'), '') === 'constructor', 'unknown UTM accidentally resolves an inherited property');
 must(await hidden('https://porchandparty901.com/request', { Referer: 'https://porchandparty901.com/parties' }) === '', 'a click inside our own site was tagged as a source');
 must(ST.tagFromReferer('https://www.memphisparent.com/x') === 'memphisparent-com' && ST.tagFromReferer('not a url') === '', 'an unknown outside site is not named by its host');
 const viaUtm = await send({ ...PATHS.porch, ...contact(91), src: await hidden('https://porchandparty901.com/request?utm_source=tiktok') });
