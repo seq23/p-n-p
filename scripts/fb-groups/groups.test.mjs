@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { plan, checkDrafts, ingestSurvey, needsSurvey, readPhotos, recordPost, similarity, SAME_TEXT, loadConfig, notedPhoto } from "./groups.mjs";
+import { plan, PHOTOS_PER_SLOT, checkDrafts, ingestSurvey, needsSurvey, readPhotos, recordPost, similarity, SAME_TEXT, loadConfig, notedPhoto } from "./groups.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const config = { ...loadConfig(path.join(HERE, "../../config/fb-groups.json")), mode: "dry", max_posts_per_week: 3 };
@@ -73,8 +73,17 @@ test("photos: real job photos only (none marked touched up with AI, no clips), n
   const all = p.slots.flatMap((s) => s.photos.map((x) => x.file));
   assert.equal(new Set(all).size, all.length, "no photo offered to two slots");
   const solo = plan({ list: { groups: [g(1)] }, posts: [post(1, "2026-09-01", { photo: "/p/photo2.jpg" }), ...later], photos: PHOTOS, today: TODAY, config });
-  assert.deepEqual(solo.slots[0].photos.map((x) => x.file), ["/p/photo1.jpg", "/p/photo3.jpg", "/p/photo4.jpg"], "photo2 was already seen in Group 1");
+  assert.deepEqual(solo.slots[0].photos.map((x) => x.file), [1, 3, 4, 5, 6, 7, 8].map((n) => `/p/photo${n}.jpg`), "photo2 was already seen in Group 1");
   assert.equal(plan({ list, posts: [], photos: [], today: TODAY, config }).stop, "NO_REAL_PHOTO");
+});
+
+test("photos: a slot is offered past the newest three, up to the bound, and no slot is left without", () => {
+  const many = readPhotos(Array.from({ length: 30 }, (_, i) => photo(i + 1)).join("\n"));
+  const solo = plan({ list: { groups: [g(1)] }, posts: [], photos: many, today: TODAY, config });
+  assert.deepEqual(solo.slots[0].photos, many.slice(0, PHOTOS_PER_SLOT), "newest first, and no more than the bound");
+  const few = plan({ list: { groups: [g(1), g(2), g(3)] }, posts: [], photos: many.slice(0, 4), today: TODAY, config });
+  assert.deepEqual(few.slots.map((s) => s.photos.length), [2, 1, 1]);
+  assert.equal(plan({ list: { groups: [g(1), g(2)] }, posts: [], photos: many.slice(0, 1), today: TODAY, config }).stop, "NO_REAL_PHOTO");
 });
 
 test("angles: never the one used last in that group; the week spreads across buyer types", () => {
@@ -166,8 +175,14 @@ if (phase === "write" && step === "refused") { say('DRAFT {"slot":1,"text":"no l
 if (phase === "write") {
   const plan = JSON.parse(prompt.slice(prompt.indexOf("{", prompt.lastIndexOf("WEEK PLAN ("))));
   const texts = ${JSON.stringify([TEXT_A, TEXT_B])};
-  plan.slots.forEach((s, i) => say("DRAFT " + JSON.stringify({ slot: s.slot, group_url: s.group_url, angle: s.suggested_angle, photo: s.photos[0].file, text: texts[i] })));
-  say("RESULT: drafts " + plan.slots.length);
+  const rejects = JSON.parse(process.env.FAKE_REJECT || "[]"); let drafted = 0; // photos this writer will not pass
+  plan.slots.forEach((s, i) => {
+    const pick = s.photos.find((p) => !rejects.includes(p.file));
+    if (!pick) return say("SKIP " + JSON.stringify({ slot: s.slot, why: "no photo passed" }));
+    drafted++;
+    say("DRAFT " + JSON.stringify({ slot: s.slot, group_url: s.group_url, angle: s.suggested_angle, photo: pick.file, text: texts[i] }));
+  });
+  say("RESULT: drafts " + drafted);
 }
 if (phase === "post") {
   fs.appendFileSync(dir + "/postprompts", prompt + "\\u0000");
@@ -200,7 +215,7 @@ if (step === "pass-then-fail") process.exit(1);
 
 const BRAIN = "# brain\n## Voice\nneighbourly\n## Open questions\nPRIVATE-LINE\n## Settled decisions\nGROUP-POSTS-SPARINGLY\n## Growth\nfacebook-groups: 1 or 2 a week\n";
 
-function runJob({ brain = BRAIN, note = "ok", gates, script = {}, mode = "dry", account = "her-account@example.com", photos = PHOTOS.map((p) => `- ${p.file} | 2026-11-01 | photo | owner | see notes | x`).join("\n"), state } = {}) {
+function runJob({ brain = BRAIN, note = "ok", gates, script = {}, rejects = [], mode = "dry", account = "her-account@example.com", photos = PHOTOS.map((p) => `- ${p.file} | 2026-11-01 | photo | owner | see notes | x`).join("\n"), state } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fbg-"));
   state ||= path.join(dir, "state");
   fs.writeFileSync(path.join(dir, "ai-run"), FAKE, { mode: 0o755 });
@@ -213,7 +228,7 @@ function runJob({ brain = BRAIN, note = "ok", gates, script = {}, mode = "dry", 
   fs.writeFileSync(path.join(dir, "brain"), `#!/bin/bash\n${brain === null ? "exit 1" : `cat "${dir}/brain.md"`}\n`, { mode: 0o755 });
   fs.writeFileSync(path.join(dir, "note"), `#!/bin/bash\n${note === "ok" ? `echo "$3" > "$2"` : "echo no picture >&2; exit 1"}\n`, { mode: 0o755 });
   const env = {
-    ...process.env, PNP_GROUPS_CONFIG: path.join(dir, "config.json"), PNP_GROUPS_BRAIN_CMD: path.join(dir, "brain"), PNP_GROUPS_NOTE_CMD: path.join(dir, "note"), PNP_GROUPS_GATES: gates === "missing" ? path.join(dir, "not-installed.mjs") : path.join(dir, "gates.cjs"), GATES_SCRIPT: JSON.stringify(Array.isArray(gates) ? gates : []), FAKE_DIR: dir, FAKE_SCRIPT: JSON.stringify(script), PNP_GROUPS_STATE: state, PNP_GROUPS_LOGDIR: path.join(dir, "logs"),
+    ...process.env, PNP_GROUPS_CONFIG: path.join(dir, "config.json"), PNP_GROUPS_BRAIN_CMD: path.join(dir, "brain"), PNP_GROUPS_NOTE_CMD: path.join(dir, "note"), PNP_GROUPS_GATES: gates === "missing" ? path.join(dir, "not-installed.mjs") : path.join(dir, "gates.cjs"), GATES_SCRIPT: JSON.stringify(Array.isArray(gates) ? gates : []), FAKE_DIR: dir, FAKE_SCRIPT: JSON.stringify(script), FAKE_REJECT: JSON.stringify(rejects), PNP_GROUPS_STATE: state, PNP_GROUPS_LOGDIR: path.join(dir, "logs"),
     PNP_GROUPS_TODAY: TODAY, PNP_GROUPS_AI_RUN: path.join(dir, "ai-run"), PNP_GROUPS_NOTIFY_CMD: path.join(dir, "notify"),
     PNP_GROUPS_FIXJOB_CMD: path.join(dir, "fixjob"), PNP_GROUPS_PHOTOS: path.join(dir, "photos.txt"), PNP_GROUPS_MODE: mode,
     PNP_GROUPS_RETRY_SECONDS: "0", PNP_GROUPS_RETRY_SHORT: "0", PNP_GROUPS_PACE_SECONDS: "0", PNP_GROUPS_NO_OPEN: "1", PNP_GROUPS_ACCOUNT: account,
@@ -330,6 +345,13 @@ test("gates: text edited after it passed is not handed to the poster; unedited i
 test("runner: when the checks refuse every draft the run stops by name", () => {
   const r = runJob({ script: { write: ["refused"] } });
   assert.equal(r.code, 3); assert.match(r.out, /NAMED STOP \[NO_DRAFT_PASSED\]/); assert.equal(r.gated.length, 0); assert.match(r.fixjobs, /NO_DRAFT_PASSED/);
+});
+
+test("runner: when the writer rejects the three newest photos it takes the next one, in the same write call", () => {
+  const r = runJob({ mode: "live", rejects: [1, 2, 3, 4, 5, 6].map((n) => `/p/photo${n}.jpg`) });
+  assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /NO_DRAFT_PASSED/);
+  assert.deepEqual(r.posts.map((p) => JSON.parse(p).photo), ["/p/photo7.jpg", "/p/photo8.jpg"]);
+  assert.equal(r.phases.filter((p) => p === "write").length, 1);
 });
 
 test("playbook: the live brain unreadable, empty or missing a section means nothing is written or posted", () => {
