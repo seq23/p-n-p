@@ -45,8 +45,15 @@ export function tagFromReferer(referer) {
 
 // Short utm_source spellings some apps add on their own (Instagram's link in bio sends "ig"), so one
 // channel is never counted under two names.
-const UTM_ALIASES = { ig: 'instagram', insta: 'instagram', fb: 'facebook', meta: 'facebook', tt: 'tiktok', pin: 'pinterest', yt: 'youtube', twitter: 'x', li: 'linkedin' };
-const utmTag = (raw) => { const t = cleanSrc(raw); return UTM_ALIASES[t] || t; };
+const UTM_ALIASES = {
+  ig: 'instagram', insta: 'instagram', fb: 'facebook', meta: 'facebook', tt: 'tiktok',
+  pin: 'pinterest', yt: 'youtube', twitter: 'x', li: 'linkedin',
+  // The normalizer removes dots; keep ChatGPT's domain-shaped UTMs in the same
+  // reporting bucket as the sending host and plain utm_source=chatgpt.
+  chatgptcom: 'chatgpt', chatopenaicom: 'chatgpt',
+  'chatgpt-com': 'chatgpt', 'chat-openai-com': 'chatgpt',
+};
+const utmTag = (raw) => { const t = cleanSrc(raw); return Object.hasOwn(UTM_ALIASES, t) ? UTM_ALIASES[t] : t; };
 
 // One visit's tag from its three signals: ?src=, then ?utm_source=, then the site that sent it.
 const tagOf = (src, utm, referer) => cleanSrc(src) || utmTag(utm) || tagFromReferer(referer);
