@@ -4,6 +4,7 @@
 // (src/shared/boss/pnp/outreach.mjs, SEASON): change both together.
 export const SEASON = Object.freeze({
   name: 'spring 2027',
+  sendsFrom: '2026-12-30', // a first email before this day belongs to an earlier season
   lastSendDay: '2027-05-15',
   jobsFrom: '2027-03-15',
   jobsTo: '2027-06-30',

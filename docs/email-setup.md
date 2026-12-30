@@ -58,8 +58,8 @@ do-not-contact list are enforced server-side in the outreach send endpoint (adde
 After 201 cold emails (6 Nov to 4 Dec 2026), Gmail filed plain hello@ and sequoia@ notes as spam: 12 of 12
 TEST emails to the owner's Gmail inboxes, all with SPF, DKIM and DMARC passing; the same text from another
 domain on the same Resend account reached the inbox 3 of 3. A `mail.` subdomain went to spam too, so it was
-removed. `functions/_lib/outreach.mjs` (`outreachSender`) refuses every send until `OUTREACH_SEND_FROM` is an
-mailbox on a separate Google Workspace domain. Sends go through the Gmail API as that mailbox, not Resend,
+removed. `functions/_lib/outreach.mjs` (`outreachSender`) refuses every send until `OUTREACH_SEND_FROM` is a
+Google Workspace mailbox on partyandporch.com (the only sending domain the code accepts). Sends go through the Gmail API as that mailbox, not Resend,
 whose acceptable use policy forbids cold outreach (<https://resend.com/legal/acceptable-use>). Replies still
 come to `sequoia@porchandparty901.com`. Setup steps: [`corporate-outreach.md`](corporate-outreach.md).
 

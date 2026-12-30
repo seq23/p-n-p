@@ -1,8 +1,8 @@
 # Outreach sending plan: cold email off the invoice domain (22 Oct 2026)
 
 > **Retired 30 Oct 2026 by the owner, and its main rule restored 30 Dec 2026:** cold outreach never sends
-> from porchandparty901.com or any subdomain; it is refused until `OUTREACH_SEND_FROM` names an address on a
-> separate domain. Current setup: [`docs/email-setup.md`](email-setup.md).
+> from porchandparty901.com or any subdomain; it is refused until `OUTREACH_SEND_FROM` names an address on
+> partyandporch.com. Current setup: [`docs/email-setup.md`](email-setup.md).
 > The rest of the text below is kept as history.
 
 Cold outreach (hotels, HOAs, schools) must never send from the domain, the mailbox or the sending

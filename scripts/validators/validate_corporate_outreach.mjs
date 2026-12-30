@@ -13,8 +13,8 @@ const { SEASON } = await mod('functions/_lib/outreach-season.mjs');
 const worker = (await mod('workers/pnp-mailer/src/index.js')).default;
 const token = 'test-only-token-with-at-least-thirty-two-characters';
 const now = new Date('2027-01-15T16:00:00Z'); // a Friday
-const SENDER = 'hello@outreach-fixture.example.org';
-const SENDER_DOMAIN = 'outreach-fixture.example.org';
+const SENDER_DOMAIN = 'partyandporch.com'; // the one sending domain; Google is faked, nothing leaves
+const SENDER = `hello@${SENDER_DOMAIN}`;
 const KEYS = generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
 const ADDRESS = '100 Fixture Street, Example City, ZZ 00000';
 const input = (i = 0, extra = {}) => ({ prospect_id: `fixture-${i}`, to: `hello@fixture${i}.example.com`, subject: `Spring party help for Fixture ${i}?`, text: 'Hi there,\n\nA plain text fixture.\n\nExample team', ...extra });
@@ -102,10 +102,13 @@ function seed(db, n, { day = '2027-01-04', at = null, state = 'sent', domain = S
 }
 const bounced = (db, address, at = '2027-01-05T00:00:00.000Z') => db.raw.prepare("INSERT INTO outreach_inbound (id, email, kind, at, raw_key) VALUES (?,?,'bounce',?,'x')").run(`b-${address}-${at}`, address, at);
 
-// WRONG SENDER. Cold mail never leaves the customer domain or a domain kept for real mail: nothing is
-// reserved, Google is never even asked to sign in, and status says why.
+// WRONG SENDER. Cold mail leaves only from the one sending domain, never the customer domain, a domain
+// kept for real mail, any other site or a lookalike: nothing is reserved, Google is never even asked to
+// sign in, and status says why.
+assert.deepEqual(O.SENDING_DOMAINS, ['partyandporch.com']);
 for (const from of [undefined, '', 'not-an-address', 'sequoia@porchandparty901.com', 'Hello@PorchAndParty901.com', 'hello@mail.porchandparty901.com',
-  'a@spry.vc', 'a@mail.spry.vc', 'a@westpeek.ventures', 'a@joinwestpeek.com', 'a@go.westpeek.live', 'a@sequoiataylor.com', 'a@trywestpeek.example.com', 'a@west-peek.example.com']) {
+  'a@x.y.porchandparty901.com', 'a@spry.vc', 'a@mail.spry.vc', 'a@spryvc.com', 'a@westpeek.ventures', 'a@joinwestpeek.com', 'a@go.westpeek.live', 'a@sequoiataylor.com',
+  'a@another-business-main-site.example.com', 'a@mail.partyandporch.com', 'a@partyandporch.co', 'a@notpartyandporch.com', 'a@partyandporch.com.example.org']) {
   const { env, db, google } = setup(); env.OUTREACH_SEND_FROM = from;
   assert.equal((await O.sendOutreach(env, input(), now)).ok, false, `sender ${from} must be refused`);
   assert.equal(env.sent.length, 0); assert.equal(count(db), 0);
@@ -126,7 +129,7 @@ for (const action of ['send', 'status', 'replies', 'pause']) {
   assert.equal((await api(env, 'status', { query: '?since=not-a-date' })).status, 400);
   const res = await api(env, 'send', { body: input() }); assert.equal(res.status, 200); assert.equal(res.headers.get('Cache-Control'), 'no-store');
   const sent = await res.json();
-  assert.deepEqual(sent, { ok: true, message_id: mid(env, 0) }); assert.match(sent.message_id, /^<outreach-[0-9a-f-]{36}@outreach-fixture\.example\.org>$/);
+  assert.deepEqual(sent, { ok: true, message_id: mid(env, 0) }); assert.match(sent.message_id, /^<outreach-[0-9a-f-]{36}@partyandporch\.com>$/);
   assert.equal(count(db), 1);
   assert.deepEqual({ ...db.raw.prepare('SELECT message_id, thread_id, sent_from, state FROM outreach_messages').get() }, { message_id: sent.message_id, thread_id: 'thread1', sent_from: SENDER_DOMAIN, state: 'sent' });
   assert.equal(google.tokens[0].sub, SENDER, 'signed in as the outreach mailbox');
@@ -219,7 +222,7 @@ assert.equal(O.chicagoDay(new Date('2027-03-15T04:59:59Z')), '2027-03-14');
   const status = await O.outreachStatus(env, '2026-01-01', later); assert.equal(status.followups_today, 15); assert.equal(status.sent_today, 0);
   assert.equal((await O.sendOutreach(env, input(90), later)).ok, true); // its own quota
   // A new sending domain never continues the old domain's thread.
-  env.OUTREACH_SEND_FROM = 'hello@second-fixture.example.org';
+  db.raw.prepare("UPDATE outreach_messages SET sent_from = 'old-sending-domain.example.org' WHERE prospect_id = ? AND kind = 'first'").run(follow(16).prospect_id);
   assert.match((await O.sendOutreach(env, follow(16), new Date('2027-01-19T16:00:00Z'))).reason, /follow-up needs the original thread/);
   assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM outreach_messages WHERE kind = 'followup'").get().n, 15);
   assert.ok(google.sends === env.sent.length);
@@ -275,7 +278,7 @@ for (const [name, send] of [['lost answer', () => { throw new Error('lost respon
   assert.equal((await O.outreachStatus(env, '2026-01-01', now)).sent_today, 0);
 }
 // THE SEASON: one setting, its last day, and jobs dated inside it.
-assert.deepEqual(SEASON, { name: 'spring 2027', lastSendDay: '2027-05-15', jobsFrom: '2027-03-15', jobsTo: '2027-06-30', goal: 4 });
+assert.deepEqual(SEASON, { name: 'spring 2027', sendsFrom: '2026-12-30', lastSendDay: '2027-05-15', jobsFrom: '2027-03-15', jobsTo: '2027-06-30', goal: 4 });
 assert.equal(O.stopReason('2027-05-15', 0), null); assert.match(O.stopReason('2027-05-16', 0), /spring 2027 outreach season has ended/);
 {
   const { env, google } = setup();
@@ -326,15 +329,41 @@ for (const value of [null, '', '   ']) {
   const r = await O.sendOutreach(env, input(), now); assert.equal(r.ok, false); assert.match(r.reason, /mailing address/);
   assert.equal(env.sent.length, 0); assert.equal(count(db), 0);
 }
-// THE PAUSE: more than 3 bounces in the last 100 first emails, or any complaint; a person lifts it.
+// A COMPANY WRITTEN TO IN AN EARLIER SEASON is never written to cold again, whatever the address.
+{
+  const { env, db, google } = setup();
+  seed(db, 1, { day: '2026-11-10', domain: 'porchandparty901.com', tag: 'fixture7' });
+  seed(db, 1, { day: '2026-12-29', state: 'uncertain', domain: 'porchandparty901.com', tag: 'fixture8' }); // unsure counts as written
+  db.raw.prepare("INSERT INTO outreach_messages (id, prospect_id, email, domain, subject, text, kind, day, at, state, sent_from) VALUES ('g','g','one@gmail.com','gmail.com','s','t','first','2026-11-10','2026-11-10T16:00:00Z','sent','porchandparty901.com')").run();
+  for (const to of ['newperson@fixture7.example.com', 'newperson@mail.fixture7.example.com', 'newperson@fixture8.example.com']) {
+    const r = await O.sendOutreach(env, input(1, { prospect_id: to, to }), now);
+    assert.equal(r.ok, false, to); assert.equal(r.skip, true, to); assert.match(r.reason, /earlier season/, to);
+  }
+  assert.equal(google.sends, 0);
+  assert.equal((await O.sendOutreach(env, input(2, { to: 'two@gmail.com' }), now)).ok, true, 'one gmail user says nothing about another');
+  assert.equal((await O.sendOutreach(env, input(3), now)).ok, true, 'a new company');
+  assert.equal((await O.sendOutreach(env, input(4, { to: 'second@fixture3.example.com' }), now)).ok, true, 'this season is not an earlier one');
+}
+// THE PAUSE works within a run: 3 bounces among the first few stop the very next send.
+{
+  const { env, google } = setup();
+  for (let i = 0; i < 3; i++) {
+    assert.equal((await O.sendOutreach(env, input(i), now)).ok, true, `send ${i + 1}`);
+    deliver(google, ...bounce(`hello@fixture${i}.example.com`));
+  }
+  assert.match((await O.sendOutreach(env, input(3), now)).reason, /bounced/);
+  assert.match((await O.sendOutreach(env, input(4), now)).reason, /bounced/);
+  assert.equal(google.sends, 3, 'nothing went after the third bounce');
+}
+// THE PAUSE: 3 bounces in the last 100 first emails, or any complaint; a person lifts it.
 {
   const { env, db, google } = setup();
   seed(db, 101); // p0 is the oldest, outside the last 100
-  for (const i of [0, 1, 2, 3]) bounced(db, `p${i}@seed.example.com`);
-  assert.equal(await O.pauseReason(db, SENDER_DOMAIN), null, '3 of the last 100 is not past 3%');
+  for (const i of [0, 1, 2]) bounced(db, `p${i}@seed.example.com`);
+  assert.equal(await O.pauseReason(db, SENDER_DOMAIN), null, '2 of the last 100 is under 3%');
   assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
   db.raw.exec("DELETE FROM outreach_messages WHERE prospect_id = 'fixture-0'");
-  bounced(db, 'p4@seed.example.com');
+  bounced(db, 'p3@seed.example.com');
   assert.match(await O.pauseReason(db, SENDER_DOMAIN), /bounced/);
   assert.equal(await O.pauseReason(db, 'second-fixture.example.org'), null, 'another domain is judged on its own mail');
   assert.match((await O.sendOutreach(env, input(1), now)).reason, /bounced/);
@@ -344,7 +373,7 @@ for (const value of [null, '', '   ']) {
   assert.equal((await O.sendOutreach(env, input(2), now)).ok, true, 'a person lifted it');
   // Bounces from before the lift are done with; new ones count again.
   seed(db, 10, { at: '2027-01-20T10:00:00.000Z', day: '2027-01-20', tag: 'after' });
-  for (let i = 0; i < 4; i++) db.raw.prepare("INSERT INTO outreach_inbound (id, email, kind, at, raw_key) VALUES (?,?,'bounce','2027-01-20T11:00:00.000Z','x')").run(`a${i}`, `p${i}@after.example.com`);
+  for (let i = 0; i < 3; i++) db.raw.prepare("INSERT INTO outreach_inbound (id, email, kind, at, raw_key) VALUES (?,?,'bounce','2027-01-20T11:00:00.000Z','x')").run(`a${i}`, `p${i}@after.example.com`);
   assert.match(await O.pauseReason(db, SENDER_DOMAIN), /bounced/);
 }
 {
@@ -358,6 +387,30 @@ for (const value of [null, '', '   ']) {
   assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
   const route = await mod('functions/api/outreach/pause.js');
   assert.equal((await route.onRequest({ env, request: new Request('https://example.com/api/outreach/pause', { method: 'POST', body: '{"action":"lift"}' }) })).status, 401);
+}
+// A reply or opt-out from ANOTHER address still ends it for the address we wrote to, through either
+// the sending mailbox or the reply inbox; an opt-out ends it for every address at that company.
+for (const inbox of ['mailbox', 'reply inbox']) for (const [text, kind] of [['Please remove me', 'opt_out'], ['We would love a quote', 'reply']]) {
+  for (const from of ['colleague@fixture0.example.com', 'someone@gmail.com']) {
+    const s = inbox === 'reply inbox' ? inboundSetup() : setup();
+    const { env, db, google } = s; const what = `${kind} from ${from} in the ${inbox}`;
+    assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
+    assert.equal((await O.sendOutreach(env, input(1, { prospect_id: 'second-person', to: 'events@fixture0.example.com' }), now)).ok, true);
+    // `from` answers the FIRST message only.
+    const headers = { 'In-Reply-To': mid(env, 0), References: mid(env, 0) };
+    if (inbox === 'reply inbox') await incoming(env, text, { from, headers });
+    else deliver(google, text, { from, headers });
+    const status = await O.outreachStatus(env, '2026-01-01', now);
+    assert.equal(db.raw.prepare('SELECT kind FROM outreach_inbound').get().kind, kind, what);
+    const list = kind === 'opt_out' ? status.suppressed : status.taken_over;
+    assert.ok(list.includes('hello@fixture0.example.com'), `${what}: the address we wrote to is blocked`);
+    assert.ok(list.includes(from), `${what}: so is the address that wrote`);
+    if (kind === 'opt_out') assert.ok(list.includes('events@fixture0.example.com') && list.includes('fixture0.example.com'), `${what}: every address written to at that company, and the company`);
+    assert.ok(!list.includes('gmail.com'), what);
+    const again = await O.sendOutreach(env, input(2, { to: 'third@fixture0.example.com' }), now);
+    assert.match(again.reason, /suppressed|taken over/, `${what}: nobody else at the company is written to`);
+    assert.equal(google.sends, 2, what);
+  }
 }
 // THE SENDING MAILBOX is read before anything sends.
 {
@@ -413,7 +466,7 @@ for (const value of [null, '', '   ']) {
   deliver(google, ...bounce('hello@fixture0.example.com', 'delayed'));
   await O.outreachStatus(env, '2026-01-01', now);
   assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM outreach_blocks').get().n, 0); assert.equal(db.raw.prepare('SELECT kind FROM outreach_inbound').get().kind, 'ooo');
-  deliver(google, '', { mime: 'From: fbl@provider.example.net\r\nTo: hello@outreach-fixture.example.org\r\nContent-Type: multipart/report; report-type=feedback-report; boundary="b"\r\n\r\n--b\r\nContent-Type: message/feedback-report\r\n\r\nFeedback-Type: abuse\r\nOriginal-Rcpt-To: hello@fixture0.example.com\r\n--b--\r\n' });
+  deliver(google, '', { mime: 'From: fbl@provider.example.net\r\nTo: hello@partyandporch.com\r\nContent-Type: multipart/report; report-type=feedback-report; boundary="b"\r\n\r\n--b\r\nContent-Type: message/feedback-report\r\n\r\nFeedback-Type: abuse\r\nOriginal-Rcpt-To: hello@fixture0.example.com\r\n--b--\r\n' });
   assert.match((await O.sendOutreach(env, input(5), now)).reason, /complained/);
   assert.equal(db.raw.prepare('SELECT address FROM outreach_blocks').get().address, input().to);
 }

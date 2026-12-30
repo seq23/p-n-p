@@ -80,6 +80,9 @@ export async function outreachReplies(env, since = '2026-01-01') {
   return { replies, rows: rows.length };
 }
 
+// Addresses at these are strangers to each other: one of them being contacted says nothing about the rest.
+export const PUBLIC_MAIL = new Set(['gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'aol.com']);
+
 // What one message is and whose address it is about: the same reading for the reply inbox and the
 // sending mailbox. `report` = a delivery or complaint report from a mail system, not a person.
 async function readInbound(db, raw, headers, parsed, envelopeFrom) {
@@ -103,7 +106,9 @@ async function readInbound(db, raw, headers, parsed, envelopeFrom) {
     if (!complaint && known.length && /^Action:\s*delayed/im.test(source) && !/^Action:\s*failed/im.test(source)) kind = 'ooo';
     else if (!complaint && !known.length) kind = 'reply'; // uncorrelated DSN: the owner should check
   }
-  return { kind, sender, email, report, known, complaint: complaint && known.length > 0 };
+  // The messages this one answers: how a reply from another address is matched to the person written to.
+  const thread = `${headers.get('in-reply-to') || ''} ${headers.get('references') || ''}`.match(/<[^<>\s]+>/g) || [];
+  return { kind, sender, email, report, known, thread, complaint: complaint && known.length > 0 };
 }
 
 async function fileInbound(db, seen, { id, at, rawKey, envelopeFrom, now }) {
@@ -111,8 +116,21 @@ async function fileInbound(db, seen, { id, at, rawKey, envelopeFrom, now }) {
   // Stamped with the time it was read: a complaint found after a lift still pauses.
   if (seen.complaint) await putSetting(db, 'outreach_complaint_at', now.toISOString());
   await db.prepare('INSERT OR IGNORE INTO outreach_inbound (id, email, kind, at, raw_key) VALUES (?,?,?,?,?)').bind(id, seen.email, seen.kind, at, rawKey).run();
-  if (seen.kind === 'opt_out' && seen.sender) await suppress(db, seen.sender, at);
+  // Who we wrote to, when this answers one of our messages: they may answer from another address.
+  const wrote = seen.report || !['opt_out', 'reply'].includes(seen.kind) ? [] : (await db.prepare('SELECT DISTINCT email, domain FROM outreach_messages WHERE message_id IN (SELECT value FROM json_each(?))')
+    .bind(JSON.stringify(seen.thread)).all()).results || [];
+  if (seen.kind === 'opt_out') {
+    for (const address of new Set([seen.sender, ...wrote.map((r) => r.email)].filter(Boolean))) await suppress(db, address, at);
+    // An opt-out speaks for the company: every address written to there, and its domain, so no
+    // colleague is written to afterwards.
+    const companies = new Set([seen.sender && domainOf(seen.sender), ...wrote.map((r) => r.domain)].filter((d) => d && !PUBLIC_MAIL.has(d)));
+    for (const domain of companies) {
+      const there = (await db.prepare('SELECT DISTINCT email FROM outreach_messages WHERE domain = ?').bind(domain).all()).results || [];
+      for (const address of there.length ? [...there.map((r) => r.email), domain] : []) await suppress(db, address, at);
+    }
+  }
   if (seen.kind === 'reply' && !seen.complaint) {
+    for (const row of wrote) await block(db, row.email, 'taken_over', at);
     // Claim takeover first, including when forwarding subsequently fails. Retry of a
     // failed forward stays safe: the company remains unavailable to the sender.
     if (seen.sender) await block(db, seen.sender, 'taken_over', at);
@@ -151,16 +169,12 @@ export async function receiveOutreach(message, env, now = new Date()) {
 // THE SENDING MAILBOX. Bounces, out-of-office notes and replies from clients that ignore Reply-To land
 // there, not at the reply inbox, so it is read before every send. Only mail about this campaign is kept.
 const SYNC_BATCH = 15;
-// Addresses at these are strangers to each other: one of them being contacted says nothing about the rest.
-const PUBLIC_MAIL = new Set(['gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'aol.com']);
-
-async function aboutCampaign(db, seen, headers) {
+async function aboutCampaign(db, seen) {
   if (seen.report) return seen.known.length > 0;
   if (!seen.sender) return false;
   const domain = domainOf(seen.sender);
-  const thread = `${headers.get('in-reply-to') || ''} ${headers.get('references') || ''}`.match(/<[^<>\s]+>/g) || [];
   return !!(await db.prepare('SELECT 1 AS n FROM outreach_messages WHERE email = ? OR (domain = ? AND ? = 1) OR message_id IN (SELECT value FROM json_each(?)) LIMIT 1')
-    .bind(seen.sender, domain, PUBLIC_MAIL.has(domain) ? 0 : 1, JSON.stringify(thread)).first());
+    .bind(seen.sender, domain, PUBLIC_MAIL.has(domain) ? 0 : 1, JSON.stringify(seen.thread)).first());
 }
 
 async function fileFromMailbox(env, session, gmailId, now) {
@@ -170,7 +184,7 @@ async function fileFromMailbox(env, session, gmailId, now) {
   const value = (name) => parsed.headers?.find((h) => h.key === name)?.value ?? null;
   const headers = { get: value, has: (name) => value(name) !== null };
   const seen = await readInbound(env.DB, raw, headers, parsed, '');
-  if (!(await aboutCampaign(env.DB, seen, headers))) return false;
+  if (!(await aboutCampaign(env.DB, seen))) return false;
   const rawKey = `outreach/raw/${crypto.randomUUID()}.eml`;
   await env.OUTREACH_RAW.put(rawKey, raw, { httpMetadata: { contentType: 'message/rfc822' } });
   await fileInbound(env.DB, seen, { id: `gmail-${gmailId}`, at: (at || now).toISOString(), rawKey, envelopeFrom: '', now });

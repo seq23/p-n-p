@@ -2,7 +2,7 @@
 // Gmail is called. Sends never go through pnp-mailer (docs/email-setup.md).
 import { tokenMatches } from './owner-feed.mjs';
 import { esc, putSetting } from './util.mjs';
-import { outreachReplies, syncMailbox, suppress } from './outreach-inbound.mjs';
+import { outreachReplies, syncMailbox, suppress, PUBLIC_MAIL } from './outreach-inbound.mjs';
 import { gmailSession, buildMime, encodeHeader } from './outreach-gmail.mjs';
 import { SEASON } from './outreach-season.mjs';
 
@@ -10,9 +10,10 @@ export const OUTREACH_FROM = 'sequoia@porchandparty901.com';
 // Cold mail never sends from the customer domain (owner's yes, 30 Dec 2026): after 201 cold emails in
 // Nov-Dec 2026 Gmail filed even plain hello@/sequoia@ notes as spam. OUTREACH_FROM stays the reply
 // inbox only; the sender is OUTREACH_SEND_FROM, a mailbox on a separate domain. Unset = no sends.
-export const CUSTOMER_DOMAIN = 'porchandparty901.com';
-// Domains whose good name is for real mail only: none of them, nor any subdomain, ever sends outreach.
-const KEPT_DOMAINS = ['spry.vc', 'westpeek.ventures', 'joinwestpeek.com', 'westpeek.live', 'sequoiataylor.com'];
+// The ONE domain outreach sends from. An allowlist: every other domain is refused, the customer domain
+// and its subdomains, any business's main site and any domain kept for real mail included, without
+// naming them in this public repo. A new sending domain is a reviewed change here.
+export const SENDING_DOMAINS = ['partyandporch.com'];
 export const LIST_UNSUBSCRIBE = `<mailto:${OUTREACH_FROM}?subject=remove>`;
 // Owner, 30 Oct 2026: "add an opt out and a mailing address very small at bottom".
 // The mailing address is D1 data (settings.outreach_mailing_address), never code.
@@ -36,8 +37,7 @@ export function outreachSender(env) {
   const from = emailOf(env?.OUTREACH_SEND_FROM);
   if (!from) return { stop: 'Outreach has no sending domain of its own yet, so nothing is sent.' };
   const domain = domainOf(from);
-  if (within(domain, CUSTOMER_DOMAIN)) return { stop: `Outreach never sends from ${CUSTOMER_DOMAIN}: it puts customer emails in spam.` };
-  if (KEPT_DOMAINS.some((root) => within(domain, root)) || /west-?peek/.test(domain)) return { stop: `Outreach never sends from ${domain}: that domain is kept for real mail.` };
+  if (!SENDING_DOMAINS.includes(domain)) return { stop: `Outreach never sends from ${domain}: its only sending domain is ${SENDING_DOMAINS.join(', ')}.` };
   return { from, domain };
 }
 const norm = (v) => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -68,14 +68,16 @@ async function firstCap(db, domain, day) {
   return firstCapFor(row.n);
 }
 
-// THE PAUSE. A complaint, or more than 3 bounces among the last 100 first emails from this domain
-// (3% of 100), stops every send until a person lifts it. Lifting starts the bounce count afresh.
+// THE PAUSE. A complaint, or 3 bounces among the last 100 first emails from this domain, stops every
+// send until it is lifted (3 of 100 is 3%, so the count never loosens as volume grows). It is checked
+// before every send, after the sending mailbox is read. Lifting starts the bounce count afresh.
+export const PAUSE_BOUNCES = 3;
 export async function pauseReason(db, domain) {
   const lifted = await setting(db, 'outreach_pause_lifted_at');
   if ((await setting(db, 'outreach_complaint_at')) > lifted) return 'Paused: a recipient complained. A person has to lift the pause.';
   const bounced = (await db.prepare(`SELECT COUNT(*) AS n FROM (SELECT email, at FROM outreach_messages WHERE kind = 'first' AND state <> 'reserved' AND sent_from = ? AND at > ? ORDER BY at DESC LIMIT 100) m
     WHERE EXISTS (SELECT 1 FROM outreach_inbound i WHERE i.email = m.email AND i.kind = 'bounce' AND i.at >= m.at)`).bind(domain, lifted).first()).n;
-  return bounced > 3 ? 'Paused: more than 3 of the last 100 first emails bounced. A person has to lift the pause.' : null;
+  return bounced >= PAUSE_BOUNCES ? `Paused: ${PAUSE_BOUNCES} or more of the last 100 first emails bounced. A person has to lift the pause.` : null;
 }
 
 // Sign in and read what has arrived at the sending mailbox. Never throws: `stop` says why not.
@@ -133,6 +135,12 @@ export async function sendOutreach(env, input, now = new Date()) {
   const blocked = await rows(db.prepare('SELECT address, domain, kind FROM outreach_blocks'));
   if (blocked.some((x) => x.address === to || within(domain, x.address) || (x.kind === 'taken_over' && within(domain, x.domain)))) return no('This address or company is suppressed or the owner has taken over.');
   const kind = input.in_reply_to ? 'followup' : 'first';
+  // A company written to in an earlier season is not written to cold again, at any of its addresses.
+  // `skip`: only this prospect is refused, the rest of the run goes on.
+  if (kind === 'first' && !PUBLIC_MAIL.has(domain)) {
+    const before = await rows(db.prepare("SELECT DISTINCT domain FROM outreach_messages WHERE kind = 'first' AND day < ?").bind(SEASON.sendsFrom));
+    if (before.some((x) => within(domain, x.domain) || within(x.domain, domain))) return { ok: false, skip: true, reason: 'This company was already emailed in an earlier season.' };
+  }
   let first = null;
   if (kind === 'followup') {
     // Only from the mailbox that wrote first: a thread from an earlier sending address is never continued.
