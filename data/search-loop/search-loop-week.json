@@ -3,17 +3,17 @@
   "week": "2026-W53",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-29T13:31:54.548Z",
+  "generated_at": "2026-12-30T13:32:05.111Z",
   "state": "off",
   "published": 0,
   "indexed": 0,
   "pace": 0,
   "ai_visitors": 0,
-  "ai_bot_hits": 313,
+  "ai_bot_hits": 312,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
-  "merged": 20,
+  "merged": 7,
   "held_by_cap": 0,
   "redirected": [],
   "cap": {
@@ -25,6 +25,7 @@
   "notes": [
     "Search loop is switched off (mode=off)",
     "site config lowers the mode to off",
+    "not read: AI answer misses (Boss OS did not read AI answers in 2026-W52 (status not_read)); could not tell this run",
     "BUILD skipped: mode=off"
   ],
   "lanes": {
@@ -83,14 +84,14 @@
     "competition": "ok: 15 top-10 read(s) via brave"
   },
   "ai_misses": {
-    "read": "ok",
+    "read": "not read: Boss OS did not read AI answers in 2026-W52 (status not_read)",
     "week": "2026-W52",
-    "misses": 3,
+    "misses": 0,
     "strengthened": [],
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 0
+    "could_not_tell": 1
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -116,5 +117,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/52531350164"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/52760429337"
 }
