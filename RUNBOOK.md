@@ -117,7 +117,7 @@ Scripts a job may run on the model's request, as `npm run <name> -- <args>` in t
 
 Names only (values live in the vault and Cloudflare secrets; never in this repo):
 
-- **Pages project (`p-n-p`):** `PNP_ADMIN_PASSWORD`, `PNP_ADMIN_SESSION_KEY`, `TURNSTILE_SECRET` (vault `PNP_TURNSTILE_SECRET_KEY`), `GOOGLE_SA_JSON`, `PNP_MAILER_SECRET`, `PNP_GITHUB_TOKEN`, `PNP_INVENTORY_REPORT_KEY`, `PNP_OUTREACH_TOKEN`, `RESEND_OUTREACH_KEY`, `OUTREACH_SEND_FROM` (a plain setting, unset until the outreach domain exists), `FORM_HEALTH_TOKEN`.
+- **Pages project (`p-n-p`):** `PNP_ADMIN_PASSWORD`, `PNP_ADMIN_SESSION_KEY`, `TURNSTILE_SECRET` (vault `PNP_TURNSTILE_SECRET_KEY`), `GOOGLE_SA_JSON`, `PNP_MAILER_SECRET`, `PNP_GITHUB_TOKEN`, `PNP_INVENTORY_REPORT_KEY`, `PNP_OUTREACH_TOKEN`, `OUTREACH_SEND_FROM` (a plain setting, the sending mailbox; unset until the outreach domain exists), `FORM_HEALTH_TOKEN`.
 - **Mailer Worker (`pnp-mailer`, synced from the vault by `scripts/ops/set_watch_secrets.mjs`):** `CF_ANALYTICS_TOKEN` (vault `CLOUDFLARE_ANALYTICS_READ_TOKEN`), `WATCH_ALERT_TO` (vault `PNP_WATCH_ALERT_TO`), `PNP_MAILER_SECRET`.
 
 ## Guards, and what each pins

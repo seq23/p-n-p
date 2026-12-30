@@ -103,7 +103,7 @@
     {
       "id": "corporate-outreach",
       "command": "npm run validate:corporate-outreach",
-      "detects": "Corporate form storage and owner labels; email signatures; token auth; campaign cutoff, paid booking stop, atomic daily limits, suppression, company takeover, do-not-contact and follow-up guards; conservative MIME inbound routing; private deployment sender restrictions.",
+      "detects": "Corporate form storage and owner labels; email signatures; token auth; Gmail sending from a separate mailbox only, never Resend; refused sender domains; ramp and bounce or complaint pause; mailbox read before every send; season cutoff, paid booking stop, atomic daily limits, suppression, company takeover, do-not-contact and follow-up guards; conservative MIME inbound routing; private deployment sender restrictions.",
       "profiles": [
         "release"
       ]
