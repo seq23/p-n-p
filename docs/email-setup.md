@@ -54,7 +54,17 @@ and account) was **retired by the owner on 30 Oct 2026**. Camille's holiday offi
 pnp-mailer, so the invoice sender's quota is never shared with cold mail. Limits, stop rules and the
 do-not-contact list are enforced server-side in the outreach send endpoint (added by the holiday office outreach build).
 
+**Retired again 30 Dec 2026 (owner's yes): cold mail never sends from porchandparty901.com or any subdomain.**
+After 201 cold emails (6 Nov to 4 Dec 2026), Gmail filed plain hello@ and sequoia@ notes as spam: 12 of 12
+TEST emails to the owner's Gmail inboxes, all with SPF, DKIM and DMARC passing; the same text from another
+domain on the same Resend account reached the inbox 3 of 3. A `mail.` subdomain went to spam too, so it was
+removed. `functions/_lib/outreach.mjs` (`outreachSender`) refuses every send until `OUTREACH_SEND_FROM` is an
+address on a separate domain, verified in Resend. Replies still come to `sequoia@porchandparty901.com`.
+
 ## When something breaks
+
+- **Customers say it is in spam but the headers pass:** that is Gmail's opinion of the domain, not setup. Do
+  not change DNS. Ask the customer to tap "Not spam" and reply.
 
 - **A test lands in spam:** blank "test" emails from a new address often do. Check the headers
   (Gmail → ⋮ → Show original): if SPF, DKIM and DMARC say PASS, the setup is fine; mark "Not spam".

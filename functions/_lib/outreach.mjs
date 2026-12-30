@@ -5,6 +5,10 @@ import { esc } from './util.mjs';
 import { outreachReplies } from './outreach-inbound.mjs';
 
 export const OUTREACH_FROM = 'sequoia@porchandparty901.com';
+// Cold mail never sends from the customer domain (owner's yes, 30 Dec 2026): after 201 cold emails in
+// Nov-Dec 2026 Gmail filed even plain hello@/sequoia@ notes as spam. OUTREACH_FROM stays the reply
+// inbox only; the sender is OUTREACH_SEND_FROM, an address on a separate domain. Unset = no sends.
+export const CUSTOMER_DOMAIN = 'porchandparty901.com';
 export const RESEND_URL = 'https://api.resend.com/emails';
 export const LIST_UNSUBSCRIBE = `<mailto:${OUTREACH_FROM}?subject=remove>`;
 // Owner, 30 Oct 2026: "add an opt out and a mailing address very small at bottom".
@@ -23,6 +27,13 @@ export function composeOutreach(text, address) {
 export const chicagoDay = (now) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 export const emailOf = (v) => typeof v === 'string' && /^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i.test(v.trim()) ? v.trim().toLowerCase() : '';
 export const domainOf = (email) => email.slice(email.lastIndexOf('@') + 1);
+export function outreachSender(env) {
+  const from = emailOf(env?.OUTREACH_SEND_FROM);
+  if (!from) return { stop: 'Outreach has no sending domain of its own yet, so nothing is sent.' };
+  const domain = domainOf(from);
+  if (domain === CUSTOMER_DOMAIN || domain.endsWith(`.${CUSTOMER_DOMAIN}`)) return { stop: `Outreach never sends from ${CUSTOMER_DOMAIN}: it puts customer emails in spam.` };
+  return { from, domain };
+}
 const norm = (v) => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const rows = async (stmt) => (await stmt.all()).results || [];
 
@@ -58,6 +69,8 @@ export async function sendOutreach(env, input, now = new Date()) {
     || typeof input.text !== 'string' || !input.text.trim() || input.text.length > 20000 || /<\/?[a-z][^>]*>/i.test(input.text)
     || (input.in_reply_to !== undefined && (typeof input.in_reply_to !== 'string' || !input.in_reply_to || input.in_reply_to.length > 998 || /[\r\n]/.test(input.in_reply_to)))) return no('Please supply a valid recipient, prospect, subject and plain-text message.');
   if (['html','from','replyTo','reply_to','cc','bcc','attachments','headers'].some((k) => Object.hasOwn(input, k))) return no('Only a plain-text outreach message is allowed.');
+  const sender = outreachSender(env);
+  if (sender.stop) return no(sender.stop);
   const db = env.DB; const day = chicagoDay(now); const domain = domainOf(to);
   const stopped = stopReason(day, (await db.prepare(CORPORATE_SQL).first()).n);
   if (stopped) return no(stopped);
@@ -79,7 +92,7 @@ export async function sendOutreach(env, input, now = new Date()) {
   if (address.length < 10) return no('The mailing address for the footer is not configured.');
   if (!env.RESEND_OUTREACH_KEY) return no('The outreach sending key is not configured.');
   const id = crypto.randomUUID();
-  const messageId = `<outreach-${id}@porchandparty901.com>`;
+  const messageId = `<outreach-${id}@${sender.domain}>`;
   // INSERT…SELECT is one serialized SQLite statement: concurrent callers cannot overbook
   // the quota or repeat a prospect. Reserved/uncertain deliveries keep their slot on failure.
   const reserved = await db.prepare(`INSERT INTO outreach_messages (id, prospect_id, email, domain, subject, text, in_reply_to, kind, day, at)
@@ -95,7 +108,7 @@ export async function sendOutreach(env, input, now = new Date()) {
   try {
     const response = await fetch(RESEND_URL, { method: 'POST',
       headers: { Authorization: `Bearer ${env.RESEND_OUTREACH_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': id },
-      body: JSON.stringify({ from: `Porch & Party 901 <${OUTREACH_FROM}>`, to: [to], reply_to: OUTREACH_FROM, subject: input.subject, text, html, headers }) });
+      body: JSON.stringify({ from: `Porch & Party 901 <${sender.from}>`, to: [to], reply_to: OUTREACH_FROM, subject: input.subject, text, html, headers }) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.id) throw new Error('delivery unconfirmed');
     await db.prepare("UPDATE outreach_messages SET state = 'sent', message_id = ? WHERE id = ?").bind(messageId, id).run();
@@ -121,6 +134,7 @@ export async function handleOutreach({ request, env }, action, now = new Date())
     const sinceDay = new Date(`${since}T00:00:00Z`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(since) || Number.isNaN(sinceDay.getTime()) || sinceDay.toISOString().slice(0,10) !== since) return reply({ ok: false, reason: 'since must be a real YYYY-MM-DD date.' }, 400);
     if (action === 'replies') return reply(await outreachReplies(env, since));
-    return reply(await outreachStatus(env.DB, since, now));
+    const status = await outreachStatus(env.DB, since, now);
+    return reply({ ...status, stopped: status.stopped || outreachSender(env).stop || null });
   } catch { return reply({ ok: false, reason: 'Outreach is unavailable. No retry should be sent until the owner checks.' }, 503); }
 }

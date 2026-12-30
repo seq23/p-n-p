@@ -14,6 +14,7 @@ function setup() {
   db.raw.prepare('INSERT INTO settings (key,value) VALUES (?,?)').run('outreach_do_not_contact', '[]');
   db.raw.prepare('INSERT INTO settings (key,value) VALUES (?,?)').run('outreach_mailing_address', ADDRESS);
   env.RESEND_OUTREACH_KEY = 're_test_only_fixture_key';
+  env.OUTREACH_SEND_FROM = 'hello@outreach-fixture.example.org';
   // Sends go to the Resend API (never pnp-mailer): every fetch is captured here, nothing leaves.
   env.MAILER.fetch = async () => { throw new Error('outreach must never go through pnp-mailer'); };
   env.resend = []; env.resendFail = false;
@@ -28,6 +29,14 @@ function setup() {
 const ADDRESS = '100 Fixture Street, Example City, ZZ 00000';
 const mid = (env, i) => env.resend[i].body.headers['Message-ID'];
 const api = (env, action, { body, auth = `Bearer ${token}`, method = action === 'send' ? 'POST' : 'GET', query = '' } = {}) => O.handleOutreach({ env, request: new Request(`https://example.com/api/outreach/${action}${query}`, { method, headers: { Authorization: auth }, ...(body ? { body: JSON.stringify(body) } : {}) }) }, action, now);
+// Cold mail never leaves the customer domain (30 Dec 2026): no sender, the domain itself, a subdomain or
+// a malformed value all refuse before anything is reserved or sent, and status says why.
+for (const from of [undefined, '', 'not-an-address', 'sequoia@porchandparty901.com', 'Hello@PorchAndParty901.com', 'hello@mail.porchandparty901.com']) {
+  const { env, db } = setup(); env.OUTREACH_SEND_FROM = from;
+  assert.equal((await O.sendOutreach(env, input(), now)).ok, false, `sender ${from} must be refused`);
+  assert.equal(env.sent.length, 0); assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM outreach_messages').get().n, 0);
+  assert.match((await (await api(env, 'status')).json()).stopped, /sending domain|never sends from/);
+}
 for (const action of ['send','status','replies']) {
   for (const auth of ['', 'Bearer wrong-token', `Basic ${token}`]) assert.equal((await api({}, action, { auth, body: action === 'send' ? input() : null })).status, 401);
   assert.equal((await api({ PNP_OUTREACH_TOKEN: '' }, action)).status, 401);
@@ -39,13 +48,13 @@ for (const action of ['send','status','replies']) {
   assert.equal((await api(env, 'status', { query: '?since=not-a-date' })).status, 400);
   const res = await api(env, 'send', { body: input() }); assert.equal(res.status, 200); assert.equal(res.headers.get('Cache-Control'), 'no-store');
   const sent = await res.json();
-  assert.deepEqual(sent, { ok: true, message_id: mid(env, 0) }); assert.match(sent.message_id, /^<outreach-[0-9a-f-]{36}@porchandparty901\.com>$/);
+  assert.deepEqual(sent, { ok: true, message_id: mid(env, 0) }); assert.match(sent.message_id, /^<outreach-[0-9a-f-]{36}@outreach-fixture\.example\.org>$/);
   assert.equal(db.raw.prepare('SELECT COUNT(*) AS n FROM outreach_messages').get().n, 1);
   assert.equal(db.raw.prepare('SELECT message_id FROM outreach_messages').get().message_id, sent.message_id);
   // The contract: fixed sender + Reply-To, Resend key, multipart text + html, footer, List-Unsubscribe.
   const { init, body } = env.resend[0];
   assert.equal(init.headers.Authorization, 'Bearer re_test_only_fixture_key'); assert.ok(init.headers['Idempotency-Key']);
-  assert.equal(body.from, 'Porch & Party 901 <sequoia@porchandparty901.com>'); assert.equal(body.reply_to, 'sequoia@porchandparty901.com');
+  assert.equal(body.from, 'Porch & Party 901 <hello@outreach-fixture.example.org>'); assert.equal(body.reply_to, 'sequoia@porchandparty901.com');
   assert.deepEqual(body.to, [input().to]); assert.equal(body.subject, input().subject);
   assert.ok(!('cc' in body) && !('bcc' in body) && !('attachments' in body));
   const FOOT = `Porch & Party 901 · ${ADDRESS} · Don't want these emails? Reply "remove" and we'll stop.`;
