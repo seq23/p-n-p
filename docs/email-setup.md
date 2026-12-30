@@ -9,7 +9,7 @@ in Resend, Cloudflare secrets and the owner's vault.
 | Address | Who uses it | Receives into | Sends from |
 |---|---|---|---|
 | `hello@porchandparty901.com` | Valerie, and the system (invoices, reminders, the 7 AM email) | Valerie's Gmail (Cloudflare Email Routing) | Valerie's Gmail "Send mail as" via Resend SMTP; the system via `workers/pnp-mailer` (Cloudflare `send_email`) |
-| `sequoia@porchandparty901.com` | The owner, and Camille's holiday office outreach | The owner's Gmail (Cloudflare Email Routing; once the outreach build lands, through the `pnp-mailer` inbound filter, which forwards every real reply) | The owner's Gmail "Send mail as" via Resend SMTP; Camille via the Resend API |
+| `sequoia@porchandparty901.com` | The owner. Never cold outreach (since 30 Dec 2026) | The owner's Gmail (Cloudflare Email Routing; once the outreach build lands, through the `pnp-mailer` inbound filter, which forwards every real reply) | The owner's Gmail "Send mail as" via Resend SMTP |
 
 Signature on every P&P email sign-off: **Porch & Party 901**.
 
@@ -40,7 +40,7 @@ signs as porchandparty901.com, so it passes. Verified 30 Oct 2026: `dkim=pass he
 | `TXT @` | `v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all` | SPF |
 | `TXT _dmarc` | `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s; rua=…cloudflare` | Strict DMARC, reports to Cloudflare DMARC Management |
 | `TXT cf2024-1._domainkey` | Cloudflare DKIM | pnp-mailer |
-| `TXT resend._domainkey` | Resend DKIM public key | Gmail send-as + Camille |
+| `TXT resend._domainkey` | Resend DKIM public key | Gmail send-as |
 | `CNAME send`, `CNAME rsend` | `send.forge.rmta.net`, `rsend.forge.rmta.net` (DNS only) | Resend return path |
 | `MX @` | `route1-3.mx.cloudflare.net` | Email Routing |
 
@@ -49,7 +49,7 @@ Never relax DMARC to fix a delivery problem; check that the sender goes through 
 ## Cold outreach
 
 The 22 Oct 2026 rule in `docs/outreach-sending-plan.md` (cold mail only from a separate subdomain
-and account) was **retired by the owner on 30 Oct 2026**. Camille's holiday office outreach sends from
+and account) was **retired by the owner on 30 Oct 2026**. From then until 4 Dec 2026, Camille's holiday office outreach sent from
 `sequoia@porchandparty901.com` through the Resend API (Pages secret `RESEND_OUTREACH_KEY`), not through
 pnp-mailer, so the invoice sender's quota is never shared with cold mail. Limits, stop rules and the
 do-not-contact list are enforced server-side in the outreach send endpoint (added by the holiday office outreach build).
@@ -71,4 +71,5 @@ address on a separate domain, verified in Resend. Replies still come to `sequoia
 - **DMARC FAIL in the headers:** that Gmail "Send mail as" entry is pointing at smtp.gmail.com again;
   set it back to smtp.resend.com as above.
 - **Resend says the key is invalid:** create a new sending-only key for porchandparty901.com in the
-  cryptoclearr Resend team and paste it into both Gmail "edit info" boxes and `RESEND_OUTREACH_KEY`.
+  cryptoclearr Resend team and paste it into both Gmail "edit info" boxes. `RESEND_OUTREACH_KEY` is
+  separate: it needs a sending-only key for the outreach domain in `OUTREACH_SEND_FROM`, never this one.
