@@ -4,6 +4,9 @@ The request form offers Home and Business or lobby. Only the latter stores `corp
 old requests remain home requests. Admin cards and matching owner-feed entries carry a
 Business / lobby label. Already-sent invoice copies remain unchanged.
 
+**Sender (30 Dec 2026):** sends are refused until the Pages variable `OUTREACH_SEND_FROM` names an address
+on a separate domain; porchandparty901.com and its subdomains are always refused (`docs/email-setup.md`).
+
 The private Pages API accepts `Authorization: Bearer <PNP_OUTREACH_TOKEN>`:
 
 - `POST /api/outreach/send`: `prospect_id`, `to`, `subject`, `text`, optional `in_reply_to`.
@@ -51,7 +54,7 @@ the forward, never proof it arrived: Boss OS's arrival check decides that.
 
 Sending: the send endpoint calls the Resend API (`https://api.resend.com/emails`) with the
 Pages secret `RESEND_OUTREACH_KEY`, never pnp-mailer (pnp-mailer does not allow the sequoia@
-sender). Every message is multipart text + HTML from and Reply-To `sequoia@porchandparty901.com`,
+sender). Every message is multipart text + HTML from `OUTREACH_SEND_FROM` with Reply-To `sequoia@porchandparty901.com`,
 with our own `Message-ID` (returned as `message_id`; a follow-up passes it as `in_reply_to` and is
 sent with `In-Reply-To`/`References`), a `List-Unsubscribe: <mailto:…?subject=remove>` header and
 the owner's footer in a small grey line: `Porch & Party 901 · {mailing_address} · Don't want these
