@@ -472,6 +472,28 @@ for (const inbox of ['mailbox', 'reply inbox']) for (const [text, kind] of [['Pl
   await O.outreachStatus(env, '2026-01-01', now);
   assert.deepEqual(db.raw.prepare('SELECT email FROM outreach_inbound ORDER BY email').all().map((r) => r.email), ['assistant@elsewhere.example.net', 'colleague@fixture1.example.com']);
 }
+// A public mail host is not a company: one person's reply holds them and the address we wrote
+// to, and another person at that host can still be written to.
+{
+  const { env, google } = setup();
+  assert.equal((await O.sendOutreach(env, input(0, { to: 'small.office@gmail.com' }), now)).ok, true);
+  deliver(google, 'Yes, tell us more', { from: 'jane@gmail.com', headers: { 'In-Reply-To': mid(env, 0), References: mid(env, 0) } });
+  for (const [n, to] of [[1, 'jane@gmail.com'], [2, 'small.office@gmail.com']]) {
+    assert.match((await O.sendOutreach(env, input(n, { to }), now)).reason, /suppressed or the owner has taken over/, to);
+  }
+  const other = await O.sendOutreach(env, input(3, { to: 'another.person@gmail.com' }), now);
+  assert.equal(other.ok, true, other.reason);
+}
+// The reservation itself still refuses a public-host address blocked after the first check read.
+{
+  const { env, db, google } = setup(); const real = env.DB.prepare.bind(env.DB);
+  env.DB.prepare = (sql) => {
+    if (sql.startsWith('INSERT INTO outreach_messages')) db.raw.prepare('INSERT INTO outreach_blocks VALUES (?,?,?,?)').run('late@gmail.com', 'gmail.com', 'suppressed', now.toISOString());
+    return real(sql);
+  };
+  assert.equal((await O.sendOutreach(env, input(0, { to: 'late@gmail.com' }), now)).ok, false);
+  assert.equal(google.sends, 0);
+}
 // A complaint report pauses; a "still trying" notice does not suppress.
 {
   const { env, db, google } = setup();

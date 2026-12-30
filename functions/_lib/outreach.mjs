@@ -133,7 +133,9 @@ export async function sendOutreach(env, input, now = new Date()) {
   if (mailbox.stop) return no(mailbox.stop);
   // Read after the mailbox, so a bounce or reply that just arrived blocks this send.
   const blocked = await rows(db.prepare('SELECT address, domain, kind FROM outreach_blocks'));
-  if (blocked.some((x) => x.address === to || within(domain, x.address) || (x.kind === 'taken_over' && within(domain, x.domain)))) return no('This address or company is suppressed or the owner has taken over.');
+  // A public mail host is not a company: there only the exact address is blocked.
+  const company = PUBLIC_MAIL.has(domain) ? null : domain;
+  if (blocked.some((x) => x.address === to || (company && (within(company, x.address) || (x.kind === 'taken_over' && within(company, x.domain)))))) return no('This address or company is suppressed or the owner has taken over.');
   const kind = input.in_reply_to ? 'followup' : 'first';
   // A company written to in an earlier season is not written to cold again, at any of its addresses.
   // `skip`: only this prospect is refused, the rest of the run goes on.
@@ -159,7 +161,7 @@ export async function sendOutreach(env, input, now = new Date()) {
     AND (${CORPORATE_SQL}) < ${SEASON.goal}
     AND NOT EXISTS (SELECT 1 FROM outreach_messages WHERE kind = ? AND (prospect_id = ? OR email = ?))
     AND NOT EXISTS (SELECT 1 FROM outreach_blocks WHERE address = ? OR address = ? OR (kind = 'taken_over' AND domain = ?))`)
-    .bind(id, input.prospect_id, to, domain, input.subject, input.text, input.in_reply_to || null, kind, day, now.toISOString(), sender.domain, day, kind, cap, kind, input.prospect_id, to, to, domain, domain).run();
+    .bind(id, input.prospect_id, to, domain, input.subject, input.text, input.in_reply_to || null, kind, day, now.toISOString(), sender.domain, day, kind, cap, kind, input.prospect_id, to, to, company, company).run();
   if (!reserved.meta.changes) return no('The daily limit was reached, this prospect was already contacted, or outreach is stopped.');
   const { text, html } = composeOutreach(input.text, address);
   const mime = buildMime({ subject: input.subject, text, html, headers: {
