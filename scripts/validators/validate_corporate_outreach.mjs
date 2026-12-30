@@ -388,6 +388,19 @@ for (const value of [null, '', '   ']) {
   const route = await mod('functions/api/outreach/pause.js');
   assert.equal((await route.onRequest({ env, request: new Request('https://example.com/api/outreach/pause', { method: 'POST', body: '{"action":"lift"}' }) })).status, 401);
 }
+// The same when the address we wrote to is at a public mail host: no company domain covers it there.
+for (const inbox of ['mailbox', 'reply inbox']) {
+  const s = inbox === 'reply inbox' ? inboundSetup() : setup();
+  const { env, google } = s; const what = `opt-out from another address in the ${inbox}, public mail host`;
+  assert.equal((await O.sendOutreach(env, input(1, { to: 'small.office@gmail.com' }), now)).ok, true);
+  const headers = { 'In-Reply-To': mid(env, 0), References: mid(env, 0) };
+  if (inbox === 'reply inbox') await incoming(env, 'Please remove me', { from: 'owner.home@yahoo.com', headers });
+  else deliver(google, 'Please remove me', { from: 'owner.home@yahoo.com', headers });
+  const status = await O.outreachStatus(env, '2026-01-01', now);
+  assert.ok(status.suppressed.includes('small.office@gmail.com'), `${what}: the address we wrote to is suppressed`);
+  assert.ok(status.suppressed.includes('owner.home@yahoo.com'), what);
+  assert.ok(!status.suppressed.includes('gmail.com'), `${what}: never the whole mail host`);
+}
 // A reply or opt-out from ANOTHER address still ends it for the address we wrote to, through either
 // the sending mailbox or the reply inbox; an opt-out ends it for every address at that company.
 for (const inbox of ['mailbox', 'reply inbox']) for (const [text, kind] of [['Please remove me', 'opt_out'], ['We would love a quote', 'reply']]) {
