@@ -4,25 +4,38 @@ The request form offers Home and Business or lobby. Only the latter stores `corp
 old requests remain home requests. Admin cards and matching owner-feed entries carry a
 Business / lobby label. Already-sent invoice copies remain unchanged.
 
-**Sender (30 Dec 2026):** sends are refused until the Pages variable `OUTREACH_SEND_FROM` names an address
-on a separate domain; porchandparty901.com and its subdomains are always refused (`docs/email-setup.md`).
+**Sender (30 Dec 2026):** outreach goes out as a Google Workspace mailbox on its own domain, through the
+Gmail API (`functions/_lib/outreach-gmail.mjs`). Nothing sends until the Pages variable `OUTREACH_SEND_FROM`
+names that mailbox. porchandparty901.com, spry.vc, every West Peek domain, sequoiataylor.com and all their
+subdomains are always refused. Resend is not used: its acceptable use policy forbids cold outreach.
 
 The private Pages API accepts `Authorization: Bearer <PNP_OUTREACH_TOKEN>`:
 
 - `POST /api/outreach/send`: `prospect_id`, `to`, `subject`, `text`, optional `in_reply_to`.
-- `GET /api/outreach/status?since=YYYY-MM-DD`: daily first sends and follow-ups, suppression
-  and takeover addresses, reply classifications, paid corporate count and stop reason.
+- `GET /api/outreach/status?since=YYYY-MM-DD`: today's first sends and follow-ups, today's first-send cap
+  (`first_cap`), suppression and takeover addresses, reply classifications, paid corporate count and the
+  stop reason. It reads the sending mailbox first.
+- `GET /api/outreach/replies?since=YYYY-MM-DD`: stored replies with their words (below).
+- `POST /api/outreach/pause`: `{"action":"lift"}` or `{"action":"complaint","email":"…"}`. A person only;
+  no scheduled job calls it.
 
-First sends and follow-ups have independent caps of 15 per America/Chicago day. Atomic
-D1 reservations count against each cap until a delivery is confirmed. An uncertain send
-keeps its slot and prospect lock: inspect delivery records before any manual recovery.
-A follow-up requires the first message's returned ID, the same recipient and prospect,
-`Re: <original subject>` and at least five days. Only one follow-up is possible.
+**Season** (one setting, `functions/_lib/outreach-season.mjs`): spring 2027. Sends stop after
+15 May 2027 (Memphis time), or at four distinct corporate requests with an event from 15 March to 30 June
+2027 and actual, non-voided payments covering the invoice deposit. Test requests and void invoices do not
+count. Zero-deposit invoices count only when fully paid. Event dates can come from the form or a
+scheduled setup/install/pickup. Weekdays only. Christmas 2026 data stays as history.
 
-The campaign stops after December 5, 2026 (Memphis time), or at four distinct corporate
-requests with a November/December 2026 event and actual, non-voided payments covering the
-invoice deposit. Test requests and void invoices do not count. Zero-deposit invoices count
-only when fully paid. Event dates can come from the form or a scheduled setup/install/pickup.
+**Ramp.** First emails per weekday from one sending domain: 5 on its first five sending days, then 10 on
+the next five, then 12. Follow-ups have their own cap of 15. Atomic D1 reservations count against each cap
+until a delivery is confirmed. An uncertain send keeps its slot and prospect lock and is never resent:
+look in the mailbox's Sent folder before any manual recovery. A follow-up requires the first message's
+returned ID, the same recipient and prospect, `Re: <original subject>`, the same sending domain and at
+least three calendar days. Only one follow-up is possible.
+
+**Pause.** Every send stops when more than 3 of the last 100 first emails from the domain have bounced, or
+on any complaint. A complaint report that arrives in the mailbox is picked up by itself. A complaint
+written in words is not detected: a person records it with `{"action":"complaint"}`. Only a person lifts a
+pause (`{"action":"lift"}`), and the bounce count then starts afresh.
 
 The D1 `settings` key `outreach_do_not_contact` holds a JSON array of domains and company
 names. Keep real entries in deployment data only. Missing or invalid configuration refuses
@@ -52,27 +65,52 @@ Boss OS's Simone reads it on every tick and puts each reply in Decide and the mo
 forward stays as a spare copy. `forward_handed_at` (column `forwarded_at`) is when Cloudflare accepted
 the forward, never proof it arrived: Boss OS's arrival check decides that.
 
-Sending: the send endpoint calls the Resend API (`https://api.resend.com/emails`) with the
-Pages secret `RESEND_OUTREACH_KEY`, never pnp-mailer (pnp-mailer does not allow the sequoia@
-sender). Every message is multipart text + HTML from `OUTREACH_SEND_FROM` with Reply-To `sequoia@porchandparty901.com`,
-with our own `Message-ID` (returned as `message_id`; a follow-up passes it as `in_reply_to` and is
-sent with `In-Reply-To`/`References`), a `List-Unsubscribe: <mailto:…?subject=remove>` header and
-the owner's footer in a small grey line: `Porch & Party 901 · {mailing_address} · Don't want these
-emails? Reply "remove" and we'll stop.` The mailing address is the D1 setting
-`outreach_mailing_address`; without it every send is refused. Replies of "remove", "unsubscribe" or
-"stop" (or an empty reply with that subject, from the List-Unsubscribe mailto) are opt-outs.
+**The sending mailbox** is read before every send, status and replies call. Mail about the campaign (from
+someone contacted, their company, a bounce or complaint naming them, or an answer in one of our threads) is
+stored with an id starting `gmail-` and handled exactly like mail that reached the mailer; everything else
+in the mailbox is left alone. If the mailbox cannot be opened, or holds more new mail than one call reads
+(15), nothing sends. `auth` for these rows is Google's own verdict (`mx.google.com`). They are not
+forwarded: they stay in the mailbox and reach the owner through Boss OS.
 
-Secrets: Pages `PNP_OUTREACH_TOKEN` (shared with Boss OS; local copy `~/.boss-os/pnp-outreach-token`,
-mode 600) and `RESEND_OUTREACH_KEY`; Worker `pnp-mailer` secret `PNP_OUTREACH_OWNER` (the owner's
-forward address). Without `PNP_OUTREACH_OWNER` inbound mail is rejected back to the sender, never
-filed. Deploy the Worker with `npm run mailer:deploy`, never a bare wrangler deploy.
+Sending: one multipart text + HTML message per call, `From: Porch & Party 901 <OUTREACH_SEND_FROM>`, with
+Reply-To `sequoia@porchandparty901.com`, so a person's answer lands on the existing inbound path above. The
+Message-ID Gmail used is read back and returned as `message_id`; a follow-up passes it as `in_reply_to` and
+goes into the same Gmail thread with `In-Reply-To`/`References`. Each message carries
+`List-Unsubscribe: <mailto:…?subject=remove>` and the owner's footer in a small grey line:
+`Porch & Party 901 · {mailing_address} · Don't want these emails? Reply "remove" and we'll stop.` The
+mailing address is the D1 setting `outreach_mailing_address`; without it every send is refused. Replies of
+"remove", "unsubscribe" or "stop" (or an empty reply with that subject, from the List-Unsubscribe mailto)
+are opt-outs.
 
-Before activation, apply additive migration 0026 and configure the production do-not-contact
+Secrets and variables: Pages `PNP_OUTREACH_TOKEN` (shared with Boss OS; local copy
+`~/.boss-os/pnp-outreach-token`, mode 600), `GOOGLE_SA_JSON` (the service account the search reporting
+already uses) and `OUTREACH_SEND_FROM`; Worker `pnp-mailer` secret `PNP_OUTREACH_OWNER` (the owner's
+forward address). Without `PNP_OUTREACH_OWNER` inbound mail is rejected back to the sender, never filed.
+Deploy the Worker with `npm run mailer:deploy`, never a bare wrangler deploy.
+
+## Turning it on (the owner's steps)
+
+1. Buy a separate domain and add it to Google Workspace with one mailbox user.
+2. Publish SPF, DKIM and DMARC for that domain (Google's sender guidelines:
+   <https://support.google.com/mail/answer/81126>). Never change porchandparty901.com DNS for this.
+3. In the service account's Google Cloud project, enable the Gmail API.
+4. In the Workspace Admin console: Security, API controls, Domain wide delegation, add the service
+   account's numeric client ID with exactly
+   `https://www.googleapis.com/auth/gmail.send,https://www.googleapis.com/auth/gmail.readonly`.
+   This lets that key act as any mailbox in the Workspace it is granted in; the code signs in only as
+   `OUTREACH_SEND_FROM` (<https://developers.google.com/identity/protocols/oauth2/service-account>).
+5. Apply the migrations (`npm run admin:migrate`, which includes 0039) before this code is merged.
+6. Set the Pages variable `OUTREACH_SEND_FROM` to the mailbox.
+7. Approve the wording in the Boss OS contract file.
+
+The old Pages secret `RESEND_OUTREACH_KEY` is no longer read and can be removed.
+
+Before activation, apply the additive migrations and configure the production do-not-contact
 setting only with explicit authorization to write production D1. Verify the owner's Email
 Routing destination and create a literal `to` routing rule to Worker `pnp-mailer`. This needs
 Cloudflare `email_routing:write`. If the destination is unverified, register it through
-Cloudflare and have the owner click the verification link. Do not send outreach to test it.
+Cloudflare and have the owner click the verification link.
 
-Validation: `npm run validate:corporate-outreach` uses in-memory SQLite and fake mail, R2 and
-forward bindings. It runs within `npm run validate:release`. A production smoke check may
+Validation: `npm run validate:corporate-outreach` uses in-memory SQLite, a fake Google (sign-in and
+Gmail) and fake mail, R2 and forward bindings. It runs within `npm run validate:release`. A production smoke check may
 POST an empty unauthenticated request and must receive 401; never POST a recipient.

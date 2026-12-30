@@ -59,7 +59,9 @@ After 201 cold emails (6 Nov to 4 Dec 2026), Gmail filed plain hello@ and sequoi
 TEST emails to the owner's Gmail inboxes, all with SPF, DKIM and DMARC passing; the same text from another
 domain on the same Resend account reached the inbox 3 of 3. A `mail.` subdomain went to spam too, so it was
 removed. `functions/_lib/outreach.mjs` (`outreachSender`) refuses every send until `OUTREACH_SEND_FROM` is an
-address on a separate domain, verified in Resend. Replies still come to `sequoia@porchandparty901.com`.
+mailbox on a separate Google Workspace domain. Sends go through the Gmail API as that mailbox, not Resend,
+whose acceptable use policy forbids cold outreach (<https://resend.com/legal/acceptable-use>). Replies still
+come to `sequoia@porchandparty901.com`. Setup steps: [`corporate-outreach.md`](corporate-outreach.md).
 
 ## When something breaks
 
@@ -71,5 +73,4 @@ address on a separate domain, verified in Resend. Replies still come to `sequoia
 - **DMARC FAIL in the headers:** that Gmail "Send mail as" entry is pointing at smtp.gmail.com again;
   set it back to smtp.resend.com as above.
 - **Resend says the key is invalid:** create a new sending-only key for porchandparty901.com in the
-  cryptoclearr Resend team and paste it into both Gmail "edit info" boxes. `RESEND_OUTREACH_KEY` is
-  separate: it needs a sending-only key for the outreach domain in `OUTREACH_SEND_FROM`, never this one.
+  cryptoclearr Resend team and paste it into both Gmail "edit info" boxes.

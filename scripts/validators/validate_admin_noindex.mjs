@@ -165,6 +165,8 @@ const OUTREACH_ROUTES = {
   [path.join('functions', 'api', 'outreach', 'status.js')]: /export const onRequest = \(context\) => handleOutreach\(context, 'status'\);/,
   // Every stored office reply with its words, read by Boss OS for her Decide list (28 Nov 2026).
   [path.join('functions', 'api', 'outreach', 'replies.js')]: /export const onRequest = \(context\) => handleOutreach\(context, 'replies'\);/,
+  // A person lifts a send pause or records a complaint here (30 Dec 2026).
+  [path.join('functions', 'api', 'outreach', 'pause.js')]: /export const onRequest = \(context\) => handleOutreach\(context, 'pause'\);/,
 };
 for (const [f, re] of Object.entries(OUTREACH_ROUTES)) {
   if (!fs.existsSync(path.join(ROOT, f))) { errors.push(`${f} is missing (the outreach route)`); continue; }
