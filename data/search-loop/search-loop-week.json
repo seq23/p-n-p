@@ -3,7 +3,7 @@
   "week": "2026-W53",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-30T13:32:05.111Z",
+  "generated_at": "2026-12-31T13:32:00.435Z",
   "state": "off",
   "published": 0,
   "indexed": 0,
@@ -91,7 +91,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 1
+    "could_not_tell": 2
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -117,5 +117,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/52760429337"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/52973623009"
 }
