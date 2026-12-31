@@ -50,7 +50,7 @@ const SECTIONS = [
       ['Do you take cash or cards?',
         `No. ${PAY.methods} only, so every payment has a record on both sides.`],
       ['Can I cancel or move my date?',
-        `Cancel ${PAY.cancelFreeHours} hours or more before and the deposit comes back in full. Inside ${PAY.cancelFreeHours} hours the deposit is kept. Rain or a storm moves your date free within ${PAY.weatherRescheduleDays} days.`],
+        `Cancel ${PAY.cancelFreeHours} hours or more before and the deposit comes back in full. If we have already bought materials or ordered custom items for you, their cost comes out of the refund. Inside ${PAY.cancelFreeHours} hours the deposit is kept. Rain or a storm moves your date free within ${PAY.weatherRescheduleDays} days.`],
       ['Why do you ask for a photo ID?',
         'It confirms the person booking is the person we meet. It is used for that only and deleted after your event.'],
       ['How far do you travel?',

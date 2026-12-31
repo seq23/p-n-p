@@ -121,7 +121,7 @@ function renderRules(F, table) {
       'A booking is confirmed only when we confirm it and your deposit is paid. Quotes are custom and can change with the scope, materials, food, guest count, location and timing.',
       `Porch, party and room decor dates are held by ${offers.payment.decorHold}; the rest is due ${offers.payment.decorBalanceDue}. Game rentals are held by a ${d(games.damageDeposit)} refundable damage deposit plus ${games.holdPercent}% of the rental; the rest is paid at pickup.`,
       `You pay by ${offers.payment.methods} from your invoice. We do not take cash.`,
-      `Cancel ${offers.payment.cancelFreeHours} hours or more before your setup or pickup time and your deposit is refunded in full. Inside ${offers.payment.cancelFreeHours} hours the deposit is kept.`,
+      `Cancel ${offers.payment.cancelFreeHours} hours or more before your setup or pickup time and your deposit is refunded in full. Inside ${offers.payment.cancelFreeHours} hours the deposit is kept.${' If we have already bought materials or ordered custom items for your booking, their cost is taken out of the refund, and custom or personalized orders are not refundable once ordered. We tell you when materials are bought for your order, and show receipts on request.'}`,
       'Refunds go back the way you paid, within 5 business days. If you cancel inside the window, you owe nothing more than the deposit.',
       `Weather: if rain or a storm is forecast for your date, we move your setup or rental to a new date free within ${offers.payment.weatherRescheduleDays} days.`,
       'We are not responsible for weather damage to outdoor decor after setup, but we will re-set or repair it where we can.',
