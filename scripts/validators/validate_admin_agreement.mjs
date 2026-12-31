@@ -237,7 +237,7 @@ const main = await invoice('Testa Person');
   const r = await agree(main, 'Testa Person');
   must(r.status === 303 && r.location === `/agree/${main.code}`, `agree did not come back to the page (${r.status} ${r.location})`);
   const row = await G.latestAgreement(s.db, main.id);
-  must(row && row.typed_name === 'Testa Person' && row.version === '2026-12-24' && row.ip && /Z$/.test(row.agreed_at), 'the row does not hold name, version, time and address');
+  must(row && row.typed_name === 'Testa Person' && row.version === (await mod('functions/_lib/agreement-terms.mjs')).AGREEMENT_VERSION && row.ip && /Z$/.test(row.agreed_at), 'the row does not hold name, version, time and address');
   const snap = JSON.parse(row.snapshot);
   must(snap.lines[0].description === 'Porch refresh' && snap.sections.length > 2 && snap.consent, 'the snapshot does not hold what was shown');
   must(!row.snapshot.includes('Gate code'), 'the snapshot holds the invoice note');

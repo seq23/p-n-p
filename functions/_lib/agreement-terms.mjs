@@ -8,11 +8,12 @@
 import { money, shortDate, amountDueNow } from './util.mjs';
 import { prettyTime } from './calendar.mjs';
 
-export const AGREEMENT_VERSION = '2026-12-24';
+export const AGREEMENT_VERSION = '2026-12-31';
 // A job at this much or more (the refundable damage deposit not counted) gets its own contract.
 export const OWN_CONTRACT_CENTS = 300000;
 
 export const CONSENT = {
+  '2026-12-31': 'By typing my name and tapping I agree, I am signing this agreement electronically. I am 18 or older.',
   '2026-12-24': 'By typing my name and tapping I agree, I am signing this agreement electronically. I am 18 or older.',
 };
 
@@ -105,12 +106,13 @@ function cancelWords(f, { late, cut }) {
 export function cancelLines(f, at = Date.now()) {
   const we = ['We cancel or do not show up:', 'you get everything you paid back.'];
   if (f.now <= 0) return [['You cancel:', 'tell us by text, call or email.'], we];
-  if (cutoffPassed(f.cutoff, at)) return [['', LATE_CANCEL], we];
+  const mat = f.rental ? [] : [['Materials already bought:', 'their cost comes out of any refund; custom orders are not refundable once ordered.']];
+  if (cutoffPassed(f.cutoff, at)) return [['', LATE_CANCEL], ...mat, we];
   const by = f.cutoff ? `by ${cutoffWords(f.cutoff)}` : `48 hours or more before your ${f.rental ? 'pickup' : 'setup'} time`;
   if (f.plan === 'full' && keptDeposit(f) < f.total) {
-    return [[`You cancel ${by}:`, 'you get back everything you paid.'], ['You cancel after that:', `${money(keptDeposit(f))}, your deposit, is kept.`], we];
+    return [[`You cancel ${by}:`, 'you get back everything you paid.'], ['You cancel after that:', `${money(keptDeposit(f))}, your deposit, is kept.`], ...mat, we];
   }
-  return [[`You cancel ${by}:`, 'your deposit is refunded in full.'], ['You cancel after that:', 'the deposit is kept.'], we];
+  return [[`You cancel ${by}:`, 'your deposit is refunded in full.'], ['You cancel after that:', 'the deposit is kept.'], ...mat, we];
 }
 
 const who = ['Who this is between.', 'You and Kerseta LLC, which does business as Porch & Party ("we", "us").'];
@@ -121,8 +123,7 @@ const rules = ['The rest of the rules.', 'Our Terms & Conditions and Rules & Res
 const yours = ['Your agreement.', 'You are agreeing for yourself, or you are allowed to agree for the person or business on this invoice. You can save a copy of this page.'];
 const ourCancel = 'You get back everything you paid, within 2 business days, and you owe nothing more.';
 
-const VERSIONS = {
-  '2026-12-24': (f, state) => {
+const v20261224 = (f, state) => {
     const cancel = cancelWords(f, state);
     const tell = 'Tell us by text, call or email.';
     if (f.rental) {
@@ -153,8 +154,16 @@ const VERSIONS = {
       ['After setup.', 'The decor, props and stands stay ours until takedown, unless this invoice says a piece is yours to keep. Please leave them in place. Takedown is included only if it is on the list.'],
       changes, wrong, rules, yours,
     ];
-  },
 };
+
+// 2026-12-31 (owner, 31 Dec 2026: materials come out of a refund): the 2026-12-24 wording, and on a
+// setup job with money paid up front the cancel section also says bought materials and custom
+// orders are kept. Rentals have no materials, so they read as before.
+export const MATERIALS_CANCEL = 'If we have already bought materials or ordered custom items for this job, their cost is taken out of any refund, and custom or personalized orders are not refundable once ordered. We tell you when materials are bought, and show receipts on request.';
+const v20261231 = (f, state) => v20261224(f, state).map(([title, text]) => (
+  title === 'If you cancel.' && !f.rental && f.now > 0 ? [title, `${text} ${MATERIALS_CANCEL}`] : [title, text]));
+
+const VERSIONS = { '2026-12-24': v20261224, '2026-12-31': v20261231 };
 
 export const AGREEMENT_VERSIONS = Object.keys(VERSIONS);
 
