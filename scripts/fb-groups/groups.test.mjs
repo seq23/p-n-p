@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { plan, PHOTOS_PER_SLOT, checkDrafts, ingestSurvey, needsSurvey, readPhotos, recordPost, similarity, SAME_TEXT, loadConfig, notedPhoto } from "./groups.mjs";
+import { plan, PHOTOS_PER_SLOT, checkDrafts, ingestSurvey, needsSurvey, readPhotos, recordPost, similarity, SAME_TEXT, loadConfig, notedPhoto, playbookFrom } from "./groups.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const config = { ...loadConfig(path.join(HERE, "../../config/fb-groups.json")), mode: "dry", max_posts_per_week: 3 };
@@ -307,6 +307,7 @@ test("gates: every draft is read before it is posted, with its group's rules, it
     assert.equal(g.text, posted.text); assert.equal(g.dest, posted.group_url);
     assert.match(g.playbook, /GROUP-POSTS-SPARINGLY/); assert.match(g.playbook, /1 or 2 a week/); assert.doesNotMatch(g.playbook, /PRIVATE-LINE/, "only the sections it is judged by");
     assert.ok(g.buyer && g.expert && g.expert_card && g.facts.length > 100);
+    assert.equal(g.business_key, "porch-and-party", "its name on the business map, so the shared checks know whose post it is");
     assert.deepEqual(posted.gates.passed, ["expert", "quality", "buyer", "legal"], "the post log says which reads it passed");
   }
 });
@@ -352,6 +353,13 @@ test("runner: when the writer rejects the three newest photos it takes the next 
   assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /NO_DRAFT_PASSED/);
   assert.deepEqual(r.posts.map((p) => JSON.parse(p).photo), ["/p/photo7.jpg", "/p/photo8.jpg"]);
   assert.equal(r.phases.filter((p) => p === "write").length, 1);
+});
+
+test("playbook: confidential spans never leave with it, and one left open is no playbook", () => {
+  const brain = (voice) => `# P&P\n## Voice\n${voice}\n## Settled decisions\n- keep this\n## Growth\n- and this\n`;
+  const cut = playbookFrom(brain("warm <!-- confidential -->SECRET\n## People\nNAME<!-- /confidential --> and short"));
+  assert.match(cut, /warm {2}and short/); assert.match(cut, /keep this/); assert.doesNotMatch(cut, /SECRET|NAME|confidential/);
+  assert.equal(playbookFrom(brain("warm <!-- confidential -->SECRET")), null);
 });
 
 test("playbook: the live brain unreadable, empty or missing a section means nothing is written or posted", () => {
