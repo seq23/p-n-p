@@ -16,9 +16,9 @@
       "route": "/faq/index",
       "rendered_file": "faq/index.html",
       "state": "FROZEN",
-      "accepted_sha256": "15bbe529dccfc28054261cae15547522c3ff23d3af9ea95772f995a99d9a73f2",
-      "cache_file": "data/release/frozen_accepted_outputs/15bbe529dccfc28054261cae15547522c3ff23d3af9ea95772f995a99d9a73f2.html.gz",
-      "cache_sha256": "700945fa54e0c44429cb4dbcaffd897341b40ba5ee688ba72c66c5d1264a1dda",
+      "accepted_sha256": "07ed7dc2e4fd3bcac90c1d6f45090e6d5987147153fce4b4a0d53e07e4786810",
+      "cache_file": "data/release/frozen_accepted_outputs/07ed7dc2e4fd3bcac90c1d6f45090e6d5987147153fce4b4a0d53e07e4786810.html.gz",
+      "cache_sha256": "d7a2e631b0ac801ba4eca9676e4037df727d7c7d32cd6486d9dabaa9166423c7",
       "accepted_at": "2026-07-24"
     },
     {
