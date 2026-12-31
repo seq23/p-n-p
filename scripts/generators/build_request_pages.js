@@ -122,7 +122,9 @@ function renderRules(F, table) {
       `Porch, party and room decor dates are held by ${offers.payment.decorHold}; the rest is due ${offers.payment.decorBalanceDue}. Game rentals are held by a ${d(games.damageDeposit)} refundable damage deposit plus ${games.holdPercent}% of the rental; the rest is paid at pickup.`,
       `You pay by ${offers.payment.methods} from your invoice. We do not take cash.`,
       `Cancel ${offers.payment.cancelFreeHours} hours or more before your setup or pickup time and your deposit is refunded in full. Inside ${offers.payment.cancelFreeHours} hours the deposit is kept.`,
+      'Refunds go back the way you paid, within 5 business days. If you cancel inside the window, you owe nothing more than the deposit.',
       `Weather: if rain or a storm is forecast for your date, we move your setup or rental to a new date free within ${offers.payment.weatherRescheduleDays} days.`,
+      'We are not responsible for weather damage to outdoor decor after setup, but we will re-set or repair it where we can.',
       'Give us correct details for your date, place and what you want. Hotel rooms and venues may need us to coordinate with the property first.',
     ]],
     ['rentals', 'What are the rules for party game rentals?', [
@@ -132,6 +134,12 @@ function renderRules(F, table) {
       'An adult watches over children playing with the giant games. Set them up on flat ground and use them for what they are made for.',
       `Everything is checked at return. A missing bag, ring, card or piece is $5 each; a broken board, frame or screen is charged at replacement cost. The ${d(games.damageDeposit)} damage deposit is refunded when everything comes back complete.`,
       'We check the photo ID on your request against the name on the invoice at hand-off. Party game rentals have no takedown: you return them yourself.',
+    ]],
+    ['yours', 'What are you responsible for, and what are we?', [
+      'Give us a safe, accessible area and someone to let us in if needed. Tell us about pets, children or anything that could affect the setup. If you have an HOA, landlord or venue, getting their permission is up to you.',
+      'If we cannot do the setup because we cannot get in or the space is not ready, the deposit is kept. Any balance is due when we arrive or when your invoice says.',
+      'Decor and rentals are used at your own risk. We are not liable for injury or loss from misuse, lack of supervision or conditions at your property or venue, and our liability is limited to what you paid for that booking, as far as the law allows.',
+      'We may photograph finished decor (not people, your house number or your ID) to show our work. Tell us before setup if you do not want that.',
     ]],
     ['porch', 'What are the rules for porch decorating?', [
       `Takedown is ${d(td.fromPrice)}, quoted with your setup. ${td.christmasLine}`,

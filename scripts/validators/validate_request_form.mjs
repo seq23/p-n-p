@@ -72,6 +72,7 @@ for (const sec of ['porch', 'party', 'event', 'rentals', 'contact', 'id', 'agree
 must(blank.includes(F.ID_NOTE) && F.ID_NOTE === 'Your photo ID is for our safety and security. We never share it. We delete your photo ID 90 days after your job is done and paid, or cancelled. If a payment, return or problem is still open, we may keep it until that is settled. Want it deleted sooner? Just ask.', 'the owner ID note is missing or reworded');
 must(blank.indexOf(F.ID_NOTE) < blank.indexOf('name="id_photo"'), 'the ID note is not right above the upload');
 must(/href="\/rules" target="_blank"/.test(blank) && /href="\/terms-and-conditions" target="_blank"/.test(blank), 'the agreement links do not open the rules and terms in a new tab');
+must(/href="\/privacy-policy" target="_blank"/.test(blank) && blank.includes('data-sms-consent') && blank.includes(F.SMS_NOTE) && blank.includes('Terms &amp; Conditions and Privacy Policy'), 'the agreement does not link the Privacy Policy, name it in the tick box and show the text-message consent line');
 must(new RegExp(`name="${F.HONEYPOT}"[^>]*tabindex="-1"`).test(blank) && blank.includes('class="rq-hp" aria-hidden="true"'), 'no hidden honeypot field');
 must(/<label for="f-name">/.test(blank) && /<legend>What are you planning\?/.test(blank), 'questions are not labelled (label/legend)');
 must(blank.includes('enctype="multipart/form-data"') && blank.includes('action="/request"') && blank.includes('method="post"'), 'the form does not post to /request without JavaScript');
