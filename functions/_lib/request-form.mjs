@@ -18,12 +18,15 @@ import PARTY from '../../scripts/lib/party_pricing.js';
 export const { HOTEL_WINDOW, LOCATION_LATER, LOBBY_CHOICES, BUDGET_HELP, PARTY_BUDGETS } = PARTY;
 import { isISODate, RENTAL_LENGTHS, PICKUP_CHOICES, RETURN_CHOICES, rentalSpan } from './calendar.mjs';
 
-export const RULES_VERSION = '2026-12-24';
+export const RULES_VERSION = '2026-12-31';
 export const RULES_PATH = '/rules';
+export const PRIVACY_PATH = '/privacy-policy';
 export const TERMS_PATH = '/terms-and-conditions';
 // Owner wording, 18 Oct 2026, right above the ID upload on every path.
 export const ID_NOTE = 'Your photo ID is for our safety and security. We never share it. We delete your photo ID 90 days after your job is done and paid, or cancelled. If a payment, return or problem is still open, we may keep it until that is settled. Want it deleted sooner? Just ask.';
-export const AGREE_LABEL = "I have read and agree to Porch & Party's Rules & Responsibilities and Terms & Conditions";
+export const AGREE_LABEL = "I have read and agree to Porch & Party's Rules & Responsibilities, Terms & Conditions and Privacy Policy";
+// Matches the Terms' text-message section (transactional texts only); shown right above the tick box.
+export const SMS_NOTE = 'By giving us your mobile number you agree we may text you about this request, your quote, booking or rental. Message frequency varies. Message and data rates may apply. Reply STOP to opt out at any time.';
 export const PARTY_PARENTHETICAL = '(hotel-room surprises, home celebrations, showers, event spaces — big or small)';
 export const MAX_ID_BYTES = 10 * 1024 * 1024;
 // The hidden spam-trap box (9 Dec 2026). It was name="website" with autocomplete="off", which a
@@ -283,7 +286,7 @@ export function validateSubmission(fields, { offers, table, today, file = null }
   if (!file || !file.size) errors.id_photo = 'Please add a photo of your government photo ID.';
   else if (!ID_TYPES.includes(file.type)) errors.id_photo = 'That file is not a photo we can use. Take a photo with your phone camera, or upload a JPG or PNG.';
   else if (file.size > MAX_ID_BYTES) errors.id_photo = 'That photo is too large (over 10 MB). Please take it again.';
-  if (String(fields.agree || '') !== 'yes') errors.agree = 'Please tick the box to agree to our Rules & Responsibilities and Terms & Conditions.';
+  if (String(fields.agree || '') !== 'yes') errors.agree = 'Please tick the box to agree to our Rules & Responsibilities, Terms & Conditions and Privacy Policy.';
   for (const k of ['porch_takedown', 'party_takedown']) if (fields[k]) clean.takedown_plan = TAKEDOWN_PLAN[String(fields[k])] || clean.takedown_plan;
   // A Christmas porch's takedown is ours to do whatever the radio said: the decor goes back with us.
   if (clean.porch_season && PP.takedownRequired(table.porchPackages, { season: clean.porch_season, both: Boolean(clean.porch_both) })) {
@@ -409,9 +412,10 @@ export function renderForm({ offers, table, values = {}, errors = {}, ts = '', s
     <div class="rq-q${errors.id_photo ? ' rq-bad' : ''}" id="q-id_photo" data-q="id_photo"><label for="f-id_photo">Government photo ID${req}</label><p class="rq-help">Take a photo of the front of your ID.</p>${fieldError('id_photo', errors)}
     <input type="file" id="f-id_photo" name="id_photo" accept="image/jpeg,image/png,image/*" required aria-describedby="help-id_photo${errors.id_photo ? ' err-id_photo' : ''}"><p class="rq-help" data-id-status aria-live="polite"></p></div>`);
   const agree = section('agree', 'Last step', `<div class="rq-q${errors.agree ? ' rq-bad' : ''}" id="q-agree" data-q="agree">${fieldError('agree', errors)}
-    <p class="rq-legal" data-legal-links>Please read both before you tick the box. Each opens in a new tab.</p>
-    <ul class="rq-legal-links"><li><a href="${RULES_PATH}" target="_blank" rel="noopener">Rules &amp; Responsibilities<span class="rq-newtab" aria-hidden="true"> ↗</span><span class="rq-sr"> (opens in a new tab)</span></a></li><li><a href="${TERMS_PATH}" target="_blank" rel="noopener">Terms &amp; Conditions<span class="rq-newtab" aria-hidden="true"> ↗</span><span class="rq-sr"> (opens in a new tab)</span></a></li></ul>
-    <label class="rq-choice rq-agree"><input type="checkbox" name="agree" value="yes" required${values.agree === 'yes' ? ' checked' : ''}> <span>I have read and agree to Porch &amp; Party's Rules &amp; Responsibilities and Terms &amp; Conditions${req}</span></label>
+    <p class="rq-legal" data-legal-links>Please read all three before you tick the box. Each opens in a new tab.</p>
+    <ul class="rq-legal-links"><li><a href="${RULES_PATH}" target="_blank" rel="noopener">Rules &amp; Responsibilities<span class="rq-newtab" aria-hidden="true"> ↗</span><span class="rq-sr"> (opens in a new tab)</span></a></li><li><a href="${TERMS_PATH}" target="_blank" rel="noopener">Terms &amp; Conditions<span class="rq-newtab" aria-hidden="true"> ↗</span><span class="rq-sr"> (opens in a new tab)</span></a></li><li><a href="${PRIVACY_PATH}" target="_blank" rel="noopener">Privacy Policy<span class="rq-newtab" aria-hidden="true"> ↗</span><span class="rq-sr"> (opens in a new tab)</span></a></li></ul>
+    <p class="rq-help" data-sms-consent>${esc(SMS_NOTE)}</p>
+    <label class="rq-choice rq-agree"><input type="checkbox" name="agree" value="yes" required${values.agree === 'yes' ? ' checked' : ''}> <span>I have read and agree to Porch &amp; Party's Rules &amp; Responsibilities, Terms &amp; Conditions and Privacy Policy${req}</span></label>
     <input type="hidden" name="rules_version" value="${RULES_VERSION}"></div>
     ${sitekey ? `<div class="cf-turnstile" data-sitekey="${esc(sitekey)}" data-size="flexible" data-theme="light"></div>` : ''}
     <button type="submit" class="btn-primary rq-submit" data-quote-cta="request-form">Send my request</button>
