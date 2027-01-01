@@ -223,7 +223,8 @@ assert.equal(O.chicagoDay(new Date('2027-03-15T04:59:59Z')), '2027-03-14');
   assert.equal((await O.sendOutreach(env, input(90), later)).ok, true); // its own quota
   // A new sending domain never continues the old domain's thread.
   db.raw.prepare("UPDATE outreach_messages SET sent_from = 'old-sending-domain.example.org' WHERE prospect_id = ? AND kind = 'first'").run(follow(16).prospect_id);
-  assert.match((await O.sendOutreach(env, follow(16), new Date('2027-01-19T16:00:00Z'))).reason, /follow-up needs the original thread/);
+  const lost = await O.sendOutreach(env, follow(16), new Date('2027-01-19T16:00:00Z'));
+  assert.match(lost.reason, /follow-up needs the original thread/); assert.equal(lost.unsent, undefined, 'it would be refused again tomorrow');
   assert.equal(db.raw.prepare("SELECT COUNT(*) AS n FROM outreach_messages WHERE kind = 'followup'").get().n, 15);
   assert.ok(google.sends === env.sent.length);
 }
@@ -247,6 +248,7 @@ for (const readBack of [() => { throw new Error('lost'); }, () => new Response('
   assert.equal((await O.sendOutreach(env, input(), new Date('2027-01-16T16:00:00Z'))).unsent, true, 'a weekend');
   assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
   assert.equal((await O.sendOutreach(env, input(), now)).unsent, undefined, 'already written to');
+  assert.equal((await O.sendOutreach(env, input(6, { subject: '' }), now)).unsent, undefined, 'a line that can never be sent');
   for (let i = 1; i < 5; i++) assert.equal((await O.sendOutreach(env, input(i), now)).ok, true);
   assert.equal((await O.sendOutreach(env, input(5), now)).unsent, true, 'the daily limit, never written to');
 }

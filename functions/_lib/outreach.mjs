@@ -180,12 +180,14 @@ export async function outreachStatus(env, since = '2026-01-01', now = new Date()
 export async function sendOutreach(env, input, now = new Date()) {
   // `unsent` says for certain that no mail left this call, so the caller may give its claim back.
   const no = (reason) => ({ ok: false, unsent: true, reason });
+  // A refusal this one prospect would meet every day does not say it: the claim stays, so the next run gets past it.
+  const held = (reason) => ({ ok: false, reason });
   const to = emailOf(input?.to);
   if (!to || typeof input.prospect_id !== 'string' || !input.prospect_id.trim() || input.prospect_id.length > 200
     || typeof input.company !== 'string' || !norm(input.company) || input.company.length > 200
     || typeof input.subject !== 'string' || !input.subject.trim() || input.subject.length > 300 || /[\r\n]/.test(input.subject)
     || typeof input.text !== 'string' || !input.text.trim() || input.text.length > 20000 || /<\/?[a-z][^>]*>/i.test(input.text)
-    || (input.in_reply_to !== undefined && (typeof input.in_reply_to !== 'string' || !input.in_reply_to || input.in_reply_to.length > 998 || /[\r\n]/.test(input.in_reply_to)))) return no('Please supply a valid recipient, prospect, company, subject and plain-text message.');
+    || (input.in_reply_to !== undefined && (typeof input.in_reply_to !== 'string' || !input.in_reply_to || input.in_reply_to.length > 998 || /[\r\n]/.test(input.in_reply_to)))) return held('Please supply a valid recipient, prospect, company, subject and plain-text message.');
   if (['html','from','replyTo','reply_to','cc','bcc','attachments','headers'].some((k) => Object.hasOwn(input, k))) return no('Only a plain-text outreach message is allowed.');
   const sender = outreachSender(env);
   if (sender.stop) return no(sender.stop);
@@ -226,7 +228,7 @@ export async function sendOutreach(env, input, now = new Date()) {
   if (kind === 'followup') {
     // Only from the mailbox that wrote first: a thread from an earlier sending address is never continued.
     first = await db.prepare("SELECT * FROM outreach_messages WHERE prospect_id = ? AND email = ? AND kind = 'first' AND state = 'sent' AND message_id = ? AND sent_from = ?").bind(input.prospect_id, to, input.in_reply_to, sender.domain).first();
-    if (!first || dayNumber(day) - dayNumber(chicagoDay(new Date(first.at))) < 3 || input.subject !== `Re: ${first.subject}`) return no('A follow-up needs the original thread and at least three days since the first message.');
+    if (!first || dayNumber(day) - dayNumber(chicagoDay(new Date(first.at))) < 3 || input.subject !== `Re: ${first.subject}`) return held('A follow-up needs the original thread and at least three days since the first message.');
   }
   const paused = await pauseReason(db, sender.domain);
   if (paused) return no(paused);
