@@ -9,7 +9,7 @@
  * numbers before the image arrives. A hand-written pair that does not match the
  * file is worse than none at all - the card renders at the wrong shape and the
  * picture is letterboxed or cropped. So the numbers are measured here, from the
- * bytes on disk, and scripts/validators/validate_social_tags.js re-measures them
+ * bytes on disk, and scripts/install_social_tags.js --check re-measures them
  * and fails if any page disagrees with its own file.
  *
  * Minimum card size: Facebook and X both want at least 600x315 for a large
