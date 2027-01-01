@@ -376,7 +376,10 @@ for (const [listed, company] of [
   ['Smith, Jones & Baker', 'Smith Jones and Baker'], ['Acme, P.C.', 'Acme'], ['Acme', 'Acme Catering, Incorporated'], ['J.P. Morgan', 'JP Morgan'], ['Caf\u00e9 Roma', 'CAFE ROMA'], ['田中', '田中 株式会社'],
   // One name spaced, joined or abbreviated differently.
   ['AT&T', 'ATT'], ['ATT', 'AT&T Memphis'], ['Coca-Cola', 'CocaCola Bottling'], ['CocaCola Bottling', 'Coca-Cola'], ['Post Net', 'PostNet Memphis'],
-  ['Smith & Sons', 'Smith Sons'], ['St. Jude', 'Saint Jude'], ['Saint Jude', "St. Jude Children's"], ['Beale Street Deli', 'Beale St. Deli'], ['Smith Brothers', 'Smith Bros.'], ['Acme Caterers', 'Acme Catering, LLC'], ["Jack's", "Jack's O'Reilly"], ["O'Reilly", 'Reilly']]) {
+  ['Smith & Sons', 'Smith Sons'], ['St. Jude', 'Saint Jude'], ['Saint Jude', "St. Jude Children's"], ['Beale Street Deli', 'Beale St. Deli'], ['Smith Brothers', 'Smith Bros.'], ['Acme Caterers', 'Acme Catering, LLC'], ["Jack's", "Jack's O'Reilly"], ["O'Reilly", 'Reilly'],
+  // The name as written still matches: one side joined, either way round.
+  ...[['Saint Jude', 'SaintJude'], ['Smith and Sons', 'SmithandSons'], ['Smith Brothers', 'SmithBrothers'], ['Beale Street Deli', 'BealeStreetDeli'], ['Acme Caterers', 'AcmeCaterers']]
+    .flatMap(([a, b]) => [[a, b], [b, a]])]) {
   const { env, db } = setup(); listOf(db, { company: listed, note: 'opted out' });
   const r = await O.sendOutreach(env, input(0, { company }), now);
   assert.equal(r.ok, false, listed); assert.equal(r.skip, true, listed); assert.match(r.reason, /do-not-contact/, listed); assert.equal(env.sent.length, 0, listed);

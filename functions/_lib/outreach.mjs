@@ -95,13 +95,12 @@ export function dncEntry(row) {
   }
   return Object.keys(entry).length ? entry : null;
 }
-// A company's name as words, without "and" and its legal form. Initials are joined, so "L.L.C." is "llc".
+// A company's name as words, without its legal form. Initials are joined, so "L.L.C." is "llc".
 const LEGAL = new Set(['inc', 'incorporated', 'llc', 'llp', 'lp', 'ltd', 'limited', 'corp', 'corporation', 'co', 'company', 'pc', 'pllc', 'plc']);
 // Words written more than one way are read as one.
 const SAME_WORD = new Map([['saint', 'st'], ['street', 'st'], ['brothers', 'bros'], ['caterer', 'catering'], ['caterers', 'catering']]);
 const nameOf = (v) => {
-  const words = norm(v).replace(/(?<=(?:^| )\p{L}) (?=\p{L}(?: |$))/gu, '').split(' ')
-    .filter((word) => word !== 'and').map((word) => SAME_WORD.get(word) || word);
+  const words = norm(v).replace(/(?<=(?:^| )\p{L}) (?=\p{L}(?: |$))/gu, '').split(' ');
   while (words.length > 1 && LEGAL.has(words[words.length - 1])) words.pop();
   return words;
 };
@@ -109,7 +108,9 @@ const nameOf = (v) => {
 // the other, however they are spaced. "Acme" blocks "Acme Catering", "Coca-Cola" blocks "CocaCola
 // Bottling" and "AT&T" is "ATT". Part of a word never matches.
 // An apostrophe is read both ways, dropped ("Jack's" is "Jacks") and as a space ("O'Reilly" is "O Reilly").
-const spellings = (v) => [String(v || '').replace(/['\u2019]/g, ''), v].map(nameOf);
+// Each is read as written, and again without "and" and with the words above made one.
+const oneWay = (words) => words.filter((word) => word !== 'and').map((word) => SAME_WORD.get(word) || word);
+const spellings = (v) => [String(v || '').replace(/['\u2019]/g, ''), v].map(nameOf).flatMap((words) => [words, oneWay(words)]);
 const holds = (words, name) => words.some((_, from) => words.slice(from).some((__, more) => words.slice(from, from + more + 1).join('') === name));
 const sameCompany = (listed, company) => spellings(listed).some((a) => spellings(company).some((b) => holds(a, b.join('')) || holds(b, a.join(''))));
 const rows = async (stmt) => (await stmt.all()).results || [];
