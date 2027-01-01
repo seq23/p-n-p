@@ -51,8 +51,10 @@ Capitals never matter, nor do spaces at either end or beside the `@`. A full add
 one mailbox, whatever `+tag` either side carries (on Gmail, dots and `googlemail.com` are ignored
 too), and never its host. A reply opt-out is matched the same way. Keep real entries in
 deployment data only. Missing or invalid configuration refuses sends, and so does an entry that
-cannot be read: an `@` entry that is not exactly one address or one domain (`Name <a@b.com>`), two
-domains or addresses in one entry, or a `://` web address with no domain in it.
+cannot be read in full: an `@` entry that is not exactly one address or one domain
+(`Name <a@b.com>`), or any other entry that holds something reading like an address without being
+one domain (`acme.com - opted out`, `jane at acme.com`, two domains, a `://` web address with no
+domain in it). Put a note or a second domain in its own entry.
 A listed prospect is skipped and the rest of the run goes on. Suppressed addresses/domains and taken-over companies are also refused. Company
 names are compared with the supplied prospect, subject, message and domain. The caller
 must retain the company name in the approved subject and supply only the approved copy.

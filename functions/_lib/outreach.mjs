@@ -65,10 +65,13 @@ export function dncEntry(name) {
     return domain ? { name, domain } : null;
   }
   const bare = typed.replace(/[\s,;.]+$/, '');
-  // Two domains in one entry would glue into a domain nobody has.
-  if (bare.split(/[\s,;]+/).filter((part) => hostOf(part)).length > 1) return null;
-  const domain = hostOf(bare.replace(/\s+/g, ''));
-  return !domain && bare.includes('://') ? null : { name, domain };
+  // Spaces beside a dot are typing; any other space means more than a domain was typed.
+  const joined = bare.replace(/\s*\.\s*/g, '.');
+  const domain = /\s/.test(joined) ? '' : hostOf(joined);
+  if (domain) return { name, domain };
+  // Not one domain, so it is a company name only if nothing in it reads like an address:
+  // "acme.com - opted out" or "jane at acme.com" as a name would match nobody.
+  return /:\/\/|[^\s.]\.[a-z]{2,}|\s\.\s*[a-z]{2,}/.test(bare) ? null : { name, domain };
 }
 const rows = async (stmt) => (await stmt.all()).results || [];
 const setting = async (db, key) => String((await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first())?.value || '');

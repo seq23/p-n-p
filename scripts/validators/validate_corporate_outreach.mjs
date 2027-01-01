@@ -333,7 +333,7 @@ for (const value of [null, '', '   ']) {
 const listOf = (db, ...entries) => db.raw.prepare("UPDATE settings SET value = ? WHERE key = 'outreach_do_not_contact'").run(JSON.stringify(entries));
 for (const [entry, to] of [
   ['office@proton.me', 'office@proton.me'], [' Office @ Proton.ME\u00a0', 'OFFICE@proton.me '], ['office@gmail.com', 'office@gmail.com'],
-  ['Office@Fixture0.example.com', 'office@fixture0.example.com'], [' Fix ture0 . Example.COM ', 'any@mail.fixture0.example.com'], ['@example.com', 'any@fixture0.example.com'], [' @ fixture0.example.com', 'any@fixture0.example.com'], [' @ Example.COM ', 'any@mail.fixture0.example.com'],
+  ['Office@Fixture0.example.com', 'office@fixture0.example.com'], [' fixture0 . Example.COM ', 'any@mail.fixture0.example.com'], ['@example.com', 'any@fixture0.example.com'], [' @ fixture0.example.com', 'any@fixture0.example.com'], [' @ Example.COM ', 'any@mail.fixture0.example.com'],
   // "*@host" is the whole domain; a +tag is the same inbox, in either direction; a web address is its domain.
   ['*@fixture0.example.com', 'office@fixture0.example.com'], [' * @ Fixture0.example.com', 'any@mail.fixture0.example.com'],
   ['office@fixture0.example.com', 'office+events@fixture0.example.com'], ['office+events@fixture0.example.com', 'office@fixture0.example.com'],
@@ -356,7 +356,7 @@ for (const [entry, to] of [
 }
 // A company name may hold a comma or a slash: it is a name, and it neither stops sends nor blocks strangers.
 {
-  const { env, db } = setup(); listOf(db, 'Elsewhere, Inc.', 'Baker/Elsewhere', 'Elsewhere Catering,');
+  const { env, db } = setup(); listOf(db, 'Elsewhere, Inc.', 'Baker/Elsewhere', 'Elsewhere Catering,', 'St. Jude', 'Dr. Smith Catering', 'J.P. Morgan');
   assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
 }
 // An address listed after the first email gets no follow-up.
@@ -369,7 +369,10 @@ for (const [entry, to] of [
 // An entry that cannot be read is never skipped over: it stops every send, not only that address.
 for (const entry of ['Jane <jane@other.example.com>', 'mailto:jane@other.example.com', 'jane@other.example.com, joe@other.example.com', 'jane@other', '@',
   '@fixture0.example.com,other.example.com', '@fixture0.example.com other.example.com', '@fixture0.example.com;other.example.com', 'jane@other.example.com other2.example.com',
-  'fixture0.example.com, other.example.com', 'fixture0.example.com;other.example.com', 'https://fixture0', '*jane@other.example.com', '@other..example.com']) {
+  'fixture0.example.com, other.example.com', 'fixture0.example.com;other.example.com', 'https://fixture0', '*jane@other.example.com', '@other..example.com',
+  // A domain or an address among other words is not read in full, so it is never a quiet company name.
+  'fixture0.example.com - opted out', 'jane at fixture0.example.com', 'fixture0 . example . com - opted out',
+  'fixture0.example.com/ opted out', '(fixture0.example.com)', '*.fixture0.example.com', ' Fix ture0 . Example.COM ']) {
   const { env, db } = setup(); listOf(db, entry);
   const r = await O.sendOutreach(env, input(), now);
   assert.equal(r.ok, false, entry); assert.equal(r.skip, undefined, entry); assert.equal(env.sent.length, 0, entry);
