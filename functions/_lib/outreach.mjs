@@ -95,12 +95,21 @@ export function dncEntry(row) {
   }
   return Object.keys(entry).length ? entry : null;
 }
-// The listed company against the request's own company, either one inside the other as whole words
-// ("Acme" and "Acme, Inc."), or the same letters spaced differently ("J.P. Morgan" and "JP Morgan").
-const sameCompany = (listed, company) => {
-  const a = ` ${norm(listed)} `, b = ` ${norm(company)} `;
-  return a.includes(b) || b.includes(a) || a.replaceAll(' ', '') === b.replaceAll(' ', '');
+// A company's name without its legal form. Initials are joined, so "J.P." is "jp".
+const LEGAL = new Set(['inc', 'incorporated', 'llc', 'llp', 'lp', 'ltd', 'limited', 'corp', 'corporation', 'co', 'company', 'pc', 'pllc', 'plc']);
+const nameOf = (v) => {
+  const words = norm(String(v || '')).replace(/(?<=(?:^| )\p{L}) (?=\p{L}(?: |$))/gu, '').split(' ');
+  while (words.length > 1 && LEGAL.has(words[words.length - 1])) words.pop();
+  return words.join(' ');
 };
+// The listed company against the request's own company, either one inside the other as whole words
+// ("Acme" blocks "Acme Catering"), or the same letters spaced differently ("Post Net" and "PostNet").
+// An apostrophe is read both ways, dropped ("Jack's" is "Jacks") and as a space ("O'Reilly" is "O Reilly").
+const spellings = (v) => [String(v || '').replace(/['\u2019]/g, ''), v].map(nameOf);
+const sameCompany = (listed, company) => spellings(listed).some((x) => spellings(company).some((y) => {
+  const a = ` ${x} `, b = ` ${y} `;
+  return a.includes(b) || b.includes(a) || a.replaceAll(' ', '') === b.replaceAll(' ', '');
+}));
 const rows = async (stmt) => (await stmt.all()).results || [];
 const setting = async (db, key) => String((await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first())?.value || '');
 
@@ -169,13 +178,16 @@ export async function outreachStatus(env, since = '2026-01-01', now = new Date()
 }
 
 export async function sendOutreach(env, input, now = new Date()) {
-  const no = (reason) => ({ ok: false, reason });
+  // `unsent` says for certain that no mail left this call, so the caller may give its claim back.
+  const no = (reason) => ({ ok: false, unsent: true, reason });
+  // A refusal this one prospect would meet every day does not say it: the claim stays, so the next run gets past it.
+  const held = (reason) => ({ ok: false, reason });
   const to = emailOf(input?.to);
   if (!to || typeof input.prospect_id !== 'string' || !input.prospect_id.trim() || input.prospect_id.length > 200
     || typeof input.company !== 'string' || !norm(input.company) || input.company.length > 200
     || typeof input.subject !== 'string' || !input.subject.trim() || input.subject.length > 300 || /[\r\n]/.test(input.subject)
     || typeof input.text !== 'string' || !input.text.trim() || input.text.length > 20000 || /<\/?[a-z][^>]*>/i.test(input.text)
-    || (input.in_reply_to !== undefined && (typeof input.in_reply_to !== 'string' || !input.in_reply_to || input.in_reply_to.length > 998 || /[\r\n]/.test(input.in_reply_to)))) return no('Please supply a valid recipient, prospect, company, subject and plain-text message.');
+    || (input.in_reply_to !== undefined && (typeof input.in_reply_to !== 'string' || !input.in_reply_to || input.in_reply_to.length > 998 || /[\r\n]/.test(input.in_reply_to)))) return held('Please supply a valid recipient, prospect, company, subject and plain-text message.');
   if (['html','from','replyTo','reply_to','cc','bcc','attachments','headers'].some((k) => Object.hasOwn(input, k))) return no('Only a plain-text outreach message is allowed.');
   const sender = outreachSender(env);
   if (sender.stop) return no(sender.stop);
@@ -216,7 +228,7 @@ export async function sendOutreach(env, input, now = new Date()) {
   if (kind === 'followup') {
     // Only from the mailbox that wrote first: a thread from an earlier sending address is never continued.
     first = await db.prepare("SELECT * FROM outreach_messages WHERE prospect_id = ? AND email = ? AND kind = 'first' AND state = 'sent' AND message_id = ? AND sent_from = ?").bind(input.prospect_id, to, input.in_reply_to, sender.domain).first();
-    if (!first || dayNumber(day) - dayNumber(chicagoDay(new Date(first.at))) < 3 || input.subject !== `Re: ${first.subject}`) return no('A follow-up needs the original thread and at least three days since the first message.');
+    if (!first || dayNumber(day) - dayNumber(chicagoDay(new Date(first.at))) < 3 || input.subject !== `Re: ${first.subject}`) return held('A follow-up needs the original thread and at least three days since the first message.');
   }
   const paused = await pauseReason(db, sender.domain);
   if (paused) return no(paused);
@@ -231,7 +243,11 @@ export async function sendOutreach(env, input, now = new Date()) {
     AND NOT EXISTS (SELECT 1 FROM outreach_messages WHERE kind = ? AND (prospect_id = ? OR email = ?))
     AND NOT EXISTS (SELECT 1 FROM outreach_blocks WHERE address = ? OR address = ? OR (kind = 'taken_over' AND domain = ?))`)
     .bind(id, input.prospect_id, to, domain, input.subject, input.text, input.in_reply_to || null, kind, day, now.toISOString(), sender.domain, day, kind, cap, kind, input.prospect_id, to, to, company, company).run();
-  if (!reserved.meta.changes) return no('The daily limit was reached, this prospect was already contacted, or outreach is stopped.');
+  if (!reserved.meta.changes) {
+    const had = await db.prepare('SELECT 1 FROM outreach_messages WHERE kind = ? AND (prospect_id = ? OR email = ?)').bind(kind, input.prospect_id, to).first();
+    const reason = 'The daily limit was reached, this prospect was already contacted, or outreach is stopped.';
+    return had ? { ok: false, reason } : no(reason); // an earlier row may be a sent mail
+  }
   const { text, html } = composeOutreach(input.text, address);
   const mime = buildMime({ subject: input.subject, text, html, headers: {
     From: `${encodeHeader('Porch & Party 901')} <${sender.from}>`, To: to, 'Reply-To': OUTREACH_FROM, 'Message-ID': messageId,
@@ -241,7 +257,7 @@ export async function sendOutreach(env, input, now = new Date()) {
     sent = await mailbox.session.send(mime, first?.thread_id);
   } catch {
     await db.prepare("UPDATE outreach_messages SET state = 'uncertain' WHERE id = ?").bind(id).run();
-    return no('Delivery could not be confirmed. The slot is held to prevent a duplicate; ask the owner to check.');
+    return { ok: false, reason: 'Delivery could not be confirmed. The slot is held to prevent a duplicate; ask the owner to check.' };
   }
   // The mail has gone. A failed read-back only means the follow-up answers our own id.
   let used = null;
