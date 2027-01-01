@@ -372,10 +372,25 @@ for (const entry of ['Jane <jane@other.example.com>', 'mailto:jane@other.example
   'fixture0.example.com, other.example.com', 'fixture0.example.com;other.example.com', 'https://fixture0', '*jane@other.example.com', '@other..example.com',
   // A domain or an address among other words is not read in full, so it is never a quiet company name.
   'fixture0.example.com - opted out', 'jane at fixture0.example.com', 'fixture0 . example . com - opted out',
-  'fixture0.example.com/ opted out', '(fixture0.example.com)', '*.fixture0.example.com', ' Fix ture0 . Example.COM ']) {
+  'fixture0.example.com/ opted out', '(fixture0.example.com)', '*.fixture0.example.com', ' Fix ture0 . Example.COM ',
+  // An address spelled out, a note beside a name, or nothing that can be matched.
+  'jane at fixture0 dot com', 'jane at fixture0 dot co dot uk', 'Elsewhere Catering - opted out', 'Elsewhere Catering- opted out',
+  'Elsewhere Catering — opted out', 'Elsewhere Catering (opted out)', 'Elsewhere Catering, opted out', 'Elsewhere, Inc., opted out',
+  'Elsewhere: opted out', 'Elsewhere / opted out', '田中', '*']) {
   const { env, db } = setup(); listOf(db, entry);
   const r = await O.sendOutreach(env, input(), now);
   assert.equal(r.ok, false, entry); assert.equal(r.skip, undefined, entry); assert.equal(env.sent.length, 0, entry);
+}
+// The refusal names the row, never the entry's words.
+{
+  const { env, db } = setup(); listOf(db, 'Elsewhere, Inc.', 'Private Person - opted out', 'Third Co', 'nobody at private dot com');
+  const r = await O.sendOutreach(env, input(), now);
+  assert.match(r.reason, /\(row 2, 4\)/); assert.doesNotMatch(r.reason, /private|person/i);
+}
+// Names that only look a little like a note stay readable names.
+{
+  const { env, db } = setup(); listOf(db, 'Polka Dot Elsewhere', '24/7 Elsewhere', 'Else-where Co', 'Elsewhere, LLC', 'Elsewhere, L.L.C.');
+  assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
 }
 // A COMPANY WRITTEN TO IN AN EARLIER SEASON is never written to cold again, whatever the address.
 {
