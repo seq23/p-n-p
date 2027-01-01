@@ -52,9 +52,13 @@ one mailbox, whatever `+tag` either side carries (on Gmail, dots and `googlemail
 too), and never its host. A reply opt-out is matched the same way. Keep real entries in
 deployment data only. Missing or invalid configuration refuses sends, and so does an entry that
 cannot be read in full: an `@` entry that is not exactly one address or one domain
-(`Name <a@b.com>`), or any other entry that holds something reading like an address without being
-one domain (`acme.com - opted out`, `jane at acme.com`, two domains, a `://` web address with no
-domain in it). Put a note or a second domain in its own entry.
+(`Name <a@b.com>`), any other entry that holds something reading like an address without being
+one domain (`acme.com - opted out`, `jane at acme.com`, `jane at acme dot com`, two domains, a
+`://` web address with no domain in it), a company name with a note beside it (a spaced dash or
+slash, brackets, a colon, a semicolon, or a comma followed by anything but `Inc`, `LLC` and the
+like), or an entry with no Latin letters or digits. The refusal names the entry's row (1 is the
+first), never its words. An entry is only an address, a domain or a name: never add a note to it.
+A company name matches those words, so list the company's domain as well.
 A listed prospect is skipped and the rest of the run goes on. Suppressed addresses/domains and taken-over companies are also refused. Company
 names are compared with the supplied prospect, subject, message and domain. The caller
 must retain the company name in the approved subject and supply only the approved copy.

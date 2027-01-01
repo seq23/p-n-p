@@ -69,9 +69,12 @@ export function dncEntry(name) {
   const joined = bare.replace(/\s*\.\s*/g, '.');
   const domain = /\s/.test(joined) ? '' : hostOf(joined);
   if (domain) return { name, domain };
-  // Not one domain, so it is a company name only if nothing in it reads like an address:
-  // "acme.com - opted out" or "jane at acme.com" as a name would match nobody.
-  return /:\/\/|[^\s.]\.[a-z]{2,}|\s\.\s*[a-z]{2,}/.test(bare) ? null : { name, domain };
+  // Not one domain, so it is a company name only if it reads as a name and nothing else. An address,
+  // typed or spelled out ("jane at acme dot com"), or a note beside the name ("Acme Catering - opted
+  // out", "(opted out)", ", opted out") would match nobody.
+  const address = /:\/\/|[^\s.]\.[a-z]{2,}|\s\.\s*[a-z]{2,}|\sdot\s+(com|net|org|co|us|io|biz|info|edu|gov)(\s|$)/;
+  const note = /[()[\]{}<>;–—]|:(\s|$)|\s[-|\/]|[-|\/]\s|,(?!\s*(inc|llc|l\.l\.c|ltd|co|corp|pllc|llp|lp|pc)$)/;
+  return !norm(bare) || address.test(bare) || note.test(bare) ? null : { name, domain };
 }
 const rows = async (stmt) => (await stmt.all()).results || [];
 const setting = async (db, key) => String((await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first())?.value || '');
@@ -159,7 +162,9 @@ export async function sendOutreach(env, input, now = new Date()) {
   if (!Array.isArray(dnc) || !dnc.every((x) => typeof x === 'string' && x.trim())) return no('The do-not-contact list is not configured.');
   const words = ` ${norm(`${input.prospect_id} ${input.subject} ${input.text} ${domain}`)} `;
   const entries = dnc.map(dncEntry);
-  if (entries.includes(null)) return no('The do-not-contact list has an entry that cannot be read as one email address, one domain or a company name, so nothing is sent.');
+  // The row (1 is the first entry) is named, never its text: this reason reaches logs.
+  const unreadable = entries.flatMap((e, i) => (e ? [] : [i + 1]));
+  if (unreadable.length) return no(`The do-not-contact list has an entry that cannot be read as one email address, one domain or a company name (row ${unreadable.join(', ')}), so nothing is sent.`);
   // A full address blocks that one mailbox, never its host. `skip`: the rest of the run goes on.
   const skip = (reason) => ({ ok: false, skip: true, reason });
   if (entries.some((e) => e.mailbox === mailboxOf(to))) return skip('This address is on the do-not-contact list.');
