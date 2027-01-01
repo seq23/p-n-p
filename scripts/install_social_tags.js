@@ -25,6 +25,10 @@
  *
  * Idempotent: a second run writes nothing. Runs last in build:all, after the
  * generators and the other install passes, so nothing re-renders over it.
+ *
+ * --check writes nothing and fails when a committed page is missing a tag (a
+ * page regenerated without build:finish). The PR run of deploy-distribution.yml
+ * calls it; #349 dropped two pages' width and height and only the live check saw.
  */
 const fs = require('fs');
 const path = require('path');
@@ -81,6 +85,7 @@ function insertAfterOgImage(html, tags) {
 }
 
 const files = publishedFiles();
+const CHECK = process.argv.includes('--check');
 let updated = 0;
 let current = 0;
 const problems = [];
@@ -120,8 +125,9 @@ for (const rel of files) {
   }
 
   if (html === before) { current += 1; continue; }
-  fs.writeFileSync(abs, html);
   updated += 1;
+  if (CHECK) problems.push(`${rel}: share-card tags missing or wrong; run "npm run social-tags:install" and commit`);
+  else fs.writeFileSync(abs, html);
 }
 
 if (problems.length) {

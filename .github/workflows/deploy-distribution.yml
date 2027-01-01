@@ -87,6 +87,11 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
+      # Checks the committed pages, before any build step can rewrite them.
+      - name: Every published page keeps its share-card tags
+        if: github.event_name == 'pull_request'
+        run: node scripts/install_social_tags.js --check
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
