@@ -89,7 +89,7 @@ const stopped = (r, name) => r.err instanceof Stop && r.err.stop === name;
   const box = sandbox(ledgerAt(0));
   fs.mkdirSync(`${box.ledgerPath}.lock`);
   let err = null; const calls = [];
-  try { await run({ argv: [TARGET], env: { OPENAI_API_KEY: 'sk-test', IMAGE_BUDGET_LEDGER: box.ledgerPath }, fetchImpl: async (u) => { calls.push(u); throw new Error('no'); }, root: box.dir, home: box.home, log: () => {}, crop: () => {} }); } catch (e) { err = e; }
+  try { await run({ argv: [TARGET], env: { OPENAI_API_KEY: 'sk-test', IMAGE_BUDGET_LEDGER: box.ledgerPath }, fetchImpl: async (u) => { calls.push(u); throw new Error('no'); }, root: box.dir, home: box.home, now: NOW, log: () => {}, crop: () => {} }); } catch (e) { err = e; }
   must(err instanceof Stop && err.stop === 'IMAGE_BUDGET_BUSY', `a picture already being made: expected NAMED STOP IMAGE_BUDGET_BUSY, got ${err ? err.message : 'no refusal'}`);
   must(calls.length === 0, 'a picture already being made: OpenAI was called');
   const old = new Date(Date.now() - LOCK_STALE_MS - 60000);

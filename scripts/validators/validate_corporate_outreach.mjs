@@ -552,7 +552,7 @@ for (const [text, opts, kind] of [
   assert.equal(db.raw.prepare('SELECT kind FROM outreach_inbound').get().kind,'bounce');
   assert.equal(db.raw.prepare('SELECT address FROM outreach_blocks').get().address,input().to);
   const status = await O.outreachStatus(env,'2026-10-30',new Date()); assert.deepEqual(status.suppressed,[input().to]); assert.equal(status.replies.length,1);
-  assert.equal((await O.outreachStatus(env,'2027-01-01',now)).replies.length,0);
+  assert.equal((await O.outreachStatus(env,'9999-01-01',now)).replies.length,0);
 }
 {
   const { env,db } = inboundSetup();
@@ -638,7 +638,7 @@ for (const [text, opts, kind] of [
     assert.equal(r.subject, 'Re: Christmas decor for Fixture 0?'); assert.equal(r.email, 'reply@fictional.example.com');
     assert.equal(r.message_id, '<reply-1@fictional.example.com>'); assert.equal(r.auth, 'pass'); assert.ok(r.forward_handed_at); assert.equal(r.unread, undefined);
     assert.equal(JSON.stringify([db.raw.prepare('SELECT * FROM outreach_inbound ORDER BY id').all(), db.raw.prepare('SELECT * FROM outreach_blocks ORDER BY address').all()]), before, 'reading replies changes no row');
-    assert.equal((await list(env, '?since=2027-01-01')).replies.length, 0);
+    assert.equal((await list(env, '?since=9999-01-01')).replies.length, 0);
     assert.equal((await api(env, 'replies', { query: '?since=2026-13-01' })).status, 400);
   }
   // A forged verdict below Cloudflare's own is never read; no Cloudflare verdict is "unknown".
