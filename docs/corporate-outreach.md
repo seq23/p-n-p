@@ -40,7 +40,8 @@ the like) are judged one by one. The refusal carries `skip: true`: that prospect
 
 **Pause.** Every send stops when 3 of the last 100 first emails from the domain have bounced (3%), or
 on any complaint. It is checked before every send, after the sending mailbox is read, so a bounce that has
-arrived stops the very next one. A bounce that has not arrived yet cannot. A complaint report that arrives in the mailbox is picked up by itself. A complaint
+arrived stops the very next one. A bounce that has not arrived yet cannot. A complaint report that
+arrives in the mailbox is picked up by itself. A complaint
 written in words is not detected: a person records it with `{"action":"complaint"}`. A pause is lifted with
 `{"action":"lift"}` (see the endpoint above), and the bounce count then starts afresh.
 
@@ -54,16 +55,19 @@ The D1 `settings` key `outreach_do_not_contact` holds a JSON array. Each row is 
   `"note"` beside it if wanted.
 
 A plain string is never read as a company name. Every send request carries the prospect's `company`,
-and it is compared with the listed one as words (capitals, accents and punctuation aside, `&` as
-`and`): either name inside the other is a match, so is the same letters spaced differently, and so is
-the listed name appearing in the subject or text. A spelling that differs in any other way does not
+and it is compared with the listed one as words (capitals, accents, punctuation and legal forms aside,
+`&` read as `and`), both as written and with "and" left out, Saint and Street read as "St", Brothers as
+"Bros" and Caterer as "Catering". It is a match when the letters of one name are a run of whole words in
+the other, however they are spaced ("AT&T" and "ATT", "Coca-Cola" and "CocaCola Bottling"), and also
+when the listed name appears in the subject or text. A spelling that differs in any other way does not
 match, so list the company's domain as well. A reply opt-out is matched the same way as an address.
 Keep real entries in deployment data only.
 
 Missing or invalid configuration refuses sends, and so does any row that cannot be read in full (a
 plain name, an address among other words, an unknown or empty field) and a request with no company.
 The refusal names the row's number (1 is the first), never its words.
-A listed prospect is skipped and the rest of the run goes on. Suppressed addresses/domains and taken-over companies are also refused. Company
+A listed prospect is skipped and the rest of the run goes on. Suppressed addresses/domains and
+taken-over companies are also refused. Company
 names are compared with the supplied prospect, subject, message and domain. The caller
 must retain the company name in the approved subject and supply only the approved copy.
 
