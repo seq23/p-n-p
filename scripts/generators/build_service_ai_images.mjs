@@ -208,12 +208,15 @@ export async function run({ argv = process.argv.slice(2), env = process.env, fet
     };
     try {
       res = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(300000) });
+      // A gateway gave up waiting (502, 504, 524): OpenAI may still have made and billed the picture.
+      if ([502, 504, 524].includes(res.status)) throw new Error(`gateway ${res.status}`);
       json = await res.json();
+      if (res.ok && (json === null || typeof json !== 'object')) throw new Error('the answer was empty');
     } catch (e) {
       // OpenAI said no, or was never reached: nothing was bought. Anything else (a timeout, a dropped line, an answer
       // that is not JSON) may have been billed, so the estimate is charged.
       const neverSent = ['ENOTFOUND', 'ECONNREFUSED', 'EAI_AGAIN'].includes(e.cause?.code);
-      if (neverSent || (res && !res.ok)) throw new Error(`${key}: OpenAI call failed (${e.message}); nothing charged, nothing written`);
+      if (neverSent || (res && !res.ok && !/^gateway /.test(e.message))) throw new Error(`${key}: OpenAI call failed (${e.message}); nothing charged, nothing written`);
       charge(est, ' (no readable answer; estimate)');
       throw new Error(`${key}: OpenAI call failed (${e.message}); the estimate $${est.toFixed(4)} is charged in case it was billed, no picture written`);
     }

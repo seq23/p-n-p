@@ -167,12 +167,14 @@ for (const [label, answer, billed = false] of [
   ['never reached', async () => { throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } }); }],
   ['500 that is not JSON', async () => ({ ok: false, status: 500, json: async () => { throw new SyntaxError('Unexpected token <'); } })],
   ['connection dropped', async () => { throw new Error('ECONNRESET'); }, true],
+  ['gateway 504', async () => ({ ok: false, status: 504, json: async () => ({}) }), true],
+  ['answer is null', async () => ({ ok: true, status: 200, json: async () => null }), true],
   ['timed out', async () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError'); }, true],
   ['answer not JSON', async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError('Unexpected token <'); } }), true],
 ]) {
   const r = await attempt({ ledger: ledgerAt(1), fetch: fakeFetch(answer) });
   must(r.err && !(r.err instanceof Stop), `${label}: expected a thrown error, got ${r.err ? r.err.message : 'success'}`);
-  if (billed) must(JSON.parse(r.after.ledger).spent_usd > 1, `${label}: a call that may have been billed was not charged`);
+  if (billed) must(Math.abs(JSON.parse(r.after.ledger).spent_usd - (1 + est)) < 1e-6, `${label}: a call that may have been billed must be charged the estimate once`);
   else must(r.after.ledger === r.before.ledger, `${label}: the ledger changed`);
   must(r.after.reg === r.before.reg, `${label}: the registry changed`);
   must(r.pic(TARGET) === `original assets/img/${TARGET}.webp`, `${label}: the picture was overwritten`);
