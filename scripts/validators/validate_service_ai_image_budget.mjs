@@ -159,16 +159,23 @@ for (const [label, usage] of [
   const spent = r.after.ledger && JSON.parse(r.after.ledger).spent_usd;
   must(!r.err && Math.abs(spent - (1 + est)) < 1e-6, `${label}: charged ${spent - 1}, expected the estimate ${est} (${r.err && r.err.message})`);
 }
-// Outage: nothing charged, nothing written, a thrown error (exit 1), never a named stop or success.
-for (const [label, answer] of [
+// Outage: a thrown error (exit 1), never a named stop or success, and no picture. A refusal costs nothing; a call that
+// may have been billed is charged the estimate.
+for (const [label, answer, billed = false] of [
   ['OpenAI 500', async () => ({ ok: false, status: 500, json: async () => ({ error: { message: 'server error' } }) })],
   ['OpenAI 429', async () => ({ ok: false, status: 429, json: async () => ({ error: { message: 'rate limited' } }) })],
-  ['connection dropped', async () => { throw new Error('ECONNRESET'); }],
-  ['answer not JSON', async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError('Unexpected token <'); } })],
+  ['never reached', async () => { throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND' } }); }],
+  ['500 that is not JSON', async () => ({ ok: false, status: 500, json: async () => { throw new SyntaxError('Unexpected token <'); } })],
+  ['connection dropped', async () => { throw new Error('ECONNRESET'); }, true],
+  ['gateway 504', async () => ({ ok: false, status: 504, json: async () => ({}) }), true],
+  ['answer is null', async () => ({ ok: true, status: 200, json: async () => null }), true],
+  ['timed out', async () => { throw new DOMException('The operation was aborted due to timeout', 'TimeoutError'); }, true],
+  ['answer not JSON', async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError('Unexpected token <'); } }), true],
 ]) {
   const r = await attempt({ ledger: ledgerAt(1), fetch: fakeFetch(answer) });
   must(r.err && !(r.err instanceof Stop), `${label}: expected a thrown error, got ${r.err ? r.err.message : 'success'}`);
-  must(r.after.ledger === r.before.ledger, `${label}: the ledger changed`);
+  if (billed) must(Math.abs(JSON.parse(r.after.ledger).spent_usd - (1 + est)) < 1e-6, `${label}: a call that may have been billed must be charged the estimate once`);
+  else must(r.after.ledger === r.before.ledger, `${label}: the ledger changed`);
   must(r.after.reg === r.before.reg, `${label}: the registry changed`);
   must(r.pic(TARGET) === `original assets/img/${TARGET}.webp`, `${label}: the picture was overwritten`);
 }

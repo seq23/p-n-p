@@ -23,7 +23,8 @@
  * estimate would cross the cap. After an answer, the real cost from `usage` is added (the
  * estimate when usage is missing, NaN or negative), the ledger is written atomically, then the
  * raw PNG goes to .build/ai-images/ and the center-cropped WebP to the registered path.
- * An OpenAI error leaves the ledger and the registry untouched and exits 1.
+ * An OpenAI refusal leaves the ledger and the registry untouched and exits 1; a call with no readable answer
+ * (timeout, dropped line, not JSON) is charged the estimate, because it may have been billed.
  * Only `source` ai entries named ai-*.webp with a prompt can be made: an owner photo, or a crop of
  * one (`original`), is never overwritten. A new picture is checked by eye (no faces, no text, no
  * logos; rentals show only availableNow items), then its sha1 is written into the registry by
@@ -199,19 +200,30 @@ export async function run({ argv = process.argv.slice(2), env = process.env, fet
       init = { method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
     }
     const url = `https://api.openai.com/v1/images/${refPath ? 'edits' : 'generations'}`;
+    const charge = (cost, note = '') => {
+      fresh = readLedger(ledgerPath, now);
+      fresh.spent_usd = Math.round((fresh.spent_usd + cost) * 1e6) / 1e6;
+      fresh.log.push(`${now.toISOString().slice(0, 10)} p-n-p ${key} ${args.model}${refPath ? ' +ref' : ''} $${cost.toFixed(4)}${note} total now $${fresh.spent_usd.toFixed(3)}`);
+      writeLedgerAtomic(ledgerPath, fresh);
+    };
     try {
       res = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(300000) });
+      // A gateway gave up waiting (502, 504, 524): OpenAI may still have made and billed the picture.
+      if ([502, 504, 524].includes(res.status)) throw new Error(`gateway ${res.status}`);
       json = await res.json();
+      if (res.ok && (json === null || typeof json !== 'object')) throw new Error('the answer was empty');
     } catch (e) {
-      throw new Error(`${key}: OpenAI call failed (${e.message}); nothing charged, nothing written`);
+      // OpenAI said no, or was never reached: nothing was bought. Anything else (a timeout, a dropped line, an answer
+      // that is not JSON) may have been billed, so the estimate is charged.
+      const neverSent = ['ENOTFOUND', 'ECONNREFUSED', 'EAI_AGAIN'].includes(e.cause?.code);
+      if (neverSent || (res && !res.ok && !/^gateway /.test(e.message))) throw new Error(`${key}: OpenAI call failed (${e.message}); nothing charged, nothing written`);
+      charge(est, ' (no readable answer; estimate)');
+      throw new Error(`${key}: OpenAI call failed (${e.message}); the estimate $${est.toFixed(4)} is charged in case it was billed, no picture written`);
     }
     if (!res.ok) throw new Error(`${key}: OpenAI answered ${res.status} ${JSON.stringify(json && json.error ? json.error.message : json).slice(0, 300)}; nothing charged, nothing written`);
     // An answer means the money was spent: charge it before anything else can fail.
     usd = realUsd(json.usage, args.model, est);
-    fresh = readLedger(ledgerPath, now);
-    fresh.spent_usd = Math.round((fresh.spent_usd + usd) * 1e6) / 1e6;
-    fresh.log.push(`${now.toISOString().slice(0, 10)} p-n-p ${key} ${args.model}${refPath ? ' +ref' : ''} $${usd.toFixed(4)} total now $${fresh.spent_usd.toFixed(3)}`);
-    writeLedgerAtomic(ledgerPath, fresh);
+    charge(usd);
     } finally { release(); }
     const b64 = json.data && json.data[0] && json.data[0].b64_json;
     if (!b64) throw new Error(`${key}: OpenAI answered without an image ($${usd.toFixed(4)} charged); nothing written`);
