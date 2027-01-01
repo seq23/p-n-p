@@ -54,10 +54,11 @@ The D1 `settings` key `outreach_do_not_contact` holds a JSON array. Each row is 
   `"note"` beside it if wanted.
 
 A plain string is never read as a company name. Every send request carries the prospect's `company`,
-and it is compared with the listed one as words (capitals, accents and punctuation aside, `&` as
-`and`): either name inside the other is a match, so is the same letters spaced differently, and so is
-the listed name appearing in the subject or text. A spelling that differs in any other way does not
-match, so list the company's domain as well. A reply opt-out is matched the same way as an address.
+and it is compared with the listed one as words (capitals, accents, punctuation, "and", `&` and legal
+forms aside; Saint and Street as "St", Brothers as "Bros", Caterer as "Catering"). It is a match when
+the letters of one name are a run of whole words in the other, however they are spaced ("AT&T" and
+"ATT", "Coca-Cola" and "CocaCola Bottling"), and also when the listed name appears in the subject or
+text. A spelling that differs in any other way does not match, so list the company's domain as well. A reply opt-out is matched the same way as an address.
 Keep real entries in deployment data only.
 
 Missing or invalid configuration refuses sends, and so does any row that cannot be read in full (a

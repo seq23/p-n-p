@@ -373,7 +373,10 @@ for (const [listed, company] of [
   // Punctuation and legal forms aside, and a shorter listed name blocks the longer one.
   ['Acme, Inc.', 'Acme Incorporated'], ['Acme Catering LLC', 'Acme Catering, Inc.'], ['Acme Catering opted out', 'Acme Catering LLC'],
   ['J.P. Morgan', 'JP Morgan Chase'], ['Post Net', 'PostNet LLC'], ["Jack's", 'Jacks Catering'], ['Acme Catering L.L.C.', 'Acme Catering'], ['Jack\u2019s', "Jack's Catering Co."], ['O\u2019Reilly Automotive, Inc.', 'O Reilly'],
-  ['Smith, Jones & Baker', 'Smith Jones and Baker'], ['Acme, P.C.', 'Acme'], ['Acme', 'Acme Catering, Incorporated'], ['J.P. Morgan', 'JP Morgan'], ['Caf\u00e9 Roma', 'CAFE ROMA'], ['田中', '田中 株式会社']]) {
+  ['Smith, Jones & Baker', 'Smith Jones and Baker'], ['Acme, P.C.', 'Acme'], ['Acme', 'Acme Catering, Incorporated'], ['J.P. Morgan', 'JP Morgan'], ['Caf\u00e9 Roma', 'CAFE ROMA'], ['田中', '田中 株式会社'],
+  // One name spaced, joined or abbreviated differently.
+  ['AT&T', 'ATT'], ['ATT', 'AT&T Memphis'], ['Coca-Cola', 'CocaCola Bottling'], ['CocaCola Bottling', 'Coca-Cola'], ['Post Net', 'PostNet Memphis'],
+  ['Smith & Sons', 'Smith Sons'], ['St. Jude', 'Saint Jude'], ['Saint Jude', "St. Jude Children's"], ['Beale Street Deli', 'Beale St. Deli'], ['Smith Brothers', 'Smith Bros.'], ['Acme Caterers', 'Acme Catering, LLC'], ["Jack's", "Jack's O'Reilly"], ["O'Reilly", 'Reilly']]) {
   const { env, db } = setup(); listOf(db, { company: listed, note: 'opted out' });
   const r = await O.sendOutreach(env, input(0, { company }), now);
   assert.equal(r.ok, false, listed); assert.equal(r.skip, true, listed); assert.match(r.reason, /do-not-contact/, listed); assert.equal(env.sent.length, 0, listed);
@@ -385,7 +388,7 @@ for (const [row, to] of [[{ company: 'Elsewhere', domain: 'Fixture0.example.com'
 }
 // Other companies are not blocked by a listed one.
 {
-  const { env, db } = setup(); listOf(db, { company: 'Elsewhere, Inc.' }, { company: 'Smith, Jones & Baker' }, { company: 'Polka Dot Elsewhere' }, { company: 'Fixture 1 Company' });
+  const { env, db } = setup(); listOf(db, { company: 'Elsewhere, Inc.' }, { company: 'Smith, Jones & Baker' }, { company: 'Polka Dot Elsewhere' }, { company: 'Fixture 1 Company' }, { company: 'Fix' });
   assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
 }
 // A request that does not say which company it is cannot be checked, so nothing is sent.
