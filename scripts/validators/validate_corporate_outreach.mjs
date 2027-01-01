@@ -333,7 +333,7 @@ for (const value of [null, '', '   ']) {
 const listOf = (db, ...entries) => db.raw.prepare("UPDATE settings SET value = ? WHERE key = 'outreach_do_not_contact'").run(JSON.stringify(entries));
 for (const [entry, to] of [
   ['office@proton.me', 'office@proton.me'], [' Office @ Proton.ME\u00a0', 'OFFICE@proton.me '], ['office@gmail.com', 'office@gmail.com'],
-  ['Office@Fixture0.example.com', 'office@fixture0.example.com'], [' Fix ture0 . Example.COM ', 'any@mail.fixture0.example.com'], ['@example.com', 'any@fixture0.example.com']]) {
+  ['Office@Fixture0.example.com', 'office@fixture0.example.com'], [' Fix ture0 . Example.COM ', 'any@mail.fixture0.example.com'], ['@example.com', 'any@fixture0.example.com'], [' @ fixture0.example.com', 'any@fixture0.example.com'], [' @ Example.COM ', 'any@mail.fixture0.example.com']]) {
   const { env, db } = setup(); listOf(db, entry);
   const r = await O.sendOutreach(env, input(0, { to }), now);
   assert.equal(r.ok, false, entry); assert.equal(r.skip, true, entry); assert.match(r.reason, /do-not-contact/, entry); assert.equal(env.sent.length, 0, entry); assert.equal(count(db), 0, entry);
@@ -351,7 +351,8 @@ for (const [entry, to] of [
   assert.match(r.reason, /do-not-contact/); assert.equal(env.sent.length, 1);
 }
 // An entry that cannot be read is never skipped over: it stops every send, not only that address.
-for (const entry of ['Jane <jane@other.example.com>', 'mailto:jane@other.example.com', 'jane@other.example.com, joe@other.example.com', 'jane@other', '@']) {
+for (const entry of ['Jane <jane@other.example.com>', 'mailto:jane@other.example.com', 'jane@other.example.com, joe@other.example.com', 'jane@other', '@',
+  '@fixture0.example.com,other.example.com', '@fixture0.example.com other.example.com', '@fixture0.example.com;other.example.com', 'jane@other.example.com other2.example.com']) {
   const { env, db } = setup(); listOf(db, entry);
   const r = await O.sendOutreach(env, input(), now);
   assert.equal(r.ok, false, entry); assert.equal(r.skip, undefined, entry); assert.equal(env.sent.length, 0, entry);

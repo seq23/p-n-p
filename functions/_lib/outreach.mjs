@@ -130,7 +130,10 @@ export async function sendOutreach(env, input, now = new Date()) {
   // capitals never matter. An entry with an @ that is neither address nor domain stops every send:
   // matching nothing in silence would email the person it was meant to protect.
   const entries = dnc.map((name) => { const v = name.replace(/\s+/g, '').toLowerCase(); const at = v.lastIndexOf('@'); return { name, v: at === 0 ? v.slice(1) : v, address: at > 0 }; });
-  if (entries.some((e) => (e.address ? !emailOf(e.v) : !e.v || e.v.includes('@')))) return no('The do-not-contact list has an entry with an @ that is not an email address or a domain, so nothing is sent.');
+  // Spaces at the ends or beside the "@" are typing. Anything else that is not one address or one
+  // domain is unreadable: "@a.com b.com" would otherwise glue into a domain nobody has.
+  const unreadable = (name) => { const typed = name.replace(/\s*@\s*/g, '@').trim(); return typed.includes('@') && !emailOf(typed.startsWith('@') ? `x${typed}` : typed); };
+  if (dnc.some(unreadable)) return no('The do-not-contact list has an entry with an @ that is not an email address or a domain, so nothing is sent.');
   // A full address blocks that one mailbox, never its host. `skip`: the rest of the run goes on.
   const skip = (reason) => ({ ok: false, skip: true, reason });
   if (entries.some((e) => e.address && e.v === to)) return skip('This address is on the do-not-contact list.');
