@@ -40,42 +40,67 @@ export function outreachSender(env) {
   if (!SENDING_DOMAINS.includes(domain)) return { stop: `Outreach never sends from ${domain}: its only sending domain is ${SENDING_DOMAINS.join(', ')}.` };
   return { from, domain };
 }
-const norm = (v) => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// A name as words: capitals, accents and punctuation aside, "&" is "and", in any script.
+const norm = (v) => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 // One inbox, however it is written: a +tag is dropped, and Gmail also ignores dots and answers to googlemail.com.
 const mailboxOf = (email) => email.replace(/(?<=.)\+[^@]*(?=@)/, '')
   .replace(/^([^@]*)@(?:gmail|googlemail)\.com$/, (_, local) => `${local.replaceAll('.', '')}@gmail.com`);
-// The domain of "acme.com" or a web address, without "www."; '' for anything else (a company name).
+// The domain of "acme.com" or a web address, without "www."; '' for anything else.
 const hostOf = (v) => {
   let host;
   try { host = new URL(v.includes('://') ? v : `https://${v}`).hostname.replace(/^www\./, ''); } catch { return ''; }
   return /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(host) ? host : '';
 };
-// One do-not-contact entry: a mailbox, a domain ("acme.com", "@acme.com", "*@acme.com" or a web
-// address) or a company name. null stops every send, because an entry that quietly matches nobody
-// emails the very person it was meant to protect.
-export function dncEntry(name) {
+// One mailbox or one domain ("acme.com", "@acme.com", "*@acme.com" or a web address), or null.
+function addressOf(text) {
   // Spaces at the ends or beside the "@" are typing.
-  const typed = name.replace(/\s*@\s*/g, '@').trim().toLowerCase().replace(/^\*@/, '@');
+  const typed = text.replace(/\s*@\s*/g, '@').trim().toLowerCase().replace(/^\*@/, '@');
   if (typed.includes('@')) {
     const wholeDomain = typed.startsWith('@');
     const email = emailOf(wholeDomain ? `x${typed}` : typed);
     if (!email || email.includes('*')) return null;
     if (!wholeDomain) return { mailbox: mailboxOf(email) };
     const domain = hostOf(domainOf(email));
-    return domain ? { name, domain } : null;
+    return domain ? { domain } : null;
   }
-  const bare = typed.replace(/[\s,;.]+$/, '');
-  // Spaces beside a dot are typing; any other space means more than a domain was typed.
-  const joined = bare.replace(/\s*\.\s*/g, '.');
+  // Spaces on both sides of a dot are typing ("acme . com"); "St. Jude" is a name, not a domain.
+  const joined = typed.replace(/[\s,;.]+$/, '').replace(/\s+\.\s+/g, '.');
   const domain = /\s/.test(joined) ? '' : hostOf(joined);
-  if (domain) return { name, domain };
-  // Not one domain, so it is a company name only if it reads as a name and nothing else. An address,
-  // typed or spelled out ("jane at acme dot com"), or a note beside the name ("Acme Catering - opted
-  // out", "(opted out)", ", opted out") would match nobody.
-  const address = /:\/\/|[^\s.]\.[a-z]{2,}|\s\.\s*[a-z]{2,}|\sdot\s+(com|net|org|co|us|io|biz|info|edu|gov)(\s|$)/;
-  const note = /[()[\]{}<>;–—]|:(\s|$)|\s[-|\/]|[-|\/]\s|,(?!\s*(inc|llc|l\.l\.c|ltd|co|corp|pllc|llp|lp|pc)$)/;
-  return !norm(bare) || address.test(bare) || note.test(bare) ? null : { name, domain };
+  return domain ? { domain } : null;
 }
+// One do-not-contact row. A plain string is one address or one domain and nothing else. A company is
+// its own field, {"company": "Acme Catering"}, with "domain", "email" and "note" beside it if wanted.
+// null stops every send, because a row that quietly matches nobody emails the very person it was
+// meant to protect. Free text is never read as a company name.
+export function dncEntry(row) {
+  if (typeof row === 'string') {
+    const found = addressOf(row);
+    return found?.domain ? { ...found, typed: row } : found;
+  }
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return null;
+  const { company, domain, email, note, ...other } = row;
+  if (Object.keys(other).length || (note !== undefined && typeof note !== 'string')) return null;
+  const entry = {};
+  if (company !== undefined) {
+    if (typeof company !== 'string' || !norm(company)) return null;
+    entry.company = company;
+  }
+  if (domain !== undefined) {
+    entry.domain = typeof domain === 'string' ? addressOf(domain)?.domain : undefined;
+    if (!entry.domain) return null;
+  }
+  if (email !== undefined) {
+    entry.mailbox = typeof email === 'string' ? addressOf(email)?.mailbox : undefined;
+    if (!entry.mailbox) return null;
+  }
+  return Object.keys(entry).length ? entry : null;
+}
+// The listed company against the request's own company, either one inside the other as whole words
+// ("Acme" and "Acme, Inc."), or the same letters spaced differently ("J.P. Morgan" and "JP Morgan").
+const sameCompany = (listed, company) => {
+  const a = ` ${norm(listed)} `, b = ` ${norm(company)} `;
+  return a.includes(b) || b.includes(a) || a.replaceAll(' ', '') === b.replaceAll(' ', '');
+};
 const rows = async (stmt) => (await stmt.all()).results || [];
 const setting = async (db, key) => String((await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first())?.value || '');
 
@@ -147,9 +172,10 @@ export async function sendOutreach(env, input, now = new Date()) {
   const no = (reason) => ({ ok: false, reason });
   const to = emailOf(input?.to);
   if (!to || typeof input.prospect_id !== 'string' || !input.prospect_id.trim() || input.prospect_id.length > 200
+    || typeof input.company !== 'string' || !norm(input.company) || input.company.length > 200
     || typeof input.subject !== 'string' || !input.subject.trim() || input.subject.length > 300 || /[\r\n]/.test(input.subject)
     || typeof input.text !== 'string' || !input.text.trim() || input.text.length > 20000 || /<\/?[a-z][^>]*>/i.test(input.text)
-    || (input.in_reply_to !== undefined && (typeof input.in_reply_to !== 'string' || !input.in_reply_to || input.in_reply_to.length > 998 || /[\r\n]/.test(input.in_reply_to)))) return no('Please supply a valid recipient, prospect, subject and plain-text message.');
+    || (input.in_reply_to !== undefined && (typeof input.in_reply_to !== 'string' || !input.in_reply_to || input.in_reply_to.length > 998 || /[\r\n]/.test(input.in_reply_to)))) return no('Please supply a valid recipient, prospect, company, subject and plain-text message.');
   if (['html','from','replyTo','reply_to','cc','bcc','attachments','headers'].some((k) => Object.hasOwn(input, k))) return no('Only a plain-text outreach message is allowed.');
   const sender = outreachSender(env);
   if (sender.stop) return no(sender.stop);
@@ -159,16 +185,17 @@ export async function sendOutreach(env, input, now = new Date()) {
   if (stopped) return no(stopped);
   let dnc;
   try { dnc = JSON.parse(await setting(db, 'outreach_do_not_contact')); } catch { return no('The do-not-contact list is not configured.'); }
-  if (!Array.isArray(dnc) || !dnc.every((x) => typeof x === 'string' && x.trim())) return no('The do-not-contact list is not configured.');
-  const words = ` ${norm(`${input.prospect_id} ${input.subject} ${input.text} ${domain}`)} `;
+  if (!Array.isArray(dnc)) return no('The do-not-contact list is not configured.');
+  const words = ` ${norm(`${input.company} ${input.prospect_id} ${input.subject} ${input.text} ${domain}`)} `;
+  const named = (name) => words.includes(` ${norm(name)} `);
   const entries = dnc.map(dncEntry);
   // The row (1 is the first entry) is named, never its text: this reason reaches logs.
   const unreadable = entries.flatMap((e, i) => (e ? [] : [i + 1]));
-  if (unreadable.length) return no(`The do-not-contact list has an entry that cannot be read as one email address, one domain or a company name (row ${unreadable.join(', ')}), so nothing is sent.`);
+  if (unreadable.length) return no(`The do-not-contact list has an entry that cannot be read (row ${unreadable.join(', ')}), so nothing is sent. A row is one email address, one domain, or {"company": "Acme Catering"}.`);
   // A full address blocks that one mailbox, never its host. `skip`: the rest of the run goes on.
   const skip = (reason) => ({ ok: false, skip: true, reason });
   if (entries.some((e) => e.mailbox === mailboxOf(to))) return skip('This address is on the do-not-contact list.');
-  if (entries.some((e) => !e.mailbox && (within(domain, e.domain) || words.includes(` ${norm(e.name)} `)))) return skip('This company is on the do-not-contact list.');
+  if (entries.some((e) => (e.domain && within(domain, e.domain)) || (e.typed && named(e.typed)) || (e.company && (named(e.company) || sameCompany(e.company, input.company))))) return skip('This company is on the do-not-contact list.');
   const address = (await setting(db, 'outreach_mailing_address')).replace(/\s+/g, ' ').trim();
   if (address.length < 10) return no('The mailing address for the footer is not configured.');
   const mailbox = await openMailbox(env, sender, now);

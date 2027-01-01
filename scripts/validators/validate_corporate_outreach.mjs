@@ -17,7 +17,7 @@ const SENDER_DOMAIN = 'partyandporch.com'; // the one sending domain; Google is 
 const SENDER = `hello@${SENDER_DOMAIN}`;
 const KEYS = generateKeyPairSync('rsa', { modulusLength: 2048, privateKeyEncoding: { type: 'pkcs8', format: 'pem' }, publicKeyEncoding: { type: 'spki', format: 'pem' } });
 const ADDRESS = '100 Fixture Street, Example City, ZZ 00000';
-const input = (i = 0, extra = {}) => ({ prospect_id: `fixture-${i}`, to: `hello@fixture${i}.example.com`, subject: `Spring party help for Fixture ${i}?`, text: 'Hi there,\n\nA plain text fixture.\n\nExample team', ...extra });
+const input = (i = 0, extra = {}) => ({ prospect_id: `fixture-${i}`, company: `Fixture ${i} Company`, to: `hello@fixture${i}.example.com`, subject: `Spring party help for Fixture ${i}?`, text: 'Hi there,\n\nA plain text fixture.\n\nExample team', ...extra });
 const decode = (b64u) => Buffer.from(b64u, 'base64url');
 
 // The fake Google. `g` holds what was asked of it and the switches that break it.
@@ -354,10 +354,30 @@ for (const [entry, to] of [
   const { env, db } = setup(); listOf(db, 'office.desk@fixture3.example.com');
   assert.equal((await O.sendOutreach(env, input(0, { to: 'officedesk@fixture3.example.com' }), now)).ok, true);
 }
-// A company name may hold a comma or a slash: it is a name, and it neither stops sends nor blocks strangers.
+// A company is its own field: commas, "&", suffixes, a note beside the name and another script all
+// match the request's company, which is the only place the name appears here.
+for (const [listed, company] of [
+  ['Acme Catering', 'Acme Catering'], ['Acme Catering opted out', 'Acme Catering'], ['Acme Catering. Opted out', 'acme catering'], ['do not contact Acme Catering', 'Acme Catering'],
+  ['Smith, Jones & Baker', 'Smith Jones and Baker'], ['Acme, P.C.', 'Acme'], ['Acme', 'Acme Catering, Incorporated'], ['J.P. Morgan', 'JP Morgan'], ['Caf\u00e9 Roma', 'CAFE ROMA'], ['田中', '田中 株式会社']]) {
+  const { env, db } = setup(); listOf(db, { company: listed, note: 'opted out' });
+  const r = await O.sendOutreach(env, input(0, { company }), now);
+  assert.equal(r.ok, false, listed); assert.equal(r.skip, true, listed); assert.match(r.reason, /do-not-contact/, listed); assert.equal(env.sent.length, 0, listed);
+}
+// A listed company's domain and email beside it block too.
+for (const [row, to] of [[{ company: 'Elsewhere', domain: 'Fixture0.example.com' }, 'any@mail.fixture0.example.com'], [{ company: 'Elsewhere', email: 'Office@Proton.me' }, 'office@proton.me']]) {
+  const { env, db } = setup(); listOf(db, row);
+  assert.equal((await O.sendOutreach(env, input(0, { to }), now)).skip, true, to); assert.equal(env.sent.length, 0, to);
+}
+// Other companies are not blocked by a listed one.
 {
-  const { env, db } = setup(); listOf(db, 'Elsewhere, Inc.', 'Baker/Elsewhere', 'Elsewhere Catering,', 'St. Jude', 'Dr. Smith Catering', 'J.P. Morgan');
+  const { env, db } = setup(); listOf(db, { company: 'Elsewhere, Inc.' }, { company: 'Smith, Jones & Baker' }, { company: 'Polka Dot Elsewhere' }, { company: 'Fixture 1 Company' });
   assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
+}
+// A request that does not say which company it is cannot be checked, so nothing is sent.
+for (const company of [undefined, '', ' !! ', 5, 'x'.repeat(201)]) {
+  const { env } = setup();
+  const r = await O.sendOutreach(env, input(0, { company }), now);
+  assert.equal(r.ok, false, String(company)); assert.match(r.reason, /company/); assert.equal(env.sent.length, 0);
 }
 // An address listed after the first email gets no follow-up.
 {
@@ -376,21 +396,22 @@ for (const entry of ['Jane <jane@other.example.com>', 'mailto:jane@other.example
   // An address spelled out, a note beside a name, or nothing that can be matched.
   'jane at fixture0 dot com', 'jane at fixture0 dot co dot uk', 'Elsewhere Catering - opted out', 'Elsewhere Catering- opted out',
   'Elsewhere Catering — opted out', 'Elsewhere Catering (opted out)', 'Elsewhere Catering, opted out', 'Elsewhere, Inc., opted out',
-  'Elsewhere: opted out', 'Elsewhere / opted out', '田中', '*']) {
+  'Elsewhere: opted out', 'Elsewhere / opted out', '田中', '*',
+  // Free text is never read as a company name, with or without punctuation.
+  'Acme Catering', 'Acme Catering opted out', 'do not contact Acme', 'Smith, Jones & Baker', 'St. Jude', 'J.P. Morgan', 'jane at acme dot ai', '',
+  // Nor is a row whose fields cannot all be read.
+  {}, { compnay: 'Acme' }, { company: 'Acme', phone: '1' }, { company: '' }, { company: '!!' }, { company: 5 }, { domain: 'Acme Catering' }, { domain: 'a@acme.com' },
+  { email: 'acme.com' }, { company: 'Acme', domain: '' }, { company: 'Acme', note: 1 }, { note: 'opted out' }, 5, null, ['fixture0.example.com']]) {
   const { env, db } = setup(); listOf(db, entry);
   const r = await O.sendOutreach(env, input(), now);
-  assert.equal(r.ok, false, entry); assert.equal(r.skip, undefined, entry); assert.equal(env.sent.length, 0, entry);
+  const label = JSON.stringify(entry);
+  assert.equal(r.ok, false, label); assert.equal(r.skip, undefined, label); assert.match(r.reason, /cannot be read \(row 1\)/, label); assert.equal(env.sent.length, 0, label);
 }
 // The refusal names the row, never the entry's words.
 {
-  const { env, db } = setup(); listOf(db, 'Elsewhere, Inc.', 'Private Person - opted out', 'Third Co', 'nobody at private dot com');
+  const { env, db } = setup(); listOf(db, { company: 'Elsewhere, Inc.' }, 'Private Person - opted out', { company: 'Third Co' }, 'nobody at private dot com');
   const r = await O.sendOutreach(env, input(), now);
   assert.match(r.reason, /\(row 2, 4\)/); assert.doesNotMatch(r.reason, /private|person/i);
-}
-// Names that only look a little like a note stay readable names.
-{
-  const { env, db } = setup(); listOf(db, 'Polka Dot Elsewhere', '24/7 Elsewhere', 'Else-where Co', 'Elsewhere, LLC', 'Elsewhere, L.L.C.');
-  assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
 }
 // A COMPANY WRITTEN TO IN AN EARLIER SEASON is never written to cold again, whatever the address.
 {
