@@ -18,7 +18,8 @@
  * (inside assets/img/ or ~/porch-and-party/), never a competitor's.
  *
  * Each call: refuse (named STOP, exit 2, no network) when the ledger is missing or unreadable,
- * its numbers are not finite and >= 0, the budget date has passed, or spent + a conservative
+ * its numbers are not finite and >= 0, the budget date has passed (a ledger with renew "monthly"
+ * starts a fresh month at the same cap instead), or spent + a conservative
  * estimate would cross the cap. After an answer, the real cost from `usage` is added (the
  * estimate when usage is missing, NaN or negative), the ledger is written atomically, then the
  * raw PNG goes to .build/ai-images/ and the center-cropped WebP to the registered path.
@@ -61,8 +62,15 @@ export function readLedger(file, now = new Date()) {
   if (typeof cap !== 'number' || !Number.isFinite(cap) || cap < 0) throw new Stop('IMAGE_BUDGET_LEDGER_UNREADABLE', `cap_usd is ${JSON.stringify(cap)}`);
   if (typeof spent !== 'number' || !Number.isFinite(spent) || spent < 0) throw new Stop('IMAGE_BUDGET_LEDGER_UNREADABLE', `spent_usd is ${JSON.stringify(spent)}`);
   if (typeof through !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(through)) throw new Stop('IMAGE_BUDGET_LEDGER_UNREADABLE', `through is ${JSON.stringify(through)}`);
-  if (now.toISOString().slice(0, 10) > through) throw new Stop('IMAGE_BUDGET_EXPIRED', `the budget ran through ${through}; a new one is the owner's decision`);
   if (!Array.isArray(led.log)) led.log = [];
+  const today = now.toISOString().slice(0, 10);
+  if (today > through) {
+    // renew "monthly" (the owner, 1 Jan 2027: "u should set your own realistic budgets"): the same cap, a fresh month.
+    if (led.renew !== 'monthly') throw new Stop('IMAGE_BUDGET_EXPIRED', `the budget ran through ${through} and does not renew`);
+    led.log.push(`${through} month closed: $${spent.toFixed(3)} of $${cap.toFixed(2)}`);
+    led.spent_usd = 0;
+    led.through = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
+  }
   return led;
 }
 
