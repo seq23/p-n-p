@@ -233,16 +233,19 @@ export function gatePost(d, { planned, config, facts, playbook }) {
   const s = planned.slots.find((x) => x.slot === d.slot) || {};
   const angle = config.angles.find((a) => a.id === d.angle) || {};
   return {
-    channel: "Facebook group post", business: "Porch & Party 901, Memphis", dest: d.group_url, dest_name: d.group_name,
+    channel: "Facebook group post", business: "Porch & Party 901, Memphis", business_key: "porch-and-party", dest: d.group_url, dest_name: d.group_name,
     rules: s.rules || "", text: d.text, photo: d.noted, facts, playbook,
     expert: "the growth lead who owns this business's playbook and plans its group posts (sparingly, never annoying), and who also moderates busy Memphis neighbourhood Facebook groups",
     expert_card: "growth",
     buyer: `one of the ${angle.buyer || d.angle} in the Facebook group "${d.group_name}" in the Memphis area, scrolling the feed, tired of ads`,
   };
 }
-/** The parts of the live brain the gates judge by: Voice, Settled decisions, Growth. null when any of them is missing. */
+/** The parts of the live brain the gates judge by: Voice, Settled decisions, Growth. null when any of them is missing.
+ * Confidential spans never leave with it; a span left open cannot be cut safely, so it is no playbook at all. */
 export function playbookFrom(md) {
-  const parts = String(md || "").split(/^(?=## )/m);
+  const open = String(md || "").replace(/<!--\s*confidential\s*-->[\s\S]*?<!--\s*\/confidential\s*-->/gi, "");
+  if (/<!--\s*\/?confidential\s*-->/i.test(open)) return null;
+  const parts = open.split(/^(?=## )/m);
   const pick = ["Voice", "Settled decisions", "Growth"].map((h) => parts.find((p) => p.split("\n")[0].trim() === `## ${h}`)?.trim());
   return pick.every((p) => p && p.split("\n").length > 1) ? pick.join("\n\n") : null;
 }
