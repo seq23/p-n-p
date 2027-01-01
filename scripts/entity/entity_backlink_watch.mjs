@@ -13,6 +13,8 @@
  *                be. A named state, never counted as a pass. The Google Business
  *                Profile lands here: its website field is checked by the owner
  *                (OpenSEO get_business_profile spends credits; nothing paid).
+ *   could not check  a temporary DNS error (EAI_AGAIN): nothing was learned, so
+ *                the profile is kept as it was and never called dead.
  *   blocked      403/429/5xx or a timeout: the platform refused a robot. Named,
  *                never removed - a refusal is not proof the profile is gone.
  *   dead         404/410 or a host that does not resolve, twice: REMOVED from
@@ -60,7 +62,7 @@ async function fetchOnce(url, ua = UA) {
   if (FIXTURE) {
     const f = FIXTURE[url];
     if (!f) return { status: 0, body: '', error: 'ENOTFOUND (fixture)' };
-    return { status: f.status, body: f.body || '' };
+    return { status: f.status, body: f.body || '', error: f.error };
   }
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 20000);
@@ -75,7 +77,8 @@ async function fetchOnce(url, ua = UA) {
 async function probe(url) {
   let r = await fetchOnce(url);
   if (!(r.status >= 200 && r.status < 300)) r = await fetchOnce(url, BOT_UA); // one retry, honest robot UA
-  const dead = r.status === 404 || r.status === 410 || (r.status === 0 && /ENOTFOUND|EAI_AGAIN|NXDOMAIN/.test(r.error || ''));
+  if (r.status === 0 && /EAI_AGAIN/.test(r.error || '')) return { url, state: 'could not check', status: r.status, error: r.error };
+  const dead = r.status === 404 || r.status === 410 || (r.status === 0 && /ENOTFOUND|NXDOMAIN/.test(r.error || ''));
   if (dead) return { url, state: 'dead', status: r.status, error: r.error };
   if (!(r.status >= 200 && r.status < 300)) return { url, state: 'blocked', status: r.status, error: r.error };
   if (isJsRendered(url)) return { url, state: 'unverifiable', status: r.status };
@@ -118,6 +121,7 @@ report.summary = {
   unverifiable: report.profiles.filter((p) => p.state === 'unverifiable').length,
   no_link_back: report.profiles.filter((p) => p.state === 'no_link_back').length,
   blocked: report.profiles.filter((p) => p.state === 'blocked').length,
+  could_not_check: report.profiles.filter((p) => p.state === 'could not check').length,
   removed: report.removed.length,
   promoted: report.promoted.length,
   named_stops: report.named_stops.length,
