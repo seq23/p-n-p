@@ -552,7 +552,7 @@ for (const [text, opts, kind] of [
   assert.equal(db.raw.prepare('SELECT kind FROM outreach_inbound').get().kind,'bounce');
   assert.equal(db.raw.prepare('SELECT address FROM outreach_blocks').get().address,input().to);
   const status = await O.outreachStatus(env,'2026-10-30',new Date()); assert.deepEqual(status.suppressed,[input().to]); assert.equal(status.replies.length,1);
-  assert.equal((await O.outreachStatus(env,'2027-01-01',now)).replies.length,0);
+  assert.equal((await O.outreachStatus(env,'9999-01-01',now)).replies.length,0);
 }
 {
   const { env,db } = inboundSetup();
