@@ -95,10 +95,18 @@ export function dncEntry(row) {
   }
   return Object.keys(entry).length ? entry : null;
 }
+// A company's name without its legal form. Apostrophes are dropped and initials joined, so "Jack's"
+// is "jacks" and "J.P." is "jp".
+const LEGAL = new Set(['inc', 'incorporated', 'llc', 'llp', 'lp', 'ltd', 'limited', 'corp', 'corporation', 'co', 'company', 'pc', 'pllc', 'plc']);
+const nameOf = (v) => {
+  const words = norm(String(v || '').replace(/['\u2019]/g, '')).replace(/(?<=(?:^| )\p{L}) (?=\p{L}(?: |$))/gu, '').split(' ');
+  while (words.length > 1 && LEGAL.has(words[words.length - 1])) words.pop();
+  return words.join(' ');
+};
 // The listed company against the request's own company, either one inside the other as whole words
-// ("Acme" and "Acme, Inc."), or the same letters spaced differently ("J.P. Morgan" and "JP Morgan").
+// ("Acme" blocks "Acme Catering"), or the same letters spaced differently ("Post Net" and "PostNet").
 const sameCompany = (listed, company) => {
-  const a = ` ${norm(listed)} `, b = ` ${norm(company)} `;
+  const a = ` ${nameOf(listed)} `, b = ` ${nameOf(company)} `;
   return a.includes(b) || b.includes(a) || a.replaceAll(' ', '') === b.replaceAll(' ', '');
 };
 const rows = async (stmt) => (await stmt.all()).results || [];
@@ -169,7 +177,8 @@ export async function outreachStatus(env, since = '2026-01-01', now = new Date()
 }
 
 export async function sendOutreach(env, input, now = new Date()) {
-  const no = (reason) => ({ ok: false, reason });
+  // `unsent` says for certain that no mail left this call, so the caller may give its claim back.
+  const no = (reason) => ({ ok: false, unsent: true, reason });
   const to = emailOf(input?.to);
   if (!to || typeof input.prospect_id !== 'string' || !input.prospect_id.trim() || input.prospect_id.length > 200
     || typeof input.company !== 'string' || !norm(input.company) || input.company.length > 200
@@ -231,7 +240,11 @@ export async function sendOutreach(env, input, now = new Date()) {
     AND NOT EXISTS (SELECT 1 FROM outreach_messages WHERE kind = ? AND (prospect_id = ? OR email = ?))
     AND NOT EXISTS (SELECT 1 FROM outreach_blocks WHERE address = ? OR address = ? OR (kind = 'taken_over' AND domain = ?))`)
     .bind(id, input.prospect_id, to, domain, input.subject, input.text, input.in_reply_to || null, kind, day, now.toISOString(), sender.domain, day, kind, cap, kind, input.prospect_id, to, to, company, company).run();
-  if (!reserved.meta.changes) return no('The daily limit was reached, this prospect was already contacted, or outreach is stopped.');
+  if (!reserved.meta.changes) {
+    const had = await db.prepare('SELECT 1 FROM outreach_messages WHERE kind = ? AND (prospect_id = ? OR email = ?)').bind(kind, input.prospect_id, to).first();
+    const reason = 'The daily limit was reached, this prospect was already contacted, or outreach is stopped.';
+    return had ? { ok: false, reason } : no(reason); // an earlier row may be a sent mail
+  }
   const { text, html } = composeOutreach(input.text, address);
   const mime = buildMime({ subject: input.subject, text, html, headers: {
     From: `${encodeHeader('Porch & Party 901')} <${sender.from}>`, To: to, 'Reply-To': OUTREACH_FROM, 'Message-ID': messageId,
@@ -241,7 +254,7 @@ export async function sendOutreach(env, input, now = new Date()) {
     sent = await mailbox.session.send(mime, first?.thread_id);
   } catch {
     await db.prepare("UPDATE outreach_messages SET state = 'uncertain' WHERE id = ?").bind(id).run();
-    return no('Delivery could not be confirmed. The slot is held to prevent a duplicate; ask the owner to check.');
+    return { ok: false, reason: 'Delivery could not be confirmed. The slot is held to prevent a duplicate; ask the owner to check.' };
   }
   // The mail has gone. A failed read-back only means the follow-up answers our own id.
   let used = null;

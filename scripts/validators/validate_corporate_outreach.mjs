@@ -241,6 +241,15 @@ for (const readBack of [() => { throw new Error('lost'); }, () => new Response('
   assert.equal(r.ok, true); assert.match(r.message_id, /^<outreach-/);
   assert.equal(db.raw.prepare('SELECT state FROM outreach_messages').get().state, 'sent', 'the mail went: a failed read-back is not uncertain');
 }
+// `unsent` is said only when no mail can have left: a caller gives its claim back on that word.
+{
+  const { env } = setup();
+  assert.equal((await O.sendOutreach(env, input(), new Date('2027-01-16T16:00:00Z'))).unsent, true, 'a weekend');
+  assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
+  assert.equal((await O.sendOutreach(env, input(), now)).unsent, undefined, 'already written to');
+  for (let i = 1; i < 5; i++) assert.equal((await O.sendOutreach(env, input(i), now)).ok, true);
+  assert.equal((await O.sendOutreach(env, input(5), now)).unsent, true, 'the daily limit, never written to');
+}
 // OUTAGE, before the send: no sign-in or no mailbox means nothing is reserved and nothing sends.
 for (const [name, break_] of [
   ['sign-in times out', (env, g) => { g.token = () => { throw new DOMException('timed out', 'TimeoutError'); }; }],
@@ -270,6 +279,7 @@ for (const [name, break_] of [
 for (const [name, send] of [['lost answer', () => { throw new Error('lost response'); }], ['refused', () => Response.json({ error: 'x' }, { status: 422 })], ['server error', () => new Response('x', { status: 503 })], ['no id', () => Response.json({})]]) {
   const { env, db, google } = setup(); google.send = send;
   const r = await O.sendOutreach(env, input(), now); assert.equal(r.ok, false, name); assert.match(r.reason, /could not be confirmed/, name);
+  assert.equal(r.unsent, undefined, name);
   assert.equal(db.raw.prepare('SELECT state FROM outreach_messages').get().state, 'uncertain', name);
   google.send = null;
   assert.equal((await O.sendOutreach(env, input(), now)).ok, false, name);
@@ -358,6 +368,9 @@ for (const [entry, to] of [
 // match the request's company, which is the only place the name appears here.
 for (const [listed, company] of [
   ['Acme Catering', 'Acme Catering'], ['Acme Catering opted out', 'Acme Catering'], ['Acme Catering. Opted out', 'acme catering'], ['do not contact Acme Catering', 'Acme Catering'],
+  // Punctuation and legal forms aside, and a shorter listed name blocks the longer one.
+  ['Acme, Inc.', 'Acme Incorporated'], ['Acme Catering LLC', 'Acme Catering, Inc.'], ['Acme Catering opted out', 'Acme Catering LLC'],
+  ['J.P. Morgan', 'JP Morgan Chase'], ['Post Net', 'PostNet LLC'], ["Jack's", 'Jacks Catering'], ['Acme Catering L.L.C.', 'Acme Catering'], ['Jack\u2019s', "Jack's Catering Co."],
   ['Smith, Jones & Baker', 'Smith Jones and Baker'], ['Acme, P.C.', 'Acme'], ['Acme', 'Acme Catering, Incorporated'], ['J.P. Morgan', 'JP Morgan'], ['Caf\u00e9 Roma', 'CAFE ROMA'], ['田中', '田中 株式会社']]) {
   const { env, db } = setup(); listOf(db, { company: listed, note: 'opted out' });
   const r = await O.sendOutreach(env, input(0, { company }), now);
