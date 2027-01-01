@@ -370,7 +370,7 @@ for (const [listed, company] of [
   ['Acme Catering', 'Acme Catering'], ['Acme Catering opted out', 'Acme Catering'], ['Acme Catering. Opted out', 'acme catering'], ['do not contact Acme Catering', 'Acme Catering'],
   // Punctuation and legal forms aside, and a shorter listed name blocks the longer one.
   ['Acme, Inc.', 'Acme Incorporated'], ['Acme Catering LLC', 'Acme Catering, Inc.'], ['Acme Catering opted out', 'Acme Catering LLC'],
-  ['J.P. Morgan', 'JP Morgan Chase'], ['Post Net', 'PostNet LLC'], ["Jack's", 'Jacks Catering'], ['Acme Catering L.L.C.', 'Acme Catering'], ['Jack\u2019s', "Jack's Catering Co."],
+  ['J.P. Morgan', 'JP Morgan Chase'], ['Post Net', 'PostNet LLC'], ["Jack's", 'Jacks Catering'], ['Acme Catering L.L.C.', 'Acme Catering'], ['Jack\u2019s', "Jack's Catering Co."], ['O\u2019Reilly Automotive, Inc.', 'O Reilly'],
   ['Smith, Jones & Baker', 'Smith Jones and Baker'], ['Acme, P.C.', 'Acme'], ['Acme', 'Acme Catering, Incorporated'], ['J.P. Morgan', 'JP Morgan'], ['Caf\u00e9 Roma', 'CAFE ROMA'], ['田中', '田中 株式会社']]) {
   const { env, db } = setup(); listOf(db, { company: listed, note: 'opted out' });
   const r = await O.sendOutreach(env, input(0, { company }), now);
