@@ -24,7 +24,8 @@ the named stop `PAID_LANE_REFUSED` without `CONFIRM_PAID`.
 
 **The one exception: site pictures** (owner ruling 24 Nov 2026: "use ChatGPT or
 runware or something that even costs cents"). `scripts/generators/build_service_ai_images.mjs`
-calls OpenAI images inside her **$2 picture budget for the rest of 2026**, shared with
+calls OpenAI images inside a **$5 a month picture budget that renews itself** ($15 a quarter, $60 a
+year at most; owner, 1 Jan 2027: "u should set your own realistic budgets"), shared with
 Noelle's social pictures. It reads `~/.boss-os/image-budget-2026.json` before every call and
 refuses (named stop, no call) when the ledger is missing or unreadable or the call could cross
 the cap; it is declared in `config/llm_routing.json` `budget_lanes`, runs only on her Mac, and no

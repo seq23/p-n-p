@@ -125,6 +125,17 @@ for (const [label, ledger, name, extra = {}] of [
   must(stopped(r, 'OPENAI_KEY_MISSING') || stopped(r, 'IMAGE_BUDGET_LEDGER_MISSING'), `no key: expected a named stop, got ${r.err ? r.err.message : 'no refusal'}`);
   must(r.calls.length === 0, 'no key: OpenAI was called');
 }
+// A ledger that renews monthly starts a fresh month at the same cap; it never lifts the cap, and a full month still stops.
+{
+  const monthly = (spent, through) => ({ cap_usd: 2, through, renew: 'monthly', spent_usd: spent, log: [] });
+  const r = await attempt({ ledger: monthly(1.99, '2027-01-31'), now: new Date('2027-02-10T12:00:00Z') });
+  const led = r.after.ledger && JSON.parse(r.after.ledger);
+  must(!r.err && r.calls.length === 1, `a renewing budget did not start February: ${r.err && r.err.message}`);
+  must(led && led.cap_usd === 2 && led.through === '2027-02-28' && led.spent_usd > 0 && led.spent_usd < 1, `the new month is wrong: ${r.after.ledger}`);
+  must(led && /2027-01-31 month closed: \$1\.990 of \$2\.00/.test(led.log.join('\n')), 'the closed month is not in the log');
+  const full = await attempt({ ledger: monthly(1.99, '2027-01-31'), now: new Date('2027-01-31T12:00:00Z') });
+  must(stopped(full, 'IMAGE_BUDGET_CAP') && full.calls.length === 0, 'a full month did not stop on its last day');
+}
 // The last day still works; a real usage is charged exactly; the ledger write is atomic.
 {
   const r = await attempt({ ledger: ledgerAt(1.5), now: new Date('2026-12-31T23:00:00Z') });
