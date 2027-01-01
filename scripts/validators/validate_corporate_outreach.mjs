@@ -154,9 +154,28 @@ for (const action of ['send', 'status', 'replies', 'pause']) {
   assert.equal((await O.sendOutreach(env, input(), now)).ok, false);
   assert.equal((await O.sendOutreach(env, input(1, { to: input().to }), now)).ok, false);
   const status = await (await api(env, 'status', { query: '?since=2027-01-15' })).json();
-  assert.deepEqual(Object.keys(status).sort(), ['sent_today', 'followups_today', 'suppressed', 'taken_over', 'replies', 'corporate_booked', 'stopped', 'first_cap'].sort());
+  assert.deepEqual(Object.keys(status).sort(), ['sent_today', 'followups_today', 'suppressed', 'taken_over', 'replies', 'corporate_booked', 'stopped', 'first_cap', 'ai_line_last'].sort());
+  assert.equal(status.ai_line_last, true);
   assert.equal(status.sent_today, 1); assert.equal(status.stopped, null); assert.equal(status.first_cap, 5);
 }
+// An AI line is the last thing in the message, in text and HTML: the footer goes above it (owner, 1 Jan 2027).
+{
+  const { env, db } = await setup();
+  const LINE = 'Written by an AI assistant for Porch & Party 901.';
+  const FOOT = `Porch & Party 901 · ${ADDRESS} · Don't want these emails? Reply "remove" and we'll stop.`;
+  for (const bad of [{ ai_line: LINE }, { ai_line: '' }, { ai_line: 7 }, { text: `Hi there,\n\n${LINE}\nSent later.`, ai_line: LINE }, { text: LINE, ai_line: LINE },
+    { text: `Hi there,\n\n${'x'.repeat(201)}`, ai_line: 'x'.repeat(201) }, { text: 'Hi there,\nfirst\nsecond', ai_line: 'first\nsecond' }]) {
+    assert.equal((await O.sendOutreach(env, input(0, bad), now)).ok, false, `ai_line ${JSON.stringify(bad).slice(0, 60)} must be refused`);
+  }
+  assert.equal(env.sent.length, 0); assert.equal(count(db), 0);
+  assert.equal((await O.sendOutreach(env, input(0, { text: `Hi there,\n\nA plain text fixture.\n\n${LINE}`, ai_line: LINE }), now)).ok, true);
+  const m = env.sent[0];
+  assert.equal(m.text, `Hi there,\n\nA plain text fixture.\n\n${FOOT}\n\n${LINE}`);
+  assert.match(m.html, /<p style="margin:14px 0 0;font-size:10px;line-height:14px;color:#8a8a8a">Written by an AI assistant for Porch &(?:amp;)? Party 901\.<\/p>\n<\/body><\/html>$/);
+  assert.equal(m.html.split('Written by an AI').length, 2, 'the line appears once');
+  assert.ok(m.html.indexOf('font-size:11px') > 0 && m.html.indexOf('font-size:11px') < m.html.indexOf('Written by an AI'), 'footer above the line');
+}
+
 // A subject beyond ASCII arrives as written, in folded encoded words.
 {
   const { env } = setup(); const subject = `Spring party help for Café Ménagerie — ${'ü'.repeat(60)}?`;

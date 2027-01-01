@@ -18,13 +18,22 @@ export const LIST_UNSUBSCRIBE = `<mailto:${OUTREACH_FROM}?subject=remove>`;
 // Owner, 30 Oct 2026: "add an opt out and a mailing address very small at bottom".
 // The mailing address is D1 data (settings.outreach_mailing_address), never code.
 export const footerText = (address) => `Porch & Party 901 · ${address} · Don't want these emails? Reply "remove" and we'll stop.`;
-export function composeOutreach(text, address) {
-  const body = text.replace(/\r\n/g, '\n').trim();
+// `aiLine` is the caller's own closing line saying an AI wrote the email. It is the last line of `text`, and the
+// footer goes above it, not below (owner, 1 Jan 2027: the AI line sits at the very end, small and plain).
+const endsWithLine = (text, line) => {
+  const lines = text.replace(/\r\n/g, '\n').trim().split('\n');
+  return lines.length > 1 && lines[lines.length - 1] === line;
+};
+export function composeOutreach(text, address, aiLine = '') {
+  let body = text.replace(/\r\n/g, '\n').trim();
+  if (aiLine) body = body.split('\n').slice(0, -1).join('\n').trim();
   const foot = footerText(address);
+  const lastText = aiLine ? `\n\n${aiLine}` : '';
+  const lastHtml = aiLine ? `\n<p style="margin:14px 0 0;font-size:10px;line-height:14px;color:#8a8a8a">${esc(aiLine)}</p>` : '';
   const paras = body.split(/\n{2,}/).map((p) => `<p style="margin:0 0 14px">${esc(p).replace(/\n/g, '<br>')}</p>`).join('\n');
   return {
-    text: `${body}\n\n${foot}`,
-    html: `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222">\n${paras}\n<p style="font-size:11px;color:#888;margin-top:24px">${esc(foot)}</p>\n</body></html>`,
+    text: `${body}\n\n${foot}${lastText}`,
+    html: `<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#222">\n${paras}\n<p style="font-size:11px;color:#888;margin-top:24px">${esc(foot)}</p>${lastHtml}\n</body></html>`,
   };
 }
 
@@ -177,6 +186,8 @@ export async function outreachStatus(env, since = '2026-01-01', now = new Date()
     suppressed: blocks.filter((x) => x.kind === 'suppressed').map((x) => x.address), taken_over: blocks.filter((x) => x.kind === 'taken_over').map((x) => x.address),
     replies: await rows(db.prepare('SELECT email, kind, at FROM outreach_inbound WHERE at >= ? ORDER BY at, id').bind(since)), corporate_booked: count,
     first_cap: sender.stop ? 0 : await firstCap(db, sender.domain, day),
+    // A send with `ai_line` puts that line under the footer. A caller that needs it there reads this first.
+    ai_line_last: true,
     stopped: stopReason(day, count) || mailbox.stop || (await pauseReason(db, sender.domain)) || null };
 }
 
@@ -192,6 +203,9 @@ export async function sendOutreach(env, input, now = new Date()) {
     || typeof input.text !== 'string' || !input.text.trim() || input.text.length > 20000 || /<\/?[a-z][^>]*>/i.test(input.text)
     || (input.in_reply_to !== undefined && (typeof input.in_reply_to !== 'string' || !input.in_reply_to || input.in_reply_to.length > 998 || /[\r\n]/.test(input.in_reply_to)))) return held('Please supply a valid recipient, prospect, company, subject and plain-text message.');
   if (['html','from','replyTo','reply_to','cc','bcc','attachments','headers'].some((k) => Object.hasOwn(input, k))) return no('Only a plain-text outreach message is allowed.');
+  const aiLine = input.ai_line ?? '';
+  if (input.ai_line !== undefined && (typeof aiLine !== 'string' || !aiLine.trim() || aiLine.length > 200 || aiLine.includes('\n') || !endsWithLine(input.text, aiLine)))
+    return held('The AI line must be one short line and the last line of the message.');
   const sender = outreachSender(env);
   if (sender.stop) return no(sender.stop);
   const db = env.DB; const day = chicagoDay(now); const domain = domainOf(to);
@@ -251,7 +265,7 @@ export async function sendOutreach(env, input, now = new Date()) {
     const reason = 'The daily limit was reached, this prospect was already contacted, or outreach is stopped.';
     return had ? { ok: false, reason } : no(reason); // an earlier row may be a sent mail
   }
-  const { text, html } = composeOutreach(input.text, address);
+  const { text, html } = composeOutreach(input.text, address, aiLine);
   const mime = buildMime({ subject: input.subject, text, html, headers: {
     From: `${encodeHeader('Porch & Party 901')} <${sender.from}>`, To: to, 'Reply-To': OUTREACH_FROM, 'Message-ID': messageId,
     'List-Unsubscribe': LIST_UNSUBSCRIBE, ...(input.in_reply_to ? { 'In-Reply-To': input.in_reply_to, References: input.in_reply_to } : {}) } });
