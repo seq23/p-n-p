@@ -333,7 +333,13 @@ for (const value of [null, '', '   ']) {
 const listOf = (db, ...entries) => db.raw.prepare("UPDATE settings SET value = ? WHERE key = 'outreach_do_not_contact'").run(JSON.stringify(entries));
 for (const [entry, to] of [
   ['office@proton.me', 'office@proton.me'], [' Office @ Proton.ME\u00a0', 'OFFICE@proton.me '], ['office@gmail.com', 'office@gmail.com'],
-  ['Office@Fixture0.example.com', 'office@fixture0.example.com'], [' Fix ture0 . Example.COM ', 'any@mail.fixture0.example.com'], ['@example.com', 'any@fixture0.example.com'], [' @ fixture0.example.com', 'any@fixture0.example.com'], [' @ Example.COM ', 'any@mail.fixture0.example.com']]) {
+  ['Office@Fixture0.example.com', 'office@fixture0.example.com'], [' Fix ture0 . Example.COM ', 'any@mail.fixture0.example.com'], ['@example.com', 'any@fixture0.example.com'], [' @ fixture0.example.com', 'any@fixture0.example.com'], [' @ Example.COM ', 'any@mail.fixture0.example.com'],
+  // "*@host" is the whole domain; a +tag is the same inbox, in either direction; a web address is its domain.
+  ['*@fixture0.example.com', 'office@fixture0.example.com'], [' * @ Fixture0.example.com', 'any@mail.fixture0.example.com'],
+  ['office@fixture0.example.com', 'office+events@fixture0.example.com'], ['office+events@fixture0.example.com', 'office@fixture0.example.com'],
+  ['www.fixture0.example.com', 'office@fixture0.example.com'], ['https://www.fixture0.example.com/contact?a=1,2', 'any@mail.fixture0.example.com'], ['fixture0.example.com/contact', 'office@fixture0.example.com'],
+  // Gmail ignores dots and also answers to googlemail.com.
+  ['office.desk@gmail.com', 'officedesk@gmail.com'], ['officedesk@gmail.com', 'office.desk@googlemail.com']]) {
   const { env, db } = setup(); listOf(db, entry);
   const r = await O.sendOutreach(env, input(0, { to }), now);
   assert.equal(r.ok, false, entry); assert.equal(r.skip, true, entry); assert.match(r.reason, /do-not-contact/, entry); assert.equal(env.sent.length, 0, entry); assert.equal(count(db), 0, entry);
@@ -342,6 +348,16 @@ for (const [entry, to] of [
 {
   const { env, db } = setup(); listOf(db, 'office@proton.me', 'office@gmail.com', 'office@fixture3.example.com');
   for (const [i, to] of ['other@proton.me', 'other@gmail.com', 'other@fixture3.example.com'].entries()) assert.equal((await O.sendOutreach(env, input(i + 1, { to }), now)).ok, true, to);
+}
+// Only Gmail ignores dots: on another host they are two people.
+{
+  const { env, db } = setup(); listOf(db, 'office.desk@fixture3.example.com');
+  assert.equal((await O.sendOutreach(env, input(0, { to: 'officedesk@fixture3.example.com' }), now)).ok, true);
+}
+// A company name may hold a comma or a slash: it is a name, and it neither stops sends nor blocks strangers.
+{
+  const { env, db } = setup(); listOf(db, 'Elsewhere, Inc.', 'Baker/Elsewhere', 'Elsewhere Catering,');
+  assert.equal((await O.sendOutreach(env, input(), now)).ok, true);
 }
 // An address listed after the first email gets no follow-up.
 {
@@ -352,7 +368,8 @@ for (const [entry, to] of [
 }
 // An entry that cannot be read is never skipped over: it stops every send, not only that address.
 for (const entry of ['Jane <jane@other.example.com>', 'mailto:jane@other.example.com', 'jane@other.example.com, joe@other.example.com', 'jane@other', '@',
-  '@fixture0.example.com,other.example.com', '@fixture0.example.com other.example.com', '@fixture0.example.com;other.example.com', 'jane@other.example.com other2.example.com']) {
+  '@fixture0.example.com,other.example.com', '@fixture0.example.com other.example.com', '@fixture0.example.com;other.example.com', 'jane@other.example.com other2.example.com',
+  'fixture0.example.com, other.example.com', 'fixture0.example.com;other.example.com', 'https://fixture0', '*jane@other.example.com', '@other..example.com']) {
   const { env, db } = setup(); listOf(db, entry);
   const r = await O.sendOutreach(env, input(), now);
   assert.equal(r.ok, false, entry); assert.equal(r.skip, undefined, entry); assert.equal(env.sent.length, 0, entry);
@@ -514,7 +531,8 @@ for (const inbox of ['mailbox', 'reply inbox']) for (const [text, kind] of [['Pl
   const { env, google } = setup();
   assert.equal((await O.sendOutreach(env, input(0, { to: 'small.office@gmail.com' }), now)).ok, true);
   deliver(google, 'Yes, tell us more', { from: 'jane@gmail.com', headers: { 'In-Reply-To': mid(env, 0), References: mid(env, 0) } });
-  for (const [n, to] of [[1, 'jane@gmail.com'], [2, 'small.office@gmail.com']]) {
+  // The same inbox written another way is the same opt-out.
+  for (const [n, to] of [[1, 'jane@gmail.com'], [2, 'small.office@gmail.com'], [4, 'jane+events@gmail.com'], [5, 'smalloffice@googlemail.com']]) {
     assert.match((await O.sendOutreach(env, input(n, { to }), now)).reason, /suppressed or the owner has taken over/, to);
   }
   const other = await O.sendOutreach(env, input(3, { to: 'another.person@gmail.com' }), now);

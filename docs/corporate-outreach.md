@@ -45,11 +45,14 @@ written in words is not detected: a person records it with `{"action":"complaint
 `{"action":"lift"}` (see the endpoint above), and the bounce count then starts afresh.
 
 The D1 `settings` key `outreach_do_not_contact` holds a JSON array of full email addresses,
-domains (`acme.com` or `@acme.com`, subdomains included) and company names. Capitals never
-matter, nor do spaces at either end or beside the `@`. A full address blocks that one mailbox,
-never its host. Keep real entries in deployment data only. Missing or invalid configuration
-refuses sends, and so does an entry with an `@` that is not exactly one address or one domain
-(`Name <a@b.com>`, two in one entry split by a comma, space or semicolon).
+domains and company names. A domain may be typed as `acme.com`, `@acme.com`, `*@acme.com`,
+`www.acme.com` or a web address (`https://acme.com/contact`), and includes its subdomains.
+Capitals never matter, nor do spaces at either end or beside the `@`. A full address blocks that
+one mailbox, whatever `+tag` either side carries (on Gmail, dots and `googlemail.com` are ignored
+too), and never its host. A reply opt-out is matched the same way. Keep real entries in
+deployment data only. Missing or invalid configuration refuses sends, and so does an entry that
+cannot be read: an `@` entry that is not exactly one address or one domain (`Name <a@b.com>`), two
+domains or addresses in one entry, or a `://` web address with no domain in it.
 A listed prospect is skipped and the rest of the run goes on. Suppressed addresses/domains and taken-over companies are also refused. Company
 names are compared with the supplied prospect, subject, message and domain. The caller
 must retain the company name in the approved subject and supply only the approved copy.

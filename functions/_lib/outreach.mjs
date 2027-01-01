@@ -41,6 +41,35 @@ export function outreachSender(env) {
   return { from, domain };
 }
 const norm = (v) => String(v || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// One inbox, however it is written: a +tag is dropped, and Gmail also ignores dots and answers to googlemail.com.
+const mailboxOf = (email) => email.replace(/(?<=.)\+[^@]*(?=@)/, '')
+  .replace(/^([^@]*)@(?:gmail|googlemail)\.com$/, (_, local) => `${local.replaceAll('.', '')}@gmail.com`);
+// The domain of "acme.com" or a web address, without "www."; '' for anything else (a company name).
+const hostOf = (v) => {
+  let host;
+  try { host = new URL(v.includes('://') ? v : `https://${v}`).hostname.replace(/^www\./, ''); } catch { return ''; }
+  return /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(host) ? host : '';
+};
+// One do-not-contact entry: a mailbox, a domain ("acme.com", "@acme.com", "*@acme.com" or a web
+// address) or a company name. null stops every send, because an entry that quietly matches nobody
+// emails the very person it was meant to protect.
+export function dncEntry(name) {
+  // Spaces at the ends or beside the "@" are typing.
+  const typed = name.replace(/\s*@\s*/g, '@').trim().toLowerCase().replace(/^\*@/, '@');
+  if (typed.includes('@')) {
+    const wholeDomain = typed.startsWith('@');
+    const email = emailOf(wholeDomain ? `x${typed}` : typed);
+    if (!email || email.includes('*')) return null;
+    if (!wholeDomain) return { mailbox: mailboxOf(email) };
+    const domain = hostOf(domainOf(email));
+    return domain ? { name, domain } : null;
+  }
+  const bare = typed.replace(/[\s,;.]+$/, '');
+  // Two domains in one entry would glue into a domain nobody has.
+  if (bare.split(/[\s,;]+/).filter((part) => hostOf(part)).length > 1) return null;
+  const domain = hostOf(bare.replace(/\s+/g, ''));
+  return !domain && bare.includes('://') ? null : { name, domain };
+}
 const rows = async (stmt) => (await stmt.all()).results || [];
 const setting = async (db, key) => String((await db.prepare('SELECT value FROM settings WHERE key = ?').bind(key).first())?.value || '');
 
@@ -126,18 +155,12 @@ export async function sendOutreach(env, input, now = new Date()) {
   try { dnc = JSON.parse(await setting(db, 'outreach_do_not_contact')); } catch { return no('The do-not-contact list is not configured.'); }
   if (!Array.isArray(dnc) || !dnc.every((x) => typeof x === 'string' && x.trim())) return no('The do-not-contact list is not configured.');
   const words = ` ${norm(`${input.prospect_id} ${input.subject} ${input.text} ${domain}`)} `;
-  // An entry is a full address, a domain ("acme.com" or "@acme.com") or a company name; spaces and
-  // capitals never matter. An entry with an @ that is neither address nor domain stops every send:
-  // matching nothing in silence would email the person it was meant to protect.
-  const entries = dnc.map((name) => { const v = name.replace(/\s+/g, '').toLowerCase(); const at = v.lastIndexOf('@'); return { name, v: at === 0 ? v.slice(1) : v, address: at > 0 }; });
-  // Spaces at the ends or beside the "@" are typing. Anything else that is not one address or one
-  // domain is unreadable: "@a.com b.com" would otherwise glue into a domain nobody has.
-  const unreadable = (name) => { const typed = name.replace(/\s*@\s*/g, '@').trim(); return typed.includes('@') && !emailOf(typed.startsWith('@') ? `x${typed}` : typed); };
-  if (dnc.some(unreadable)) return no('The do-not-contact list has an entry with an @ that is not an email address or a domain, so nothing is sent.');
+  const entries = dnc.map(dncEntry);
+  if (entries.includes(null)) return no('The do-not-contact list has an entry that cannot be read as one email address, one domain or a company name, so nothing is sent.');
   // A full address blocks that one mailbox, never its host. `skip`: the rest of the run goes on.
   const skip = (reason) => ({ ok: false, skip: true, reason });
-  if (entries.some((e) => e.address && e.v === to)) return skip('This address is on the do-not-contact list.');
-  if (entries.some((e) => !e.address && (within(domain, e.v) || words.includes(` ${norm(e.name)} `)))) return skip('This company is on the do-not-contact list.');
+  if (entries.some((e) => e.mailbox === mailboxOf(to))) return skip('This address is on the do-not-contact list.');
+  if (entries.some((e) => !e.mailbox && (within(domain, e.domain) || words.includes(` ${norm(e.name)} `)))) return skip('This company is on the do-not-contact list.');
   const address = (await setting(db, 'outreach_mailing_address')).replace(/\s+/g, ' ').trim();
   if (address.length < 10) return no('The mailing address for the footer is not configured.');
   const mailbox = await openMailbox(env, sender, now);
@@ -146,7 +169,7 @@ export async function sendOutreach(env, input, now = new Date()) {
   const blocked = await rows(db.prepare('SELECT address, domain, kind FROM outreach_blocks'));
   // A public mail host is not a company: there only the exact address is blocked.
   const company = PUBLIC_MAIL.has(domain) ? null : domain;
-  if (blocked.some((x) => x.address === to || (company && (within(company, x.address) || (x.kind === 'taken_over' && within(company, x.domain)))))) return no('This address or company is suppressed or the owner has taken over.');
+  if (blocked.some((x) => mailboxOf(x.address) === mailboxOf(to) || (company && (within(company, x.address) || (x.kind === 'taken_over' && within(company, x.domain)))))) return no('This address or company is suppressed or the owner has taken over.');
   const kind = input.in_reply_to ? 'followup' : 'first';
   // A company written to in an earlier season is not written to cold again, at any of its addresses.
   // `skip`: only this prospect is refused, the rest of the run goes on.
