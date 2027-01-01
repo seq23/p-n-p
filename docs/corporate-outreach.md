@@ -44,9 +44,12 @@ arrived stops the very next one. A bounce that has not arrived yet cannot. A com
 written in words is not detected: a person records it with `{"action":"complaint"}`. A pause is lifted with
 `{"action":"lift"}` (see the endpoint above), and the bounce count then starts afresh.
 
-The D1 `settings` key `outreach_do_not_contact` holds a JSON array of domains and company
-names. Keep real entries in deployment data only. Missing or invalid configuration refuses
-sends. Suppressed addresses/domains and taken-over companies are also refused. Company
+The D1 `settings` key `outreach_do_not_contact` holds a JSON array of full email addresses,
+domains (`acme.com` or `@acme.com`, subdomains included) and company names. Capitals and spaces
+never matter. A full address blocks that one mailbox, never its host. Keep real entries in
+deployment data only. Missing or invalid configuration refuses sends, and so does an entry with
+an `@` that is neither an address nor a domain (`Name <a@b.com>`, two addresses in one entry).
+A listed prospect is skipped and the rest of the run goes on. Suppressed addresses/domains and taken-over companies are also refused. Company
 names are compared with the supplied prospect, subject, message and domain. The caller
 must retain the company name in the approved subject and supply only the approved copy.
 

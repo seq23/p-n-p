@@ -329,6 +329,33 @@ for (const value of [null, '', '   ']) {
   const r = await O.sendOutreach(env, input(), now); assert.equal(r.ok, false); assert.match(r.reason, /mailing address/);
   assert.equal(env.sent.length, 0); assert.equal(count(db), 0);
 }
+// DO-NOT-CONTACT: full addresses and domains both block, whatever the capitals and spaces.
+const listOf = (db, ...entries) => db.raw.prepare("UPDATE settings SET value = ? WHERE key = 'outreach_do_not_contact'").run(JSON.stringify(entries));
+for (const [entry, to] of [
+  ['office@proton.me', 'office@proton.me'], [' Office @ Proton.ME\u00a0', 'OFFICE@proton.me '], ['office@gmail.com', 'office@gmail.com'],
+  ['Office@Fixture0.example.com', 'office@fixture0.example.com'], [' Fix ture0 . Example.COM ', 'any@mail.fixture0.example.com'], ['@example.com', 'any@fixture0.example.com']]) {
+  const { env, db } = setup(); listOf(db, entry);
+  const r = await O.sendOutreach(env, input(0, { to }), now);
+  assert.equal(r.ok, false, entry); assert.equal(r.skip, true, entry); assert.match(r.reason, /do-not-contact/, entry); assert.equal(env.sent.length, 0, entry); assert.equal(count(db), 0, entry);
+}
+// A listed address never blocks its host, shared or not: everyone else there can still be written to.
+{
+  const { env, db } = setup(); listOf(db, 'office@proton.me', 'office@gmail.com', 'office@fixture3.example.com');
+  for (const [i, to] of ['other@proton.me', 'other@gmail.com', 'other@fixture3.example.com'].entries()) assert.equal((await O.sendOutreach(env, input(i + 1, { to }), now)).ok, true, to);
+}
+// An address listed after the first email gets no follow-up.
+{
+  const { env, db } = setup(); const first = await O.sendOutreach(env, input(), now); assert.equal(first.ok, true);
+  listOf(db, input().to);
+  const r = await O.sendOutreach(env, input(0, { in_reply_to: first.message_id, subject: `Re: ${input().subject}` }), new Date(now.getTime() + 6 * 86_400_000));
+  assert.match(r.reason, /do-not-contact/); assert.equal(env.sent.length, 1);
+}
+// An entry that cannot be read is never skipped over: it stops every send, not only that address.
+for (const entry of ['Jane <jane@other.example.com>', 'mailto:jane@other.example.com', 'jane@other.example.com, joe@other.example.com', 'jane@other', '@']) {
+  const { env, db } = setup(); listOf(db, entry);
+  const r = await O.sendOutreach(env, input(), now);
+  assert.equal(r.ok, false, entry); assert.equal(r.skip, undefined, entry); assert.equal(env.sent.length, 0, entry);
+}
 // A COMPANY WRITTEN TO IN AN EARLIER SEASON is never written to cold again, whatever the address.
 {
   const { env, db, google } = setup();

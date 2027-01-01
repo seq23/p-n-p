@@ -126,7 +126,15 @@ export async function sendOutreach(env, input, now = new Date()) {
   try { dnc = JSON.parse(await setting(db, 'outreach_do_not_contact')); } catch { return no('The do-not-contact list is not configured.'); }
   if (!Array.isArray(dnc) || !dnc.every((x) => typeof x === 'string' && x.trim())) return no('The do-not-contact list is not configured.');
   const words = ` ${norm(`${input.prospect_id} ${input.subject} ${input.text} ${domain}`)} `;
-  if (dnc.some((s) => { const v = s.trim().toLowerCase(); return within(domain, v) || words.includes(` ${norm(s)} `); })) return no('This company is on the do-not-contact list.');
+  // An entry is a full address, a domain ("acme.com" or "@acme.com") or a company name; spaces and
+  // capitals never matter. An entry with an @ that is neither address nor domain stops every send:
+  // matching nothing in silence would email the person it was meant to protect.
+  const entries = dnc.map((name) => { const v = name.replace(/\s+/g, '').toLowerCase(); const at = v.lastIndexOf('@'); return { name, v: at === 0 ? v.slice(1) : v, address: at > 0 }; });
+  if (entries.some((e) => (e.address ? !emailOf(e.v) : !e.v || e.v.includes('@')))) return no('The do-not-contact list has an entry with an @ that is not an email address or a domain, so nothing is sent.');
+  // A full address blocks that one mailbox, never its host. `skip`: the rest of the run goes on.
+  const skip = (reason) => ({ ok: false, skip: true, reason });
+  if (entries.some((e) => e.address && e.v === to)) return skip('This address is on the do-not-contact list.');
+  if (entries.some((e) => !e.address && (within(domain, e.v) || words.includes(` ${norm(e.name)} `)))) return skip('This company is on the do-not-contact list.');
   const address = (await setting(db, 'outreach_mailing_address')).replace(/\s+/g, ' ').trim();
   if (address.length < 10) return no('The mailing address for the footer is not configured.');
   const mailbox = await openMailbox(env, sender, now);
