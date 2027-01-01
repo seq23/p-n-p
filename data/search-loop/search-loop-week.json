@@ -3,13 +3,13 @@
   "week": "2026-W53",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2026-12-31T13:32:00.435Z",
+  "generated_at": "2027-01-01T13:31:57.254Z",
   "state": "off",
   "published": 0,
   "indexed": 0,
   "pace": 0,
   "ai_visitors": 0,
-  "ai_bot_hits": 312,
+  "ai_bot_hits": 321,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
@@ -91,7 +91,7 @@
     "new_candidates": [],
     "skipped": [],
     "rejected": [],
-    "could_not_tell": 2
+    "could_not_tell": 3
   },
   "comparison": {
     "pulled": "ok: 0 row(s)",
@@ -117,5 +117,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/52973623009"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/53145476426"
 }

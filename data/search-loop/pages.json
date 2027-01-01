@@ -64,6 +64,18 @@
           "checkpoint": "w4",
           "lane": "striking",
           "top3": false
+        },
+        "w8": {
+          "at": "2027-01-01",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w8",
+          "lane": "striking",
+          "top3": false
         }
       },
       "gate_notes": [
@@ -153,6 +165,18 @@
           "ai_visits_today": 0,
           "indexed": false,
           "checkpoint": "w4",
+          "lane": "striking",
+          "top3": false
+        },
+        "w8": {
+          "at": "2027-01-01",
+          "source": "search_console",
+          "clicks": 0,
+          "impressions": 0,
+          "position": null,
+          "ai_visits_today": 0,
+          "indexed": false,
+          "checkpoint": "w8",
           "lane": "striking",
           "top3": false
         }
@@ -1115,7 +1139,7 @@
         "christmas decor rentals virginia"
       ],
       "indexnow_at": "2026-12-06",
-      "inspected_at": "2026-12-31",
+      "inspected_at": "2027-01-01",
       "indexed": false
     },
     {
@@ -1422,7 +1446,7 @@
         "christmas decorations for rent"
       ],
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-31",
+      "inspected_at": "2027-01-01",
       "indexed": false
     },
     {
@@ -1629,7 +1653,7 @@
         "potted christmas tree rental near me"
       ],
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-31",
+      "inspected_at": "2027-01-01",
       "indexed": false
     },
     {
@@ -1691,7 +1715,7 @@
         }
       },
       "indexnow_at": "2026-12-09",
-      "inspected_at": "2026-12-31",
+      "inspected_at": "2027-01-01",
       "indexed": false
     },
     {
@@ -2488,7 +2512,7 @@
         "birthday party setup ideas"
       ],
       "indexnow_at": "2026-12-11",
-      "inspected_at": "2026-12-31",
+      "inspected_at": "2027-01-01",
       "indexed": false
     },
     {
@@ -2622,7 +2646,7 @@
         }
       },
       "indexnow_at": "2026-12-12",
-      "inspected_at": "2026-12-31",
+      "inspected_at": "2027-01-01",
       "indexed": false
     },
     {
@@ -2684,7 +2708,7 @@
         }
       },
       "indexnow_at": "2026-12-12",
-      "inspected_at": "2026-12-31",
+      "inspected_at": "2027-01-01",
       "indexed": false
     },
     {
@@ -2818,7 +2842,7 @@
         }
       },
       "indexnow_at": "2026-12-12",
-      "inspected_at": "2026-12-31",
+      "inspected_at": "2027-01-01",
       "indexed": false
     },
     {
