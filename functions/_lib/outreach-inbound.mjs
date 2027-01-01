@@ -81,7 +81,7 @@ export async function outreachReplies(env, since = '2026-01-01') {
 }
 
 // Addresses at these are strangers to each other: one of them being contacted says nothing about the rest.
-export const PUBLIC_MAIL = new Set(['gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'aol.com']);
+export const PUBLIC_MAIL = new Set(['gmail.com', 'googlemail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com', 'pm.me']);
 
 // What one message is and whose address it is about: the same reading for the reply inbox and the
 // sending mailbox. `report` = a delivery or complaint report from a mail system, not a person.

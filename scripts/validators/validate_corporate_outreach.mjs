@@ -344,6 +344,14 @@ for (const value of [null, '', '   ']) {
   assert.equal((await O.sendOutreach(env, input(3), now)).ok, true, 'a new company');
   assert.equal((await O.sendOutreach(env, input(4, { to: 'second@fixture3.example.com' }), now)).ok, true, 'this season is not an earlier one');
 }
+// Proton addresses are personal mail, like Gmail: one person there never blocks another.
+{
+  const { env, db } = setup();
+  for (const [i, host] of ['proton.me', 'protonmail.com', 'pm.me'].entries()) {
+    db.raw.prepare("INSERT INTO outreach_messages (id, prospect_id, email, domain, subject, text, kind, day, at, state, sent_from) VALUES (?,?,?,?,'s','t','first','2026-11-10','2026-11-10T16:00:00Z','sent','porchandparty901.com')").run(host, host, `one@${host}`, host);
+    assert.equal((await O.sendOutreach(env, input(i, { to: `two@${host}` }), now)).ok, true, `one ${host} user says nothing about another`);
+  }
+}
 // THE PAUSE works within a run: 3 bounces among the first few stop the very next send.
 {
   const { env, google } = setup();
