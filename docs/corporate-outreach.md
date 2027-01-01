@@ -12,7 +12,7 @@ included. Resend is not used: its acceptable use policy forbids cold outreach.
 
 The private Pages API accepts `Authorization: Bearer <PNP_OUTREACH_TOKEN>`:
 
-- `POST /api/outreach/send`: `prospect_id`, `to`, `subject`, `text`, optional `in_reply_to`.
+- `POST /api/outreach/send`: `prospect_id`, `company`, `to`, `subject`, `text`, optional `in_reply_to`.
 - `GET /api/outreach/status?since=YYYY-MM-DD`: today's first sends and follow-ups, today's first-send cap
   (`first_cap`), suppression and takeover addresses, reply classifications, paid corporate count and the
   stop reason. It reads the sending mailbox first.
@@ -44,21 +44,25 @@ arrived stops the very next one. A bounce that has not arrived yet cannot. A com
 written in words is not detected: a person records it with `{"action":"complaint"}`. A pause is lifted with
 `{"action":"lift"}` (see the endpoint above), and the bounce count then starts afresh.
 
-The D1 `settings` key `outreach_do_not_contact` holds a JSON array of full email addresses,
-domains and company names. A domain may be typed as `acme.com`, `@acme.com`, `*@acme.com`,
-`www.acme.com` or a web address (`https://acme.com/contact`), and includes its subdomains.
-Capitals never matter, nor do spaces at either end or beside the `@`. A full address blocks that
-one mailbox, whatever `+tag` either side carries (on Gmail, dots and `googlemail.com` are ignored
-too), and never its host. A reply opt-out is matched the same way. Keep real entries in
-deployment data only. Missing or invalid configuration refuses sends, and so does an entry that
-cannot be read in full: an `@` entry that is not exactly one address or one domain
-(`Name <a@b.com>`), any other entry that holds something reading like an address without being
-one domain (`acme.com - opted out`, `jane at acme.com`, `jane at acme dot com`, two domains, a
-`://` web address with no domain in it), a company name with a note beside it (a spaced dash or
-slash, brackets, a colon, a semicolon, or a comma followed by anything but `Inc`, `LLC` and the
-like), or an entry with no Latin letters or digits. The refusal names the entry's row (1 is the
-first), never its words. An entry is only an address, a domain or a name: never add a note to it.
-A company name matches those words, so list the company's domain as well.
+The D1 `settings` key `outreach_do_not_contact` holds a JSON array. Each row is one of:
+
+- a full email address (`"jane@acme.com"`): that one mailbox, whatever `+tag` either side carries
+  (on Gmail, dots and `googlemail.com` are ignored too), never its host;
+- a domain (`"acme.com"`, `"@acme.com"`, `"*@acme.com"`, `"www.acme.com"` or a web address), with
+  its subdomains;
+- a company, as its own field: `{"company": "Smith, Jones & Baker"}`, with `"domain"`, `"email"` and
+  `"note"` beside it if wanted.
+
+A plain string is never read as a company name. Every send request carries the prospect's `company`,
+and it is compared with the listed one as words (capitals, accents and punctuation aside, `&` as
+`and`): either name inside the other is a match, so is the same letters spaced differently, and so is
+the listed name appearing in the subject or text. A spelling that differs in any other way does not
+match, so list the company's domain as well. A reply opt-out is matched the same way as an address.
+Keep real entries in deployment data only.
+
+Missing or invalid configuration refuses sends, and so does any row that cannot be read in full (a
+plain name, an address among other words, an unknown or empty field) and a request with no company.
+The refusal names the row's number (1 is the first), never its words.
 A listed prospect is skipped and the rest of the run goes on. Suppressed addresses/domains and taken-over companies are also refused. Company
 names are compared with the supplied prospect, subject, message and domain. The caller
 must retain the company name in the approved subject and supply only the approved copy.
