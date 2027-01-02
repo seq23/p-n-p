@@ -457,7 +457,7 @@ export const HELP = {
   'bk.save': H('calendar', 'Save booking', 'Saves this booking on the calendar.', '', 'It shows on the admin Calendar at once, and in Google Calendar after Google refreshes.'),
 
   // Money
-  'mon.total': H('money', 'A total (Money received, Still owed, Jobs, a service...)', 'Shows the payments, jobs or expenses behind this number.', '', 'Every total on the Money tab can be tapped.'),
+  'mon.total': H('money', 'A total (Money in, Still owed, Jobs, a service...)', 'Shows the payments, jobs or expenses behind this number.', '', 'Every total on the Money tab can be tapped.'),
   'mon.viewMonth': H('money', 'By month', 'Shows one month: its money, its jobs, its tips and its expenses.', '', 'Use ‹ and › to move a month. It starts on this month.'),
   'mon.viewAll': H('money', 'All jobs', 'Shows every job, past and upcoming, with all the money so far.', '', 'Upcoming jobs come first (the nearest at the top), then past jobs (the newest at the top).'),
   'mon.unconf': H('money', 'Also show jobs not confirmed yet (tick box)', 'Also shows requests with no invoice sent yet, in grey. A sent invoice always shows and counts in Still owed, ticked or not.', 'Off unless you tick it.', 'Their price is added up in its own "Expected if confirmed" number, never in Money in or Still owed. Money stays as you left it when you refresh.'),

@@ -38,8 +38,7 @@ export async function loadMoneyData(db, { rentalLine } = {}) {
     q('SELECT * FROM payments WHERE voided_at IS NULL ORDER BY invoice_id, received_on, id'),
     q('SELECT * FROM bookings ORDER BY date, id'), q('SELECT * FROM request_status'),
     q("SELECT * FROM expenses WHERE status = 'saved' ORDER BY date, id"),
-    // Before migration 0019 is applied the table is missing: no tips, never an error page.
-    q('SELECT * FROM tips WHERE removed_at IS NULL ORDER BY date, id').catch(() => []),
+    q('SELECT * FROM tips WHERE removed_at IS NULL ORDER BY date, id'),
   ]);
   return prepare({ invoices, lines, payments, bookings, statuses, expenses, tips, rentalLine });
 }
@@ -226,9 +225,10 @@ export function viewRows(rows, { view = 'month', month = '', today = '', include
 }
 
 // The big plain numbers at the top of Money for one view.
-//   moneyIn   payments received in the period. includeDeposits false (the default): the
-//             refundable damage deposits are left out (charges received + deposits kept for
-//             damage, which are income). true: everything received, deposits included.
+//   moneyIn   money in for the period, less refunds (moneyInOf). includeDeposits false (the
+//             default): the refundable damage deposits are left out (charges received, less a
+//             cancelled invoice's refunds, plus deposits kept for damage, which are income).
+//             true: everything received, deposits included, less every refund.
 //   owed      still owed on the jobs shown: the sum of the rows' Still owed (rowOwed), so the
 //             figure and the rows always agree. Every sent invoice counts, confirmed or not;
 //             charges only unless deposits are counted; never a tip.
@@ -236,14 +236,23 @@ export function viewRows(rows, { view = 'month', month = '', today = '', include
 //   tips      tips dated in the period, their own line.
 //   expected  unconfirmed jobs' invoice charges, only when includeUnconfirmed: never added to
 //             money in or owed.
+// The one "Money in" (the top figure and the month list), from periodTotals or a yearSummary month.
+export const moneyInOf = (t, includeDeposits = false) => (includeDeposits ? t.received - t.refunds : t.revenue + t.kept);
+
 export function moneySummary(data, rows, { view = 'month', month = '', includeDeposits = false, includeUnconfirmed = false, today = '' } = {}) {
   const t = periodTotals(data, view === 'all' ? '' : month);
   const { list } = viewRows(rows, { view, month, today, includeUnconfirmed });
   const confirmed = list.filter(counted);
   const owing = confirmed.filter((r) => rowOwed(r, includeDeposits) > 0);
-  const moneyIn = includeDeposits ? t.received : t.revenue + t.kept;
+  const moneyIn = moneyInOf(t, includeDeposits);
+  // The line under the figure names the period's deposits still in hand: one given back is not
+  // "included", and one kept for damage is not "given back later".
+  const inHand = Math.max(0, t.depositsIn - t.depositRefunds);
+  const depositsKept = Math.min(t.kept, inHand);
   return {
-    t, moneyIn, depositsIn: t.depositsIn, includeDeposits,
+    t, moneyIn, depositsIn: inHand - depositsKept, depositsKept, includeDeposits,
+    // The refunds that figure has already taken off, for the line under it.
+    refundsOff: t.payments.filter((p) => p.kind === 'refund' && (includeDeposits || p.cancelled)).reduce((n, p) => n + p.amount_cents, 0),
     owed: owing.reduce((n, r) => n + rowOwed(r, includeDeposits), 0),
     depositOwed: includeDeposits ? owing.reduce((n, r) => n + (r.depositOwed || 0), 0) : 0,
     owedRows: owing,
