@@ -3,13 +3,13 @@
   "week": "2026-W53",
   "site": "porchandparty901.com",
   "tier": "friend",
-  "generated_at": "2027-01-01T13:31:57.254Z",
+  "generated_at": "2027-01-02T13:31:43.980Z",
   "state": "off",
   "published": 0,
   "indexed": 0,
   "pace": 0,
   "ai_visitors": 0,
-  "ai_bot_hits": 321,
+  "ai_bot_hits": 326,
   "conversions": "not read: no conversion source configured for this site (form fills / checkouts)",
   "wins": 0,
   "undone": 0,
@@ -25,7 +25,6 @@
   "notes": [
     "Search loop is switched off (mode=off)",
     "site config lowers the mode to off",
-    "not read: AI answer misses (Boss OS did not read AI answers in 2026-W52 (status not_read)); could not tell this run",
     "BUILD skipped: mode=off"
   ],
   "lanes": {
@@ -84,12 +83,17 @@
     "competition": "ok: 15 top-10 read(s) via brave"
   },
   "ai_misses": {
-    "read": "not read: Boss OS did not read AI answers in 2026-W52 (status not_read)",
-    "week": "2026-W52",
-    "misses": 0,
+    "read": "ok",
+    "week": "2026-W53",
+    "misses": 1,
     "strengthened": [],
     "new_candidates": [],
-    "skipped": [],
+    "skipped": [
+      {
+        "id": "041b014f9a85e9edc41e144e8e9e6d896cc60efd",
+        "reason": "mode=off does not strengthen pages"
+      }
+    ],
     "rejected": [],
     "could_not_tell": 3
   },
@@ -117,5 +121,5 @@
       }
     ]
   },
-  "run_url": "https://github.com/seq23/p-n-p/actions/runs/53145476426"
+  "run_url": "https://github.com/seq23/p-n-p/actions/runs/53304241694"
 }
