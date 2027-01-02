@@ -166,7 +166,10 @@ export function moneyPage({ month, year, state, today = '', requestsThisMonth = 
   const all = state.view === 'all';
   const detail = (what) => `/admin/money/detail?${all ? 'view=all&amp;' : ''}month=${month}&amp;what=${encodeURIComponent(what)}${state.includeDeposits ? '&amp;deposits=in' : ''}&amp;back=${back}`;
   const fig = (what, label, value, sub = '', cls = '') => `<a class="fig${cls ? ` ${cls}` : ''}" href="${detail(what)}"${tip('mon.total')}><span class="fl">${esc(label)}</span><span class="fv" data-total="${esc(what)}">${esc(value)}</span>${sub ? `<span class="fs">${esc(sub)}</span>` : ''}</a>`;
-  const came = sum.depositsIn ? (sum.includeDeposits ? `includes ${money(sum.depositsIn)} deposit${sum.refundsOff ? '' : ' (given back later)'}` : `leaves out ${money(sum.depositsIn)} of damage deposits`) : '';
+  const came = [
+    sum.depositsIn ? (sum.includeDeposits ? `includes ${money(sum.depositsIn)} deposit (given back later)` : `leaves out ${money(sum.depositsIn)} of damage deposits`) : '',
+    sum.includeDeposits && sum.depositsKept ? `includes ${money(sum.depositsKept)} deposit kept for damage` : '',
+  ].filter(Boolean).join(' · ');
   const depSub = [came, sum.refundsOff ? `less ${money(sum.refundsOff)} refunded` : ''].filter(Boolean).join(' · ');
   const thisMonth = today.slice(0, 7);
   const inOf = (m) => moneyInOf(m, state.includeDeposits);

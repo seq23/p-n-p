@@ -246,8 +246,12 @@ export function moneySummary(data, rows, { view = 'month', month = '', includeDe
   const confirmed = list.filter(counted);
   const owing = confirmed.filter((r) => rowOwed(r, includeDeposits) > 0);
   const moneyIn = moneyInOf(t, includeDeposits);
+  // The line under the figure names the period's deposits still in hand: one given back is not
+  // "included", and one kept for damage is not "given back later".
+  const inHand = Math.max(0, t.depositsIn - t.depositRefunds);
+  const depositsKept = Math.min(t.kept, inHand);
   return {
-    t, moneyIn, depositsIn: t.depositsIn, includeDeposits,
+    t, moneyIn, depositsIn: inHand - depositsKept, depositsKept, includeDeposits,
     // The refunds that figure has already taken off, for the line under it.
     refundsOff: t.payments.filter((p) => p.kind === 'refund' && (includeDeposits || p.cancelled)).reduce((n, p) => n + p.amount_cents, 0),
     owed: owing.reduce((n, r) => n + rowOwed(r, includeDeposits), 0),

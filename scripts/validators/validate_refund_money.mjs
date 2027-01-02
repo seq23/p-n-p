@@ -133,6 +133,7 @@ const CASES = [
     assert.equal(figure(inHtml), '$170.00');
     assert.match(inHtml, /less \$80\.00 refunded/);
     assert.ok(!inHtml.includes('(given back later)'), 'a deposit already given back is not promised later');
+    assert.ok(!inHtml.includes('includes $50.00 deposit'), 'a deposit already given back is not called included');
   });
   await check('the month list shows the same figure', () => assert.equal(januaryInList(inHtml), '$170.00'));
   const outHtml = await page('/admin/money?month=2027-01');
@@ -145,6 +146,31 @@ const CASES = [
   await check('the rows behind the figure include the refund as a minus', () => {
     assert.match(detail, /-\$50\.00/);
     assert.match(detail, /\$150\.00/);
+  });
+}
+
+// 6. The words under the figure: a deposit still held, and one kept for damage.
+{
+  const lines = [...LINE, { qty: 1, unit_cents: 5000, refundable: 1 }];
+  const under = async (more, query = '&deposits=in') => {
+    const s = await session();
+    job(s.db, 1, { due: 0, lines, pays: [[15000], ...more] });
+    const res = await s.get(`/admin/money?month=2027-01${query}`);
+    assert.equal(res.status, 200);
+    return res.text;
+  };
+  await check('a held deposit is still named, even when a part of the charge was refunded', async () => {
+    const html = await under([[700, 'refund']]);
+    assert.match(html, /includes \$50\.00 deposit \(given back later\)/);
+    assert.match(html, /less \$7\.00 refunded/);
+  });
+  await check('a deposit kept for damage is not promised later', async () => {
+    const html = await under([[5000, 'deposit_kept']]);
+    assert.match(html, /includes \$50\.00 deposit kept for damage/);
+    assert.ok(!html.includes('(given back later)'));
+  });
+  await check('with deposits out, a kept one is not called left out', async () => {
+    assert.ok(!(await under([[5000, 'deposit_kept']], '')).includes('leaves out'));
   });
 }
 
