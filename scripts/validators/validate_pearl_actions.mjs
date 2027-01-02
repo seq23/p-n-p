@@ -557,6 +557,45 @@ for (const [q, names] of [
   must(!x.card && x.again === true, `two people got one card: ${q} ${all(x)}`);
 }
 
+// The model picks a ready-made text and hands back no words (2 Jan 2027: "can you just text Omar we
+// are late" gave "running about __ minutes behind"). Her message is shown whole, never replaced.
+for (const [q, quick, mine] of [
+  ['can you just text Omar we are late', 'late', 'we are late'],
+  ['text Omar we are running late, park in back', 'late', 'we are running late, park in back'],
+  ['let Omar know we are running 10 minutes late and the gate is locked', 'late', 'we are running 10 minutes late and the gate is locked'],
+  ['text Omar we are on the way with the tall ladder', 'omw', 'we are on the way with the tall ladder'],
+  ['text Omar we are here', 'werehere', 'we are here'],
+  ['text Omar call me when you wake up', 'callme', 'call me when you wake up'],
+  ['text Omar the gate is locked', 'got', 'the gate is locked'],
+  ['text Omar that we are late', 'late', 'that we are late'],
+  ['text Omar to let him know we are late', 'late', 'we are late'],
+]) {
+  x = await ask(q, 'Omar', { quick });
+  must(x.card?.title.endsWith('Omar L.') && x.card.quote === said(mine), `a ready-made text took the place of her words: ${q} ${all(x)}`);
+}
+// A short request still gets the ready-made text.
+for (const [q, quick, part] of [
+  ['text Omar on the way', 'omw', "We're on our way"],
+  ["text Omar we're on our way", 'omw', "We're on our way"],
+  ['text Omar running late', 'late', 'about __ minutes behind'],
+  ['send Omar the running late text please', 'late', 'about __ minutes behind'],
+  ['send Omar a thank you', 'thanks', 'Thank you for choosing'],
+  ['remind Omar to pay', 'pay', 'is still due'],
+]) {
+  x = await ask(q, 'Omar', { quick });
+  must(x.card?.quote.includes(part), `a short request lost its ready-made text: ${q} ${all(x)}`);
+}
+// Through "which Dana?" her words are still hers; a ready-made text she taps is her choice.
+x = await ask('text Dana we are late', 'Dana', { quick: 'late' });
+pick = await tap({ tool: 'draft_text', ...(x.buttons?.[0]?.inputs || {}) });
+must(pick.card?.quote === said('we are late'), `her words were replaced after "which Dana?": ${all(x)} ${all(pick)}`);
+x = await ask('text Omar we are late', 'Omar', {});
+must(!x.card && x.say === 'Which text?', `no text was named: ${all(x)}`);
+pick = await tap({ tool: 'draft_text', ...x.buttons?.[0]?.inputs, quick: 'late' });
+must(pick.card?.quote.includes('about __ minutes behind'), `a text she tapped was not used: ${all(pick)}`);
+x = await ask(`text Omar ${'very '.repeat(70)}late`, 'Omar', { quick: 'late' });
+must(!x.card && x.say === A.ACT_SAY.tooLong && x.again, `a cut message got a card: ${all(x)}`);
+
 // A to-do has nowhere to go: she is told nothing was saved, never shown a look-up that reads as "done".
 x = await typed('add a to-do for tomorrow: check the cooler', { tool: 'no_list' });
 must(!x.card && x.say === SAY.noList && x.again === true && !x.buttons, `a to-do: ${all(x)}`);
