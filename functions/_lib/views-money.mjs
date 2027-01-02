@@ -6,7 +6,7 @@ import { serviceBadge } from './cards.mjs';
 import { smsLink } from './reminders.mjs';
 import { render } from './messages.mjs';
 import { layout, act, confirmStep, hiddenInputs, BACK_REQUESTS, CARD_CSS } from './views.mjs';
-import { CATEGORY_KEYS, CATEGORY_LABELS, METHOD_LABELS, FOOTER, TIP_METHODS, counted, rowOwed } from './money.mjs';
+import { CATEGORY_KEYS, CATEGORY_LABELS, METHOD_LABELS, FOOTER, TIP_METHODS, counted, rowOwed, moneyInOf } from './money.mjs';
 import { KIND_LABELS } from './kinds.mjs';
 import { LOW_CONFIDENCE } from './expenses.mjs';
 
@@ -166,9 +166,11 @@ export function moneyPage({ month, year, state, today = '', requestsThisMonth = 
   const all = state.view === 'all';
   const detail = (what) => `/admin/money/detail?${all ? 'view=all&amp;' : ''}month=${month}&amp;what=${encodeURIComponent(what)}${state.includeDeposits ? '&amp;deposits=in' : ''}&amp;back=${back}`;
   const fig = (what, label, value, sub = '', cls = '') => `<a class="fig${cls ? ` ${cls}` : ''}" href="${detail(what)}"${tip('mon.total')}><span class="fl">${esc(label)}</span><span class="fv" data-total="${esc(what)}">${esc(value)}</span>${sub ? `<span class="fs">${esc(sub)}</span>` : ''}</a>`;
-  const depSub = sum.includeDeposits ? (sum.depositsIn ? `includes ${money(sum.depositsIn)} deposit (given back later)` : '') : (sum.depositsIn ? `leaves out ${money(sum.depositsIn)} of damage deposits` : '');
+  const came = sum.depositsIn ? (sum.includeDeposits ? `includes ${money(sum.depositsIn)} deposit${sum.refundsOff ? '' : ' (given back later)'}` : `leaves out ${money(sum.depositsIn)} of damage deposits`) : '';
+  const depSub = [came, sum.refundsOff ? `less ${money(sum.refundsOff)} refunded` : ''].filter(Boolean).join(' · ');
   const thisMonth = today.slice(0, 7);
-  const max = Math.max(1, ...months.map((m) => m.received));
+  const inOf = (m) => moneyInOf(m, state.includeDeposits);
+  const max = Math.max(1, ...months.map(inOf));
   const list = (rows) => `<ul class="mlist" data-jobs-list>${rows.map((r) => jobRow(r, state)).join('')}</ul>`;
   const jobsHtml = all
     ? `${shown.upcoming.length ? `<h3 class="grp" data-group="upcoming">Upcoming</h3>${list(shown.upcoming)}` : ''}${shown.past.length ? `<h3 class="grp" data-group="past">Past</h3>${list(shown.past)}` : ''}${shown.list.length ? '' : '<p class="muted">No jobs yet.</p>'}`
@@ -227,8 +229,8 @@ export function moneyPage({ month, year, state, today = '', requestsThisMonth = 
           <a class="btn ghost" href="/admin/money/year?year=${year}"${tip('mon.taxes')}>Taxes</a>
           <a class="btn ghost" href="${esc(moneyHref(state, { year: Number(year) + 1 }))}"${tip('mon.yearNext')}>${Number(year) + 1} &rsaquo;</a>
         </div>
-        <table class="sumlines" data-year-list>${months.map((m) => `<tr><td><a href="${esc(moneyHref(state, { view: 'month', month: m.month, year: '' }))}"${tip('mon.month')}>${esc(monthName(m.month))}</a><div class="mbar" role="presentation"><span style="width:${Math.round((m.received / max) * 100)}%"></span></div></td>
-          <td class="amt">${esc(money(m.received))}<div class="muted">${m.jobs} ${m.jobs === 1 ? 'job' : 'jobs'}</div></td></tr>`).join('')}</table>
+        <table class="sumlines" data-year-list>${months.map((m) => `<tr><td><a href="${esc(moneyHref(state, { view: 'month', month: m.month, year: '' }))}"${tip('mon.month')}>${esc(monthName(m.month))}</a><div class="mbar" role="presentation"><span style="width:${Math.round((Math.max(0, inOf(m)) / max) * 100)}%"></span></div></td>
+          <td class="amt">${esc(money(inOf(m)))}<div class="muted">${m.jobs} ${m.jobs === 1 ? 'job' : 'jobs'}</div></td></tr>`).join('')}</table>
       </section>
     </details>
     ${moneyPanel()}
@@ -260,7 +262,8 @@ export function tipForm({ tip: x, jobs = [], picked = '', jobValue, back = '/adm
 export function detailPage({ month, what, t, byInv, all = false, back = '', owedRows = null, includeDeposits = false }) {
   let title = ''; let rows = '';
   const payRow = (p) => { const x = byInv[p.invoice_id]; return `<tr><td>${esc(shortDate(p.received_on))} · ${esc(x ? x.inv.customer_name : '')} <span class="muted">${esc(x ? x.inv.number : '')}${p.cancelled ? ' · cancelled invoice' : ''}</span><div class="muted">${esc(p.kind === 'payment' ? (METHOD_LABELS[p.method] || p.method || 'Not recorded') : p.note)}</div></td><td class="amt">${esc(money(p.amount_cents))}</td></tr>`; };
-  if (what === 'received') { title = 'Money received'; rows = t.payments.filter((p) => p.kind === 'payment').map(payRow).join(''); }
+  // The refunds "Money in" took off are listed too, as minus amounts (money.mjs moneyInOf).
+  if (what === 'received') { title = 'Money in'; rows = t.payments.filter((p) => p.kind === 'payment' || (p.kind === 'refund' && (includeDeposits || p.cancelled))).map((p) => payRow(p.kind === 'refund' ? { ...p, amount_cents: -p.amount_cents } : p)).join(''); }
   else if (what === 'deposits') { title = 'Damage deposits'; rows = t.payments.filter((p) => !p.cancelled && (p.deposit > 0 || p.kind !== 'payment')).map(payRow).join(''); }
   // The same rows the Still owed figure adds up (money.mjs moneySummary owedRows): every sent
   // invoice still owing, confirmed or not.

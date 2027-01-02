@@ -49,7 +49,7 @@ export async function weeklyData(db, today, nowMs = Date.now()) {
   const returns = await loadReturns(db);
   const returnedLastWeek = Object.values(returns).filter((r) => r.returned_at && String(r.returned_at).slice(0, 10) >= lastMon && String(r.returned_at).slice(0, 10) <= lastSun).length;
   const jobsDone = new Set((done || []).map((d) => d.request_key)).size + returnedLastWeek;
-  const received = (await db.prepare("SELECT COALESCE(SUM(amount_cents), 0) AS c FROM payments WHERE voided_at IS NULL AND kind = 'payment' AND received_on BETWEEN ?1 AND ?2").bind(lastMon, lastSun).first()).c;
+  const received = (await db.prepare("SELECT COALESCE(SUM(CASE kind WHEN 'payment' THEN amount_cents WHEN 'refund' THEN -amount_cents ELSE 0 END), 0) AS c FROM payments WHERE voided_at IS NULL AND received_on BETWEEN ?1 AND ?2").bind(lastMon, lastSun).first()).c;
   const expenses = (await db.prepare("SELECT COALESCE(SUM(total_cents), 0) AS c FROM expenses WHERE status = 'saved' AND date BETWEEN ?1 AND ?2").bind(lastMon, lastSun).first()).c;
   // Tips (tips table, migration 0019): their own figure, never part of money received.
   const tips = await db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS c FROM tips WHERE removed_at IS NULL AND date BETWEEN ?1 AND ?2').bind(lastMon, lastSun).first().then((r) => r.c).catch(() => 0);

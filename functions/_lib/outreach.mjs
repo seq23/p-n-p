@@ -5,6 +5,7 @@ import { esc, putSetting } from './util.mjs';
 import { outreachReplies, syncMailbox, suppress, PUBLIC_MAIL } from './outreach-inbound.mjs';
 import { gmailSession, buildMime, encodeHeader } from './outreach-gmail.mjs';
 import { SEASON } from './outreach-season.mjs';
+import { jobPaidSql } from './ledger.mjs';
 
 export const OUTREACH_FROM = 'sequoia@porchandparty901.com';
 // Cold mail never sends from the customer domain (owner's yes, 30 Dec 2026): after 201 cold emails in
@@ -134,8 +135,8 @@ export const CORPORATE_SQL = `SELECT COUNT(*) AS n FROM requests r WHERE r.corpo
  OR EXISTS (SELECT 1 FROM json_each(r.answers) a WHERE lower(json_extract(a.value,'$.label')) IN ('event date','what date is your event?')
    AND json_extract(a.value,'$.value') >= '${SEASON.jobsFrom}' AND json_extract(a.value,'$.value') < '${JOBS_BEFORE}'))
  AND EXISTS (SELECT 1 FROM invoices i WHERE i.request_key = r.request_key AND i.status <> 'void'
-   AND (SELECT COALESCE(SUM(p.amount_cents),0) FROM payments p WHERE p.invoice_id = i.id AND p.voided_at IS NULL) > 0
-   AND (SELECT COALESCE(SUM(p.amount_cents),0) FROM payments p WHERE p.invoice_id = i.id AND p.voided_at IS NULL)
+   AND (SELECT ${jobPaidSql('p')} FROM payments p WHERE p.invoice_id = i.id AND p.voided_at IS NULL) > 0
+   AND (SELECT ${jobPaidSql('p')} FROM payments p WHERE p.invoice_id = i.id AND p.voided_at IS NULL)
       >= CASE WHEN i.deposit_due_cents > 0 THEN i.deposit_due_cents ELSE
         (SELECT COALESCE(SUM(ROUND(l.qty * l.unit_cents)),0) FROM invoice_lines l WHERE l.invoice_id = i.id) END)`;
 export const stopReason = (day, count) => day > SEASON.lastSendDay ? `The ${SEASON.name} outreach season has ended.` : count >= SEASON.goal ? 'Four corporate jobs have paid their deposits.' : null;

@@ -144,6 +144,12 @@ export async function voidPayments(db, invoiceId) {
   await db.prepare("UPDATE payments SET voided_at = datetime('now') WHERE invoice_id = ?1 AND voided_at IS NULL AND kind = 'payment'").bind(invoiceId).run();
 }
 
+// What a job has paid, as one SQL sum over payments rows (alias `p`, voided rows already left
+// out by the caller): payments less refunds. A damage deposit going back is the one refund that
+// does not count against the job: the customer had paid, and got back what was only held.
+export const DAMAGE_RETURNED = 'damage deposit refunded';
+export const jobPaidSql = (p) => `COALESCE(SUM(CASE WHEN ${p}.kind = 'payment' THEN ${p}.amount_cents WHEN ${p}.kind = 'refund' AND COALESCE(${p}.note, '') NOT LIKE '${DAMAGE_RETURNED}%' THEN -${p}.amount_cents ELSE 0 END), 0)`;
+
 // Damage deposit after the event: refund some or all of it, or keep some for damage. Both are
 // their own rows (kind 'refund' / 'deposit_kept'); neither changes what the customer owes.
 export async function depositHeld(db, invoiceId) {
@@ -163,7 +169,7 @@ export async function recordDepositOutcome(db, invoice, lines, kind, amountCents
   const amount = Math.max(0, Math.min(held, Math.round(amountCents) || 0));
   if (amount > 0) {
     await db.prepare('INSERT INTO payments (invoice_id, amount_cents, received_on, method, note, kind) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
-      .bind(invoice.id, amount, chicagoDate(), method, `${kind === 'refund' ? 'damage deposit refunded' : 'damage deposit kept for damage'}${tag}`, kind).run();
+      .bind(invoice.id, amount, chicagoDate(), method, `${kind === 'refund' ? DAMAGE_RETURNED : 'damage deposit kept for damage'}${tag}`, kind).run();
   }
   return { amount, held: held - amount };
 }

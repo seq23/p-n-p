@@ -295,7 +295,7 @@ const HR = `<hr style="border:0;border-top:1px solid ${C.line};margin:20px 0;">`
 const page = (inner) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your to-do list</title></head>
 <body style="margin:0;padding:0;background:${C.bg};"><div style="max-width:600px;margin:0 auto;padding:20px 12px;">
 <div style="background:${C.mail};border:1px solid ${C.line};border-radius:12px;padding:24px 20px;font-family:${SANS};font-size:17px;line-height:1.5;color:${C.fg};">${inner}</div></div></body></html>`;
-export const WEEK_ROWS = (w) => [['New requests last week', String(w.newRequests)], ['Jobs done last week', String(w.jobsDone)], ['Money in last week', usd(w.moneyIn)], ['Tips', usd(w.tips)], ['Expenses', usd(w.expenses)], ['Jobs in the next 14 days', String(w.next14)]];
+export const WEEK_ROWS = (w) => [['New requests last week', String(w.newRequests)], ['Jobs done last week', String(w.jobsDone)], ['Money in last week, less refunds', usd(w.moneyIn)], ['Tips', usd(w.tips)], ['Expenses', usd(w.expenses)], ['Jobs in the next 14 days', String(w.next14)]];
 function weekHtml(w) {
   const rows = WEEK_ROWS(w).map(([k, v]) => `<tr><td style="padding:4px 0;border-bottom:1px solid ${C.line};">${esc(k)}</td><td style="padding:4px 0;border-bottom:1px solid ${C.line};text-align:right;font-weight:700;">${esc(v)}</td></tr>`).join('');
   return `<div data-week>${headHtml('★', 'Your week (Monday summary)', C.muted)}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-left:38px;width:calc(100% - 38px);font-size:15px;">${rows}</table></div>`;
