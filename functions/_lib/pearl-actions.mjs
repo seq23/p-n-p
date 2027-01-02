@@ -195,6 +195,21 @@ function dictated(sentence, name, who) {
   return lead ? trimmed(tail.slice(lead[0].length)) : '';
 }
 
+// "text Omar and say we are on our way" is one person, whatever the model counts: the words after
+// "and say" are the text, names and all. Returns the customer the command puts there, or ''. A
+// second command inside those words ("..., tell Marcus too") is left to the model's two people.
+export function dictatedTo(question, names) {
+  const said = names.filter((n) => words(n).length);
+  const who = said.find((n) => dictated(question, n, n));
+  if (!who) return '';
+  const told = straight(dictated(question, who, who)).toLowerCase();
+  const also = said.filter((n) => n !== who).some((n) => {
+    const name = straight(n).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?<![\\p{L}\\p{N}])(?:(?:tell|text|txt|message|msg|send)\\s+${name}|${name}\\s+(?:too|as well))(?![\\p{L}\\p{N}])`, 'u').test(told);
+  });
+  return also ? '' : who;
+}
+
 // A colon, dash or quote mark straight after the name: everything after it is her message.
 const MARKED = /^\s*(?:[:–—"“]|-\s)/;
 // "let Ann know about the deposit" says what to write about, not what to write.

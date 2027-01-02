@@ -537,6 +537,26 @@ const { SAY } = await mod('functions/_lib/pearl-tools.mjs');
 x = await typed('let Omar Lane know we are running 10 minutes late, tell Marcus too', { tool: 'two_people', who: 'Omar Lane and Marcus' });
 must(!x.card && x.say === SAY.onePerson && x.again === true && !x.buttons, `two people at once: ${all(x)}`);
 must(/one person at a time/.test(SAY.onePerson) && P.SYSTEM('2026-12-23', 'Wednesday', false).includes('\ntwo_people:'), 'the model is never told how to say two people');
+// The free model's real replies to these on 2 Jan 2027: "two_people" for one dictated text.
+for (const [q, names, who, mine] of [
+  ['text Omar and say we are on our way', ['Omar'], 'Omar', 'we are on our way'],
+  ['text Omar and tell her we are on our way', ['Omar'], 'Omar', 'we are on our way'],
+  ['text Omar and say Dana is running late', ['Omar', 'Dana'], 'Dana', 'Dana is running late'],
+  ['text Omar and say Kit and I are late', ['Omar', 'Kit'], 'Omar', 'Kit and I are late'],
+]) {
+  x = await typed(q, { tool: 'two_people', names, who, do: 'draft_text', words: mine });
+  must(x.card?.title.endsWith('Omar L.') && x.card.quote === said(mine), `one dictated text was read as two people: ${q} ${all(x)}`);
+}
+for (const [q, names] of [
+  ['text Omar and say we are late, tell Dana too', ['Omar', 'Dana']],
+  ['text Omar and say we are late and text Kit the same', ['Omar', 'Kit']],
+  ['text Omar and say we are late, Kit too', ['Omar', 'Kit']],
+  ['text Omar and Kit and say we are late', ['Omar', 'Kit']],
+]) {
+  x = await typed(q, { tool: 'two_people', names, do: 'draft_text' });
+  must(!x.card && x.again === true, `two people got one card: ${q} ${all(x)}`);
+}
+
 // A to-do has nowhere to go: she is told nothing was saved, never shown a look-up that reads as "done".
 x = await typed('add a to-do for tomorrow: check the cooler', { tool: 'no_list' });
 must(!x.card && x.say === SAY.noList && x.again === true && !x.buttons, `a to-do: ${all(x)}`);
