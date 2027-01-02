@@ -38,8 +38,7 @@ export async function loadMoneyData(db, { rentalLine } = {}) {
     q('SELECT * FROM payments WHERE voided_at IS NULL ORDER BY invoice_id, received_on, id'),
     q('SELECT * FROM bookings ORDER BY date, id'), q('SELECT * FROM request_status'),
     q("SELECT * FROM expenses WHERE status = 'saved' ORDER BY date, id"),
-    // Before migration 0019 is applied the table is missing: no tips, never an error page.
-    q('SELECT * FROM tips WHERE removed_at IS NULL ORDER BY date, id').catch(() => []),
+    q('SELECT * FROM tips WHERE removed_at IS NULL ORDER BY date, id'),
   ]);
   return prepare({ invoices, lines, payments, bookings, statuses, expenses, tips, rentalLine });
 }

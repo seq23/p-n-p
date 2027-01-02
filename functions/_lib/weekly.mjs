@@ -52,7 +52,7 @@ export async function weeklyData(db, today, nowMs = Date.now()) {
   const received = (await db.prepare("SELECT COALESCE(SUM(CASE kind WHEN 'payment' THEN amount_cents WHEN 'refund' THEN -amount_cents ELSE 0 END), 0) AS c FROM payments WHERE voided_at IS NULL AND received_on BETWEEN ?1 AND ?2").bind(lastMon, lastSun).first()).c;
   const expenses = (await db.prepare("SELECT COALESCE(SUM(total_cents), 0) AS c FROM expenses WHERE status = 'saved' AND date BETWEEN ?1 AND ?2").bind(lastMon, lastSun).first()).c;
   // Tips (tips table, migration 0019): their own figure, never part of money received.
-  const tips = await db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS c FROM tips WHERE removed_at IS NULL AND date BETWEEN ?1 AND ?2').bind(lastMon, lastSun).first().then((r) => r.c).catch(() => 0);
+  const tips = await db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS c FROM tips WHERE removed_at IS NULL AND date BETWEEN ?1 AND ?2').bind(lastMon, lastSun).first().then((r) => r.c).catch(() => null);
   // The next 14 days.
   const all = await listBookings(db);
   const voidKeys = new Set(Object.values(statuses).filter((s) => s.status === 'void').map((s) => s.request_key));

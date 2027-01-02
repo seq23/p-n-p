@@ -113,6 +113,17 @@ const CASES = [
   }
 }
 
+// A tips read that fails is "not read" on Monday and an error on the Money tab, never $0.
+{
+  const db = makeDb();
+  db.raw.exec('DROP TABLE tips');
+  await check('a failed tips read is not shown as $0 on Monday', async () => {
+    const d = await E.todoData(db, '2027-01-04', Date.parse('2027-01-04T13:00:00Z'), { includeWeek: true });
+    assert.deepEqual(E.WEEK_ROWS(d.week).find(([label]) => label === 'Tips'), ['Tips', 'not read']);
+  });
+  await check('a failed tips read stops the money figures', () => assert.rejects(M.loadMoneyData(db), /tips/));
+}
+
 // 5. The Money tab: the headline, the month list and the rows behind the figure agree.
 {
   const s = await session();
