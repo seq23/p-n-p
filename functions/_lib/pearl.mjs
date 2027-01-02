@@ -7,7 +7,7 @@ import { chicagoDate, chicagoHour } from './reminders.mjs';
 import { askModel, reserve, utcDay } from './pearl-model.mjs';
 import { runTool, findJob, weekend, SAY, PAGES, LOOKUPS } from './pearl-tools.mjs';
 import { PEARL_TOP, pearlSheet } from './pearl-views.mjs';
-import { ACTIONS, ACT_SAY, propose, confirm, cancel, undo, purgeActions } from './pearl-actions.mjs';
+import { ACTIONS, ACT_SAY, propose, confirm, cancel, undo, purgeActions, dictatedTo } from './pearl-actions.mjs';
 import { QUICK_TEXTS } from './quick-texts.mjs';
 import { addDays } from './calendar.mjs';
 import { threadKey } from './auth.mjs';
@@ -168,6 +168,12 @@ async function fromModel(env, reply, ctx, copy) {
   const inputs = inputsOf(reply);
   if (reply.tool === 'not_sure') return { say: SAY.notSure, again: true, buttons: await nearest(db, reply, ctx) };
   if (reply.tool === 'hold_off') return { say: SAY.heldOff, again: true };
+  // The free model calls some dictations two people (2 Jan 2027: "text Omar and say we are on our
+  // way", naming only Omar). Her "and say" settles it: one text, to the name the command puts there.
+  if (reply.tool === 'two_people' && reply.do === 'draft_text') {
+    const who = dictatedTo(ctx.question, [reply.who, ...(Array.isArray(reply.names) ? reply.names : [])].filter((n) => typeof n === 'string' && n.length <= 60));
+    if (who) return fromModel(env, { tool: 'draft_text', who }, ctx, copy);
+  }
   // No card for either of them, and the sentence goes back in the box.
   if (reply.tool === 'two_people') {
     const buttons = eachOne(reply, ctx.question);
@@ -201,7 +207,7 @@ function tapped(form, today) {
   if (ACTIONS.includes(tool)) {
     // "said" is her own sentence, carried through "which Dana?". The model is never asked for it.
     const max = { ...INPUTS, pick: 200, said: 300 };
-    return { tool, inputs: Object.fromEntries(['pick', 'note', 'step', 'quick', 'words', 'said', 'who'].filter((k) => form.get(k)).map((k) => [k, String(form.get(k)).slice(0, max[k])])) };
+    return { tool, inputs: Object.fromEntries(['pick', 'note', 'step', 'quick', 'chosen', 'words', 'said', 'who'].filter((k) => form.get(k)).map((k) => [k, String(form.get(k)).slice(0, max[k])])) };
   }
   const day = form.get('day');
   const span = day === 'tomorrow' ? { from: addDays(today, 1), to: addDays(today, 1) } : (day === 'weekend' ? weekend(today) : {});

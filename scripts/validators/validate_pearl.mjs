@@ -690,6 +690,8 @@ const MAY_IMPORT = new Set(['auth#threadKey', 'calendar#deliveryAddress', 'calen
 // pearl-actions.mjs alone records and changes, through the rules the admin's own buttons use.
 // Pure helpers for the page she is on and the header button.
 for (const n of ['util#fromB64urlText', 'pearl-views#PEARL_TOP']) MAY_IMPORT.add(n);
+// Pure string reading of her own sentence ("and say"): it writes nothing and reads no record.
+MAY_IMPORT.add('pearl-actions#dictatedTo');
 const MAY_ACT = new Set([...MAY_IMPORT, 'util#lineTotal', 'util#invoiceTotal', 'util#needsPrice', 'admin-edit#loadEdit', 'auto-draft#previewAutoDraft',
   'auto-draft#makeAutoDraft', 'auto-draft#hasInvoice', 'steps#tickHow', 'steps#applyTick', 'steps#setHandTick', 'steps#markCalled', 'steps#stepLabel',
   'steps#MONEY_STEPS', 'calendar#addNote', 'requests#logEvent', 'quick-texts#menuFor', 'quick-texts#fullText', 'quick-texts#quickCtx',

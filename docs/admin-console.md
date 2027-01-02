@@ -1367,6 +1367,8 @@ Code: `functions/_lib/pearl.mjs`, `functions/_lib/pearl-views.mjs`; checks: `npm
   it. Sign out and the sign-in page remove it, and a new sign-in cannot open an old thread. At most the
   last 20 entries are kept.
 - A question that gets no answer in 30 seconds says so and puts her words back in the box.
+- A text card shows her words whole. A saved text stands in only when she names it, says just how long,
+  "on the way" or "she is booked", or says what to write about; a saved text she taps is her choice.
 - "Not sure" offers three buttons for the nearest things Pearl can do.
 - The model (Cloudflare Workers AI only) is sent the typed words, the date and whether a card is open.
   It is never sent job details; the code reads those from the database. Typed words are also kept 30

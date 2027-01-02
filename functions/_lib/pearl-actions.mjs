@@ -188,11 +188,26 @@ const afterName = (question, name, who) => trimmed(tailAfter(question, name, who
 // "text Dana and say we are on our way": "and say" is still the command, and the rest is the text.
 // Only straight after the name: after a colon or a quote mark every word is hers. The free model
 // often picks a ready-made text for these, so its pick and its copy are not asked.
-const SAY_THIS = /^(?:[\s,]|[-–—]\s*(?=and\s))*(?:and\s+(?:say|tell\s+(?:her|him|them)|let\s+(?:her|him|them)\s+know)|saying|to\s+say|to\s+tell\s+(?:her|him|them)|that\s+says)(?![\p{L}\p{N}'’])/iu;
+const SAY_THIS = /^(?:[\s,]|[-–—]\s*(?=and\s))*(?:and\s+(?:say|tell\s+(?:her|him|them)|let\s+(?:her|him|them)\s+know)|to\s+let\s+(?:her|him|them)\s+know|saying|to\s+say|to\s+tell\s+(?:her|him|them)|that\s+says)(?![\p{L}\p{N}'’])/iu;
 function dictated(sentence, name, who) {
   const tail = tailAfter(sentence, name, who);
   const lead = SAY_THIS.exec(tail);
   return lead ? trimmed(tail.slice(lead[0].length)) : '';
+}
+
+// "text Omar and say we are on our way" is one person, whatever the model counts: the words after
+// "and say" are the text, names and all. Returns the customer the command puts there, or ''. A
+// second command inside those words ("..., tell Marcus too") is left to the model's two people.
+export function dictatedTo(question, names) {
+  const said = names.filter((n) => words(n).length);
+  const who = said.find((n) => dictated(question, n, n));
+  if (!who) return '';
+  const told = straight(dictated(question, who, who)).toLowerCase();
+  const also = said.filter((n) => n !== who).some((n) => {
+    const name = straight(n).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?<![\\p{L}\\p{N}])(?:(?:tell|text|txt|message|msg|send)\\s+${name}|${name}\\s+(?:too|as well))(?![\\p{L}\\p{N}])`, 'u').test(told);
+  });
+  return also ? '' : who;
 }
 
 // A colon, dash or quote mark straight after the name: everything after it is her message.
@@ -237,6 +252,29 @@ function timed(body, said) {
   if (found.length !== 1) return body;
   const [, n, hours] = found[0];
   return body.replace(`${BLANK} minutes`, () => hours || `${n} minute${n === '1' ? '' : 's'}`);
+}
+
+// The model sometimes names a saved text and hands back no words for a sentence that holds her
+// message ("can you just text Omar we are late"). The saved text stands in only when it says what
+// she said: she names it, her words are only how long, "on the way" or "she is booked", or what
+// follows the name says what to write about. Anything else is her message, and the card shows it.
+const STATUS = {
+  late: /^(?:we|we're|i|i'm|am|are|running|late|behind|about|so|sorry)$/,
+  omw: /^(?:we|we're|i|i'm|am|are|on|the|our|my|way|out|away|about|and|need|to|set|up)$/,
+};
+const BOOKED = /^(?:she|he|they|you)(?:\s+(?:is|are)|'s|'re)\s+booked[.!]*$/i;
+const NOT_A_MESSAGE = /^(?:(?:for|of|to)(?![\p{L}\p{N}'])|(?:(?:please|pls|plz|now|again|back)[\s,.!?]*)+$)/iu;
+function standsFor(message, item, items) {
+  const text = straight(message).toLowerCase();
+  if (NOT_A_MESSAGE.test(text) || namesSaved(text, item)) return true;
+  // "the running late text for the 5:30 pickup" asks for a saved text.
+  const asked = /^(?:the|a|an|my|our|that|this)\s.*?\b(?:text|reminder)\b/.exec(text);
+  if (asked && items.some((x) => namesSaved(asked[0], x))) return true;
+  if (item.id === 'conf') return BOOKED.test(text);
+  if (!STATUS[item.id]) return false;
+  const rest = text.replace(HOW_LONG, ' ');
+  const says = rest !== text || (item.id === 'omw' && /\bon (?:the|our|my) way\b/.test(text));
+  return says && (rest.match(/[\p{L}\p{N}']+/gu) || []).every((w) => STATUS[item.id].test(w));
 }
 
 // Which blank she still has to fill, shown as the sentence it sits in.
@@ -328,9 +366,18 @@ const PLAN = {
     let q = told || lost ? null : items.find((x) => x.id === inputs.quick);
     // Her exact words win over a saved text, unless all they do is name it.
     if (q && own) { if (namesSaved(own, q)) own = ''; else q = null; }
+    // A saved text she tapped is her choice. One the model picked has to say what she typed.
+    else if (q && !topic && !inputs.chosen) {
+      const message = trimmed(tail);
+      if (message && !standsFor(message, q, items)) {
+        if (ctx.cut) return again(ACT_SAY.tooLong);
+        own = message;
+        q = null;
+      }
+    }
     const words = q ? '' : own;
     const asked = sentence ? { said: sentence, who: inputs.who || '' } : {};
-    const button = (x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id, ...asked } });
+    const button = (x) => ({ label: x.t, tool: 'draft_text', inputs: { pick: b64urlText(job.key), quick: x.id, chosen: '1', ...asked } });
     // A saved text that states a fact is never picked for her unless the card shows that fact.
     // Her own tap on it is her say-so.
     const notYet = q && !ctx.tapped && NOT_YET[q.id];
