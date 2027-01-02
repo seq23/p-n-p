@@ -12,7 +12,7 @@ included. Resend is not used: its acceptable use policy forbids cold outreach.
 
 The private Pages API accepts `Authorization: Bearer <PNP_OUTREACH_TOKEN>`:
 
-- `POST /api/outreach/send`: `prospect_id`, `company`, `to`, `subject`, `text`, optional `in_reply_to`.
+- `POST /api/outreach/send`: `prospect_id`, `company`, `to`, `subject`, `text`, optional `in_reply_to`, optional `ai_line`.
 - `GET /api/outreach/status?since=YYYY-MM-DD`: today's first sends and follow-ups, today's first-send cap
   (`first_cap`), suppression and takeover addresses, reply classifications, paid corporate count and the
   stop reason. It reads the sending mailbox first.
@@ -108,7 +108,12 @@ Message-ID Gmail used is read back and returned as `message_id`; a follow-up pas
 goes into the same Gmail thread with `In-Reply-To`/`References`. Each message carries
 `List-Unsubscribe: <mailto:…?subject=remove>` and the owner's footer in a small grey line:
 `Porch & Party 901 · {mailing_address} · Don't want these emails? Reply "remove" and we'll stop.` The
-mailing address is the D1 setting `outreach_mailing_address`; without it every send is refused. Replies of
+mailing address is the D1 setting `outreach_mailing_address`; without it every send is refused.
+
+**The AI line is last** (owner, 1 Jan 2027). A caller whose email was written by an AI puts that one line at the
+end of `text` and sends the same line as `ai_line`. The footer then goes above it, and the line is the last thing
+in the message, in 10px grey. An `ai_line` that is not the last line of `text` is refused. `status` answers
+`ai_line_last: true`, so a caller can hold its sends against a copy of this site that does not do this yet. Replies of
 "remove", "unsubscribe" or "stop" (or an empty reply with that subject, from the List-Unsubscribe mailto)
 are opt-outs.
 
